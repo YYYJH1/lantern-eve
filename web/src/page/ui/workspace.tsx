@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "preact/hooks";
+import { useEffect, useRef, useState } from "preact/hooks";
 import { type Lang, pick, t } from "../../i18n/index.ts";
 import { refusalKey } from "../deals.ts";
 import type { MarkId, NotebookEntry } from "../notebook.ts";
@@ -6,7 +6,8 @@ import type { Play } from "../play.ts";
 import type { Relation } from "../relations.ts";
 import type { Scene } from "../scene.ts";
 import type { Judgment, SliceFrame } from "../slice.ts";
-import { firstDayTrail } from "../tutorial.ts";
+import { firstDayReview, firstDayTrail } from "../tutorial.ts";
+import { DeductionReview } from "./deduction-review.tsx";
 import { bare } from "./format.ts";
 import { TurnBar, useMoreBelow } from "./more-below.tsx";
 import { count } from "./paper-text.ts";
@@ -248,16 +249,22 @@ export interface WorkspaceProps {
  */
 export function NotebookWorkspace({ open, part = "notes", people = null, sprites = false, onPart, scene = null, entries, sample, lang, fresh, play, slice, verbs, talking, onClose }: WorkspaceProps) {
   const sheet = useRef<HTMLElement>(null);
+  const [reviewOpen, setReviewOpen] = useState(false);
   useEffect(() => {
     // A closed sheet takes no focus and is not read out.
     if (sheet.current !== null) sheet.current.inert = !open;
   }, [open]);
+  useEffect(() => {
+    if (!open || part !== "notes") setReviewOpen(false);
+  }, [open, part]);
   const { pair } = play.flows.state;
   const hint = slice.hint;
   const canJudge = verbs.has("judge");
   const canHint = verbs.has("hint");
   const canSpeak = verbs.has("speak") || verbs.has("speak_publicly");
   const trail = play.playing && !sample ? firstDayTrail(entries, slice.tasks) : null;
+  const review = open && part === "notes" && !sample && play.playing ? firstDayReview(entries, slice.judgments, trail) : null;
+  const reviewing = reviewOpen && review !== null;
   const judgedUnsupported = new Set((slice.judgments ?? []).filter((j) => j.relation === "unsupported").map((j) => j.b));
   // The first-day exercise asks the player to judge the claim before the book stamps it.
   const shownMarks = (entry: NotebookEntry): readonly MarkId[] =>
@@ -265,14 +272,14 @@ export function NotebookWorkspace({ open, part = "notes", people = null, sprites
   const card = slice.statement;
   const showing: WorkspacePart = part === "people" ? "people" : part === "statement" && card !== null ? "statement" : "notes";
   const pointed = play.flows.state.pointed;
-  // While tracing the opening rumour, keep the notes in view. The statement has its own tab.
-  const spread = card !== null && showing !== "people" && (showing === "statement" || trail === null);
+  // While tracing the opening rumour or reviewing the case, keep the notes in view. The statement has its own tab.
+  const spread = card !== null && showing !== "people" && (showing === "statement" || (trail === null && !reviewing));
   const notesLeaf = showing !== "people" && (spread || showing === "notes");
   const cardLeaf = showing !== "people" && card !== null && (spread || showing === "statement");
   const peopleLeaf = showing === "people";
   const peopleKnown = (people ?? []).filter((row) => row.known).length;
   // Where a page of the book runs past its foot, a phrase there turns it.
-  const notesTurn = useMoreBelow<HTMLElement>(`${showing}-${spread}`);
+  const notesTurn = useMoreBelow<HTMLElement>(`${showing}-${spread}-${reviewing}`);
   const cardTurn = useMoreBelow<HTMLElement>(`${showing}-${spread}-${card !== null}`);
   const peopleTurn = useMoreBelow<HTMLElement>(`${showing}-${peopleKnown}`);
   const notes = (
@@ -291,8 +298,14 @@ export function NotebookWorkspace({ open, part = "notes", people = null, sprites
         <p class="paper-empty" data-testid="notebook-empty">
           {t("notebook.empty")}
         </p>
+      ) : reviewing ? (
+        <DeductionReview key={`${review.claim.id}:${review.account?.id ?? ""}`} review={review} play={play} lang={lang} scene={scene} sprites={sprites}
+          canJudge={canJudge} onClose={() => setReviewOpen(false)} />
       ) : (
         <div class="notes">
+          {review === null ? null : (
+            <InkAct seed="deduction-open" class="deduction-entry" data-testid="deduction-open" onClick={() => setReviewOpen(true)}>{t("deduction.open")}</InkAct>
+          )}
           {trail === null ? null : <SourceTrail trail={trail} judgments={slice.judgments} play={play} lang={lang} scene={scene} sprites={sprites} verbs={verbs} onClose={onClose} />}
           {canJudge || canHint || (slice.judgments?.length ?? 0) > 0 ? (
             <div class="workspace-bar">

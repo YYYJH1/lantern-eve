@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import type { NotebookEntry } from "../../src/page/notebook.ts";
 import type { Judgment, Task } from "../../src/page/slice.ts";
-import { CLERK, examplePair, firstDayTrail, firstDayWitnessChoices, judged, proofAppeared, STEPS, TASK, Tutorial, type TutorialContext } from "../../src/page/tutorial.ts";
+import { CLERK, examplePair, firstDayReview, firstDayTrail, firstDayWitnessChoices, judged, proofAppeared, STEPS, TASK, Tutorial, type TutorialContext } from "../../src/page/tutorial.ts";
 
 const name = (en: string) => ({ zh: en, en });
 
@@ -163,6 +163,33 @@ test.describe("what the steps read of the game", () => {
     const account: NotebookEntry = { ...SAW, caseRole: "account", source: { kind: "heard", who: clerk, whoId: CLERK, how: "saw", via: null } };
     expect(firstDayTrail([otherClaim, followed, hearsay, account], { list: PROOF, tracked: null })).toEqual({ claim: followed, account, source: null });
     expect(firstDayTrail([claim, account], { list: [task(TASK.proof, "done")], tracked: null })).toBeNull();
+  });
+
+  test("reopens the first-day review with the notes the player has and keeps the pair they judged", () => {
+    const granny = { ...name("Granny Li"), id: "li_laotai" };
+    const keeper = { ...name("Teahouse Keeper"), id: "cha_laoban" };
+    const clerk = { ...name("Clerk"), id: CLERK };
+    const claim: NotebookEntry = { ...RUMOUR, caseRole: "claim", chain: [granny, keeper, null] };
+    const earlierClaim: NotebookEntry = { ...entry("n3", heard(2)), caseRole: "claim", chain: [keeper, clerk] };
+    const hearsay: NotebookEntry = { ...entry("n4", { kind: "heard", who: clerk, whoId: CLERK, how: "heard", via: keeper }), caseRole: "account" };
+    const account: NotebookEntry = { ...SAW, caseRole: "account", source: { kind: "heard", who: clerk, whoId: CLERK, how: "saw", via: null } };
+    const source: Task = { ...task(TASK.who), action: { verb: "ask_source", npc: keeper.id, place: null, item: null } };
+    const incomplete = [earlierClaim, claim, hearsay];
+    const trail = firstDayTrail(incomplete, { list: [source], tracked: null });
+    expect(firstDayReview(incomplete, null, trail)).toEqual({ claim, account: null, accepted: false });
+
+    const followed = { ...claim, chain: [granny, keeper, clerk] };
+    const complete = [earlierClaim, followed, hearsay, account];
+    const lateTrail = firstDayTrail(complete, { list: [task(TASK.clear, "done")], tracked: null });
+    expect(lateTrail).toBeNull();
+    const judgment: Judgment = { a: account.id, b: followed.id, relation: "unsupported", made: 9 };
+    const otherJudgments: Judgment[] = [
+      { ...judgment, relation: "mismatch" },
+      { ...judgment, a: followed.id, b: account.id },
+      { ...judgment, a: hearsay.id },
+    ];
+    expect(firstDayReview(complete, otherJudgments, lateTrail)).toEqual({ claim: earlierClaim, account, accepted: false });
+    expect(firstDayReview(complete, [...otherJudgments, judgment], lateTrail)).toEqual({ claim: followed, account, accepted: true });
   });
 
   test("proof is the task of the slice, or else a line heard at first hand with another to set against it", () => {

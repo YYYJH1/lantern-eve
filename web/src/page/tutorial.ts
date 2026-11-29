@@ -31,6 +31,9 @@ export const CLERK = "zhou_huoji";
  */
 export const TASK = { bamboo: "t_bamboo_first", who: "t_who_said", proof: "t_what_proves", clear: "t_clear_rumour", evening: "t_tea_tonight" } as const;
 
+const isOpeningAccount = (entry: NotebookEntry): boolean =>
+  entry.caseRole === "account" && entry.source.kind === "heard" && entry.source.how === "saw" && entry.source.whoId === CLERK;
+
 /** The opening case's route through the notes the player actually holds. */
 export function firstDayTrail(entries: readonly NotebookEntry[], tasks: Tasks | null) {
   const active = tasks?.list.filter(isLive) ?? [];
@@ -41,8 +44,20 @@ export function firstDayTrail(entries: readonly NotebookEntry[], tasks: Tasks | 
   const match = next === null ? undefined : claims.find((entry) => entry.chain.at(-1) === null && entry.chain.at(-2)?.id === next);
   const claim = match ?? claims.find((entry) => entry.chain.at(-1)?.id === CLERK) ?? claims[0];
   if (claim === undefined) return null;
-  const account = entries.find((entry) => entry.caseRole === "account" && entry.source.kind === "heard" && entry.source.how === "saw" && entry.source.whoId === CLERK) ?? null;
+  const account = entries.find(isOpeningAccount) ?? null;
   return { claim, account, source: match === undefined ? null : source };
+}
+
+/** Unlike the live trail, the notebook can revisit the case after its tasks end. */
+export function firstDayReview(entries: readonly NotebookEntry[], judgments: readonly Judgment[] | null, trail: ReturnType<typeof firstDayTrail>) {
+  const claims = entries.filter((entry) => entry.caseRole === "claim");
+  const accounts = entries.filter(isOpeningAccount);
+  const accepted = judgments?.find((judgment) => judgment.relation === "unsupported" &&
+    accounts.some((entry) => entry.id === judgment.a) && claims.some((entry) => entry.id === judgment.b));
+  const claim = claims.find((entry) => entry.id === accepted?.b) ?? trail?.claim ?? claims.find((entry) => entry.chain.at(-1)?.id === CLERK) ?? claims[0];
+  if (claim === undefined) return null;
+  const account = accounts.find((entry) => entry.id === accepted?.a) ?? accounts[0] ?? null;
+  return { claim, account, accepted: accepted !== undefined };
 }
 
 export interface WitnessChoice {

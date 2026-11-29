@@ -1,4 +1,5 @@
 import { type Lang, pick, t } from "../../i18n/index.ts";
+import type { NotebookEntry } from "../notebook.ts";
 import type { Play } from "../play.ts";
 import type { Scene } from "../scene.ts";
 import type { SliceFrame } from "../slice.ts";
@@ -18,6 +19,24 @@ interface Props {
   onClose(): void;
 }
 
+export function TrailPeople({ claim, lang }: { claim: NotebookEntry; lang: Lang }) {
+  const named = claim.chain.filter((person) => person !== null);
+  const pending = claim.chain.at(-1) === null;
+  if (named.length === 0) return null;
+  return (
+    <ol class="trail-people" aria-label={t("trail.route")}>
+      {named.map((person, index) => {
+        const stillToAsk = pending && index === named.length - 1;
+        return (
+          <li key={`${person.id ?? pick(person, lang)}-${index}`} data-testid="source-trail-person" data-person={person.id} data-pending={stillToAsk}>
+            {pick(person, lang)}{stillToAsk ? <span class="trail-pending">{t("trail.pending")}</span> : null}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
 /** The route the manager actually learned, ending at the next person or at the accounts to compare. */
 export function SourceTrail({ trail, judgments, play, lang, scene, sprites, verbs, onClose }: Props) {
   const { claim, account, source } = trail;
@@ -27,8 +46,6 @@ export function SourceTrail({ trail, judgments, play, lang, scene, sprites, verb
   const next = source?.action?.npc ?? null;
   const finishTalk = next !== null && partner !== null && partner !== next;
   const askingHere = next !== null && partner === next;
-  const named = claim.chain.filter((person) => person !== null);
-  const pending = claim.chain.at(-1) === null;
   // Selecting two notes only changes the page, even while an answer's time remains to be paid.
   const canCompare = verbs.has("judge") && play.playing && pair.waiting === null;
   const choices = account === null ? [] : firstDayWitnessChoices(claim, account);
@@ -47,18 +64,7 @@ export function SourceTrail({ trail, judgments, play, lang, scene, sprites, verb
     <section class="source-trail" data-testid="source-trail" data-claim={claim.id} aria-label={t("trail.title")}>
       <h3 class="pairing-title">{t("trail.title")}</h3>
       <p class="trail-claim">{pick(claim.text, lang)}</p>
-      {named.length > 0 ? (
-        <ol class="trail-people" aria-label={t("trail.route")}>
-          {named.map((person, index) => {
-            const stillToAsk = pending && index === named.length - 1;
-            return (
-              <li key={`${person.id ?? pick(person, lang)}-${index}`} data-testid="source-trail-person" data-person={person.id} data-pending={stillToAsk}>
-                {pick(person, lang)}{stillToAsk ? <span class="trail-pending">{t("trail.pending")}</span> : null}
-              </li>
-            );
-          })}
-        </ol>
-      ) : null}
+      <TrailPeople claim={claim} lang={lang} />
       {account !== null ? (
         choices.length > 1 && account.source.kind === "heard" ? (
           <WitnessQuestion key={`${claim.id}:${account.id}`} choices={choices} witness={account.source.whoId} scene={scene} sprites={sprites} lang={lang} signal={signalClass(play, "source-trail-witness")} compare={compare} />
@@ -67,7 +73,7 @@ export function SourceTrail({ trail, judgments, play, lang, scene, sprites, verb
         <InkAct seed="trail-leave" data-testid="source-trail-leave" disabled={!play.playing} onClick={() => play.leave()}>{t("talk.btn.leave")}</InkAct>
       ) : next !== null ? (
         <InkAct seed="trail-next" data-testid="source-trail-next" disabled={!play.playing || (askingHere ? play.owing || !(verbs.has("ask_source") || verbs.has("askSource")) : !verbs.has("move"))} onClick={follow}>
-          {t("trail.follow", { name: pick(named.at(-1) ?? { zh: next, en: next }, lang) })}
+          {t("trail.follow", { name: pick(claim.chain.at(-2) ?? { zh: next, en: next }, lang) })}
         </InkAct>
       ) : null}
     </section>

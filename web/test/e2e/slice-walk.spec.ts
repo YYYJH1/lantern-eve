@@ -272,8 +272,41 @@ test.describe("the game the opening page starts", () => {
     await expect(page.getByTestId("pair-outcome")).toHaveText("先念清这两句各说了什么。若怀疑话传错了，也看看两句各是谁说的。");
     await expect(page.getByTestId("judgment")).toHaveCount(0);
     await snap(page, "pairing-think-again");
-    // The right one is kept, and said in one sentence that names the two lines.
-    await page.getByTestId("ans-unsupported").click();
+
+    // Review the case separately from free pairing. Going back from an overclaim leaves the town untouched.
+    await page.getByTestId("deduction-open").click();
+    const review = page.getByTestId("deduction-review");
+    const nextReview = review.getByTestId("deduction-next");
+    const reviewWitness = review.getByTestId("witness-question");
+    const clerk = reviewWitness.locator('[data-testid="witness-choice"][data-person="zhou_huoji"]');
+    const verdict = review.getByTestId("deduction-feedback");
+    await expect(review).toHaveAttribute("data-step", "source");
+    await expect(review.getByTestId("source-trail-person")).toHaveText(["李老太", "茶馆老板娘", "周家伙计"]);
+    await nextReview.click();
+    await expect(review).toHaveAttribute("data-step", "witness");
+    await clerk.click();
+    await nextReview.click();
+    await expect(review).toHaveAttribute("data-step", "judgment");
+    const beforeReview = await page.evaluate(() => window.__lantern.client.state.simTick);
+    const appliedBeforeReview = await appliedActions(lantern);
+    await review.getByTestId("deduction-answer-damage").click();
+    await expect(verdict).toHaveAttribute("data-state", "wrong");
+    await expect(verdict).toHaveText(zh["deduction.wrong.damage"]);
+    await snap(page, "deduction-overclaim");
+    await review.getByTestId("deduction-back").click();
+    await expect(reviewWitness).toHaveAttribute("data-state", "unanswered");
+    await expect(nextReview).toHaveCount(0);
+    await clerk.click();
+    await nextReview.click();
+    await expect(verdict).toHaveAttribute("data-state", "");
+    expect(await page.evaluate(() => window.__lantern.client.state.simTick)).toBe(beforeReview);
+    expect(await appliedActions(lantern)).toEqual(appliedBeforeReview);
+    await review.getByTestId("deduction-answer-insufficient").click();
+    await expect(verdict).toHaveAttribute("data-state", "correct");
+    await expect(verdict).toHaveText(zh["deduction.correct"]);
+    await snap(page, "deduction-judgment");
+    await review.getByTestId("deduction-close").click();
+    // The accepted verdict is the usual notebook judgment, with the same evidence and claim.
     await expect(page.getByTestId("pair-outcome")).toHaveAttribute("data-ok", "true");
     await expect(page.getByTestId("pair-outcome")).toHaveText(
       zh["pairing.ok.unsupported"]
@@ -349,6 +382,12 @@ test.describe("the game the opening page starts", () => {
     expect((await eventsOf(page, "objection_withdrawn")).at(-1)).toMatchObject({ npc: "li_laotai", what: "bamboo" });
     await expect(page.getByTestId("game-note").filter({ hasText: "李老太松了口，可以接着张罗竹料了。" })).toHaveCount(1);
     await page.getByTestId("clarify-done").click();
+    await page.getByTestId("deduction-open").click();
+    await review.getByRole("button", { name: "证据判断" }).click();
+    await expect(verdict).toHaveAttribute("data-state", "correct");
+    await expect(review.getByTestId("deduction-answer-insufficient")).toBeDisabled();
+    await review.getByTestId("deduction-close").click();
+    await expect(page.getByTestId("judgment")).toHaveCount(1);
     await page.getByTestId("notebook-close").click();
     // The half hour is paid for once the notebook is shut: the clock goes by at the fast rate, and holds no more.
     await expect.poll(async () => (await clockOf(page)).minutes - before.minutes, { timeout: 30_000 }).toBeGreaterThanOrEqual(30);

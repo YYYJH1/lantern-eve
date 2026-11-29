@@ -14,9 +14,9 @@
         "sha256": "1a25e35da1031c6c3436fde545bb9cb5aca954e9873afe510c834b8b79bd21a0"
       },
       "output": "web/public/fonts/lxgw-wenkai/LXGWWenKai-Regular.subset.woff2",
-      "characters": 1395,
+      "characters": 1397,
       "unavailable": "",
-      "bytes": 295756
+      "bytes": 296220
     },
     "lxgw-wenkai-medium": {
       "family": "LXGW WenKai Medium",
@@ -32,9 +32,9 @@
         "sha256": "1a25e35da1031c6c3436fde545bb9cb5aca954e9873afe510c834b8b79bd21a0"
       },
       "output": "web/public/fonts/lxgw-wenkai/LXGWWenKai-Medium.subset.woff2",
-      "characters": 1395,
+      "characters": 1397,
       "unavailable": "",
-      "bytes": 298340
+      "bytes": 298852
     },
     "ma-shan-zheng": {
       "family": "Ma Shan Zheng",
