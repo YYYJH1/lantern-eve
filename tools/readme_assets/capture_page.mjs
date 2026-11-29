@@ -260,13 +260,6 @@ async function story(film, grab, keep, { untilNotebook = false, notes = [] } = {
   await openSlip();
   await press('[data-testid=task-do]');
   await wait(there('[data-testid=topic-chips]'), 'the list of questions');
-  if (await page.evaluate(there('[data-testid=talk-dock][data-tight-slips]'))) {
-    // The unfolded red slip can leave the question list too short to show its tags.
-    await film.click('[data-testid=slip-head][aria-expanded=true]');
-    await wait(gone('[data-testid=topic-chips]'), 'the list of questions to close');
-    await film.click('[data-testid=verb-ask]');
-    await wait(there('[data-testid=topic-chips]'), 'the list of questions to reopen');
-  }
   await grab(10);
   await film.ask('li_er', async () => {});
   await grab(14);
@@ -286,8 +279,8 @@ async function story(film, grab, keep, { untilNotebook = false, notes = [] } = {
   await film.leave();
   await askSource('zhou_huoji', 60, false);
 
-  // 5. The elder's card on how two lines stand, and the notebook, which opens by itself: the people book, and the pair of lines with the
-  // three answers. A wrong answer says to think again and writes nothing down, and the right one is kept.
+  // 5. The elder opens the notebook. The player identifies the witness before comparing the two lines.
+  // A wrong answer says to think again and writes nothing down, and the right one is kept.
   await wait(step('compare'), 'the card of the comparison');
   await paid();
   await grab(18);
@@ -297,6 +290,15 @@ async function story(film, grab, keep, { untilNotebook = false, notes = [] } = {
   await wait(there('[data-testid=people-leaf]'), 'the people book');
   await grab(18);
   await film.click('[data-testid=workspace-tab-notes]');
+  const witness = '[data-testid=witness-choice][data-person=zhou_huoji]';
+  const compare = '[data-testid=source-trail-compare]';
+  await wait(`${there(witness)} || ${there(compare)} || ${there('[data-testid=pair-shown]')}`, 'the witness question or the comparison');
+  if (await page.evaluate(there(witness))) {
+    await grab(18);
+    await film.click(witness);
+  }
+  await wait(`${there(compare)} || ${there('[data-testid=pair-shown]')}`, 'the source trail or the pair of lines');
+  if (await page.evaluate(there(compare))) await film.click(compare);
   await wait(there('[data-testid=pair-shown]'), 'the pair of lines');
   await grab(16);
   await film.click('[data-testid=ans-contradicts]');
@@ -305,6 +307,8 @@ async function story(film, grab, keep, { untilNotebook = false, notes = [] } = {
   await press('[data-testid=ans-unsupported]');
   await wait(there('[data-testid=judgment]'), 'the judgement');
   await grab(16);
+  await film.click('[data-testid=workspace-tab-statement]');
+  await wait(`${there('[data-testid=notes-leaf]')} && ${there('[data-testid=workspace-statement]')}`, 'both leaves of the notebook');
   // The picture is of the book, as it lies when no help is up. The line of the help (the card of the tutorial, the line of what to do, the line of a hint) makes the
   // book start lower and end sooner while it is up, so it is taken away, and the page makes the book as tall as it is without it. What lies round the book (the note
   // of the slip, the strip of the talk, the note of the person) is put away too, so that no word of it shows at the edge of the picture. Nothing that is in the book is.
@@ -341,6 +345,7 @@ async function story(film, grab, keep, { untilNotebook = false, notes = [] } = {
     });
   })()`);
   if (untilNotebook) return;
+  await film.click('[data-testid=workspace-tab-notes]');
   await film.click('[data-testid=notebook-close]');
   await film.leave();
 

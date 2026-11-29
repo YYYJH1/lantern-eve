@@ -1,5 +1,7 @@
 import type { Locator, Page } from "@playwright/test";
+import { MIN_WINDOW } from "../../src/page/ui/window.ts";
 import { expect, test } from "../support/fixtures.ts";
+import { openTheNote } from "../support/note.ts";
 import * as fake from "../support/slice.ts";
 import { scaled } from "../support/time-scale.ts";
 
@@ -914,6 +916,36 @@ test.describe("a small window", () => {
     ["old_he", "船夫老何", "Boatman He"],
     ["shitou", "石头", "Shitou"],
   ];
+
+  test("the red slip makes room to ask its question during a talk and opens again when the talk ends", async ({ lantern }) => {
+    const page = lantern.page;
+    await page.setViewportSize(MIN_WINDOW);
+    const frame = fake.tasks();
+    const tasks = frame.tasks as Array<Record<string, unknown>>;
+    tasks[0] = { ...tasks[0], action: { verb: "ask", npc: "li_laotai" } };
+    await fake.openFirstDay(lantern, frame);
+    await fake.recordSent(page);
+    await fake.startTalk(page, "li_laotai");
+    const head = page.getByTestId("slip-head");
+    await expect(head).toHaveAttribute("aria-expanded", "false");
+    await openTheNote(page);
+    await page.getByTestId("task-do").click();
+
+    await expect(head).toHaveAttribute("aria-expanded", "false");
+    await expect(head).toBeVisible();
+    const topic = page.getByTestId("topic-chips").locator('[data-testid="topic-chip"][data-id="li_er"]');
+    await expect(topic).toBeInViewport({ ratio: 0.99 });
+    await topic.click();
+    expect(await fake.sentSoFar(page)).toEqual([expect.objectContaining({ type: "ask", topic: "li_er" })]);
+
+    await page.getByTestId("verb-leave").click();
+    await fake.feedFrame(page, { player: { ...(await fake.playerOf(page)), talk: null }, hud: { verbs: ["move"] } }, [
+      { kind: "action_ack", tick: 7, action_id: await lastId(page), result: "applied", reason: null },
+      { kind: "talk_end", tick: 7, npc: "li_laotai", reason: "left" },
+    ]);
+    await expect(head).toHaveAttribute("aria-expanded", "true");
+    await expect(page.getByTestId("task-do")).toBeVisible();
+  });
 
   test("have the phrase that turns a list of requests that runs past its foot, and none where the list is all in view", async ({ lantern }) => {
     const page = lantern.page;

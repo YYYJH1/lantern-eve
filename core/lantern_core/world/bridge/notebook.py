@@ -452,6 +452,16 @@ def _wire(
     world: Any, section: Mapping[str, Any], social: Mapping[str, Any]
 ) -> list[dict[str, Any]]:
     props = view(social)
+    comparison = next(iter(SCRIPT["tutorial_relations"]), None)
+    case_roles = (
+        {}
+        if comparison is None
+        else {
+            prop: role
+            for side, role in (("a", "account"), ("b", "claim"))
+            for prop in comparison[side]
+        }
+    )
     shown = marks.of_entries(
         [(entry["id"], entry["prop"]) for entry in section["notebook"]],
         section["judgments"],
@@ -465,14 +475,15 @@ def _wire(
             assert belief.teller is not None
             source = {"kind": "heard", "who": _name(world, belief.teller)}
             source.update(how_told(world, belief))
-        out.append(
-            {
-                "id": entry["id"],
-                "text": sentence(props[entry["prop"]]),
-                "source": source,
-                "at": when_where(entry, belief),
-                "marks": shown[entry["id"]],
-                "chain": chain_of(world, entry),
-            }
-        )
+        row = {
+            "id": entry["id"],
+            "text": sentence(props[entry["prop"]]),
+            "source": source,
+            "at": when_where(entry, belief),
+            "marks": shown[entry["id"]],
+            "chain": chain_of(world, entry),
+        }
+        if entry["prop"] in case_roles:
+            row["case_role"] = case_roles[entry["prop"]]
+        out.append(row)
     return out

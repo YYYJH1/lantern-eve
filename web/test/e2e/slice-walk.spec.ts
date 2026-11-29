@@ -170,9 +170,9 @@ test.describe("the game the opening page starts", () => {
     await snap(page, "granny-li-refuses");
     await page.getByTestId("tutorial-next").click();
     await expect(card).toHaveCount(0);
-    // The second person it leads to is Zhou's Clerk, with a ring on the map.
+    // The ring marks Granny Li, whose account is the first step of the trail.
     await expect(page.getByTestId("tutorial-line")).toHaveText(zh["tut.clerk.chip"]);
-    await expect(page.getByTestId("map-ping")).toHaveAttribute("data-id", "zhou_huoji");
+    await expect(page.getByTestId("map-ping")).toHaveAttribute("data-id", "li_laotai");
     // The person card has one button for asking Granny Li, though two tasks end in asking her.
     await expect(page.getByTestId("person-card")).toHaveAttribute("data-person", "li_laotai");
     await expect(page.getByTestId("person-card").getByTestId("person-task")).toHaveCount(1);
@@ -182,8 +182,7 @@ test.describe("the game the opening page starts", () => {
     await expect(page.getByTestId("person-bio-text")).toBeHidden();
     await snap(page, "person-card-in-a-talk");
 
-    // --- 3. The rumour, back to Zhou's clerk. Each time the task card says whom to ask next: Granny Li about Li Er, then the one she
-    // heard it from, and the one that one heard it from. The button walks the player there and opens the list of notes to ask the source of.
+    // --- 3. Ask Granny Li about the rumour, then follow the notebook's lead to each source in turn.
     await page.getByTestId("request-close").click();
     // The talk folded the note of the slip: the player opens it to press the phrase that asks the source.
     await openTheNote(page);
@@ -197,36 +196,76 @@ test.describe("the game the opening page starts", () => {
     expect(await notebookCount(page)).toBe(1);
     await page.getByTestId("person-card").scrollIntoViewIfNeeded();
     await snap(page, "granny-li-says-what-she-heard");
-    await leave(page);
+    const trail = page.getByTestId("source-trail");
+    const sources = trail.getByTestId("source-trail-person");
     for (const next of ["cha_laoban", "zhou_huoji"]) {
       await closeElder(page);
-      await expect(page.getByTestId("task-do")).toContainText("这话是谁说的");
-      const who = await followTask(page);
-      expect(who).toBe(next);
-      await expect(page.getByTestId("picker-askSource")).toBeVisible();
+      await page.getByTestId("btn-notebook").click();
+      await expect(page.getByTestId("notebook")).toHaveAttribute("data-spread", "false");
+      await expect(page.getByTestId("workspace-tab-statement")).toBeVisible();
+      await expect(page.getByTestId("workspace-statement")).toHaveCount(0);
+      const count = next === "cha_laoban" ? 2 : 3;
+      await expect(sources).toHaveCount(count);
+      await expect(sources.last()).toHaveAttribute("data-person", next);
+      await expect(sources.last()).toHaveAttribute("data-pending", "true");
+      const claim = await trail.getAttribute("data-claim");
+      const depart = trail.getByTestId("source-trail-leave");
+      if (await depart.count()) await depart.click();
+      await snap(page, `source-trail-${next}`);
+      await trail.getByTestId("source-trail-next").click();
+      await expect(page.getByTestId("notebook")).toHaveAttribute("data-open", "false");
+      await expect(page.getByTestId("person-card")).toHaveAttribute("data-person", next, { timeout: 90_000 });
+      const choice = page.getByTestId("picker-askSource").getByTestId("picker-option").first();
+      await expect(choice).toHaveAttribute("data-id", claim ?? "");
       await snap(page, `asking-${next}-who-told-them`);
       if (next === "zhou_huoji") {
         // The clerk is the last of the line. The tutorial's card of the next step comes up with his answer, and the world waits under it.
-        await answeredAfter(page, () => page.getByTestId("picker-option").first().click(), false);
+        await answeredAfter(page, () => choice.click(), false);
         break;
       }
-      await answeredAfter(page, () => page.getByTestId("picker-option").first().click());
+      await answeredAfter(page, () => choice.click());
       await snap(page, `${next}-answers`);
-      await leave(page);
     }
     expect(await notebookCount(page)).toBe(2);
 
-    // --- 4. Judge the pair: what the clerk saw does not support what the town says. The tutorial sets the pair up, and the notebook
-    // is open with it. The player judges it.
+    // --- 4. The notebook asks who saw Li Er at the bridge before comparing the two notes.
     await expect(card).toHaveAttribute("data-step", "compare", { timeout: 60_000 });
     await expect(page.getByTestId("tutorial-step")).toHaveText("带教 第 3 步，共 4 步");
-    await expect(page.getByTestId("tut-relation")).toHaveText(zh["pairing.ans.unsupported"]);
+    await expect(page.getByTestId("tut-relation")).toHaveCount(0);
     await expect(page.getByTestId("notebook")).toHaveAttribute("data-open", "true");
-    await expect(page.getByTestId("pair-shown")).toContainText("李二出事那晚在桥边。");
-    await expect(page.getByTestId("pair-claim")).toContainText("眼红人家出风头");
-    await expect(page.getByTestId("ans-unsupported")).toHaveClass(/is-signal/);
+    await expect(page.getByTestId("pair-shown")).toHaveCount(0);
+    await expect(page.getByTestId("seal-unsupported")).toHaveCount(0);
+    await expect(sources.last()).toHaveAttribute("data-pending", "false");
     await snap(page, "tutorial-compare");
     await page.getByTestId("tutorial-next").click();
+    const witness = trail.getByTestId("witness-question");
+    const compare = trail.getByTestId("source-trail-compare");
+    await expect(witness).toHaveAttribute("data-state", "unanswered");
+    await expect(witness.getByTestId("witness-choice")).toHaveCount(3);
+    await expect(compare).toHaveCount(0);
+    await snap(page, "witness-before-choice");
+
+    const beforeWitness = await page.evaluate(() => window.__lantern.client.state.simTick);
+    await witness.locator('[data-testid="witness-choice"][data-person="li_laotai"]').click();
+    await expect(witness).toHaveAttribute("data-state", "wrong");
+    await expect(witness.getByTestId("witness-feedback")).toBeVisible();
+    await expect(compare).toHaveCount(0);
+    await expect(page.getByTestId("pair-shown")).toHaveCount(0);
+    await expect(page.getByTestId("judgment")).toHaveCount(0);
+    expect(await notebookCount(page)).toBe(2);
+    expect(await page.evaluate(() => window.__lantern.client.state.simTick)).toBe(beforeWitness);
+    await snap(page, "witness-try-again");
+
+    await witness.locator('[data-testid="witness-choice"][data-person="zhou_huoji"]').click();
+    await expect(witness).toHaveAttribute("data-state", "correct");
+    await expect(witness.getByTestId("witness-feedback")).toBeVisible();
+    await expect(compare).toBeEnabled();
+    await expect(page.getByTestId("judgment")).toHaveCount(0);
+    await snap(page, "witness-confirmed");
+    await compare.click();
+    await expect(page.getByTestId("pair-shown")).toContainText("李二出事那晚在桥边。");
+    await expect(page.getByTestId("pair-claim")).toContainText("眼红人家出风头");
+    await expect(page.getByTestId("ans-unsupported")).not.toHaveClass(/is-signal/);
     // A wrong answer first: the page says to think again, and nothing is written down.
     await page.getByTestId("ans-contradicts").click();
     await expect(page.getByTestId("pair-outcome")).toHaveAttribute("data-ok", "false");
@@ -243,6 +282,7 @@ test.describe("the game the opening page starts", () => {
     );
     await expect(page.getByTestId("judgment")).toHaveCount(1);
     await expect(page.getByTestId("judgment")).toHaveAttribute("data-relation", "unsupported");
+    await expect(page.getByTestId("seal-unsupported")).toHaveCount(1);
     await expect(page.getByTestId("judgment").locator(".judgment-relation")).toHaveText(zh["pairing.ans.unsupported"]);
     await expect(page.getByTestId("judgment-where")).toBeVisible();
     await expect(page.getByTestId("judgment-clarify")).toBeDisabled();
@@ -298,7 +338,7 @@ test.describe("the game the opening page starts", () => {
     await expect(page.getByTestId("hearer-change").first().getByTestId("stance-before")).toBeVisible();
     await expect(page.getByTestId("hearer").filter({ hasText: "李老太" })).toHaveCount(1);
     const clarified = (await eventsOf(page, "clarified")).at(-1) as { accepted: number; audience: Array<{ npc: string; before: string; after: string }>; venue: string };
-    expect(clarified.venue).toBe("p_teahouse");
+    expect(clarified).toMatchObject({ venue: "p_teahouse", claim: pair.b, basis: [pair.a], witnesses: ["zhou_huoji"] });
     expect(clarified.audience.map((h) => [h.before, h.after])).toEqual(stands);
     expect(clarified.accepted).toBeGreaterThanOrEqual(4);
     // The people come in one after the other, and the picture waits for the last.

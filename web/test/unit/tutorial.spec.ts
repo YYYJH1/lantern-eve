@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import type { NotebookEntry } from "../../src/page/notebook.ts";
 import type { Judgment, Task } from "../../src/page/slice.ts";
-import { CLERK, examplePair, judged, proofAppeared, STEPS, TASK, Tutorial, type TutorialContext } from "../../src/page/tutorial.ts";
+import { CLERK, examplePair, firstDayTrail, firstDayWitnessChoices, judged, proofAppeared, STEPS, TASK, Tutorial, type TutorialContext } from "../../src/page/tutorial.ts";
 
 const name = (en: string) => ({ zh: en, en });
 
@@ -128,8 +128,46 @@ test.describe("the tutorial of the first day", () => {
 });
 
 test.describe("what the steps read of the game", () => {
+  test("offers people already heard from and uses the witness's own account for the answer", () => {
+    const granny = { ...name("Granny Li"), id: "li_laotai" };
+    const keeper = { ...name("Teahouse Keeper"), id: "cha_laoban" };
+    const clerk = { ...name("Clerk"), id: CLERK };
+    const claim: NotebookEntry = {
+      ...RUMOUR,
+      source: { kind: "heard", who: granny, whoId: granny.id, how: "heard", via: keeper },
+      chain: [granny, keeper, null],
+    };
+    const account = entry("account", { kind: "heard", who: clerk, whoId: CLERK, how: "saw", via: null });
+    expect(firstDayWitnessChoices(claim, account)).toEqual([
+      { id: granny.id, name: granny, via: keeper },
+      { id: CLERK, name: clerk, via: null },
+    ]);
+    expect(firstDayWitnessChoices({ ...claim, chain: [granny, keeper, clerk] }, account)).toEqual([
+      { id: granny.id, name: granny, via: keeper },
+      { id: keeper.id, name: keeper, via: clerk },
+      { id: CLERK, name: clerk, via: null },
+    ]);
+  });
+
+  test("follows the open source of the rumour and pairs it with the clerk's own account", () => {
+    const granny = { ...name("Granny Li"), id: "li_laotai" };
+    const keeper = { ...name("Teahouse Keeper"), id: "cha_laoban" };
+    const clerk = { ...name("Clerk"), id: CLERK };
+    const claim: NotebookEntry = { ...RUMOUR, caseRole: "claim", chain: [granny, keeper, null] };
+    const otherClaim: NotebookEntry = { ...entry("n3", heard(2)), caseRole: "claim", chain: [granny] };
+    const source: Task = { ...task(TASK.who), action: { verb: "ask_source", npc: keeper.id, place: null, item: null } };
+    expect(firstDayTrail([otherClaim, claim, SAW], { list: [source], tracked: null })).toEqual({ claim, account: null, source });
+
+    const followed = { ...claim, chain: [granny, keeper, clerk] };
+    const hearsay: NotebookEntry = { ...entry("n4", heard(2)), caseRole: "account", source: { kind: "heard", who: clerk, whoId: CLERK, how: "heard", via: keeper } };
+    const account: NotebookEntry = { ...SAW, caseRole: "account", source: { kind: "heard", who: clerk, whoId: CLERK, how: "saw", via: null } };
+    expect(firstDayTrail([otherClaim, followed, hearsay, account], { list: PROOF, tracked: null })).toEqual({ claim: followed, account, source: null });
+    expect(firstDayTrail([claim, account], { list: [task(TASK.proof, "done")], tracked: null })).toBeNull();
+  });
+
   test("proof is the task of the slice, or else a line heard at first hand with another to set against it", () => {
     expect(proofAppeared(game({ tasks: [task(TASK.proof)] }))).toBe(true);
+    expect(proofAppeared(game({ tasks: [task(TASK.who)], entries: [RUMOUR, SAW] }))).toBe(false);
     expect(proofAppeared(game({ entries: [RUMOUR, SAW] }))).toBe(true);
     expect(proofAppeared(game({ entries: [RUMOUR] }))).toBe(false);
     expect(proofAppeared(game({ entries: [RUMOUR, entry("n3", heard(3))] }))).toBe(false);

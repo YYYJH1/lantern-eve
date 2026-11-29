@@ -216,6 +216,21 @@ export function TaskCard({ slice, scene, lang, play, verbs, ended = false, today
   const open = folded !== key;
   const done = task?.state === "done";
   const noteRef = useNoteRoom();
+  const runTask = (task: Task): void => {
+    const action = task.action;
+    if (
+      (action?.verb === "ask" || action?.verb === "ask_source") &&
+      action.npc === play.state.talk?.npc &&
+      play.playing &&
+      !play.owing &&
+      (verbs.has(action.verb) || (action.verb === "ask_source" && verbs.has("askSource")))
+    ) {
+      // The talk already has the stage. Fold the note the player reopened to get to this button.
+      foldedForStage.current = key;
+      setFolded(key);
+    }
+    play.flows.run(task);
+  };
   return (
     <div class="slip" data-testid="topbar-task" data-state={barState} data-id={task?.id ?? ""} data-open={open}>
       <section class={`slip-card${signalClass(play, "task-card")}`} data-sig="task-card" data-testid="task-card" data-state={task?.state ?? "none"} data-id={task?.id ?? ""} aria-label={t("task.title")}>
@@ -290,7 +305,7 @@ export function TaskCard({ slice, scene, lang, play, verbs, ended = false, today
               )}
               {task.action === null || brief ? null : (
                 <p class="note-do">
-                  <button type="button" class={`act${signalClass(play, "task-do")}`} data-sig="task-do" data-testid="task-do" data-verb={task.action.verb} onClick={() => play.flows.run(task)}>
+                  <button type="button" class={`act${signalClass(play, "task-do")}`} data-sig="task-do" data-testid="task-do" data-verb={task.action.verb} onClick={() => runTask(task)}>
                     {actionLabel(task, scene, lang)}
                     <Underline seed={task.id} />
                   </button>

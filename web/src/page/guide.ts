@@ -16,7 +16,7 @@ import { type Job, jobOf, jobsDone, Shows } from "./shows.ts";
 import { isLive, type SliceFrame, trackedTask } from "./slice.ts";
 import { followedEntry } from "./talk-frame.ts";
 import { actsOfAction, liveAsks } from "./teach.ts";
-import { CLERK, examplePair, TASK, Tutorial, type TutorialContext } from "./tutorial.ts";
+import { examplePair, firstDayTrail, TASK, Tutorial, type TutorialContext } from "./tutorial.ts";
 
 /** How long the light on the map goes on after the card of a job is put away, in milliseconds. */
 export const GLOW_FADE_MS = 2600;
@@ -141,6 +141,8 @@ export class Guide {
    * rumours that do not match), so the hint is not asked.
    */
   get pair(): { a: NotebookEntry; b: NotebookEntry } | null {
+    const trail = firstDayTrail(this.entries, this.play.slice.tasks);
+    if (trail?.account != null) return { a: trail.account, b: trail.claim };
     const found = examplePair(this.entries, null);
     if (found === null) return null;
     const a = this.entries.find((e) => e.id === found.a);
@@ -161,7 +163,12 @@ export class Guide {
     } else if (step === "evening") {
       out.add("task-do");
     } else if (step === "compare") {
-      for (const key of ["btn-notebook", "pairing", "pair-unsupported"]) out.add(key);
+      out.add("btn-notebook");
+      if (this.compareFromTrail && this.play.flows.state.pair.a === null) {
+        out.add("source-trail-witness");
+        out.add("source-trail-compare");
+      } else out.add("pairing");
+      if (!this.compareFromTrail) out.add("pair-unsupported");
     }
     return out;
   }
@@ -261,10 +268,22 @@ export class Guide {
     if (ctx !== null && step !== null) {
       if (phase === "card" && step === "compare") this.setUpPair();
       if (phase === "doing" && step === "granny") this.ringFor(ctx.tasks.get(TASK.bamboo)?.action?.npc ?? null, "person");
-      if (phase === "doing" && step === "clerk") this.ringFor(CLERK, "person");
+      if (phase === "doing" && step === "clerk") this.ringFor(this.trailTarget(ctx), "person");
       if (phase === "doing" && step === "evening") this.ringFor(ctx.tasks.get(TASK.evening)?.window?.place ?? null, "place");
     }
     this.settle();
+  }
+
+  /** The person whose version is next to ask for, as named by the current trail task. */
+  private trailTarget(ctx: TutorialContext): string | null {
+    const tasks = [trackedTask(this.play.slice.tasks), ctx.tasks.get(TASK.who), ctx.tasks.get(TASK.bamboo)];
+    for (const task of tasks) {
+      const action = task?.action;
+      if ((task?.id === TASK.who || task?.id === TASK.bamboo) && (action?.verb === "ask" || action?.verb === "ask_source") && action.npc !== null) {
+        return action.npc;
+      }
+    }
+    return null;
   }
 
   /** The tutorial is over: what was true while it went is not news to the hints. */
@@ -278,8 +297,16 @@ export class Guide {
     if (id !== null) this.play.ping(id, kind);
   }
 
-  /** The notebook open, the two lines picked and how they stand: shown once, by the tutorial. */
+  get compareFromTrail(): boolean {
+    return firstDayTrail(this.entries, this.play.slice.tasks)?.account != null;
+  }
+
+  /** Opens the notebook for the comparison. Older frames without source-trail notes still get the example pair. */
   private setUpPair(): void {
+    if (this.compareFromTrail) {
+      this.onNotebook?.(true);
+      return;
+    }
     const pair = examplePair(this.entries, null);
     if (pair === null) return;
     // The first-hand line is what is shown, and the rumour is the claim.

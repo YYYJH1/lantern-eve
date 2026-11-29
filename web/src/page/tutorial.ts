@@ -15,7 +15,8 @@
  * `guide.ts`.
  */
 import type { NotebookEntry } from "./notebook.ts";
-import type { Judgment, Task } from "./slice.ts";
+import type { Name } from "./scene.ts";
+import { isLive, type Judgment, type Task, type Tasks } from "./slice.ts";
 
 export type StepId = "granny" | "clerk" | "compare" | "evening";
 export const STEPS: readonly StepId[] = ["granny", "clerk", "compare", "evening"];
@@ -29,6 +30,45 @@ export const CLERK = "zhou_huoji";
  * teahouse. A game without them does not have the tutorial.
  */
 export const TASK = { bamboo: "t_bamboo_first", who: "t_who_said", proof: "t_what_proves", clear: "t_clear_rumour", evening: "t_tea_tonight" } as const;
+
+/** The opening case's route through the notes the player actually holds. */
+export function firstDayTrail(entries: readonly NotebookEntry[], tasks: Tasks | null) {
+  const active = tasks?.list.filter(isLive) ?? [];
+  const source = active.find((task) => task.id === TASK.who && task.action?.verb === "ask_source") ?? null;
+  if (source === null && !active.some((task) => task.id === TASK.who || task.id === TASK.proof || task.id === TASK.clear)) return null;
+  const claims = entries.filter((entry) => entry.caseRole === "claim");
+  const next = source?.action?.npc ?? null;
+  const match = next === null ? undefined : claims.find((entry) => entry.chain.at(-1) === null && entry.chain.at(-2)?.id === next);
+  const claim = match ?? claims.find((entry) => entry.chain.at(-1)?.id === CLERK) ?? claims[0];
+  if (claim === undefined) return null;
+  const account = entries.find((entry) => entry.caseRole === "account" && entry.source.kind === "heard" && entry.source.how === "saw" && entry.source.whoId === CLERK) ?? null;
+  return { claim, account, source: match === undefined ? null : source };
+}
+
+export interface WitnessChoice {
+  id: string;
+  name: Name;
+  via: Name | null;
+}
+
+/** People whose accounts the player checked, with the source each named when there is one. */
+export function firstDayWitnessChoices(claim: NotebookEntry, account: NotebookEntry): WitnessChoice[] {
+  const source = account.source;
+  if (source.kind !== "heard" || source.how !== "saw" || source.whoId === "") return [];
+  const choices = new Map<string, WitnessChoice>();
+  const checked = claim.chain.at(-1) === null ? claim.chain.slice(0, -2) : claim.chain;
+  checked.forEach((person, index) => {
+    if (person?.id && person.id !== "player" && !choices.has(person.id)) {
+      choices.set(person.id, { id: person.id, name: person, via: claim.chain[index + 1] ?? null });
+    }
+  });
+  const told = claim.source;
+  if (told.kind === "heard" && told.whoId !== "" && told.whoId !== "player" && !choices.has(told.whoId)) {
+    choices.set(told.whoId, { id: told.whoId, name: told.who, via: told.via });
+  }
+  choices.set(source.whoId, { id: source.whoId, name: source.who, via: null });
+  return [...choices.values()];
+}
 
 /** What the tutorial reads of the game, once for each frame. */
 export interface TutorialContext {
@@ -53,6 +93,7 @@ const stateOf = (ctx: TutorialContext, id: string): Task["state"] | null => ctx.
 /** The task that says the player has what they need to compare two lines: a rumour and a first-hand word from the clerk. */
 export function proofAppeared(ctx: TutorialContext): boolean {
   if (ctx.tasks.has(TASK.proof)) return true;
+  if (ctx.tasks.has(TASK.who)) return false;
   // A game whose tasks do not have it: a line a teller says they saw themselves, and another to set it against.
   return ctx.entries.length >= 2 && ctx.entries.some((e) => e.source.kind === "heard" && e.source.how === "saw");
 }

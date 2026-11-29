@@ -322,6 +322,7 @@ export function TalkArea({ lang, scene, frame, play, enabled, entries }: TalkAre
   /** What an act of this many minutes does to the talk: the person has to go once it is said, or not. */
   const late = (minutes: number | null): string | null => (frame !== null && runsPastLeaving(frame.time, frameTalk?.leavesAt ?? null, minutes) ? t("talk.willGo", { name: partnerName }) : null);
   const [panel, setPanel] = useState<Panel | null>(null);
+  const [sourceEntry, setSourceEntry] = useState<string | null>(null);
   /** The list of the others has the request on the button too, where a task's button opened it. */
   const [entrustAll, setEntrustAll] = useState(false);
   /** The list of questions is lit for a moment when a task's button has asked for a question. */
@@ -370,7 +371,10 @@ export function TalkArea({ lang, scene, frame, play, enabled, entries }: TalkAre
       }
     }
     else if (verb === "promise") setPanel("give");
-    else if (verb === "ask_source") setPanel("askSource");
+    else if (verb === "ask_source") {
+      setSourceEntry(asked?.item ?? null);
+      setPanel("askSource");
+    }
     else if (verb === "ask") {
       setPanel("ask");
       setFlash(true);
@@ -635,7 +639,7 @@ export function TalkArea({ lang, scene, frame, play, enabled, entries }: TalkAre
             inline
             testId="picker-askSource"
             title={t("picker.source.title2")}
-            groups={sourceGroups(entries, lang)}
+            groups={sourceGroups(entries, lang, sourceEntry)}
             empty={t("picker.source.empty2")}
             onPick={(option) => {
               setPanel(null);

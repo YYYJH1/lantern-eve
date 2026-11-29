@@ -160,10 +160,10 @@ FRAME: tuple[Row, ...] = (
     ),
     row(
         "notebook[]",
-        "id text source at marks chain",
+        "id text source at marks chain case_role",
         KNOWN,
-        "what the manager was told or saw and when, and the hops of the trail they asked about",
-        "总管听来、看到的事，什么时候、在哪里，以及追问过的那几跳",
+        "the manager's notes, their sources and their role in the opening comparison",
+        "听见或看见的事、记录时间、追问过的来源，以及记录在开场核对中的用途",
     ),
     row(
         "judgments[]",

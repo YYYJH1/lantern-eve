@@ -380,9 +380,8 @@ is true in the game, or what a person believes, changes neither::
     people[]                known   id known hearts           who each person is, how close they
                                     likes_known gifts card    stand, what the manager learned of
                                     met asked                 them, where they met
-    notebook[]              known   id text source at marks   what the manager was told or saw and
-                                    chain                     when, and the hops of the trail they
-                                                              asked about
+    notebook[]              known   id text source at marks   the manager's notes, their sources and
+                                    chain case_role           their role in the opening comparison
     judgments[]             known   a b relation made         how two notes stand to each other, as
                                                               the manager judged it and the core
                                                               found it holds

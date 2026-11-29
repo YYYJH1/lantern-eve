@@ -133,8 +133,10 @@ const noteOption = (entry: NotebookEntry, lang: Lang): PickerOption => ({
 });
 
 /** The entries that were heard from someone: those are the ones that have a source to ask for. */
-export function sourceGroups(entries: readonly NotebookEntry[], lang: Lang): PickerGroup[] {
+export function sourceGroups(entries: readonly NotebookEntry[], lang: Lang, first: string | null = null): PickerGroup[] {
   const heard = entries.filter((e) => e.source.kind === "heard" || e.chain.length > 0);
+  const preferred = heard.findIndex((entry) => entry.id === first);
+  if (preferred > 0) heard.unshift(...heard.splice(preferred, 1));
   return [{ id: "notebook", title: "", options: heard.map((e) => noteOption(e, lang)) }];
 }
 

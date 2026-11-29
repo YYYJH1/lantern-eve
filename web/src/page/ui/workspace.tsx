@@ -6,12 +6,14 @@ import type { Play } from "../play.ts";
 import type { Relation } from "../relations.ts";
 import type { Scene } from "../scene.ts";
 import type { Judgment, SliceFrame } from "../slice.ts";
+import { firstDayTrail } from "../tutorial.ts";
 import { bare } from "./format.ts";
 import { TurnBar, useMoreBelow } from "./more-below.tsx";
 import { count } from "./paper-text.ts";
 import { PeopleBook } from "./people-book.tsx";
 import { stampWords } from "./people-text.ts";
 import { sourceWords } from "./source-text.ts";
+import { SourceTrail } from "./source-trail.tsx";
 import { StatementCardView } from "./statement.tsx";
 import { pick as markPick, RULES, VERTICAL_RULES } from "./marks.ts";
 import { Brush, CloseCorner, InkAct } from "./ink.tsx";
@@ -56,6 +58,7 @@ function Badge({ entry, scene, lang }: { entry: NotebookEntry; scene: Scene | nu
 
 interface NoteProps {
   entry: NotebookEntry;
+  marks: readonly MarkId[];
   scene: Scene | null;
   lang: Lang;
   fresh: boolean;
@@ -71,7 +74,7 @@ interface NoteProps {
 }
 
 /** One line of the notebook: the words as they were said on the left, where they came from on the right. */
-function Note({ entry, scene, lang, fresh, play, talking, slot, hinted, canPair, pointed }: NoteProps) {
+function Note({ entry, marks, scene, lang, fresh, play, talking, slot, hinted, canPair, pointed }: NoteProps) {
   const article = useRef<HTMLElement>(null);
   // A new entry is brought into view when the sheet shows it.
   useEffect(() => {
@@ -83,7 +86,7 @@ function Note({ entry, scene, lang, fresh, play, talking, slot, hinted, canPair,
   }, [pointed]);
   const heard = entry.source.kind === "heard" || entry.chain.length > 0;
   return (
-    <article ref={article} class={`note${fresh ? " is-fresh" : ""}${pointed ? " is-pointed" : ""}${hinted ? " is-hinted" : ""}${slot > 0 ? " is-picked" : ""}`} data-testid="note" data-id={entry.id} data-marks={entry.marks.join(" ")} data-fresh={fresh} data-pointed={pointed} data-slot={slot} data-hinted={hinted}>
+    <article ref={article} class={`note${fresh ? " is-fresh" : ""}${pointed ? " is-pointed" : ""}${hinted ? " is-hinted" : ""}${slot > 0 ? " is-picked" : ""}`} data-testid="note" data-id={entry.id} data-marks={marks.join(" ")} data-fresh={fresh} data-pointed={pointed} data-slot={slot} data-hinted={hinted}>
       <div class={canPair ? "note-cols is-pairable" : "note-cols"}>
         <div class="note-words" data-testid="note-words">
           <span class="col-label">{t("notebook.words")}</span>
@@ -95,9 +98,9 @@ function Note({ entry, scene, lang, fresh, play, talking, slot, hinted, canPair,
         <div class="note-source" data-testid="note-source">
           <span class="col-label">{t("notebook.source")}</span>
           <Badge entry={entry} scene={scene} lang={lang} />
-          {entry.marks.length === 0 ? null : (
+          {marks.length === 0 ? null : (
             <span class="seals">
-              {entry.marks.map((mark) => (
+              {marks.map((mark) => (
                 <Seal key={mark} mark={mark} lang={lang} />
               ))}
             </span>
@@ -254,11 +257,16 @@ export function NotebookWorkspace({ open, part = "notes", people = null, sprites
   const canJudge = verbs.has("judge");
   const canHint = verbs.has("hint");
   const canSpeak = verbs.has("speak") || verbs.has("speak_publicly");
+  const trail = play.playing && !sample ? firstDayTrail(entries, slice.tasks) : null;
+  const judgedUnsupported = new Set((slice.judgments ?? []).filter((j) => j.relation === "unsupported").map((j) => j.b));
+  // The first-day exercise asks the player to judge the claim before the book stamps it.
+  const shownMarks = (entry: NotebookEntry): readonly MarkId[] =>
+    trail !== null && entry.caseRole === "claim" && !judgedUnsupported.has(entry.id) ? entry.marks.filter((mark) => mark !== "unsupported") : entry.marks;
   const card = slice.statement;
   const showing: WorkspacePart = part === "people" ? "people" : part === "statement" && card !== null ? "statement" : "notes";
   const pointed = play.flows.state.pointed;
-  // The book is open at both pages when there is a card to put on the right one, and at the people alone when they are turned to.
-  const spread = card !== null && showing !== "people";
+  // While tracing the opening rumour, keep the notes in view. The statement has its own tab.
+  const spread = card !== null && showing !== "people" && (showing === "statement" || trail === null);
   const notesLeaf = showing !== "people" && (spread || showing === "notes");
   const cardLeaf = showing !== "people" && card !== null && (spread || showing === "statement");
   const peopleLeaf = showing === "people";
@@ -285,6 +293,7 @@ export function NotebookWorkspace({ open, part = "notes", people = null, sprites
         </p>
       ) : (
         <div class="notes">
+          {trail === null ? null : <SourceTrail trail={trail} judgments={slice.judgments} play={play} lang={lang} scene={scene} sprites={sprites} verbs={verbs} onClose={onClose} />}
           {canJudge || canHint || (slice.judgments?.length ?? 0) > 0 ? (
             <div class="workspace-bar">
               {canJudge ? <Pairing entries={entries} play={play} lang={lang} open={open} /> : null}
@@ -300,7 +309,7 @@ export function NotebookWorkspace({ open, part = "notes", people = null, sprites
             </div>
           ) : null}
           {entries.map((entry) => (
-            <Note key={entry.id} entry={entry} scene={scene} lang={lang} fresh={fresh.includes(entry.id)} play={play} talking={talking} slot={pair.a === entry.id ? 1 : pair.b === entry.id ? 2 : 0} hinted={hint !== null && (hint.a === entry.id || hint.b === entry.id)} canPair={canJudge && entries.length > 1} pointed={pointed === entry.id} />
+            <Note key={entry.id} entry={entry} marks={shownMarks(entry)} scene={scene} lang={lang} fresh={fresh.includes(entry.id)} play={play} talking={talking} slot={pair.a === entry.id ? 1 : pair.b === entry.id ? 2 : 0} hinted={hint !== null && (hint.a === entry.id || hint.b === entry.id)} canPair={canJudge && entries.length > 1} pointed={pointed === entry.id} />
           ))}
         </div>
       )}

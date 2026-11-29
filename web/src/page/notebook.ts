@@ -27,7 +27,9 @@ export interface NotebookEntry {
   at: Stamp | null;
   marks: MarkId[];
   /** From the one who told the player back towards where it began. A null is a hop not asked yet. */
-  chain: Array<Name | null>;
+  chain: Array<(Name & { id?: string }) | null>;
+  /** Which side of the opening comparison this known entry belongs to, if either. */
+  caseRole?: "account" | "claim";
 }
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -54,7 +56,12 @@ export function readNotebook(frame: Record<string, unknown>): NotebookEntry[] | 
   const entries: NotebookEntry[] = [];
   for (const item of raw) {
     if (!isRecord(item) || typeof item.id !== "string") continue;
-    const chain = Array.isArray(item.chain) ? item.chain.map((hop) => (hop === null ? null : readName(hop))) : [];
+    const chain = Array.isArray(item.chain)
+      ? item.chain.map((hop) => {
+          if (hop === null) return null;
+          return isRecord(hop) && typeof hop.id === "string" ? { ...readName(hop), id: hop.id } : readName(hop);
+        })
+      : [];
     entries.push({
       id: item.id,
       text: readName(item.text),
@@ -62,6 +69,7 @@ export function readNotebook(frame: Record<string, unknown>): NotebookEntry[] | 
       at: readStamp(item.at),
       marks: Array.isArray(item.marks) ? item.marks.filter(isMark) : [],
       chain,
+      ...(item.case_role === "account" || item.case_role === "claim" ? { caseRole: item.case_role } : {}),
     });
   }
   return entries;

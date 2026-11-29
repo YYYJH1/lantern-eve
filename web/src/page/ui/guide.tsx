@@ -109,6 +109,7 @@ function StepBody({ step, play, scene, lang, slice, verbs }: BodyProps) {
       return (
         <>
           <p>{t("tut.clerk.body")}</p>
+          <p>{t("tut.clerk.book")}</p>
           {bamboo === null ? null : (
             <dl class="tut-facts" data-testid="tut-refusal">
               {bamboo.blocker === null ? null : (
@@ -129,13 +130,16 @@ function StepBody({ step, play, scene, lang, slice, verbs }: BodyProps) {
       );
     case "compare": {
       const pair = play.guide.pair;
+      if (pair === null) return <p>{t("ack.hint.nothing")}</p>;
       return (
         <>
-          {pair === null ? <p>{t("tut.clerk.body")}</p> : <p data-testid="tut-pair">{t("tut.pair.body", { a: bare(pick(pair.a.text, lang)), b: bare(pick(pair.b.text, lang)) })}</p>}
-          <p class="tut-relation" data-testid="tut-relation" data-relation="unsupported">
-            {t(ANSWER_KEY.unsupported)}
-          </p>
-          {verbs.has("judge") ? <p>{t("tut.pair.judge")}</p> : null}
+          <p data-testid="tut-pair">{t("tut.pair.body", { a: bare(pick(pair.a.text, lang)), b: bare(pick(pair.b.text, lang)) })}</p>
+          {play.guide.compareFromTrail ? <p>{t("tut.pair.useTrail")}</p> : (
+            <>
+              <p class="tut-relation" data-testid="tut-relation" data-relation="unsupported">{t(ANSWER_KEY.unsupported)}</p>
+              {verbs.has("judge") ? <p>{t("tut.pair.judge")}</p> : null}
+            </>
+          )}
         </>
       );
     }
@@ -176,9 +180,6 @@ function StepBody({ step, play, scene, lang, slice, verbs }: BodyProps) {
     }
   }
 }
-
-/** The line of what to do until the step is done. */
-const CHIP = { granny: "tut.ask.chip", clerk: "tut.clerk.chip", compare: "tut.pair.chip" } as const;
 
 /** The clan elder at the bottom of the map: the card of a step, which holds the world, and between cards the line of what to do. */
 function Tutorial({ play, scene, lang, slice, verbs }: { play: Play; scene: Scene | null; lang: Lang; slice: SliceFrame; verbs: ReadonlySet<string> }) {
@@ -227,7 +228,17 @@ function Tutorial({ play, scene, lang, slice, verbs }: { play: Play; scene: Scen
       </section>
     );
   }
-  const text = tutorial.phase === "waiting" ? (step === "evening" ? t("tut.evening.wait") : null) : step === "granny" || step === "clerk" || step === "compare" ? t(CHIP[step], { name: personName(scene, lang, slice.tasks?.list.find((x) => x.id === TASK.bamboo)?.action?.npc ?? "li_laotai") }) : null;
+  let text: string | null = null;
+  if (tutorial.phase === "waiting") {
+    if (step === "evening") text = t("tut.evening.wait");
+  } else if (step === "granny") {
+    const lender = slice.tasks?.list.find((x) => x.id === TASK.bamboo)?.action?.npc ?? "li_laotai";
+    text = t("tut.ask.chip", { name: personName(scene, lang, lender) });
+  } else if (step === "clerk") {
+    text = t("tut.clerk.chip");
+  } else if (step === "compare") {
+    text = t(guide.pair === null ? "ack.hint.nothing" : guide.compareFromTrail && play.flows.state.pair.a === null ? "tut.pair.useTrail" : "tut.pair.chip");
+  }
   if (text === null) return null;
   return <TutorialLine step={step} phase={tutorial.phase} number={guide.number} total={total} text={text} onSkip={() => guide.skipTutorial()} />;
 }

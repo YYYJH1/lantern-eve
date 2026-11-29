@@ -381,13 +381,20 @@ def test_asking_who_told_them_walks_the_madams_version_back_to_what_the_clerk_sa
 def test_asking_who_told_them_walks_granny_lis_version_back_through_the_madam_to_the_clerk():
     game = met("li_laotai", 7)
     out = act(game, "ask", topic="li_er")
-    assert chain(out["frame"]["notebook"][0]) == ["li_laotai", "cha_laoban", None]
+    (claim,) = out["frame"]["notebook"]
+    assert (claim["id"], claim["case_role"]) == ("n1", "claim")
+    assert chain(claim) == ["li_laotai", "cha_laoban", None]
     meet(game, "cha_laoban")
     out = act(game, "ask_source", entry="n1")
-    assert chain(out["frame"]["notebook"][0]) == ["li_laotai", "cha_laoban", "zhou_huoji", None]
+    (claim,) = out["frame"]["notebook"]
+    assert claim["case_role"] == "claim"
+    assert chain(claim) == ["li_laotai", "cha_laoban", "zhou_huoji", None]
     meet(game, "zhou_huoji")
     out = act(game, "ask_source", entry="n1")
-    assert chain(out["frame"]["notebook"][0]) == ["li_laotai", "cha_laoban", "zhou_huoji"]
+    claim, account = out["frame"]["notebook"]
+    assert (claim["id"], claim["case_role"]) == ("n1", "claim")
+    assert (account["id"], account["case_role"]) == ("n2", "account")
+    assert chain(claim) == ["li_laotai", "cha_laoban", "zhou_huoji"]
 
 
 # ------------------------------------------------------------------------------ the routes

@@ -118,10 +118,11 @@ test.describe("the tutorial on a real game", () => {
     await openRequest(page, "lend");
     await page.getByTestId("request-confirm").click();
 
-    // 3. Her refusal, in the words of the core, and the second person the tutorial leads to: Zhou's Clerk.
+    // 3. Her refusal, in the words of the core, and the trail that starts with her account.
     await expect(card).toHaveAttribute("data-step", "clerk", { timeout: 90_000 });
     await expect(step).toHaveText("Tutorial 2 of 4");
     await expect(page.getByTestId("tutorial-title")).toHaveText(en["tut.clerk.title"]);
+    await expect(card).toContainText(en["tut.clerk.body"]);
     await expect(page.getByTestId("tut-blocker").locator("dd")).toHaveText("The Li family won't lend the bamboo");
     await expect(page.getByTestId("tut-why").locator("dd")).toHaveText("Granny Li heard the neighbours blame Li Er for the broken railing. She wants to hear what the Manager has to say first.");
     expect(await stands(page)).toBe(true);
@@ -129,7 +130,7 @@ test.describe("the tutorial on a real game", () => {
     await expect(card).toHaveCount(0);
     await expect(page.getByTestId("tutorial-line")).toHaveText(en["tut.clerk.chip"]);
     await expect(page.getByTestId("tutorial-chip")).toHaveAttribute("data-step", "clerk");
-    await expect(page.getByTestId("map-ping")).toHaveAttribute("data-id", "zhou_huoji");
+    await expect(page.getByTestId("map-ping")).toHaveAttribute("data-id", "li_laotai");
     // Ask around who told whom, back to the one who saw it: the madam, and then the clerk.
     await page.evaluate(() => window.__lantern.play.leave());
     await talkTo(page, "cha_laoban");
@@ -139,7 +140,7 @@ test.describe("the tutorial on a real game", () => {
     await askUntil(page, "zhou_huoji", "li_er", 2);
     await askUntil(page, "zhou_huoji", "li_er", 3);
 
-    // 4. A claim, and a line shown against it, and how they stand, shown once. The notebook opens by itself.
+    // 4. The notebook asks for the witness before showing the comparison.
     await expect(card).toHaveAttribute("data-step", "compare", { timeout: 90_000 });
     await expect(step).toHaveText("Tutorial 3 of 4");
     // The lines are quoted without the full stop they end with, which the sentence has of its own.
@@ -148,18 +149,32 @@ test.describe("the tutorial on a real game", () => {
         .replace("{a}", "Li Er was at the bridge that night")
         .replace("{b}", "Li Er broke the bridge railing that night, out of envy"),
     );
-    await expect(page.getByTestId("tut-relation")).toHaveText(en["pairing.ans.unsupported"]);
+    await expect(card).toContainText(en["tut.pair.useTrail"]);
+    await expect(page.getByTestId("tut-relation")).toHaveCount(0);
     await expect(page.getByTestId("notebook")).toHaveAttribute("data-open", "true");
-    // The notebook is scrolled to the pair, past the entries that are new, so that the answers are in view. The page shows the pair by its foot, above the phrase that turns the page, and the pair can be
-    // taller than that by as much as the lines of the title of the slip, which the book starts under, take from the page (the book is open at two pages, and the page is narrow): what is in view is then
-    // the answers, which the step needs, and not the whole of the pair, whose heading lies above the page.
-    await expect(page.getByTestId("answers")).toBeInViewport({ ratio: 0.99 });
-    await expect(page.getByTestId("pair-shown")).toContainText("Li Er was at the bridge that night.");
-    await expect(page.getByTestId("ans-unsupported")).toHaveClass(/is-signal/);
+    await expect(page.getByTestId("answers")).toHaveCount(0);
+    await expect(page.getByTestId("pair-claim")).toHaveCount(0);
     await expect(page.getByTestId("btn-notebook")).toHaveClass(/is-signal/);
     expect(await stands(page)).toBe(true);
     await page.getByTestId("tutorial-next").click();
-    // The core takes judgements (`judge` is among the verbs of the frame), so the step is done when the player answers for the pair that was set up.
+    await expect(card).toHaveCount(0);
+    const witness = page.getByTestId("witness-question");
+    const compare = page.getByTestId("source-trail-compare");
+    await expect(witness).toHaveAttribute("data-state", "unanswered");
+    await expect(compare).toHaveCount(0);
+    await witness.locator('[data-testid="witness-choice"][data-person="zhou_huoji"]').click();
+    await expect(witness).toHaveAttribute("data-state", "correct");
+    await expect(witness.getByTestId("witness-feedback")).toBeVisible();
+    await expect(compare).toHaveClass(/is-signal/);
+    await compare.click();
+
+    // Picking the two accounts brings the answers into view on the open page.
+    const answers = page.getByTestId("answers");
+    await expect(answers).toBeInViewport({ ratio: 0.99 });
+    await expect(answers.locator(".answer.is-signal")).toHaveCount(0);
+    await expect(page.getByTestId("pair-shown")).toContainText("Li Er was at the bridge that night.");
+    await expect(page.getByTestId("pair-claim")).toContainText("Li Er broke the bridge railing that night, out of envy.");
+    expect(await stands(page)).toBe(true);
     await page.getByTestId("ans-unsupported").click();
     await expect(page.getByTestId("pair-outcome")).toHaveAttribute("data-ok", "true");
 
