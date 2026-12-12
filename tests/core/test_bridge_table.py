@@ -221,6 +221,45 @@ def ask_to_testify(game: Game, who: str):
 
 
 @pytest.mark.parametrize(
+    "variant,moment,target,place,seen,heard",
+    [
+        ("v_boat", (2, 10, 0), "t_he_boat", "p_ferry", {"scratches"}, "pole"),
+        (
+            "v_flood",
+            (3, 10, 0),
+            "p_under_bridge",
+            "p_under_bridge",
+            {"water", "timber"},
+            "overflow",
+        ),
+        ("v_drunk", (2, 10, 0), "t_rail", "p_bridge", {"print", "wine"}, "crossing"),
+    ],
+)
+def test_the_watchmans_own_account_survives_an_earlier_finding(
+    quiet, variant, moment, target, place, seen, heard
+):
+    def observations(game):
+        rows = json.loads(game.step())["frame"]["notebook"]
+        return {o["kind"]: o for row in rows for o in row.get("observations", [])}
+
+    game = quiet.game(variant, moment)
+    assert look(game, target, place, "old_he")[1]
+    assert set(observations(game)) == seen
+    run_to(game, at(4, 15, 30))
+    assert ask_to_testify(game, "gengfu")[1]
+    act(game, "leave")
+    notes = observations(Game.from_snapshot_json(game.snapshot_json()))
+    assert set(notes) == seen | {heard}
+    assert notes[heard]["source"]["who"]["id"] == "gengfu"
+    assert all(notes[k]["source"] == {"kind": "seen"} for k in seen)
+    if variant == "v_drunk":
+        late = quiet.game(variant, (4, 15, 30))
+        assert ask_to_testify(late, "gengfu")[1]
+        act(late, "leave")
+        assert set(observations(late)) == {"crossing"}
+
+
+@pytest.mark.parametrize(
     ("who", "moment"),
     [
         ("gengfu", (2, 19, 30)),
@@ -259,6 +298,18 @@ def test_the_boy_speaks_from_the_third_evening_and_has_something_to_tell_in_one_
         results[variant] = (tuple(got), handed)
     assert results["v_boat"] == ((("applied", None),), [["e_xiaoman_testimony"]])
     assert results["v_flood"] == results["v_drunk"] == ((("rejected", "nothing_to_say"),), [])
+
+
+def test_xiaomans_account_of_the_impact_does_not_identify_the_owner(quiet):
+    game = quiet.game("v_boat", (3, 18, 30))
+    assert ask_to_testify(game, "xiao_man")[0] == [("applied", None)]
+    rows = json.loads(game.step())["frame"]["notebook"]
+    (impact,) = [detail for row in rows for detail in row.get("observations", [])]
+    assert impact["kind"] == "impact" and impact["source"]["who"]["id"] == "xiao_man"
+    assert impact["text"] == {
+        "zh": "那晚有条船撞上了桥栏。",
+        "en": "A boat struck the railing that night.",
+    }
 
 
 def test_a_request_to_testify_is_a_new_question_on_a_later_day_for_a_person_with_a_timed_item(
@@ -325,3 +376,75 @@ def test_the_cast_has_every_holder_of_the_table():
     for item in ITEMS.values():
         holder = item["acquire"]["from"]
         assert holder in CAST.index or holder in TOWN.places or holder in evidence.LOCATION
+
+
+@pytest.mark.parametrize(
+    ("variant", "moment", "target", "place", "keeper", "zh", "en"),
+    [
+        (
+            "v_drunk",
+            (2, 10, 0),
+            "t_rail",
+            "p_bridge",
+            None,
+            ["鞋印", "酒气"],
+            ["shoeprint", "wine"],
+        ),
+        (
+            "v_flood",
+            (3, 10, 0),
+            "p_under_bridge",
+            "p_under_bridge",
+            None,
+            ["断木", "水痕"],
+            ["wood", "water mark"],
+        ),
+        (
+            "v_boat",
+            (4, 10, 30),
+            "t_repair_ledger",
+            "p_accountant_home",
+            "zhangfang",
+            ["账", "次日"],
+            ["ledger", "morning after"],
+        ),
+    ],
+)
+def test_inspection_records_only_the_observation_in_both_languages(
+    quiet, variant, moment, target, place, keeper, zh, en
+):
+    game = quiet.game(variant, moment)
+    assert look(game, target, place, keeper)[0] == [("applied", None)]
+    restored = Game.from_snapshot_json(game.snapshot_json())
+    frame = json.loads(restored.step())["frame"]
+    seen = [r["text"] for r in frame["notebook"] if r["source"]["kind"] == "seen"]
+    for lang, words in (("zh", zh), ("en", en)):
+        text = " ".join(r[lang] for r in seen)
+        assert all(w in text for w in words), text
+        assert not any(
+            w in text
+            for w in (
+                "弄坏",
+                "冲坏",
+                "周家大郎",
+                "今早",
+                "broke the railing",
+                "washed out by",
+                "Dalang",
+                "this morning",
+            )
+        )
+
+
+@pytest.mark.parametrize(
+    ("variant", "zh", "en"),
+    [("v_boat", "撑船", "pole"), ("v_flood", "水", "water"), ("v_drunk", "周家大郎", "Dalang")],
+)
+def test_watchman_gives_an_account_without_deciding_the_cause(quiet, variant, zh, en):
+    game = quiet.game(variant, (4, 15, 30))
+    assert ask_to_testify(game, "gengfu")[0] == [("applied", None)]
+    frame = json.loads(game.step())["frame"]
+    items = [r for r in frame["notebook"] if r["source"].get("who", {}).get("id") == "gengfu"]
+    assert all(r["source"]["how"] == "saw" for r in items)
+    assert any(zh in r["text"]["zh"] and en in r["text"]["en"] for r in items)
+    assert all(not any(s in r["text"]["zh"] for s in ("老何", "冲坏", "踢断")) for r in items)

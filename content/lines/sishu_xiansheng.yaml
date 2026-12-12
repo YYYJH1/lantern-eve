@@ -19,10 +19,10 @@ lines:
     - {zh: "学生还等着上课，我得回去了。", en: "The pupils are waiting for their lesson. I must go back."}
     - {zh: "时辰到了。报上的稿子还没写完。", en: "It's time. I haven't finished writing for the Gazette."}
   unknown:
-    - {zh: "这件事我没听人说过。", en: "Nobody has spoken to me about this."}
+    - {zh: "这件事尚未查实，我手里也无记载。", en: "I've no record of this and haven't been able to verify it."}
     - {zh: "还没人往报上递过这件事。", en: "Nobody's sent this in to the paper."}
   evade:
-    - {zh: "这事还没查实，在下不好乱讲。", en: "This hasn't been checked yet, so I won't speak loosely about it."}
+    - {zh: "容我先核一核来处，再答复您。", en: "Let me check the source before I answer."}
     - {zh: "没查清楚的事，我不往外说。", en: "I don't repeat what hasn't been looked into."}
   not_said:
     - {zh: "这句话与我说过的有出入，您是听谁转述的？", en: "That differs from what I said. Who passed it on to you?"}
@@ -43,7 +43,7 @@ lines:
     - {zh: "我先前听的说法不同，能请您讲讲问的是谁吗？", en: "I heard a different account before. Could you tell me whom you asked?"}
     - {zh: "两种说法有出入，这一处还要再查。", en: "The two accounts differ. That part still needs checking."}
   caught:
-    - {zh: "我若信了您刚才的说法，稀里糊涂往报上一登，岂不连我也成了传假话的人？", en: "If I'd printed what you said in the Gazette without checking, wouldn't I have passed the lie on myself?"}
+    - {zh: "这话若登上《镇报》，我岂不也传了假话？", en: "If I'd printed that in the Gazette, wouldn't I be spreading a lie too?"}
     - {zh: "你骗了我。往后你的话，我得先查过再信。", en: "You lied to me. From now on I'll check what you say before I believe it."}
   deal:
     - {zh: "好，照这个约定来。", en: "Agreed. We'll stick to that."}
@@ -52,7 +52,7 @@ lines:
     - {zh: "空口无凭，我没法信。", en: "There's nothing behind that, so I can't believe it."}
     - {zh: "没凭据的话报上不登，我也不信。", en: "Words without proof don't go in the Gazette, and I don't believe them either."}
   kept_thanks:
-    - {zh: "您把答应的事办成了，我想着下回遇见您，总该当面道一声谢。", en: "Now that you've kept your word, I wanted to thank you the next time we met."}
+    - {zh: "我一直想当面向您道谢。您守了约。", en: "I've been meaning to thank you in person for keeping your word."}
     - {zh: "答应的事办到了，多谢。", en: "What you promised got done. Thank you."}
   will_do:
     - {zh: "好，这件事我去办。", en: "Very well, I'll see to it."}
@@ -65,7 +65,7 @@ lines:
     - {zh: "这个请求，恕在下不能从命。", en: "I'm afraid I must decline."}
   said_already:
     - {zh: "这个我刚才说过了。", en: "I said that a moment ago."}
-    - {zh: "前面已经讲清楚了，不再重复。", en: "I made that clear before, and I won't repeat it."}
+    - {zh: "方才那番话，我无可补充。", en: "I've nothing to add to my earlier answer."}
   closed:
     - {zh: "这会儿在上课，请换个时辰再来。", en: "I'm teaching now. Please come at another hour."}
     - {zh: "眼下不方便，晚些再谈。", en: "It isn't convenient just now. Let's talk later."}
@@ -91,8 +91,8 @@ lines:
     - {zh: "谣言一天不当众澄清，这事就一天不谈。", en: "So long as the rumour stands uncleared in public, this is not up for discussion."}
     - {zh: "先当众把谣言说清楚，再来商量。", en: "Clear up the rumour in public first. Then we can talk it over."}
   hard_hc_li_bamboo_rumour:
-    - {zh: "谣言传遍了全镇，总管却一句话不说。这事我不能答应。", en: "The rumour has gone all round town and you haven't said a word, Manager. I can't agree to this."}
-    - {zh: "谣言没说清，总管也不开口。我不敢轻易应下。", en: "The rumour hasn't been cleared and you won't speak, Manager. I won't agree lightly."}
+    - {zh: "《镇报》若照街谈登出来，谁能负责？您先当众查明此事。", en: "Who could answer for it if the Gazette printed a rumour? Please clear the matter up in public first."}
+    - {zh: "我不能凭街谈应下此事。总管，还请您当众说明原委。", en: "I can't agree on the strength of hearsay. Please give a public account, Manager."}
   hard_other:
     - {zh: "这事没有商量的余地。", en: "There's no room to bargain on this."}
     - {zh: "这事不用再商量了。", en: "There's nothing more to discuss on that."}
@@ -121,10 +121,10 @@ lines:
     - {zh: "桥边的{item}已经够用了。", en: "The {item} at the bridge is already enough."}
     - {zh: "{item}够了，不必再添。", en: "There's enough {item}. No need to add more."}
   point_heard:
-    - {zh: "我从{name}那里听见几句，原委尚不清楚，您不妨亲自去问一问。", en: "I heard a little from {name}. As I don't know the whole story, you might ask in person."}
-    - {zh: "我也只听{name}提过，您不妨问问原委。", en: "I only heard {name} mention it. You might ask for the full account there."}
+    - {zh: "我从{name}那里听过几句。要究其原委，还须当面请教。", en: "I heard a little from {name}. For a full account, ask in person."}
+    - {zh: "请问问{name}。我也只听说过一回。", en: "I'd consult {name}. I only heard it mentioned once."}
   point_hub:
-    - {zh: "这事我还没细问，您若想弄清来龙去脉，可以先去找{name}。", en: "I haven't looked into that. If you want to know how it came about, try asking {name} first."}
+    - {zh: "我还没问过这件事。您可以先找{name}打听。", en: "I haven't looked into that. If you want to know how it came about, try asking {name} first."}
     - {zh: "我不敢乱说。想打听街坊的事，可以去问{name}。", en: "I won't guess. If you want the talk of the street, ask {name}."}
   gift_like:
     - {zh: "{item}，正合我意。多谢。", en: "Ah, {item}, just to my taste. My thanks."}
@@ -137,19 +137,19 @@ lines:
     - {zh: "{item}就留着送别人吧。还是多谢。", en: "Better give the {item} to someone else. Thank you all the same."}
 frames:
   seen:
-    - {zh: "那时我恰在场，亲眼看见{line}。", en: "I happened to be there and saw for myself that {line}."}
-    - {zh: "那时我人在场，亲眼见到{line}。", en: "I was present at the time and saw that {line}."}
+    - {zh: "{line}。我恰好在场，亲眼所见。", en: "{line}. I happened to be there and witnessed it."}
+    - {zh: "这一节我可以作证。{line}。", en: "I can testify from my own observation that {line}."}
   heard:
-    - {zh: "此事我听{teller}亲口讲过，说{line}。", en: "I heard {teller}'s account in person. It was that {line}."}
-    - {zh: "我听{teller}讲过，说{line}。这还得核一核。", en: "I heard from {teller} that {line}. It still needs checking."}
+    - {zh: "此事据{teller}所述，{line}。", en: "According to {teller}, {line}."}
+    - {zh: "我听{teller}说，{line}。此事还得查证。", en: "I heard from {teller} that {line}. It still needs checking."}
   unknown:
-    - {zh: "镇上有这么个说法。说{line}。", en: "There's a story going round town that {line}."}
-    - {zh: "这话还没查出是谁说的，说{line}。", en: "I haven't found who said it. The account I heard was that {line}."}
+    - {zh: "镇上相传，{line}。", en: "Word around town has it that {line}."}
+    - {zh: "有人说，{line}。出处尚待查证。", en: "I've heard that {line}. I've yet to trace the source."}
   own:
-    - {zh: "依我手头知道的情形看，{line}。", en: "From what I know of the matter, {line}."}
+    - {zh: "就我所知，{line}。", en: "To the best of my knowledge, {line}."}
     - {zh: "我前后想过了，{line}。", en: "I've thought it through, and I believe {line}."}
   guess_own:
-    - {zh: "{hedge}{line}。还得查过才好说。", en: "{hedge} {line}. That still needs checking."}
+    - {zh: "这只是一种猜测。{hedge}{line}。", en: "This is a conjecture. {hedge} {line}."}
     - {zh: "{hedge}{line}。回头得查一查。", en: "{hedge} {line}. I'll have to look into it."}
   guess_heard:
     - {zh: "{teller}没说清楚。{hedge}{line}。", en: "{teller} wasn't clear about it. {hedge} {line}."}
@@ -158,8 +158,8 @@ frames:
     - {zh: "说这话的人还没找着，{hedge}{line}。", en: "I haven't found who said it, but {hedge} {line}."}
     - {zh: "不过是街头的传言。{hedge}{line}。", en: "It's only street talk. {hedge} {line}."}
   rival:
-    - {zh: "我还听{teller}讲过另一种说法，说是{line}。", en: "I heard a different account from {teller}, namely that {line}."}
-    - {zh: "还有一条得对一对。{teller}说{line}。", en: "There's another account to check. I heard {teller} say {line}."}
+    - {zh: "{teller}说的有一处不同。据说{line}。", en: "There is one discrepancy. According to {teller}, {line}."}
+    - {zh: "还有一处须核实。{teller}说，{line}。", en: "There's another account to check. I heard {teller} say {line}."}
   known:
     - {zh: "{line}，镇上无人不知。", en: "{line}. There's nobody in town who doesn't know it."}
     - {zh: "{line}。这是镇上人人都知道的。", en: "{line}. It's known to everyone in town."}

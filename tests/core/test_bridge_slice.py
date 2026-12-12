@@ -378,6 +378,34 @@ def test_asking_who_told_them_walks_the_madams_version_back_to_what_the_clerk_sa
     assert out["frame"]["notebook"][0]["marks"] == ["unsupported", "sourceMismatch"]
 
 
+def test_the_follow_up_names_the_source_and_keeps_what_the_clerk_saw_apart():
+    game = met("li_laotai", 8)
+
+    def listen(npc, source=False):
+        out = act(game, "ask_source", entry="n1") if source else act(game, "ask", topic="li_er")
+        return next(b["text"] for b in out["frame"]["bubbles"] if b["npc"] == npc)
+
+    granny = listen("li_laotai")
+    assert "老二" in granny["zh"] and "the Teahouse Keeper" in granny["en"]
+    meet(game, "cha_laoban")
+    first = listen("cha_laoban")
+    source = listen("cha_laoban", True)
+    assert "弄坏" in first["zh"] and "broke" in first["en"]
+    assert "周家" in source["zh"] and "clerk" in source["en"]
+    assert "弄坏" not in source["zh"] and "broke" not in source["en"]
+    meet(game, "zhou_huoji")
+    own = listen("zhou_huoji", True)
+    assert "在桥边见过" in own["zh"] and "I saw Li Er" in own["en"]
+    assert "眼红" not in own["zh"] and "envy" not in own["en"]
+    heard = listen("zhou_huoji")
+    assert "二少爷" in heard["zh"] and "Master Erlang" in heard["en"]
+    assert "灯笼" in listen("zhou_huoji")["zh"]
+    repeated = listen("zhou_huoji")
+    assert repeated != heard and "二少爷" in repeated["zh"] and "Erlang" in repeated["en"]
+    meet(game, "zhou_huoji")
+    assert listen("zhou_huoji") == heard
+
+
 def test_asking_who_told_them_walks_granny_lis_version_back_through_the_madam_to_the_clerk():
     game = met("li_laotai", 7)
     out = act(game, "ask", topic="li_er")
@@ -612,16 +640,16 @@ def refused(game):
     return event, bubble["text"]
 
 
-def test_at_dawn_granny_li_refuses_and_names_the_rumour_and_the_managers_silence():
+def test_at_dawn_granny_li_refuses_and_asks_who_saw_her_son_damage_the_railing():
     game = met("li_laotai", 6, 30)
     event, words = refused(game)
     assert event["result"] == "hard" and event["way"] == ""
     assert words in voices.variants("li_laotai", RUMOUR_LINE)
     assert words not in voices.variants("li_laotai", "hard_hc_li_bamboo")
-    assert any(
-        "没替我们说" in v["zh"] and "老二" in v["zh"]
-        for v in voices.variants("li_laotai", RUMOUR_LINE)
-    )
+    refusals = voices.variants("li_laotai", RUMOUR_LINE)
+    assert all("老二" in v["zh"] and "my youngest" in v["en"] for v in refusals)
+    assert any("谁见" in v["zh"] and "who saw" in v["en"] for v in refusals)
+    assert any("赔了栏杆" in v["zh"] and "paid for the damage" in v["en"] for v in refusals)
     assert persuade.refusal(state_of(game), "hc_li_bamboo") == RUMOUR_LINE
 
 

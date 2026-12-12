@@ -11,16 +11,16 @@ import * as fake from "../support/slice.ts";
 
 const WORDS = {
   en: {
-    storage: "The browser blocked the save. Try again under Saves in the menu.",
-    full: "There's no room for another save. Delete an old one under Saves in the menu, then try again.",
+    storage: "The browser blocked the save. Check storage permissions, then try again under Saves in the menu.",
+    full: "Storage is full. Free up space under Saves in the menu and try again.",
     server: "This server doesn't support saved games.",
     other: "Couldn't save. Try again under Saves in the menu.",
   },
   zh: {
-    storage: "浏览器不让游戏写存档。到菜单的「存档」里再试一次。",
-    full: "存档空间满了。去菜单的「存档」里删一份旧档，再存一次。",
+    storage: "浏览器未允许写入存档。请检查存储权限，再从菜单中选择「存档」。",
+    full: "存档空间已满。可在菜单的「存档」中清理旧档，再试一次。",
     server: "这台服务器不支持存档。",
-    other: "存档失败。到菜单的「存档」里再试一次。",
+    other: "存档失败。请在菜单中选择「存档」重试。",
   },
 } as const;
 

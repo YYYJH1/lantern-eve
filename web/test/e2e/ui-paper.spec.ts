@@ -209,7 +209,7 @@ const NIGHT_EN = {
   blocker: "Shopkeeper Zhou has not agreed yet",
   step: "Get the first load of bamboo from the Li family",
   when: "Stone Bridge, 06:00 to 07:00",
-  none: ["No tasks are held up tonight.", "Check in tomorrow morning to see what needs doing."],
+  none: ["No work is held up tonight.", "Check in tomorrow morning to see what needs doing."],
   done: "Rest for the night",
 } as const;
 
@@ -220,7 +220,7 @@ const NIGHT_ZH = {
   blocker: "周掌柜还没松口",
   step: "借到李家的第一批竹料",
   when: "石桥，卯时 06:00 到 07:00",
-  none: ["今天没有哪件差事卡住。", "明天起来，再看看有什么事要办。"],
+  none: ["今日各项差事都还顺当。", "明早再看有何差事。"],
   done: "去歇着",
 } as const;
 

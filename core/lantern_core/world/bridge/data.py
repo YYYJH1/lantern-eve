@@ -1665,8 +1665,8 @@ _SCRIPT = r"""
         "until": null
       },
       "id": "e_boat_scratches",
-      "label": "船身上的刮痕",
-      "label_en": "Scratches on the boat",
+      "label": "渡船一侧的几道新刮痕",
+      "label_en": "Fresh scratches along one side of the ferry boat",
       "real_in": ["v_boat", "v_flood"],
       "refutes": [],
       "supports": ["pr_boat_scratched"]
@@ -1683,8 +1683,8 @@ _SCRIPT = r"""
         "until": null
       },
       "id": "e_xiaoman_testimony",
-      "label": "小满说，那晚看见一条船撞上栏杆",
-      "label_en": "Xiaoman's account: a boat struck the railing that night",
+      "label": "小满的证言，出事那晚有条船撞上了桥栏",
+      "label_en": "Xiaoman saw a boat strike the railing that night",
       "real_in": ["v_boat"],
       "refutes": ["pr_liner_damaged", "pr_dalang_damaged"],
       "supports": ["pr_boat_damaged", "pr_he_under_bridge", "pr_xiaoman_riverbank"]
@@ -1701,8 +1701,8 @@ _SCRIPT = r"""
         "until": null
       },
       "id": "e_repair_record",
-      "label": "账房记下的那笔修船账",
-      "label_en": "The boat repair entry in the accountant's ledger",
+      "label": "账簿上断栏次日清晨的修船记录",
+      "label_en": "The ledger entry for boat repairs the morning after the railing broke",
       "real_in": ["v_boat"],
       "refutes": [],
       "supports": ["pr_he_repaired"]
@@ -1719,8 +1719,8 @@ _SCRIPT = r"""
         "until": null
       },
       "id": "e_flood_debris",
-      "label": "桥墩上卡着从上游冲下来的断木",
-      "label_en": "A broken piece of wood from upstream, wedged against the bridge pier",
+      "label": "水退后露出的桥墩上卡着一截断木",
+      "label_en": "Broken wood caught against the pier, exposed as the water fell",
       "real_in": ["v_flood"],
       "refutes": ["pr_boat_damaged", "pr_dalang_damaged"],
       "supports": ["pr_flood_damaged", "pr_flooded"]
@@ -1737,8 +1737,8 @@ _SCRIPT = r"""
         "until": null
       },
       "id": "e_gengfu_flood",
-      "label": "更夫说，水冲上桥时，桥边没人",
-      "label_en": "The watchman says nobody was near the bridge when the water struck it",
+      "label": "更夫说，水漫上桥面时，桥边不见人影",
+      "label_en": "The watchman saw nobody nearby when the water swept over the bridge",
       "real_in": ["v_flood"],
       "refutes": ["pr_dalang_at_bridge", "pr_liner_damaged"],
       "supports": ["pr_flood_damaged", "pr_gengfu_round"]
@@ -1755,8 +1755,8 @@ _SCRIPT = r"""
         "until": null
       },
       "id": "e_gengfu_boat",
-      "label": "更夫说，桥下有个影子在撑船",
-      "label_en": "The watchman says there was a figure with a boat pole under the bridge",
+      "label": "更夫说，桥下有个人影在撑船",
+      "label_en": "The watchman saw a figure poling a boat beneath the bridge",
       "real_in": ["v_boat"],
       "refutes": ["pr_dalang_at_bridge"],
       "supports": ["pr_he_under_bridge", "pr_gengfu_round"]
@@ -1773,8 +1773,8 @@ _SCRIPT = r"""
         "until": null
       },
       "id": "e_he_lamp",
-      "label": "庙祝说，老何家那晚的灯一直亮到半夜",
-      "label_en": "The temple keeper says a light was on at Boatman He's house until midnight",
+      "label": "庙祝说，那晚老何家的灯一直亮到半夜",
+      "label_en": "The temple keeper saw a light in Boatman He's house until midnight",
       "real_in": ["v_drunk", "v_flood"],
       "refutes": ["pr_he_under_bridge"],
       "supports": ["pr_he_home"]
@@ -1809,8 +1809,8 @@ _SCRIPT = r"""
         "until": null
       },
       "id": "e_gengfu_dalang",
-      "label": "更夫说，看见周家大郎醉醺醺地上了桥",
-      "label_en": "The watchman says Zhou Dalang staggered onto the bridge drunk",
+      "label": "更夫说，周家大郎那晚摇摇晃晃地上了桥",
+      "label_en": "The watchman saw Zhou Dalang stagger onto the bridge",
       "real_in": ["v_drunk"],
       "refutes": ["pr_he_under_bridge"],
       "supports": ["pr_dalang_at_bridge", "pr_gengfu_round"]
@@ -1826,8 +1826,8 @@ _SCRIPT = r"""
         "until": 2880
       },
       "id": "e_footprint",
-      "label": "断栏边的鞋印，近处能闻到酒气",
-      "label_en": "A shoeprint by the broken railing, with a smell of wine nearby",
+      "label": "断栏旁的一枚鞋印，近旁还有酒气",
+      "label_en": "A shoeprint by the broken railing and a smell of wine nearby",
       "real_in": ["v_drunk"],
       "refutes": [],
       "supports": ["pr_dalang_at_bridge", "pr_dalang_damaged"]
@@ -1843,8 +1843,8 @@ _SCRIPT = r"""
         "until": null
       },
       "id": "e_huoji_testimony",
-      "label": "周家伙计说，自己只告诉过别人李二在桥边",
-      "label_en": "Zhou's Clerk says Li Er was at the bridge and that's all the clerk told people",
+      "label": "周家伙计说，当时只提过李二在桥边",
+      "label_en": "Zhou's clerk says the only detail passed on was that Li Er was by the bridge",
       "real_in": ["v_boat", "v_drunk", "v_flood"],
       "refutes": ["pr_liner_damaged", "pr_li_damaged"],
       "supports": ["pr_liner_at_bridge", "pr_liner_looking"]
@@ -1860,8 +1860,8 @@ _SCRIPT = r"""
         "until": null
       },
       "id": "e_liner_testimony",
-      "label": "李二说，那晚是在找掉进水里的灯笼",
-      "label_en": "Li Er says he was looking for the lantern he dropped in the water that night",
+      "label": "李二说，出事那晚到桥边是为了找落水的灯笼",
+      "label_en": "Li Er says he went to the bridge that night to look for the lantern he dropped in the river",
       "real_in": ["v_boat", "v_drunk", "v_flood"],
       "refutes": ["pr_liner_damaged", "pr_li_damaged"],
       "supports": ["pr_liner_looking", "pr_liner_at_bridge"]
@@ -1971,8 +1971,8 @@ _SCRIPT = r"""
     {"id": "detour_done", "label": "绕路备好了"},
     {"id": "truth_told", "label": "真相当众说清"},
     {"id": "reconciled", "label": "两家和解"},
-    {"id": "reconcile_seen", "label": "有人看见了和解事件"},
-    {"id": "elder_accepts", "label": "族长接受了当众说清的真相"}
+    {"id": "reconcile_seen", "label": "有街坊见过两家同席"},
+    {"id": "elder_accepts", "label": "族长信服了公议查明的经过"}
   ],
   "gifts": [
     {"en": "tea leaves", "gain": 8, "id": "tea", "zh": "茶叶"},
@@ -2060,7 +2060,7 @@ _SCRIPT = r"""
             }
           ],
           "id": "hc_rumor_cleared",
-          "label": "毁桥的谣言已经当众澄清，她自己知道了"
+          "label": "李老太已经知道有人当众澄清了李二的事"
         },
         {
           "all": [
@@ -2068,7 +2068,7 @@ _SCRIPT = r"""
             {"holder": "li_laotai", "kind": "trust_min", "min": 45}
           ],
           "id": "hc_honor_and_trust",
-          "label": "给李家一个灯会上的体面角色，并且她对你的信任到一定程度"
+          "label": "李家在灯会上有了体面的差事，李老太也信得过总管"
         },
         {
           "all": [
@@ -2076,7 +2076,7 @@ _SCRIPT = r"""
             {"kind": "asked_by", "of": "li_laotai", "who": "zuzhang"}
           ],
           "id": "hc_elder_asks",
-          "label": "族长亲自开口，而族长先要被你说动"
+          "label": "总管说服族长出面，向李家借竹料"
         }
       ],
       "holder": "li_laotai",
@@ -2216,11 +2216,16 @@ _SCRIPT = r"""
   ],
   "metrics": [
     {"id": "work_progress", "label": "施工进度", "max": 100, "min": 0},
-    {"id": "detour_workers", "label": "沿绕路干活的人数", "max": 40, "min": 0},
-    {"id": "audience_named", "label": "当众说清时在场的有名有姓的人数", "max": 40, "min": 0},
+    {"id": "detour_workers", "label": "夹道挂灯已收工的人数", "max": 40, "min": 0},
+    {"id": "audience_named", "label": "公议时在场的熟面孔数", "max": 40, "min": 0},
     {"id": "accept_ratio", "label": "在场者接受真相的百分比", "max": 100, "min": 0},
     {"id": "grudge", "label": "两家家长之间的积怨", "max": 100, "min": 0},
-    {"id": "false_belief_share", "label": "终夜时相信主冲突假命题的有名有姓者百分比", "max": 100, "min": 0}
+    {
+      "id": "false_belief_share",
+      "label": "灯会当晚，仍误信断栏起因的镇民占具名镇民的百分比",
+      "max": 100,
+      "min": 0
+    }
   ],
   "observations": [
     {
@@ -2316,8 +2321,8 @@ _SCRIPT = r"""
     },
     "news": {
       "bridge_mended": {
-        "en": "The Stone Bridge has reopened after repairs.",
-        "zh": "石桥已经修好，两岸居民可以照常过桥。"
+        "en": "The railing is mended. The Stone Bridge is open to foot traffic again.",
+        "zh": "石桥栏杆已修复，行人可照常过桥。"
       },
       "evidence": {
         "en": "{manager} showed the proof in public at the {place}. Some people believed it.",
@@ -2332,8 +2337,8 @@ _SCRIPT = r"""
         "zh": "{n}个乡亲答应来桥边帮忙。"
       },
       "meal": {
-        "en": "The heads of the Li and Zhou families shared a table, with neighbours there to see it.",
-        "zh": "李、周两家的当家同桌吃饭，街坊也在场。"
+        "en": "Neighbours saw Granny Li and Shopkeeper Zhou share a meal.",
+        "zh": "李老太与周掌柜同席用饭，街坊都看见了。"
       },
       "quiet": {"en": "Nothing much happened in town {when}.", "zh": "{when}镇上没有什么大事。"},
       "rain_heavy": {
@@ -2342,12 +2347,12 @@ _SCRIPT = r"""
       },
       "rain_light": {"en": "It drizzled {when}.", "zh": "{when}下过一阵小雨。"},
       "reconciled": {
-        "en": "The heads of the Li and Zhou families have sat down together, and the families have made peace.",
-        "zh": "李、周两家的当家一道坐过席，两家如今已经和好。"
+        "en": "The Lis and Zhous have shared a meal and made peace.",
+        "zh": "李、周两家同席，旧怨已解。"
       },
       "side_by_side": {
-        "en": "People from both families worked together at the bridge.",
-        "zh": "李、周两家都有人在桥边一起干活。"
+        "en": "The Lis and Zhous worked together on the bridge.",
+        "zh": "李、周两家一同出工修桥。"
       },
       "statement": {
         "en": "{manager} spoke at the {place} about how the bridge broke, and some of the people there agreed.",
@@ -2362,8 +2367,8 @@ _SCRIPT = r"""
         "zh": "{who}当着大家的面，不再说{other}的不是了。"
       },
       "truth_told": {
-        "en": "The evidence presented at a public meeting established how the Stone Bridge railing broke.",
-        "zh": "石桥的栏杆是怎么断的，会上已经拿出凭据讲明。"
+        "en": "The public meeting established how the railing broke.",
+        "zh": "公议查明了石桥栏杆断裂的缘由。"
       },
       "two_accounts": {
         "en": "Some say {first}, while others say {second}.",
@@ -2393,24 +2398,24 @@ _SCRIPT = r"""
     },
     "talk": {
       "festival_cool": {
-        "en": "Hardly anyone mentions the festival. Some say they don't feel much like celebrating this year.",
-        "zh": "街上没几个人提灯会。有人说，今年怕是没什么兴致。"
+        "en": "There is little enthusiasm for this year's festival.",
+        "zh": "街坊谈起今年的灯会，兴致不高。"
       },
       "festival_down": {
-        "en": "Fewer people are looking forward to the festival than yesterday. It hardly comes up at the teahouse.",
-        "zh": "茶馆里已经少有人提起灯会，街上盼着过节的人也比昨天少了。"
+        "en": "Fewer neighbours are looking forward to the festival than yesterday.",
+        "zh": "比起昨日，盼着灯会的街坊少了些。"
       },
       "festival_mixed": {
-        "en": "Some on the street look forward to the festival, and others want to wait and see.",
-        "zh": "街上有人盼着灯会，也有人说再看看。"
+        "en": "Some neighbours are eager for the festival. Others are waiting to see how things go.",
+        "zh": "说起灯会，有人盼着早些开场，也有人还在观望。"
       },
       "festival_up": {
-        "en": "More people are looking forward to the festival than yesterday. Children are asking when the lanterns go up.",
-        "zh": "盼着灯会的居民比昨天多了，已有孩子在打听什么时候挂灯。"
+        "en": "More neighbours are looking forward to the festival than yesterday.",
+        "zh": "比起昨日，盼着灯会的街坊多了些。"
       },
       "festival_warm": {
-        "en": "People in the street are talking about the festival. Some are already counting the lanterns at each door.",
-        "zh": "街坊议起灯会，已经有人在数各家门前挂几盏灯。"
+        "en": "Most neighbours are eager for the festival to begin.",
+        "zh": "谈起灯会，街坊多半盼着早些开场。"
       },
       "li_more": {
         "en": "More people on the street than yesterday are speaking up for the Li family.",
@@ -2421,28 +2426,28 @@ _SCRIPT = r"""
         "zh": "街上向着李家说话的人多些。"
       },
       "peace": {
-        "en": "Word has gone round that the heads of the Li and Zhou families sat down together.",
-        "zh": "街上都在说，李、周两家的当家坐到一张桌上去了。"
+        "en": "Neighbours are still talking about the meal the two families shared.",
+        "zh": "街坊见了面，还在谈两家同桌的那顿饭。"
       },
       "split": {
-        "en": "Some people speak up for the Li family, others for the Zhou family. Neither side has changed its mind.",
-        "zh": "街上有的替李家说话，有的替周家说话。说来说去，谁也没说服谁。"
+        "en": "The neighbours are divided. Both families have their defenders.",
+        "zh": "街坊各执一词，替李家和周家说话的都有。"
       },
       "talked_out": {
-        "en": "People are still talking about what they heard in public. The old rumours come up less often.",
-        "zh": "先前的闲话少有人提了，街坊如今说得多的，是那天当众讲明白的经过。"
+        "en": "Since the meeting, most neighbours have been telling the story as they heard it there.",
+        "zh": "公议以后，街坊提起断栏，大多照会上查明的经过讲。"
       },
       "walk_call": {
-        "en": "There was more coming and going between neighbours yesterday. Some called on one another to talk.",
-        "zh": "昨天街坊之间走动得多些。有人专程登门说话。"
+        "en": "Someone paid a neighbour a visit yesterday.",
+        "zh": "昨日有人专程登门拜访。"
       },
       "walk_hand": {
-        "en": "Some people lent a hand at the bridge yesterday.",
-        "zh": "昨天有人到桥边搭了把手。"
+        "en": "Neighbours lent a hand at the bridge yesterday.",
+        "zh": "昨日有街坊到桥边帮工。"
       },
       "walk_look": {
-        "en": "Some people made a point of going down to look at the bridge yesterday.",
-        "zh": "昨天有人特地去桥边看了看。"
+        "en": "Someone made a special trip to the bridge yesterday.",
+        "zh": "昨日有人专程到桥边查看。"
       },
       "zhou_more": {
         "en": "More people on the street than yesterday are speaking up for the Zhou family.",
@@ -2719,7 +2724,7 @@ _SCRIPT = r"""
       "conclusion": {"args": {"what": "$T", "who": "$X"}, "pred": "damaged"},
       "hedge": ["我猜", "怕是"],
       "id": "sr_presence_grudge",
-      "label": "当时在现场，又与说话人所在的家结怨，就推测是这个人弄坏的",
+      "label": "那人当时就在桥边，又与自家有旧怨，会不会是来寻仇的？",
       "min_suspicion": 30,
       "premises": [
         {"args": {"where": "$P", "who": "$X"}, "pred": "at"},
@@ -2733,7 +2738,7 @@ _SCRIPT = r"""
       "conclusion": {"args": {"what": "$T"}, "pred": "flood_damaged"},
       "hedge": ["我猜", "怕是"],
       "id": "sr_flood_season",
-      "label": "秋汛涨水，栏杆又塌了，就推测是汛水冲的",
+      "label": "秋汛刚过，栏杆会不会是大水冲断的？",
       "min_suspicion": 0,
       "premises": [
         {"args": {"where": "$P"}, "pred": "flooded"},
@@ -2746,7 +2751,7 @@ _SCRIPT = r"""
       "conclusion": {"args": {"what": "$T", "who": "$X"}, "pred": "damaged"},
       "hedge": ["我猜", "怕是"],
       "id": "sr_drunk_reckless",
-      "label": "有人昨夜喝了酒，栏杆又塌了，就推测是这个人酒后弄坏的",
+      "label": "有人那晚喝了酒，会不会醉后弄坏了栏杆？",
       "min_suspicion": 40,
       "premises": [
         {"args": {"where": "$Q", "who": "$X"}, "pred": "drank"},
@@ -2759,7 +2764,7 @@ _SCRIPT = r"""
       "conclusion": {"args": {"what": "$T", "who": "$X"}, "pred": "damaged"},
       "hedge": ["我猜", "怕是"],
       "id": "sr_scratched_boat",
-      "label": "船身有新刮痕，栏杆又塌了，就推测是船主撞的",
+      "label": "船板上有新刮痕，船主那晚可曾撞上桥栏？",
       "min_suspicion": 20,
       "premises": [
         {"args": {"what": "$B"}, "pred": "scratched"},
@@ -2793,8 +2798,8 @@ _SCRIPT = r"""
               "pr_he_under_bridge"
             ],
             "text": {
-              "en": "Boatman He's boat struck the railing in the night",
-              "zh": "船夫老何夜里撑船，船头撞断了栏杆"
+              "en": "Boatman He's ferry struck the railing and broke it",
+              "zh": "老何的渡船撞断了桥栏"
             }
           },
           {
@@ -2809,8 +2814,8 @@ _SCRIPT = r"""
             "right": ["v_flood"],
             "supports": ["pr_flood_damaged", "pr_flooded"],
             "text": {
-              "en": "The flood water loosened the old joints and the railing gave way by itself",
-              "zh": "秋汛的水头冲松了旧榫，栏杆自己断了"
+              "en": "Floodwater loosened the old joints and the railing gave way",
+              "zh": "秋汛冲松了旧榫，桥栏随之断裂"
             }
           },
           {
@@ -2825,8 +2830,8 @@ _SCRIPT = r"""
             "right": ["v_drunk"],
             "supports": ["pr_dalang_damaged", "pr_dalang_at_bridge", "pr_dalang_drank"],
             "text": {
-              "en": "Zhou Dalang, drunk, kicked the railing down",
-              "zh": "周家大郎喝醉了酒，一脚踢断了栏杆"
+              "en": "Zhou Dalang kicked the railing down after drinking",
+              "zh": "周家大郎酒后踢断了桥栏"
             }
           },
           {
@@ -2849,7 +2854,7 @@ _SCRIPT = r"""
               "pr_li_damaged_jealous",
               "pr_liner_at_bridge"
             ],
-            "text": {"en": "Li Er broke the railing", "zh": "李二下手弄断了栏杆"}
+            "text": {"en": "Li Er broke the railing", "zh": "李二弄断了桥栏"}
           }
         ],
         "title": {"en": "How the bridge broke", "zh": "桥是怎么坏的"}
@@ -2874,8 +2879,8 @@ _SCRIPT = r"""
               "pr_boat_scratched"
             ],
             "text": {
-              "en": "Boatman He poled under the bridge in the night and the bow struck the railing. Afterwards the boatman quietly mended the boat",
-              "zh": "船夫老何夜里撑船从桥下过，船头撞上了栏杆。事后老何悄悄把船修好了"
+              "en": "Boatman He struck the railing with the bow while passing under the bridge. The ferry was repaired the next morning",
+              "zh": "那晚老何撑船过桥洞，船头撞上栏杆。次日清晨，老何修了船"
             }
           },
           {
@@ -2895,8 +2900,8 @@ _SCRIPT = r"""
               "pr_dalang_at_home"
             ],
             "text": {
-              "en": "The flood water loosened the old joints that night, and the railing gave way. There was nobody on or beneath the bridge at the time",
-              "zh": "出事那晚，水头冲松了桥栏里的旧榫，栏杆就这么断了。当时桥上桥下都没有人"
+              "en": "There was nobody on or beneath the bridge when the water surged. The old joints came loose and the railing gave way",
+              "zh": "水势最急时，桥上桥下都没有人。旧榫被水冲松，栏杆随即断裂"
             }
           },
           {
@@ -2916,8 +2921,8 @@ _SCRIPT = r"""
               "pr_he_home"
             ],
             "text": {
-              "en": "Zhou Dalang got drunk at the tavern in the night, staggered onto the bridge and kicked the railing down",
-              "zh": "周家大郎那晚在酒肆喝醉了酒，摇摇晃晃地走上石桥，一脚踢断了栏杆"
+              "en": "Zhou Dalang left the tavern drunk. He staggered onto the bridge and kicked through the railing",
+              "zh": "周家大郎从酒肆出来时已经醉了。大郎踉跄着上了石桥，一脚踢断了栏杆"
             }
           },
           {
@@ -2933,8 +2938,8 @@ _SCRIPT = r"""
             "right": [],
             "supports": ["pr_liner_at_bridge", "pr_liner_damaged", "pr_li_damaged"],
             "text": {
-              "en": "Li Er went to the bridge in the night and broke the railing",
-              "zh": "夜里李二到桥边，下手弄断了栏杆"
+              "en": "Li Er went to the bridge that night and broke the railing",
+              "zh": "李二那晚到了桥边，随后动手弄断了栏杆"
             }
           }
         ],
@@ -2950,8 +2955,8 @@ _SCRIPT = r"""
             "right": ["v_boat", "v_flood", "v_drunk"],
             "supports": ["pr_liner_at_bridge", "pr_liner_looking", "pr_set_straight"],
             "text": {
-              "en": "Zhou's Clerk saw Li Er at the bridge looking for a lantern. Shopkeeper Zhou heard that and, remembering the old grudge, guessed that Li Er had broken the railing. By the time the neighbours heard, the story had picked up ‘on purpose’ and ‘envy’",
-              "zh": "周家伙计看见李二在桥边找灯笼。周掌柜听了，惦记两家的旧怨，就猜是李二弄断的。传到街坊耳朵里，又多出了「故意」和「眼红」"
+              "en": "The clerk told Shopkeeper Zhou that Li Er was by the bridge. The old feud made Zhou suspect Li Er of breaking the railing. The story spread, and people added that Li Er acted deliberately, out of envy",
+              "zh": "伙计告诉周掌柜，那晚在桥边见过李二。周掌柜想起两家的旧怨，猜是李二弄断了栏杆。话再往下传，又添了「故意」和「眼红」"
             }
           },
           {
@@ -2974,8 +2979,8 @@ _SCRIPT = r"""
               "pr_li_damaged_jealous"
             ],
             "text": {
-              "en": "Li Er really did break the railing, and Zhou's Clerk saw it happen",
-              "zh": "李二真的弄坏了栏杆，周家伙计亲眼看见了"
+              "en": "The clerk saw Li Er break the railing. The neighbours have the story right",
+              "zh": "周家伙计亲眼看见李二弄断了栏杆，街坊所言属实"
             }
           },
           {
@@ -2985,8 +2990,8 @@ _SCRIPT = r"""
             "right": [],
             "supports": ["pr_liner_not_bridge"],
             "text": {
-              "en": "Zhou's Clerk made it up, and Li Er was not at the bridge that night",
-              "zh": "周家伙计编了瞎话，李二那晚根本不在桥边"
+              "en": "Li Er never went to the bridge that night. The clerk made up the account",
+              "zh": "李二那晚根本没去桥边，是周家伙计编造了这番话"
             }
           },
           {
@@ -3000,8 +3005,8 @@ _SCRIPT = r"""
               "pr_liner_damaged_on_purpose"
             ],
             "text": {
-              "en": "The Zhou family spread it on purpose to ruin the name of the Li family",
-              "zh": "周家故意把话传出去，想坏了李家的名声"
+              "en": "The Zhous spread the story deliberately to damage the Li family's reputation",
+              "zh": "周家有意散布这番话，想借此败坏李家的名声"
             }
           }
         ],
@@ -3009,7 +3014,7 @@ _SCRIPT = r"""
       }
     ]
   },
-  "summary": "秋汛过去没多久，游灯必经的石桥便塌了一截栏杆。灯会还没开，李、周两家已经吵起来了，都说桥是对方弄坏的。",
+  "summary": "秋汛刚过，石桥断了一截栏杆。五天后游灯要打桥上过，李、周两家还在争谁该赔这截栏杆。",
   "tasks": [
     {
       "action": [
@@ -3107,9 +3112,9 @@ _SCRIPT = r"""
           "blocker": {"en": "The Li family won't lend the bamboo", "zh": "李家不肯借竹料"},
           "next": [
             {
-              "en": "Find out what Granny Li heard, then follow the story back from person to person.",
+              "en": "Ask Granny Li what she heard and note who told her.",
               "when": [],
-              "zh": "弄清李老太听到的是哪句话，再顺着传话的人问回去。"
+              "zh": "问李老太听到了什么，记下传话人的姓名。"
             }
           ],
           "when": [
@@ -3137,9 +3142,9 @@ _SCRIPT = r"""
           ],
           "why": [
             {
-              "en": "Granny Li heard the neighbours blame Li Er for the broken railing. She wants to hear what the Manager has to say first.",
+              "en": "The neighbours blame Li Er for the damage. Granny Li wants to know who saw him do it.",
               "when": [],
-              "zh": "李老太听见街坊把断栏的事怪到李二头上，想先听听总管怎么说。"
+              "zh": "街坊说李二弄坏了栏杆。李老太想知道，谁亲眼见过？"
             }
           ]
         },
@@ -3194,9 +3199,9 @@ _SCRIPT = r"""
           },
           "next": [
             {
-              "en": "Follow the story back and find out what each person heard before speaking in public.",
+              "en": "Trace the story to an eyewitness. Tell the neighbours what the witness actually said.",
               "when": [],
-              "zh": "顺着传话的人往回问，查清各人听见了什么，再当众说。"
+              "zh": "沿传话人的线索找到目击者，把原话讲给街坊听。"
             }
           ],
           "when": [
@@ -3220,9 +3225,9 @@ _SCRIPT = r"""
           ],
           "why": [
             {
-              "en": "Granny Li will not lend it until the talk about Li Er is set straight in public.",
+              "en": "Granny Li fears the neighbours will take a loan of bamboo as an admission of guilt.",
               "when": [],
-              "zh": "李老太要等李二的事当众说清了，才肯借。"
+              "zh": "李老太怕一借竹子，街坊就当李家认了赔。"
             }
           ]
         },
@@ -3237,15 +3242,12 @@ _SCRIPT = r"""
               "when": []
             }
           ],
-          "blocker": {
-            "en": "Li Da has not heard that the talk was set straight",
-            "zh": "李大还不知道那句闲话已经说清了"
-          },
+          "blocker": {"en": "Word hasn't reached Li Da", "zh": "李大还没听到消息"},
           "next": [
             {
-              "en": "Tell Li Da what you set straight, then ask him to bring the bamboo to the bridge.",
+              "en": "Tell Li Da what the neighbours heard, then discuss the delivery.",
               "when": [],
-              "zh": "跟李大说说当时澄清了什么，再请他把竹料送到桥边。"
+              "zh": "把当众核实的那句话转告李大，再谈送料。"
             }
           ],
           "when": [
@@ -3262,9 +3264,9 @@ _SCRIPT = r"""
           ],
           "why": [
             {
-              "en": "Li Da wasn't there when the neighbours heard the correction. He hasn't heard it yet.",
+              "en": "Li Da wasn't there when the neighbours compared accounts.",
               "when": [],
-              "zh": "李大那会儿没在场，街坊当时听明白的话，他还没听见。"
+              "zh": "街坊核对原话时，李大不在场。"
             }
           ]
         },
@@ -3282,22 +3284,22 @@ _SCRIPT = r"""
           "blocker": {"en": "Li Da will not send the bamboo yet", "zh": "李大这回不肯送竹料"},
           "next": [
             {
-              "en": "Promise Li Da something, then ask again.",
+              "en": "Offer Li Da a favour you can honour and ask again about the delivery.",
               "when": [{"kind": "can_promise", "npc": "li_da"}],
-              "zh": "答应给李大一样东西，再请他送竹料。"
+              "zh": "向李大许诺一件力所能及的事，再谈送料。"
             },
             {
-              "en": "Ask Li Da again when more of the town is with you.",
+              "en": "Ask a few more neighbours to help before going back to Li Da.",
               "when": [],
-              "zh": "等更多人站到你这边，再请李大送。"
+              "zh": "多请几位街坊来帮忙，再去见李大。"
             }
           ],
           "when": [{"kind": "turned_down", "npc": "li_da"}],
           "why": [
             {
-              "en": "Li Da may still have doubts about you or be waiting for you to return a favour.",
+              "en": "Li Da is reluctant to deliver the bamboo. Check the ledger for favours owed on either side.",
               "when": [],
-              "zh": "李大可能还信不过你，也可能在等你还上回的人情。"
+              "zh": "李大不肯送料。账簿里记着你们之间的人情往来。"
             }
           ]
         }
@@ -3321,11 +3323,11 @@ _SCRIPT = r"""
       "kind": "need",
       "next": [
         {
-          "en": "Check for the bamboo at the bridge when it's due.",
+          "en": "Check the bamboo at the bridge when it's due.",
           "when": [
             {"by": "li_da", "item": "bamboo", "kind": "commitment", "state": "promised"}
           ],
-          "zh": "到约好的时间，去桥边看看竹料到了没有。"
+          "zh": "按约去桥边查收竹料。"
         },
         {
           "en": "Ask Li Da to bring the first load of bamboo to the bridge.",
@@ -3368,7 +3370,7 @@ _SCRIPT = r"""
           "zh": "李大答应把{bamboo_open}根竹料送到桥边。"
         },
         {
-          "en": "Granny Li has agreed. Ask Li Da when he can bring the bamboo to the bridge.",
+          "en": "Granny Li has agreed to lend the bamboo. Ask Li Da how much he can bring and when.",
           "when": [
             {
               "any": [
@@ -3385,12 +3387,12 @@ _SCRIPT = r"""
               ]
             }
           ],
-          "zh": "李老太点了头，接下来得问李大什么时候能把竹料送到桥边。"
+          "zh": "李老太肯借竹料了。送多少，几时送，得和李大商量。"
         },
         {
-          "en": "The Li family has the bamboo. Ask Granny Li if she'll lend it.",
+          "en": "Mending the railing will take bamboo. Granny Li decides whether the family can lend it.",
           "when": [],
-          "zh": "竹料在李家，得先问李老太肯不肯借。"
+          "zh": "修补石桥的栏杆要用竹料。李家的竹料由李老太做主。"
         }
       ],
       "window": null
@@ -3471,7 +3473,7 @@ _SCRIPT = r"""
       "kind": "lead",
       "next": [
         {
-          "en": "Ask who passed it on, then check what that person actually said.",
+          "en": "Ask who told the story and follow up with that person.",
           "when": [
             {
               "kind": "note",
@@ -3485,12 +3487,12 @@ _SCRIPT = r"""
               ]
             }
           ],
-          "zh": "问传这句话的人是听谁说的，再去找那个人核对原话。"
+          "zh": "当面问清这话是听谁说的，照着姓名往下查。"
         },
         {
-          "en": "Start with Granny Li and find out how she came to hear it.",
+          "en": "Ask Granny Li who mentioned Li Er to her.",
           "when": [],
-          "zh": "从李老太那儿问起，看看这话是怎么传到她耳朵里的。"
+          "zh": "问李老太，谁向她提起过李二。"
         }
       ],
       "priority": 20,
@@ -3498,9 +3500,9 @@ _SCRIPT = r"""
       "text": {"en": "Who said Li Er broke the railing?", "zh": "谁说是李二弄坏的栏杆？"},
       "why": [
         {
-          "en": "Once the talk about Li Er comes up, Granny Li won't discuss lending bamboo.",
+          "en": "Granny Li fears a loan of bamboo will look like compensation for the damage.",
           "when": [],
-          "zh": "李老太一提起那句怪罪李二的话，就不肯再谈借料。"
+          "zh": "李老太迟迟不肯借竹料，怕街坊误以为李家认了赔。"
         }
       ],
       "window": null
@@ -3542,19 +3544,19 @@ _SCRIPT = r"""
       "kind": "lead",
       "next": [
         {
-          "en": "Use Compare in the notebook. The clerk saw Li Er, but does that establish who broke the railing?",
+          "en": "Open the notebook and compare the clerk's account with the neighbours' accusation.",
           "when": [],
-          "zh": "在见闻簿里点「比一比」。伙计见过李二，凭这一点能认定是李二弄坏的栏杆吗？"
+          "zh": "翻开见闻簿，把伙计的证言与街坊的说法比一比。"
         }
       ],
       "priority": 30,
       "stale": [{"kind": "clarified"}],
-      "text": {"en": "What does the clerk's account tell you?", "zh": "周家伙计看见的，能说明什么？"},
+      "text": {"en": "What did the clerk actually see?", "zh": "周家伙计究竟看见了什么？"},
       "why": [
         {
-          "en": "The clerk saw Li Er by the bridge. By the time the story reached the street, Li Er had supposedly broken the railing.",
+          "en": "The clerk saw Li Er by the bridge. By the time the story reached the street, Li Er was being blamed for the broken railing.",
           "when": [],
-          "zh": "伙计只见到李二在桥边，传到街上却成了李二弄坏了栏杆。"
+          "zh": "伙计在桥边见过李二。话传到街上，就成了李二弄断了栏杆。"
         }
       ],
       "window": null
@@ -3594,9 +3596,9 @@ _SCRIPT = r"""
       "kind": "obstacle",
       "next": [
         {
-          "en": "Tell the room what each account says, then explain what the comparison shows.",
+          "en": "Open the two entries in the notebook and show the neighbours where the story changed.",
           "when": [],
-          "zh": "把比过的两句话说给街坊听，再把你比出来的结果说明白。"
+          "zh": "翻到见闻簿里比过的两条记录，当众说明哪一句有出入。"
         }
       ],
       "priority": 35,
@@ -3604,9 +3606,9 @@ _SCRIPT = r"""
       "text": {"en": "Set the talk about Li Er straight in public", "zh": "把李二的事当众说清"},
       "why": [
         {
-          "en": "You've compared the accounts in the notebook. Granny Li and the neighbours still need to hear what you found.",
+          "en": "You've compared the two entries. Granny Li wants the neighbours to hear the clerk's own words.",
           "when": [],
-          "zh": "你已经对过见闻簿里的话，李老太和街坊还得亲耳听一听。"
+          "zh": "两条记录已核对。李老太等着街坊听到伙计的原话。"
         }
       ],
       "window": {"day": null, "from": 17, "place": "p_teahouse", "to": 19}
@@ -3638,9 +3640,9 @@ _SCRIPT = r"""
       "kind": "venue",
       "next": [
         {
-          "en": "Go to the teahouse at dusk and speak once the neighbours have arrived.",
+          "en": "Go to the teahouse this evening and wait for the neighbours to gather.",
           "when": [],
-          "zh": "傍晚到茶馆，等街坊来了再开口。"
+          "zh": "傍晚去茶馆，等街坊入座再开口。"
         }
       ],
       "priority": 40,
@@ -3648,9 +3650,9 @@ _SCRIPT = r"""
       "text": {"en": "To the teahouse tonight", "zh": "今晚去茶馆"},
       "why": [
         {
-          "en": "The neighbours gather at the teahouse in the evening, when you can speak to them in person.",
+          "en": "In the evening the teahouse fills up. Someone there may have heard the story.",
           "when": [],
-          "zh": "街坊傍晚会来茶馆坐坐，去了便有机会当面说。"
+          "zh": "傍晚茶客多，容易找到听过这桩闲话的人。"
         }
       ],
       "window": {"day": 1, "from": 17, "place": "p_teahouse", "to": 19}
@@ -3683,9 +3685,9 @@ _SCRIPT = r"""
       "kind": "promise",
       "next": [
         {
-          "en": "Check for the bamboo at the bridge when it's due.",
+          "en": "Check the bamboo at the bridge when it's due.",
           "when": [],
-          "zh": "到约好的时间，去桥边看看竹料到了没有。"
+          "zh": "按约去桥边查收竹料。"
         }
       ],
       "priority": 12,
@@ -3712,9 +3714,9 @@ _SCRIPT = r"""
       "text": {"en": "The bamboo that Li Da promised", "zh": "李大答应的竹料"},
       "why": [
         {
-          "en": "Li Da said he'd bring the bamboo to the bridge.",
+          "en": "Li Da agreed to bring the bamboo. It hasn't reached the bridge yet.",
           "when": [],
-          "zh": "李大答应按约好的时间送到桥边。"
+          "zh": "李大已应下这批竹料，桥边还没收到。"
         }
       ],
       "window": null
@@ -3757,22 +3759,22 @@ _SCRIPT = r"""
           "blocker": {"en": "Li Da will not send another batch", "zh": "李大这回不肯再送"},
           "next": [
             {
-              "en": "Promise Li Da something, then ask again.",
+              "en": "Offer Li Da a favour you can honour and ask again about the delivery.",
               "when": [{"kind": "can_promise", "npc": "li_da"}],
-              "zh": "答应给李大一样东西，再请他送竹料。"
+              "zh": "向李大许诺一件力所能及的事，再谈送料。"
             },
             {
-              "en": "Ask Li Da again when more of the town is with you.",
+              "en": "Ask a few more neighbours to help before going back to Li Da.",
               "when": [],
-              "zh": "等更多人站到你这边，再请李大送。"
+              "zh": "多请几位街坊来帮忙，再去见李大。"
             }
           ],
           "when": [{"kind": "turned_down", "npc": "li_da"}],
           "why": [
             {
-              "en": "Li Da may still have doubts about you or be waiting for you to return a favour.",
+              "en": "Li Da is reluctant to deliver the bamboo. Check the ledger for favours owed on either side.",
               "when": [],
-              "zh": "李大可能还信不过你，也可能在等你还上回的人情。"
+              "zh": "李大不肯送料。账簿里记着你们之间的人情往来。"
             }
           ]
         }
@@ -3784,24 +3786,24 @@ _SCRIPT = r"""
       "kind": "need",
       "next": [
         {
-          "en": "Check for the bamboo at the bridge when it's due.",
+          "en": "Check the bamboo at the bridge when it's due.",
           "when": [
             {"by": "li_da", "item": "bamboo", "kind": "commitment", "state": "promised"}
           ],
-          "zh": "到约好的时间，去桥边看看竹料到了没有。"
+          "zh": "按约去桥边查收竹料。"
         },
-        {"en": "Ask Li Da for another batch.", "when": [], "zh": "再请李大送一批。"}
+        {"en": "Ask Li Da for another load of bamboo.", "when": [], "zh": "请李大再送一批竹料。"}
       ],
       "priority": 11,
       "stale": [],
       "text": {"en": "Get the rest of the bamboo", "zh": "凑齐竹料"},
       "why": [
         {
-          "en": "The bridge needs {bamboo_need} bamboo poles. There are {bamboo_site} on site, and Li Da has promised {bamboo_open} more.",
+          "en": "The bridge needs {bamboo_need} poles of bamboo. There are {bamboo_site} at the bridge, with {bamboo_open} more due from Li Da.",
           "when": [
             {"by": "li_da", "item": "bamboo", "kind": "commitment", "state": "promised"}
           ],
-          "zh": "修桥要{bamboo_need}根竹料。桥边已有{bamboo_site}根，李大还答应送{bamboo_open}根。"
+          "zh": "修桥共需{bamboo_need}根竹料。桥边已有{bamboo_site}根，另有{bamboo_open}根等李大送来。"
         },
         {
           "en": "The bridge needs {bamboo_need} bamboo poles. Only {bamboo_site} have arrived.",
@@ -3850,22 +3852,22 @@ _SCRIPT = r"""
           },
           "next": [
             {
-              "en": "Promise Shopkeeper Zhou something, then ask again.",
+              "en": "Ask what Shopkeeper Zhou wants. Offer what you can deliver in exchange for the timber.",
               "when": [{"kind": "can_promise", "npc": "zhou_zhanggui"}],
-              "zh": "先许周掌柜一件事，再请周掌柜送木料。"
+              "zh": "问问周掌柜想要什么。能给的就许下，再谈木料。"
             },
             {
-              "en": "Ask Shopkeeper Zhou again when more of the town is with you.",
+              "en": "Bring in more helpers before you approach Shopkeeper Zhou again.",
               "when": [],
-              "zh": "等更多人站到你这边，再请周掌柜送木料。"
+              "zh": "再请几位街坊帮工，回头找周掌柜谈。"
             }
           ],
           "when": [{"kind": "turned_down", "npc": "zhou_zhanggui"}],
           "why": [
             {
-              "en": "The Zhou family sells timber for a living, and Shopkeeper Zhou hasn't agreed to supply the bridge.",
+              "en": "Shopkeeper Zhou had planned to sell this timber.",
               "when": [],
-              "zh": "周家的木料是拿来做买卖的，周掌柜还没答应拿出来修桥。"
+              "zh": "周掌柜原打算把这批木料卖出去。"
             }
           ]
         }
@@ -3877,7 +3879,7 @@ _SCRIPT = r"""
       "kind": "need",
       "next": [
         {
-          "en": "Check for the timber at the bridge when it's due.",
+          "en": "Check the timber at the bridge when it's due.",
           "when": [
             {
               "by": "zhou_zhanggui",
@@ -3886,7 +3888,7 @@ _SCRIPT = r"""
               "state": "promised"
             }
           ],
-          "zh": "到约好的时间，去桥边看看木料到了没有。"
+          "zh": "按约去桥边查收木料。"
         },
         {
           "en": "Ask Shopkeeper Zhou to bring the timber to the bridge.",
@@ -3911,9 +3913,9 @@ _SCRIPT = r"""
           "zh": "周掌柜答应把{timber_open}根木料送到桥边。"
         },
         {
-          "en": "The bridge needs {timber_need} poles of timber from the Zhou family's storehouse.",
+          "en": "The railing takes {timber_need} poles of timber in all. Zhou's shop has them in stock.",
           "when": [],
-          "zh": "修桥还得从周家的库里调{timber_need}根木料。"
+          "zh": "补栏杆共需{timber_need}根木料。周家铺子里有货。"
         }
       ],
       "window": null
@@ -3969,17 +3971,17 @@ _SCRIPT = r"""
           },
           "next": [
             {
-              "en": "Promise {helper} something, then ask again.",
+              "en": "Agree on a favour for {helper} before asking again.",
               "when": [],
-              "zh": "先许{helper}一件事，再请{helper}来帮忙。"
+              "zh": "与{helper}商量好酬谢，许诺后再请{helper}来帮工。"
             }
           ],
           "when": [{"kind": "helper_waits"}],
           "why": [
             {
-              "en": "{helper} wants something in return before joining.",
+              "en": "{helper} has reservations about the job.",
               "when": [],
-              "zh": "{helper}想先得点好处，才肯来帮忙。"
+              "zh": "{helper}对这趟差事还有顾虑。"
             }
           ]
         }
@@ -3991,9 +3993,9 @@ _SCRIPT = r"""
       "kind": "need",
       "next": [
         {
-          "en": "Put out a call and see who comes to help at the bridge.",
+          "en": "Call for volunteers to help at the bridge.",
           "when": [{"not": {"event": "rally", "kind": "event"}}],
-          "zh": "招呼一声，看看谁肯来桥边帮忙。"
+          "zh": "召集街坊到桥边帮忙。"
         },
         {
           "en": "Ask someone from {needy} to help.",
@@ -4014,9 +4016,9 @@ _SCRIPT = r"""
       "text": {"en": "Find helpers", "zh": "找帮手"},
       "why": [
         {
-          "en": "You'll need {crew} people at the bridge, with at least one from each family.",
+          "en": "The repairs need {crew} helpers, including at least one from each family.",
           "when": [],
-          "zh": "桥边得凑够{crew}个人，李家和周家至少各有一个人到场才行。"
+          "zh": "修桥需{crew}名帮手，李、周两家至少各有一人在场。"
         }
       ],
       "window": null
@@ -4057,9 +4059,9 @@ _SCRIPT = r"""
           ],
           "why": [
             {
-              "en": "The rain's too heavy to work through, so the rest will have to wait until tomorrow morning.",
+              "en": "The rain has stopped work for the day. The crew can try again tomorrow morning.",
               "when": [],
-              "zh": "这场雨下得没法动工，剩下的活只能留到明早。"
+              "zh": "雨势太大，今日无法施工。剩下的活要等到明早。"
             }
           ]
         }
@@ -4071,9 +4073,9 @@ _SCRIPT = r"""
       "kind": "need",
       "next": [
         {
-          "en": "Go to the bridge in the morning to check that work has started.",
+          "en": "Check on the crew at the bridge in the morning.",
           "when": [],
-          "zh": "早上去桥边看看开工没有。"
+          "zh": "早上到桥边看帮手开工。"
         }
       ],
       "priority": 15,
@@ -4081,14 +4083,14 @@ _SCRIPT = r"""
       "text": {"en": "Work on the bridge, the third morning", "zh": "第三天早上开工"},
       "why": [
         {
-          "en": "You'll need more hands to finish the bridge on time.",
+          "en": "Ask more neighbours to help or the crew may miss the festival deadline.",
           "when": [{"kind": "work_short"}],
-          "zh": "照眼下的人手，再干下去也来不及，得再请几个人来搭把手。"
+          "zh": "人手不足，灯会前恐怕修不完。再请几位街坊来。"
         },
         {
-          "en": "This crew can finish the bridge in {work_mornings}.",
+          "en": "At this rate, the crew needs {work_mornings}.",
           "when": [],
-          "zh": "这几个人再干{work_mornings}，就能把桥修好。"
+          "zh": "按现有人手算，还需{work_mornings}才能完工。"
         }
       ],
       "window": {
@@ -4125,9 +4127,9 @@ _SCRIPT = r"""
           "blocker": {"en": "Heavy rain has halted work", "zh": "大雨误了开工"},
           "next": [
             {
-              "en": "The bridge won't be ready for the festival, so it's time to prepare another route.",
+              "en": "There is no time left to mend the bridge. Ask the temple keeper to open the lane for the parade.",
               "when": [],
-              "zh": "桥赶不上灯会了，得着手准备另一条路。"
+              "zh": "石桥已赶不及修好。请庙祝开夹道，另备一条游灯的路。"
             }
           ],
           "when": [
@@ -4136,9 +4138,9 @@ _SCRIPT = r"""
           ],
           "why": [
             {
-              "en": "The rain has cost you the last morning of work.",
+              "en": "Heavy rain cost the crew its last morning.",
               "when": [],
-              "zh": "这场大雨耽误了最后一次开工。"
+              "zh": "最后半天工夫也叫大雨耽误了。"
             }
           ]
         }
@@ -4150,9 +4152,9 @@ _SCRIPT = r"""
       "kind": "need",
       "next": [
         {
-          "en": "Go to the bridge in the morning to check that work has started.",
+          "en": "Check on the crew at the bridge in the morning.",
           "when": [],
-          "zh": "早上去桥边看看开工没有。"
+          "zh": "早上到桥边看帮手开工。"
         }
       ],
       "priority": 16,
@@ -4160,27 +4162,27 @@ _SCRIPT = r"""
       "text": {"en": "Work on the bridge, the fourth morning", "zh": "第四天早上开工"},
       "why": [
         {
-          "en": "There's only tomorrow morning left, and the crew may be too small to finish in time.",
+          "en": "Only tomorrow morning remains. You may need more hands.",
           "when": [
             {"kind": "work_short"},
             {"not": {"day": 3, "hour": 24, "kind": "after"}}
           ],
-          "zh": "只剩明早半天能干活，眼下人手少，恐怕来不及收工。"
+          "zh": "明早只剩半天工夫。人手恐怕不够。"
         },
         {
-          "en": "This is the last morning of work. With so few hands, the job may not get done in time.",
+          "en": "Work ends at noon. This crew may run out of time.",
           "when": [{"kind": "work_short"}],
-          "zh": "能干活的时间就剩今早了，眼下人手少，恐怕来不及收工。"
+          "zh": "今天中午收工。按眼下的人手，恐怕赶不及了。"
         },
         {
-          "en": "Tomorrow morning is the last chance to work, and this crew can finish in time.",
+          "en": "The crew has just tomorrow morning left, enough time to finish.",
           "when": [{"not": {"day": 3, "hour": 24, "kind": "after"}}],
-          "zh": "明早是最后一次开工，眼下的人手够把桥修好。"
+          "zh": "只剩明早半天，现有的帮手来得及做完。"
         },
         {
-          "en": "This morning is the last chance to work, and this crew can finish in time.",
+          "en": "The crew can finish by noon today.",
           "when": [],
-          "zh": "今天上午是最后一次开工，眼下的人手够把桥修好。"
+          "zh": "今天中午收工，现有的帮手来得及做完。"
         }
       ],
       "window": {
@@ -4275,22 +4277,22 @@ _SCRIPT = r"""
           },
           "next": [
             {
-              "en": "Promise the temple keeper something, then ask again.",
+              "en": "Ask what the temple keeper wants in return for opening the gate. Make an offer and ask again.",
               "when": [{"kind": "can_promise", "npc": "miaozhu"}],
-              "zh": "先许庙祝一件事，再请庙祝打开夹道。"
+              "zh": "问问庙祝有何所求。应下许诺后，再请庙祝开门。"
             },
             {
-              "en": "Ask the temple keeper again when more of the town is with you.",
+              "en": "When more neighbours are helping, ask the temple keeper to open the gate again.",
               "when": [],
-              "zh": "等更多人站到你这边，再请庙祝打开夹道。"
+              "zh": "等愿意相助的街坊多些，再请庙祝开门。"
             }
           ],
           "when": [{"kind": "turned_down", "npc": "miaozhu", "request": "lane"}],
           "why": [
             {
-              "en": "The temple keeper has the key and usually keeps the lane locked.",
+              "en": "The lane is usually locked. The temple keeper holds the key.",
               "when": [],
-              "zh": "庙后的夹道平日都锁着，能开门的钥匙在庙祝手里。"
+              "zh": "夹道平日上着锁，钥匙由庙祝保管。"
             }
           ]
         }
@@ -4302,7 +4304,7 @@ _SCRIPT = r"""
       "kind": "need",
       "next": [
         {
-          "en": "Wait a little, and the lane will be open.",
+          "en": "The temple keeper has agreed to open the gate. Check back shortly.",
           "when": [
             {
               "event": "agreed",
@@ -4311,20 +4313,20 @@ _SCRIPT = r"""
             },
             {"not": {"flag": "lane_opened", "kind": "flag"}}
           ],
-          "zh": "等一会儿，夹道就开了。"
+          "zh": "庙祝已答应开门，稍候再去查看。"
         },
         {
-          "en": "Ask a few more people to help. The helpers hang the lanterns in the afternoon.",
+          "en": "Ask more neighbours to help hang lanterns in the lane this afternoon.",
           "when": [
             {"flag": "lane_opened", "kind": "flag"},
             {"not": {"at_least": 3, "kind": "helpers"}}
           ],
-          "zh": "再请几个人来帮忙。下午帮手会去夹道挂灯。"
+          "zh": "再请几位街坊帮忙，下午到夹道挂灯。"
         },
         {
-          "en": "Go behind the temple between 13:00 and 17:00, when the helpers will be hanging the lanterns along the lane.",
+          "en": "Check on the lanterns behind the temple between 13:00 and 17:00.",
           "when": [{"flag": "lane_opened", "kind": "flag"}],
-          "zh": "13:00 到 17:00 去庙后看看，帮手会在那几个时辰沿着夹道挂灯。"
+          "zh": "下午一点至五点，去庙后看帮手挂灯的进度。"
         },
         {
           "en": "Ask the temple keeper to open the lane behind the temple.",
@@ -4344,7 +4346,7 @@ _SCRIPT = r"""
       "text": {"en": "Get a detour ready", "zh": "准备绕路"},
       "why": [
         {
-          "en": "The temple keeper will open the gate. Once three people hang the lanterns, the lantern parade can take the lane.",
+          "en": "The temple keeper has agreed to open the gate. Three helpers must hang lanterns along the lane before the parade can pass.",
           "when": [
             {
               "event": "agreed",
@@ -4353,17 +4355,17 @@ _SCRIPT = r"""
             },
             {"not": {"flag": "lane_opened", "kind": "flag"}}
           ],
-          "zh": "庙祝肯开门了，等三个人把沿途的灯挂好，游灯队伍就能改走夹道。"
+          "zh": "庙祝已答应开门。还须三名帮手沿途挂灯，游灯队伍才能通行。"
         },
         {
-          "en": "The lane is open. Once three people hang the lanterns there, the parade can go that way.",
+          "en": "The gate is open. It takes three helpers to light the lane.",
           "when": [{"flag": "lane_opened", "kind": "flag"}],
-          "zh": "夹道已经开了，只差三个人沿路挂灯，游灯队伍就能从那儿走。"
+          "zh": "夹道的门已开，沿路挂灯还要三名帮手。"
         },
         {
-          "en": "The bridge may not be ready in time. The parade can take the lane behind the temple.",
+          "en": "If the bridge is still closed on festival night, the parade can take the lane behind the temple.",
           "when": [],
-          "zh": "桥怕是来不及修了，游灯队伍可以改走庙后的夹道。"
+          "zh": "若石桥未能如期修好，游灯可改走庙后的夹道。"
         }
       ],
       "window": null
@@ -4621,62 +4623,62 @@ _SCRIPT = r"""
       "kind": "lead",
       "next": [
         {
-          "en": "Look by the broken railing while it's still the second day. People passing through will soon wear away any marks.",
+          "en": "Examine the break by daylight on day two. Foot traffic will soon disturb the marks.",
           "when": [
             {"from": 7, "kind": "hours", "to": 17},
             {"not": {"items": ["e_footprint"], "kind": "looked"}},
             {"not": {"day": 3, "hour": 6, "kind": "after"}}
           ],
-          "zh": "趁第二天白天到桥边看一看，断栏旁的痕迹再晚些就要被来往的人踩没了。"
+          "zh": "第二天趁白日查验断栏。再迟些，来往的脚步就会把痕迹踏乱。"
         },
         {
-          "en": "Now that the water's gone down, look beneath the bridge to see what the river left exposed.",
+          "en": "The water has receded. Check what has come into view beside the pier.",
           "when": [
             {"from": 7, "kind": "hours", "to": 17},
             {"day": 3, "hour": 6, "kind": "after"},
             {"not": {"items": ["e_flood_debris"], "kind": "looked"}}
           ],
-          "zh": "趁水退了，到桥墩下看看有没有露出来的东西。"
+          "zh": "水位已降。去桥下看看，桥墩旁可有东西露出水面。"
         },
         {
-          "en": "The owner hasn't agreed to let you look at the boat, so start by going over for a chat.",
+          "en": "The owner depends on the ferry for a living. Ask permission at the landing before examining it.",
           "when": [
             {"from": 8, "kind": "hours", "to": 16},
             {"not": {"items": ["e_boat_scratches"], "kind": "looked"}},
             {"kind": "turned_down", "npc": "old_he", "request": "look"},
             {"not": {"kind": "talked_today", "npc": "old_he"}}
           ],
-          "zh": "船主还没答应让你看船，先去打声招呼再说。"
+          "zh": "船主靠这条船谋生。查验渡船前，先到渡口征得船主同意。"
         },
         {
-          "en": "The owner won't let you look at the boat yet. Try making a promise you can keep before you ask again.",
+          "en": "The owner won't let you inspect the ferry yet. Offer a favour and ask again.",
           "when": [
             {"from": 8, "kind": "hours", "to": 16},
             {"not": {"items": ["e_boat_scratches"], "kind": "looked"}},
             {"kind": "turned_down", "npc": "old_he", "request": "look"},
             {"kind": "can_promise", "npc": "old_he"}
           ],
-          "zh": "船主还不肯让你看船，可以先许一件做得到的事，再问一回。"
+          "zh": "船主还不肯让人查船。问清所需，许诺后再谈。"
         },
         {
-          "en": "The boat's owner doesn't trust you yet. Go back for a chat tomorrow.",
+          "en": "The owner declined. Try again at the landing tomorrow.",
           "when": [
             {"from": 8, "kind": "hours", "to": 16},
             {"not": {"items": ["e_boat_scratches"], "kind": "looked"}},
             {"kind": "turned_down", "npc": "old_he", "request": "look"}
           ],
-          "zh": "船主还信不过你。明天再去打个照面。"
+          "zh": "船主没有答应。明日再到渡口商量。"
         },
         {
-          "en": "Look at the boat at the Ferry Landing.",
+          "en": "Examine the ferry at the landing.",
           "when": [
             {"from": 8, "kind": "hours", "to": 16},
             {"not": {"items": ["e_boat_scratches"], "kind": "looked"}}
           ],
-          "zh": "去渡口看看那条船。"
+          "zh": "到渡口查验渡船。"
         },
         {
-          "en": "The watchman won't say what was seen. Try talking first.",
+          "en": "The watchman is reluctant to testify. Ask about the patrol that night.",
           "when": [
             {"from": 15, "kind": "hours", "to": 22},
             {"day": 4, "hour": 6, "kind": "after"},
@@ -4690,10 +4692,10 @@ _SCRIPT = r"""
             {"kind": "turned_down", "npc": "gengfu", "request": "testify"},
             {"not": {"kind": "talked_today", "npc": "gengfu"}}
           ],
-          "zh": "更夫还不肯开口。先去聊几句。"
+          "zh": "更夫还不肯作证。问问那一夜是怎么巡更的。"
         },
         {
-          "en": "The watchman won't talk about that night yet. Make a promise you can keep, then ask again.",
+          "en": "Find out what the watchman wants. Offer a favour and ask for a statement.",
           "when": [
             {"from": 15, "kind": "hours", "to": 22},
             {"day": 4, "hour": 6, "kind": "after"},
@@ -4707,10 +4709,10 @@ _SCRIPT = r"""
             {"kind": "turned_down", "npc": "gengfu", "request": "testify"},
             {"kind": "can_promise", "npc": "gengfu"}
           ],
-          "zh": "更夫还不肯讲那晚的事。先许一件能做到的事，再开口问。"
+          "zh": "问清更夫的心愿，许诺后再请作证。"
         },
         {
-          "en": "The night watchman does not trust you yet. Talk again tomorrow afternoon.",
+          "en": "The watchman declined. Return to the Watch Post tomorrow afternoon.",
           "when": [
             {"from": 15, "kind": "hours", "to": 22},
             {"day": 4, "hour": 6, "kind": "after"},
@@ -4723,10 +4725,10 @@ _SCRIPT = r"""
             },
             {"kind": "turned_down", "npc": "gengfu", "request": "testify"}
           ],
-          "zh": "更夫还信不过你。明天下午再去聊聊。"
+          "zh": "更夫仍不肯作证。明日下午再访更铺。"
         },
         {
-          "en": "Find the watchman at the Watch Post in the afternoon and ask what was seen on the rounds near the bridge that night.",
+          "en": "At the Watch Post this afternoon, ask where the watchman stood and how much of the bridge was visible.",
           "when": [
             {"from": 15, "kind": "hours", "to": 22},
             {"day": 4, "hour": 6, "kind": "after"},
@@ -4738,10 +4740,10 @@ _SCRIPT = r"""
               }
             }
           ],
-          "zh": "等下午去更铺找更夫，问问巡到桥边时有没有瞧见什么。"
+          "zh": "下午去更铺。问更夫巡到了哪一段，能看清桥上的什么地方。"
         },
         {
-          "en": "Xiaoman won't talk about that night just yet. Start with a chat.",
+          "en": "Xiaoman is reluctant to talk. Ask about the usual fishing hours.",
           "when": [
             {"from": 17, "kind": "hours", "to": 20},
             {"day": 3, "hour": 6, "kind": "after"},
@@ -4770,10 +4772,10 @@ _SCRIPT = r"""
             {"kind": "turned_down", "npc": "xiao_man", "request": "testify"},
             {"not": {"kind": "talked_today", "npc": "xiao_man"}}
           ],
-          "zh": "小满还不肯开口。先去聊几句。"
+          "zh": "小满不愿多说。问问平日几时去钓鱼。"
         },
         {
-          "en": "Xiaoman won't talk about that night yet. Make a promise before you ask again.",
+          "en": "Offer Xiaoman a favour you can honour, then ask about fishing that night.",
           "when": [
             {"from": 17, "kind": "hours", "to": 20},
             {"day": 3, "hour": 6, "kind": "after"},
@@ -4802,10 +4804,10 @@ _SCRIPT = r"""
             {"kind": "turned_down", "npc": "xiao_man", "request": "testify"},
             {"kind": "can_promise", "npc": "xiao_man"}
           ],
-          "zh": "小满还不肯讲那晚的事。先许一样东西，再问问。"
+          "zh": "给小满一个能兑现的许诺，再问夜钓的事。"
         },
         {
-          "en": "Xiaoman does not trust you yet. Talk again tomorrow evening.",
+          "en": "Xiaoman isn't ready to testify. Try tomorrow evening.",
           "when": [
             {"from": 17, "kind": "hours", "to": 20},
             {"day": 3, "hour": 6, "kind": "after"},
@@ -4833,10 +4835,10 @@ _SCRIPT = r"""
             },
             {"kind": "turned_down", "npc": "xiao_man", "request": "testify"}
           ],
-          "zh": "小满还信不过你。明天傍晚再去聊聊。"
+          "zh": "小满还不肯作证。明晚再问。"
         },
         {
-          "en": "Xiaoman often goes down to the river to fish at night. Call at the house in the evening to ask if Xiaoman was nearby that night.",
+          "en": "Xiaoman often fishes at night. From 17:00 visit Xiaoman's House and ask what was in sight from the bank.",
           "when": [
             {"from": 17, "kind": "hours", "to": 20},
             {"day": 3, "hour": 6, "kind": "after"},
@@ -4863,23 +4865,23 @@ _SCRIPT = r"""
               ]
             }
           ],
-          "zh": "小满常在夜里去河边钓鱼，傍晚去家里问问，说不定那晚也在附近。"
+          "zh": "小满常去夜钓。傍晚五点起去小满家，问问那晚在河边见过什么。"
         },
         {
-          "en": "Come back to the bridge pier on the third morning, once the water has gone down.",
+          "en": "The water will recede on the third morning. Examine the pier then.",
           "when": [{"not": {"day": 3, "hour": 6, "kind": "after"}}],
-          "zh": "等第三天早上水落下去，再到桥墩下看看。"
+          "zh": "第三天早上水位才会降下来，届时再查看桥墩。"
         },
         {
-          "en": "The water has dropped. See what it exposed at the pier in daylight, then visit Xiaoman in the evening.",
+          "en": "Examine the exposed pier by day, then visit Xiaoman this evening.",
           "when": [
             {"not": {"day": 4, "hour": 6, "kind": "after"}},
             {"not": {"items": ["e_flood_debris"], "kind": "looked"}}
           ],
-          "zh": "水退了，白天先看看桥墩下露出了什么，傍晚再去找小满。"
+          "zh": "白天查看退水后的桥墩，傍晚再去小满家。"
         },
         {
-          "en": "See Xiaoman in the evening and ask what was seen that night.",
+          "en": "Visit Xiaoman's House this evening. Ask what was visible from the bank that night.",
           "when": [
             {"not": {"day": 4, "hour": 6, "kind": "after"}},
             {
@@ -4905,15 +4907,15 @@ _SCRIPT = r"""
               ]
             }
           ],
-          "zh": "傍晚去找小满，问问那晚看见了什么。"
+          "zh": "傍晚去小满家，问问那晚从岸上看到了什么。"
         },
         {
-          "en": "Go to the watch post on the fourth afternoon to ask what the watchman saw on the rounds near the bridge.",
+          "en": "From 15:00 on day four, ask at the Watch Post where the watchman went that night.",
           "when": [{"not": {"day": 4, "hour": 6, "kind": "after"}}],
-          "zh": "想知道更夫巡到桥边时看见了什么，第四天下午去更铺找人。"
+          "zh": "第四天下午三时起，到更铺问更夫当夜巡到了哪里。"
         },
         {
-          "en": "Find the night watchman at the watch post in the afternoon and ask what was seen that night.",
+          "en": "Visit the Watch Post this afternoon. Which part of the bridge could the watchman see?",
           "when": [
             {
               "not": {
@@ -4923,7 +4925,7 @@ _SCRIPT = r"""
               }
             }
           ],
-          "zh": "下午去更铺找更夫，问问那晚看见了什么。"
+          "zh": "下午到更铺，问更夫从桥头能看清哪一段。"
         },
         {
           "en": "Check the bridge and Ferry Landing in daylight. Find Xiaoman in the evening. Ask the watchman on the fourth afternoon.",
@@ -4936,9 +4938,9 @@ _SCRIPT = r"""
       "text": {"en": "How did the bridge really break?", "zh": "桥到底是怎么坏的？"},
       "why": [
         {
-          "en": "Which account fits the marks left at the bridge? Look around by day, then ask people who were nearby that night.",
+          "en": "What traces remain beside the broken railing? Did anyone at the bridge see it break?",
           "when": [],
-          "zh": "哪种说法对得上桥上留下的痕迹？白天到桥边看看，再去问问那晚到过附近的人。"
+          "zh": "断栏旁留着什么痕迹？当晚经过石桥的人，可曾看清断栏的经过？"
         }
       ],
       "window": null
@@ -5072,73 +5074,73 @@ _SCRIPT = r"""
       "kind": "obstacle",
       "next": [
         {
-          "en": "Check the marked part of the card. Find more evidence or revise that part before you speak again.",
+          "en": "Open the entries cited in the statement. Correct any misquotation and look for missing evidence.",
           "when": [{"kind": "told", "missed": "parts"}],
-          "zh": "下回当众开口前，先看看讲稿上标的那一条。手里的凭据若对不上，就去找新的，或者把那条说法改过来。"
+          "zh": "逐条查看讲稿所引的记录。引错了话就改，缺了凭据就去补。"
         },
         {
-          "en": "Check a few more places and ask around. Speak again once you have evidence that can settle which account fits.",
+          "en": "Find a clue that distinguishes the two accounts, or question another eyewitness.",
           "when": [{"kind": "told", "missed": "proof"}],
-          "zh": "再去几处看看，也问问知情的人，等找到能分清两种说法的凭据，再当众讲一次。"
+          "zh": "找一件能分清两种说法的物证，或再问一位当时在场的人。"
         },
         {
-          "en": "The teahouse is fullest from 17:00 to 19:00. On the fifth day, speak before 18:00. You can also ask the elder in the morning to call the clan to the hall.",
+          "en": "The teahouse is busiest from 17:00 to 19:00. Or ask the elder in the morning to gather the clan. On day five, finish before 18:00.",
           "when": [{"kind": "told", "missed": "named"}],
-          "zh": "傍晚 17:00 到 19:00 茶馆里人最多，第五天得赶在 18:00 前说。也可以上午请族长把族人召集到祠堂。"
+          "zh": "茶馆里 17:00 到 19:00 人最多。也可上午请族长召集族人到祠堂。第五天须在 18:00 前讲完。"
         },
         {
-          "en": "Check a few more places for evidence. Bring what you find the next time you speak.",
+          "en": "Check the last statement and seek evidence or testimony for the disputed points.",
           "when": [{"kind": "told", "missed": "accepted"}],
-          "zh": "再去几处找些凭据。有了新凭据，再去当众讲。"
+          "zh": "对照上回的讲稿，再找物证或证人补足有疑之处。"
         },
         {
-          "en": "Find the elder at the teahouse in the evening. Another option is to ask the elder to call a meeting at the Ancestral Hall.",
+          "en": "Find the elder at the teahouse this evening, or request a meeting at the clan hall.",
           "when": [{"kind": "told", "missed": "elder_absent"}],
-          "zh": "傍晚去茶馆，族长在那儿。也可以请族长在祠堂召集族人。"
+          "zh": "傍晚去茶馆找族长，或请族长召集族人到祠堂听你说明。"
         },
         {
-          "en": "Talk to the elder and keep any promises you've made, then return to the meeting with evidence that rules out the other account.",
+          "en": "Keep any promise you make to the elder. Look for evidence that rules out the other account.",
           "when": [{"kind": "told", "missed": "elder_refused"}],
-          "zh": "先跟族长说说话，把答应过的事办到，再带上能驳倒另一种说法的凭据去公议。"
+          "zh": "与族长谈妥许诺，按期兑现。再找一件能排除另一种说法的凭据。"
         },
         {
-          "en": "The elder has called a meeting at the Ancestral Hall. Go there to speak.",
+          "en": "The clan has gathered. Take your statement to the hall.",
           "when": [
             {"day": 4, "hour": 17, "kind": "after"},
             {"kind": "card_filled"},
             {"not": {"kind": "stated_today"}},
             {"kind": "meeting"}
           ],
-          "zh": "族长把族人召集到祠堂了。去祠堂当众说清楚。"
+          "zh": "族人已应召到场。带上讲稿去祠堂。"
         },
         {
-          "en": "Speak at the teahouse. It is fullest from 17:00 to 19:00. On the fifth day, speak before 18:00. You can also ask the elder in the morning to call the clan to the hall.",
+          "en": "The teahouse is busiest from 17:00 to 19:00. Alternatively, ask the elder to call a meeting at the hall. Finish before 18:00 on day five.",
           "when": [
             {"day": 4, "hour": 17, "kind": "after"},
             {"kind": "card_filled"},
             {"not": {"kind": "stated_today"}}
           ],
-          "zh": "去茶馆当众说清楚。傍晚 17:00 到 19:00 那儿人最多，第五天得赶在 18:00 前说。也可以上午请族长把族人召集到祠堂。"
+          "zh": "17:00 至 19:00 茶馆里人多，也可请族长召集族人到祠堂。第五天须在 18:00 前讲完。"
         },
         {
-          "en": "You have spoken in public today. Come again next time.",
+          "en": "You've read a statement today. Only one reading is allowed per day.",
           "when": [{"day": 4, "hour": 17, "kind": "after"}, {"kind": "card_filled"}],
-          "zh": "今天已经当众说过了，下回再来。"
+          "zh": "讲稿每日只能宣读一次，今日已宣读过了。"
         },
         {
-          "en": "Find out what belongs in the gaps on the card before you speak in public.",
+          "en": "One or more parts are blank. Check the entries for each missing part.",
           "when": [{"day": 4, "hour": 17, "kind": "after"}],
-          "zh": "讲稿还有几处没填，等查明那些事再去当众讲。"
+          "zh": "讲稿还有空白。翻到缺的那一条，查阅相关见闻。"
         },
         {
-          "en": "The card is ready. Bring it to the public meeting on the fourth evening.",
+          "en": "Your statement is ready for the meeting on the fourth evening.",
           "when": [{"kind": "card_filled"}],
-          "zh": "讲稿已经写好了，等第四天傍晚公议的时候再带去讲。"
+          "zh": "讲稿已备好，第四天傍晚可在公议上宣读。"
         },
         {
-          "en": "Look and ask until the card is complete. Then speak at the public meeting on the evening of the fourth day.",
+          "en": "Complete the statement from your notes. You can present it from the fourth evening onwards.",
           "when": [],
-          "zh": "先去查、去问，把讲稿写全。第四天傍晚到公议上当众说清楚。"
+          "zh": "先按查得的见闻写全讲稿。第四天傍晚起，可以当众说明。"
         }
       ],
       "priority": 57,
@@ -5146,39 +5148,39 @@ _SCRIPT = r"""
       "text": {"en": "Tell the town how the bridge broke", "zh": "当众把桥的事说清楚"},
       "why": [
         {
-          "en": "The card marks the part of your account that didn't hold up last time. Check it again before you speak.",
+          "en": "Parts of your last statement still need evidence.",
           "when": [{"kind": "told", "missed": "parts"}],
-          "zh": "上回没说过去的那一条已经在讲稿上标出来了，下回开口前再核对一遍。"
+          "zh": "上回宣读的讲稿还有几处缺凭据。"
         },
         {
-          "en": "The evidence you brought last time fit several accounts, so people couldn't tell which one to believe.",
+          "en": "The evidence you gave last time fits more than one account.",
           "when": [{"kind": "told", "missed": "proof"}],
-          "zh": "你上回拿出的凭据也能解释别的说法，难怪大家听完还没点头。"
+          "zh": "上回出示的凭据，仍容得下几种解释。"
         },
         {
-          "en": "Too few people were there last time, and the word did not carry.",
+          "en": "Fewer than five familiar faces were present last time.",
           "when": [{"kind": "told", "missed": "named"}],
-          "zh": "上回在场的人太少，话传不开。"
+          "zh": "上回在场的熟面孔不足五人。"
         },
         {
-          "en": "Not enough of the people who heard the account were convinced last time.",
+          "en": "Fewer than six in ten of those present accepted the statement.",
           "when": [{"kind": "told", "missed": "accepted"}],
-          "zh": "上回听完这番话，肯点头的人还不够多。"
+          "zh": "上回在场的人里，信服的还不到六成。"
         },
         {
-          "en": "The elder missed your last statement. Give it again in person so the elder can hear it and agree.",
+          "en": "The elder missed the last reading.",
           "when": [{"kind": "told", "missed": "elder_absent"}],
-          "zh": "上回族长没到场，还得再当面说一遍，请族长点头。"
+          "zh": "族长上回不在场，未曾听到讲稿。"
         },
         {
-          "en": "The elder heard you out last time, and your evidence held up. The elder may still believe a different account or have doubts about you.",
+          "en": "The elder had the evidence and still hesitated. Another account or doubts about your word may have swayed the decision.",
           "when": [{"kind": "told", "missed": "elder_refused"}],
-          "zh": "上回族长听完了，凭据也够。族长可能还信着另一种说法，也可能信不过你。"
+          "zh": "上回凭据齐了，族长仍没点头。或是另有所信，或是对你还有顾虑。"
         },
         {
-          "en": "Check what people said against the marks at the bridge. Then bring your evidence to the public meeting to explain how the railing broke.",
+          "en": "Compare the traces with the testimony. Explain the cause, the events of that night and how the misunderstanding arose.",
           "when": [],
-          "zh": "先把现场的痕迹和各人的话对一遍，再带上凭据去公议，说清栏杆究竟怎么断的。"
+          "zh": "核对现场的痕迹和各人的证言，写明断栏的缘由、当夜的经过与误会的起因。"
         }
       ],
       "window": {
@@ -5274,41 +5276,41 @@ _SCRIPT = r"""
       "kind": "need",
       "next": [
         {
-          "en": "Set a table at the teahouse in the evening so the neighbours can see the two family heads sit down together.",
+          "en": "Invite Granny Li and Shopkeeper Zhou to dine at the teahouse while the neighbours are there this evening.",
           "when": [{"below": 30, "kind": "grudge"}],
-          "zh": "傍晚在茶馆摆一桌饭，请两家当家当着街坊的面坐下来。"
+          "zh": "傍晚趁街坊都在茶馆，请李老太与周掌柜同席。"
         },
         {
-          "en": "Pick another evening when the neighbours are there and invite both heads to share a table again.",
+          "en": "Try another evening. Invite both family heads once the neighbours have gathered at the teahouse.",
           "when": [
             {"flag": "reconcile_seen", "kind": "flag"},
             {"flag": "truth_told", "kind": "flag"}
           ],
-          "zh": "另挑一个有街坊在场的傍晚，把两位当家的再请到同一桌。"
+          "zh": "另择一个傍晚，等街坊到了茶馆，再请两位当家同席。"
         },
         {
-          "en": "Tell the town how the bridge broke first, then lay another table on another day.",
+          "en": "Explain the cause of the damage in public before inviting both families to dine.",
           "when": [{"flag": "reconcile_seen", "kind": "flag"}],
-          "zh": "先把桥的事当众说清楚，改天再摆一桌。"
+          "zh": "先向街坊说明栏杆为何断裂，再请两家同席。"
         },
         {
-          "en": "Set a table at the teahouse in the evening so the neighbours can see the two family heads sit down together.",
+          "en": "Invite Granny Li and Shopkeeper Zhou to dine at the teahouse while the neighbours are there this evening.",
           "when": [{"flag": "truth_told", "kind": "flag"}],
-          "zh": "傍晚在茶馆摆一桌饭，请两家当家当着街坊的面坐下来。"
+          "zh": "傍晚趁街坊都在茶馆，请李老太与周掌柜同席。"
         },
         {
-          "en": "Go to the bridge between eight and noon. When the two households work side by side, their heads have a chance to cool down.",
+          "en": "Between 08:00 and noon, check whether both families are at work on the bridge. Working together can ease the feud.",
           "when": [
             {"not": {"act": "work_together", "kind": "eased"}},
             {"kind": "crew"},
             {"not": {"kind": "work", "percent": 100}}
           ],
-          "zh": "早上八点到中午到桥边去，两家的人一块儿干了活，当家的也能消点气。"
+          "zh": "上午八点至正午，到桥边看看两家是否一同开工。一道做活能消些旧怨。"
         },
         {
-          "en": "Tell the neighbours how the railing broke, then invite both heads to share a table at the teahouse with other people there to see it.",
+          "en": "Explain the damage in public, then invite both family heads to dine at the teahouse.",
           "when": [],
-          "zh": "把断栏的经过当众说清，再去茶馆摆一桌，请两位当家的当着街坊的面坐下来。"
+          "zh": "先当众讲明断栏的缘由，再请两位当家在茶馆同席。"
         }
       ],
       "priority": 59,
@@ -5316,24 +5318,24 @@ _SCRIPT = r"""
       "text": {"en": "Make peace between the families", "zh": "让两家和好"},
       "why": [
         {
-          "en": "Things have eased between the families. People still need to see them sit down together.",
+          "en": "Both families are willing to make peace. Invite the heads of both households to share a table in public.",
           "when": [{"below": 30, "kind": "grudge"}],
-          "zh": "两家已经没那么僵了，要让这事作数，还得有街坊亲眼看见两家坐下来。"
+          "zh": "两家有意和好，还得请两位当家当着街坊的面同席。"
         },
         {
-          "en": "The neighbours saw the two families share a table. Granny Li and Shopkeeper Zhou are still angry with each other.",
+          "en": "The neighbours saw them dine together, but Granny Li and Shopkeeper Zhou still bear a grudge.",
           "when": [{"flag": "reconcile_seen", "kind": "flag"}],
-          "zh": "街坊虽见过两家同桌，李老太和周掌柜心里还有气。"
+          "zh": "街坊见过两家同席，李老太和周掌柜的旧怨却未尽消。"
         },
         {
-          "en": "Now that the town has heard how the railing broke, it's a good time for Granny Li and Shopkeeper Zhou to sit down together.",
+          "en": "The town has heard how the railing broke. Invite Granny Li and Shopkeeper Zhou to the same table.",
           "when": [{"flag": "truth_told", "kind": "flag"}],
-          "zh": "大家既然已经听明白栏杆是怎么断的，也到了请两家当家的坐下来谈谈的时候。"
+          "zh": "断栏的缘由已当众说清。可以请李老太和周掌柜同席了。"
         },
         {
-          "en": "The two heads are still angry with each other, and one meal will not settle it.",
+          "en": "Old grievances remain. A meal alone may not be enough to reconcile the families.",
           "when": [],
-          "zh": "两家当家的心里还憋着气，一顿饭解不开。"
+          "zh": "两家仍有积怨。眼下单请两位当家吃饭，恐怕还难说和。"
         }
       ],
       "window": {
@@ -5364,9 +5366,9 @@ _SCRIPT = r"""
       "kind": "venue",
       "next": [
         {
-          "en": "Have the crossing ready before dark, then go to the bridge at dusk.",
+          "en": "Check whether the bridge or the lane is open. Go to the bridge this evening for the parade.",
           "when": [],
-          "zh": "天黑前把过河的路安排好，傍晚再到桥边。"
+          "zh": "查清石桥或夹道能否通行。傍晚到桥边等候游灯。"
         }
       ],
       "priority": 80,
@@ -5374,9 +5376,9 @@ _SCRIPT = r"""
       "text": {"en": "Festival night", "zh": "灯会之夜"},
       "why": [
         {
-          "en": "Both families will need a way to take their lanterns across the river tonight. Get a route ready before dark.",
+          "en": "Tonight the parade must cross the river. The bridge or the lane needs to be open by dark.",
           "when": [],
-          "zh": "今晚的游灯要过河，天黑以前得给李、周两家备好一条能提着灯走过去的路。"
+          "zh": "今夜游灯要过河。天黑前，石桥和夹道至少得通一条。"
         }
       ],
       "window": {"day": 5, "from": 18, "place": "p_bridge", "to": 21}
@@ -5401,8 +5403,8 @@ _SCRIPT = r"""
       "job": null,
       "kind": "promise",
       "lapse": {
-        "en": "You let {pledge1_due} pass without giving {pledge1_to} {pledge1_what}. {pledge1_to} trusts you less, and people around town will hear why.",
-        "zh": "你答应最迟{pledge1_due}给{pledge1_to}的{pledge1_what}，没给成。{pledge1_to}更不信你了。这事还会在镇上传开。"
+        "en": "You missed the deadline of {pledge1_due} to give {pledge1_to} {pledge1_what}. {pledge1_to} trusts you less, and word will spread.",
+        "zh": "你答应在{pledge1_due}给{pledge1_to}{pledge1_what}，却误了期。{pledge1_to}对你的信任少了，街坊也会听说。"
       },
       "next": [
         {
@@ -5411,9 +5413,9 @@ _SCRIPT = r"""
           "zh": "今天去找{pledge1_to}，当面兑现。"
         },
         {
-          "en": "Make good on your promise to {pledge1_to} in person by {pledge1_due}.",
+          "en": "See {pledge1_to} in person by {pledge1_due} to keep your promise.",
           "when": [],
-          "zh": "{pledge1_due}去找{pledge1_to}当面兑现，早点去也行。"
+          "zh": "最迟{pledge1_due}去见{pledge1_to}，当面兑现许诺。"
         }
       ],
       "pledge": 1,
@@ -5422,14 +5424,14 @@ _SCRIPT = r"""
       "text": {"en": "Keep the promise to {pledge1_to}", "zh": "兑现对{pledge1_to}的许诺"},
       "why": [
         {
-          "en": "You promised {pledge1_to} {pledge1_what}. Go in person today to make good on it.",
+          "en": "Your promise to give {pledge1_to} {pledge1_what} falls due today.",
           "when": [{"due": "today", "kind": "pledge", "n": 1, "state": "open"}],
-          "zh": "你答应给{pledge1_to}{pledge1_what}，今天就得当面给。"
+          "zh": "你答应给{pledge1_to}{pledge1_what}，今日到期。"
         },
         {
-          "en": "You promised {pledge1_to} {pledge1_what}, to give in person by {pledge1_due}. If you do not, {pledge1_to} will trust you less.",
+          "en": "You promised {pledge1_to} {pledge1_what}. Keep your word in person by {pledge1_due} or {pledge1_to} will trust you less.",
           "when": [],
-          "zh": "你答应给{pledge1_to}{pledge1_what}，最迟{pledge1_due}要当面给。到时不给，{pledge1_to}就不信你了。"
+          "zh": "你答应给{pledge1_to}{pledge1_what}，最迟{pledge1_due}当面兑现。误了期，{pledge1_to}往后就难信你了。"
         }
       ],
       "window": null
@@ -5454,8 +5456,8 @@ _SCRIPT = r"""
       "job": null,
       "kind": "promise",
       "lapse": {
-        "en": "You let {pledge2_due} pass without giving {pledge2_to} {pledge2_what}. {pledge2_to} trusts you less, and people around town will hear why.",
-        "zh": "你答应最迟{pledge2_due}给{pledge2_to}的{pledge2_what}，没给成。{pledge2_to}更不信你了。这事还会在镇上传开。"
+        "en": "You missed the deadline of {pledge2_due} to give {pledge2_to} {pledge2_what}. {pledge2_to} trusts you less, and word will spread.",
+        "zh": "你答应在{pledge2_due}给{pledge2_to}{pledge2_what}，却误了期。{pledge2_to}对你的信任少了，街坊也会听说。"
       },
       "next": [
         {
@@ -5464,9 +5466,9 @@ _SCRIPT = r"""
           "zh": "今天去找{pledge2_to}，当面兑现。"
         },
         {
-          "en": "Make good on your promise to {pledge2_to} in person by {pledge2_due}.",
+          "en": "See {pledge2_to} in person by {pledge2_due} to keep your promise.",
           "when": [],
-          "zh": "{pledge2_due}去找{pledge2_to}当面兑现，早点去也行。"
+          "zh": "最迟{pledge2_due}去见{pledge2_to}，当面兑现许诺。"
         }
       ],
       "pledge": 2,
@@ -5475,14 +5477,14 @@ _SCRIPT = r"""
       "text": {"en": "Keep the promise to {pledge2_to}", "zh": "兑现对{pledge2_to}的许诺"},
       "why": [
         {
-          "en": "You promised {pledge2_to} {pledge2_what}. Go in person today to make good on it.",
+          "en": "Your promise to give {pledge2_to} {pledge2_what} falls due today.",
           "when": [{"due": "today", "kind": "pledge", "n": 2, "state": "open"}],
-          "zh": "你答应给{pledge2_to}{pledge2_what}，今天就得当面给。"
+          "zh": "你答应给{pledge2_to}{pledge2_what}，今日到期。"
         },
         {
-          "en": "You promised {pledge2_to} {pledge2_what}, to give in person by {pledge2_due}. If you do not, {pledge2_to} will trust you less.",
+          "en": "You promised {pledge2_to} {pledge2_what}. Keep your word in person by {pledge2_due} or {pledge2_to} will trust you less.",
           "when": [],
-          "zh": "你答应给{pledge2_to}{pledge2_what}，最迟{pledge2_due}要当面给。到时不给，{pledge2_to}就不信你了。"
+          "zh": "你答应给{pledge2_to}{pledge2_what}，最迟{pledge2_due}当面兑现。误了期，{pledge2_to}往后就难信你了。"
         }
       ],
       "window": null
@@ -5507,8 +5509,8 @@ _SCRIPT = r"""
       "job": null,
       "kind": "promise",
       "lapse": {
-        "en": "You let {pledge3_due} pass without giving {pledge3_to} {pledge3_what}. {pledge3_to} trusts you less, and people around town will hear why.",
-        "zh": "你答应最迟{pledge3_due}给{pledge3_to}的{pledge3_what}，没给成。{pledge3_to}更不信你了。这事还会在镇上传开。"
+        "en": "You missed the deadline of {pledge3_due} to give {pledge3_to} {pledge3_what}. {pledge3_to} trusts you less, and word will spread.",
+        "zh": "你答应在{pledge3_due}给{pledge3_to}{pledge3_what}，却误了期。{pledge3_to}对你的信任少了，街坊也会听说。"
       },
       "next": [
         {
@@ -5517,9 +5519,9 @@ _SCRIPT = r"""
           "zh": "今天去找{pledge3_to}，当面兑现。"
         },
         {
-          "en": "Make good on your promise to {pledge3_to} in person by {pledge3_due}.",
+          "en": "See {pledge3_to} in person by {pledge3_due} to keep your promise.",
           "when": [],
-          "zh": "{pledge3_due}去找{pledge3_to}当面兑现，早点去也行。"
+          "zh": "最迟{pledge3_due}去见{pledge3_to}，当面兑现许诺。"
         }
       ],
       "pledge": 3,
@@ -5528,14 +5530,14 @@ _SCRIPT = r"""
       "text": {"en": "Keep the promise to {pledge3_to}", "zh": "兑现对{pledge3_to}的许诺"},
       "why": [
         {
-          "en": "You promised {pledge3_to} {pledge3_what}. Go in person today to make good on it.",
+          "en": "Your promise to give {pledge3_to} {pledge3_what} falls due today.",
           "when": [{"due": "today", "kind": "pledge", "n": 3, "state": "open"}],
-          "zh": "你答应给{pledge3_to}{pledge3_what}，今天就得当面给。"
+          "zh": "你答应给{pledge3_to}{pledge3_what}，今日到期。"
         },
         {
-          "en": "You promised {pledge3_to} {pledge3_what}, to give in person by {pledge3_due}. If you do not, {pledge3_to} will trust you less.",
+          "en": "You promised {pledge3_to} {pledge3_what}. Keep your word in person by {pledge3_due} or {pledge3_to} will trust you less.",
           "when": [],
-          "zh": "你答应给{pledge3_to}{pledge3_what}，最迟{pledge3_due}要当面给。到时不给，{pledge3_to}就不信你了。"
+          "zh": "你答应给{pledge3_to}{pledge3_what}，最迟{pledge3_due}当面兑现。误了期，{pledge3_to}往后就难信你了。"
         }
       ],
       "window": null
@@ -5560,8 +5562,8 @@ _SCRIPT = r"""
       "job": null,
       "kind": "promise",
       "lapse": {
-        "en": "You let {pledge4_due} pass without giving {pledge4_to} {pledge4_what}. {pledge4_to} trusts you less, and people around town will hear why.",
-        "zh": "你答应最迟{pledge4_due}给{pledge4_to}的{pledge4_what}，没给成。{pledge4_to}更不信你了。这事还会在镇上传开。"
+        "en": "You missed the deadline of {pledge4_due} to give {pledge4_to} {pledge4_what}. {pledge4_to} trusts you less, and word will spread.",
+        "zh": "你答应在{pledge4_due}给{pledge4_to}{pledge4_what}，却误了期。{pledge4_to}对你的信任少了，街坊也会听说。"
       },
       "next": [
         {
@@ -5570,9 +5572,9 @@ _SCRIPT = r"""
           "zh": "今天去找{pledge4_to}，当面兑现。"
         },
         {
-          "en": "Make good on your promise to {pledge4_to} in person by {pledge4_due}.",
+          "en": "See {pledge4_to} in person by {pledge4_due} to keep your promise.",
           "when": [],
-          "zh": "{pledge4_due}去找{pledge4_to}当面兑现，早点去也行。"
+          "zh": "最迟{pledge4_due}去见{pledge4_to}，当面兑现许诺。"
         }
       ],
       "pledge": 4,
@@ -5581,14 +5583,14 @@ _SCRIPT = r"""
       "text": {"en": "Keep the promise to {pledge4_to}", "zh": "兑现对{pledge4_to}的许诺"},
       "why": [
         {
-          "en": "You promised {pledge4_to} {pledge4_what}. Go in person today to make good on it.",
+          "en": "Your promise to give {pledge4_to} {pledge4_what} falls due today.",
           "when": [{"due": "today", "kind": "pledge", "n": 4, "state": "open"}],
-          "zh": "你答应给{pledge4_to}{pledge4_what}，今天就得当面给。"
+          "zh": "你答应给{pledge4_to}{pledge4_what}，今日到期。"
         },
         {
-          "en": "You promised {pledge4_to} {pledge4_what}, to give in person by {pledge4_due}. If you do not, {pledge4_to} will trust you less.",
+          "en": "You promised {pledge4_to} {pledge4_what}. Keep your word in person by {pledge4_due} or {pledge4_to} will trust you less.",
           "when": [],
-          "zh": "你答应给{pledge4_to}{pledge4_what}，最迟{pledge4_due}要当面给。到时不给，{pledge4_to}就不信你了。"
+          "zh": "你答应给{pledge4_to}{pledge4_what}，最迟{pledge4_due}当面兑现。误了期，{pledge4_to}往后就难信你了。"
         }
       ],
       "window": null
@@ -5613,8 +5615,8 @@ _SCRIPT = r"""
       "job": null,
       "kind": "promise",
       "lapse": {
-        "en": "You let {pledge5_due} pass without giving {pledge5_to} {pledge5_what}. {pledge5_to} trusts you less, and people around town will hear why.",
-        "zh": "你答应最迟{pledge5_due}给{pledge5_to}的{pledge5_what}，没给成。{pledge5_to}更不信你了。这事还会在镇上传开。"
+        "en": "You missed the deadline of {pledge5_due} to give {pledge5_to} {pledge5_what}. {pledge5_to} trusts you less, and word will spread.",
+        "zh": "你答应在{pledge5_due}给{pledge5_to}{pledge5_what}，却误了期。{pledge5_to}对你的信任少了，街坊也会听说。"
       },
       "next": [
         {
@@ -5623,9 +5625,9 @@ _SCRIPT = r"""
           "zh": "今天去找{pledge5_to}，当面兑现。"
         },
         {
-          "en": "Make good on your promise to {pledge5_to} in person by {pledge5_due}.",
+          "en": "See {pledge5_to} in person by {pledge5_due} to keep your promise.",
           "when": [],
-          "zh": "{pledge5_due}去找{pledge5_to}当面兑现，早点去也行。"
+          "zh": "最迟{pledge5_due}去见{pledge5_to}，当面兑现许诺。"
         }
       ],
       "pledge": 5,
@@ -5634,14 +5636,14 @@ _SCRIPT = r"""
       "text": {"en": "Keep the promise to {pledge5_to}", "zh": "兑现对{pledge5_to}的许诺"},
       "why": [
         {
-          "en": "You promised {pledge5_to} {pledge5_what}. Go in person today to make good on it.",
+          "en": "Your promise to give {pledge5_to} {pledge5_what} falls due today.",
           "when": [{"due": "today", "kind": "pledge", "n": 5, "state": "open"}],
-          "zh": "你答应给{pledge5_to}{pledge5_what}，今天就得当面给。"
+          "zh": "你答应给{pledge5_to}{pledge5_what}，今日到期。"
         },
         {
-          "en": "You promised {pledge5_to} {pledge5_what}, to give in person by {pledge5_due}. If you do not, {pledge5_to} will trust you less.",
+          "en": "You promised {pledge5_to} {pledge5_what}. Keep your word in person by {pledge5_due} or {pledge5_to} will trust you less.",
           "when": [],
-          "zh": "你答应给{pledge5_to}{pledge5_what}，最迟{pledge5_due}要当面给。到时不给，{pledge5_to}就不信你了。"
+          "zh": "你答应给{pledge5_to}{pledge5_what}，最迟{pledge5_due}当面兑现。误了期，{pledge5_to}往后就难信你了。"
         }
       ],
       "window": null
@@ -5666,8 +5668,8 @@ _SCRIPT = r"""
       "job": null,
       "kind": "promise",
       "lapse": {
-        "en": "You let {pledge6_due} pass without giving {pledge6_to} {pledge6_what}. {pledge6_to} trusts you less, and people around town will hear why.",
-        "zh": "你答应最迟{pledge6_due}给{pledge6_to}的{pledge6_what}，没给成。{pledge6_to}更不信你了。这事还会在镇上传开。"
+        "en": "You missed the deadline of {pledge6_due} to give {pledge6_to} {pledge6_what}. {pledge6_to} trusts you less, and word will spread.",
+        "zh": "你答应在{pledge6_due}给{pledge6_to}{pledge6_what}，却误了期。{pledge6_to}对你的信任少了，街坊也会听说。"
       },
       "next": [
         {
@@ -5676,9 +5678,9 @@ _SCRIPT = r"""
           "zh": "今天去找{pledge6_to}，当面兑现。"
         },
         {
-          "en": "Make good on your promise to {pledge6_to} in person by {pledge6_due}.",
+          "en": "See {pledge6_to} in person by {pledge6_due} to keep your promise.",
           "when": [],
-          "zh": "{pledge6_due}去找{pledge6_to}当面兑现，早点去也行。"
+          "zh": "最迟{pledge6_due}去见{pledge6_to}，当面兑现许诺。"
         }
       ],
       "pledge": 6,
@@ -5687,14 +5689,14 @@ _SCRIPT = r"""
       "text": {"en": "Keep the promise to {pledge6_to}", "zh": "兑现对{pledge6_to}的许诺"},
       "why": [
         {
-          "en": "You promised {pledge6_to} {pledge6_what}. Go in person today to make good on it.",
+          "en": "Your promise to give {pledge6_to} {pledge6_what} falls due today.",
           "when": [{"due": "today", "kind": "pledge", "n": 6, "state": "open"}],
-          "zh": "你答应给{pledge6_to}{pledge6_what}，今天就得当面给。"
+          "zh": "你答应给{pledge6_to}{pledge6_what}，今日到期。"
         },
         {
-          "en": "You promised {pledge6_to} {pledge6_what}, to give in person by {pledge6_due}. If you do not, {pledge6_to} will trust you less.",
+          "en": "You promised {pledge6_to} {pledge6_what}. Keep your word in person by {pledge6_due} or {pledge6_to} will trust you less.",
           "when": [],
-          "zh": "你答应给{pledge6_to}{pledge6_what}，最迟{pledge6_due}要当面给。到时不给，{pledge6_to}就不信你了。"
+          "zh": "你答应给{pledge6_to}{pledge6_what}，最迟{pledge6_due}当面兑现。误了期，{pledge6_to}往后就难信你了。"
         }
       ],
       "window": null
@@ -5719,8 +5721,8 @@ _SCRIPT = r"""
       "job": null,
       "kind": "promise",
       "lapse": {
-        "en": "You let {pledge7_due} pass without giving {pledge7_to} {pledge7_what}. {pledge7_to} trusts you less, and people around town will hear why.",
-        "zh": "你答应最迟{pledge7_due}给{pledge7_to}的{pledge7_what}，没给成。{pledge7_to}更不信你了。这事还会在镇上传开。"
+        "en": "You missed the deadline of {pledge7_due} to give {pledge7_to} {pledge7_what}. {pledge7_to} trusts you less, and word will spread.",
+        "zh": "你答应在{pledge7_due}给{pledge7_to}{pledge7_what}，却误了期。{pledge7_to}对你的信任少了，街坊也会听说。"
       },
       "next": [
         {
@@ -5729,9 +5731,9 @@ _SCRIPT = r"""
           "zh": "今天去找{pledge7_to}，当面兑现。"
         },
         {
-          "en": "Make good on your promise to {pledge7_to} in person by {pledge7_due}.",
+          "en": "See {pledge7_to} in person by {pledge7_due} to keep your promise.",
           "when": [],
-          "zh": "{pledge7_due}去找{pledge7_to}当面兑现，早点去也行。"
+          "zh": "最迟{pledge7_due}去见{pledge7_to}，当面兑现许诺。"
         }
       ],
       "pledge": 7,
@@ -5740,14 +5742,14 @@ _SCRIPT = r"""
       "text": {"en": "Keep the promise to {pledge7_to}", "zh": "兑现对{pledge7_to}的许诺"},
       "why": [
         {
-          "en": "You promised {pledge7_to} {pledge7_what}. Go in person today to make good on it.",
+          "en": "Your promise to give {pledge7_to} {pledge7_what} falls due today.",
           "when": [{"due": "today", "kind": "pledge", "n": 7, "state": "open"}],
-          "zh": "你答应给{pledge7_to}{pledge7_what}，今天就得当面给。"
+          "zh": "你答应给{pledge7_to}{pledge7_what}，今日到期。"
         },
         {
-          "en": "You promised {pledge7_to} {pledge7_what}, to give in person by {pledge7_due}. If you do not, {pledge7_to} will trust you less.",
+          "en": "You promised {pledge7_to} {pledge7_what}. Keep your word in person by {pledge7_due} or {pledge7_to} will trust you less.",
           "when": [],
-          "zh": "你答应给{pledge7_to}{pledge7_what}，最迟{pledge7_due}要当面给。到时不给，{pledge7_to}就不信你了。"
+          "zh": "你答应给{pledge7_to}{pledge7_what}，最迟{pledge7_due}当面兑现。误了期，{pledge7_to}往后就难信你了。"
         }
       ],
       "window": null
@@ -5772,8 +5774,8 @@ _SCRIPT = r"""
       "job": null,
       "kind": "promise",
       "lapse": {
-        "en": "You let {pledge8_due} pass without giving {pledge8_to} {pledge8_what}. {pledge8_to} trusts you less, and people around town will hear why.",
-        "zh": "你答应最迟{pledge8_due}给{pledge8_to}的{pledge8_what}，没给成。{pledge8_to}更不信你了。这事还会在镇上传开。"
+        "en": "You missed the deadline of {pledge8_due} to give {pledge8_to} {pledge8_what}. {pledge8_to} trusts you less, and word will spread.",
+        "zh": "你答应在{pledge8_due}给{pledge8_to}{pledge8_what}，却误了期。{pledge8_to}对你的信任少了，街坊也会听说。"
       },
       "next": [
         {
@@ -5782,9 +5784,9 @@ _SCRIPT = r"""
           "zh": "今天去找{pledge8_to}，当面兑现。"
         },
         {
-          "en": "Make good on your promise to {pledge8_to} in person by {pledge8_due}.",
+          "en": "See {pledge8_to} in person by {pledge8_due} to keep your promise.",
           "when": [],
-          "zh": "{pledge8_due}去找{pledge8_to}当面兑现，早点去也行。"
+          "zh": "最迟{pledge8_due}去见{pledge8_to}，当面兑现许诺。"
         }
       ],
       "pledge": 8,
@@ -5793,14 +5795,14 @@ _SCRIPT = r"""
       "text": {"en": "Keep the promise to {pledge8_to}", "zh": "兑现对{pledge8_to}的许诺"},
       "why": [
         {
-          "en": "You promised {pledge8_to} {pledge8_what}. Go in person today to make good on it.",
+          "en": "Your promise to give {pledge8_to} {pledge8_what} falls due today.",
           "when": [{"due": "today", "kind": "pledge", "n": 8, "state": "open"}],
-          "zh": "你答应给{pledge8_to}{pledge8_what}，今天就得当面给。"
+          "zh": "你答应给{pledge8_to}{pledge8_what}，今日到期。"
         },
         {
-          "en": "You promised {pledge8_to} {pledge8_what}, to give in person by {pledge8_due}. If you do not, {pledge8_to} will trust you less.",
+          "en": "You promised {pledge8_to} {pledge8_what}. Keep your word in person by {pledge8_due} or {pledge8_to} will trust you less.",
           "when": [],
-          "zh": "你答应给{pledge8_to}{pledge8_what}，最迟{pledge8_due}要当面给。到时不给，{pledge8_to}就不信你了。"
+          "zh": "你答应给{pledge8_to}{pledge8_what}，最迟{pledge8_due}当面兑现。误了期，{pledge8_to}往后就难信你了。"
         }
       ],
       "window": null
@@ -5825,8 +5827,8 @@ _SCRIPT = r"""
       "job": null,
       "kind": "promise",
       "lapse": {
-        "en": "You let {pledge9_due} pass without giving {pledge9_to} {pledge9_what}. {pledge9_to} trusts you less, and people around town will hear why.",
-        "zh": "你答应最迟{pledge9_due}给{pledge9_to}的{pledge9_what}，没给成。{pledge9_to}更不信你了。这事还会在镇上传开。"
+        "en": "You missed the deadline of {pledge9_due} to give {pledge9_to} {pledge9_what}. {pledge9_to} trusts you less, and word will spread.",
+        "zh": "你答应在{pledge9_due}给{pledge9_to}{pledge9_what}，却误了期。{pledge9_to}对你的信任少了，街坊也会听说。"
       },
       "next": [
         {
@@ -5835,9 +5837,9 @@ _SCRIPT = r"""
           "zh": "今天去找{pledge9_to}，当面兑现。"
         },
         {
-          "en": "Make good on your promise to {pledge9_to} in person by {pledge9_due}.",
+          "en": "See {pledge9_to} in person by {pledge9_due} to keep your promise.",
           "when": [],
-          "zh": "{pledge9_due}去找{pledge9_to}当面兑现，早点去也行。"
+          "zh": "最迟{pledge9_due}去见{pledge9_to}，当面兑现许诺。"
         }
       ],
       "pledge": 9,
@@ -5846,14 +5848,14 @@ _SCRIPT = r"""
       "text": {"en": "Keep the promise to {pledge9_to}", "zh": "兑现对{pledge9_to}的许诺"},
       "why": [
         {
-          "en": "You promised {pledge9_to} {pledge9_what}. Go in person today to make good on it.",
+          "en": "Your promise to give {pledge9_to} {pledge9_what} falls due today.",
           "when": [{"due": "today", "kind": "pledge", "n": 9, "state": "open"}],
-          "zh": "你答应给{pledge9_to}{pledge9_what}，今天就得当面给。"
+          "zh": "你答应给{pledge9_to}{pledge9_what}，今日到期。"
         },
         {
-          "en": "You promised {pledge9_to} {pledge9_what}, to give in person by {pledge9_due}. If you do not, {pledge9_to} will trust you less.",
+          "en": "You promised {pledge9_to} {pledge9_what}. Keep your word in person by {pledge9_due} or {pledge9_to} will trust you less.",
           "when": [],
-          "zh": "你答应给{pledge9_to}{pledge9_what}，最迟{pledge9_due}要当面给。到时不给，{pledge9_to}就不信你了。"
+          "zh": "你答应给{pledge9_to}{pledge9_what}，最迟{pledge9_due}当面兑现。误了期，{pledge9_to}往后就难信你了。"
         }
       ],
       "window": null
@@ -5878,8 +5880,8 @@ _SCRIPT = r"""
       "job": null,
       "kind": "promise",
       "lapse": {
-        "en": "You let {pledge10_due} pass without giving {pledge10_to} {pledge10_what}. {pledge10_to} trusts you less, and people around town will hear why.",
-        "zh": "你答应最迟{pledge10_due}给{pledge10_to}的{pledge10_what}，没给成。{pledge10_to}更不信你了。这事还会在镇上传开。"
+        "en": "You missed the deadline of {pledge10_due} to give {pledge10_to} {pledge10_what}. {pledge10_to} trusts you less, and word will spread.",
+        "zh": "你答应在{pledge10_due}给{pledge10_to}{pledge10_what}，却误了期。{pledge10_to}对你的信任少了，街坊也会听说。"
       },
       "next": [
         {
@@ -5888,9 +5890,9 @@ _SCRIPT = r"""
           "zh": "今天去找{pledge10_to}，当面兑现。"
         },
         {
-          "en": "Make good on your promise to {pledge10_to} in person by {pledge10_due}.",
+          "en": "See {pledge10_to} in person by {pledge10_due} to keep your promise.",
           "when": [],
-          "zh": "{pledge10_due}去找{pledge10_to}当面兑现，早点去也行。"
+          "zh": "最迟{pledge10_due}去见{pledge10_to}，当面兑现许诺。"
         }
       ],
       "pledge": 10,
@@ -5899,14 +5901,14 @@ _SCRIPT = r"""
       "text": {"en": "Keep the promise to {pledge10_to}", "zh": "兑现对{pledge10_to}的许诺"},
       "why": [
         {
-          "en": "You promised {pledge10_to} {pledge10_what}. Go in person today to make good on it.",
+          "en": "Your promise to give {pledge10_to} {pledge10_what} falls due today.",
           "when": [{"due": "today", "kind": "pledge", "n": 10, "state": "open"}],
-          "zh": "你答应给{pledge10_to}{pledge10_what}，今天就得当面给。"
+          "zh": "你答应给{pledge10_to}{pledge10_what}，今日到期。"
         },
         {
-          "en": "You promised {pledge10_to} {pledge10_what}, to give in person by {pledge10_due}. If you do not, {pledge10_to} will trust you less.",
+          "en": "You promised {pledge10_to} {pledge10_what}. Keep your word in person by {pledge10_due} or {pledge10_to} will trust you less.",
           "when": [],
-          "zh": "你答应给{pledge10_to}{pledge10_what}，最迟{pledge10_due}要当面给。到时不给，{pledge10_to}就不信你了。"
+          "zh": "你答应给{pledge10_to}{pledge10_what}，最迟{pledge10_due}当面兑现。误了期，{pledge10_to}往后就难信你了。"
         }
       ],
       "window": null
@@ -5931,8 +5933,8 @@ _SCRIPT = r"""
       "job": null,
       "kind": "promise",
       "lapse": {
-        "en": "You let {pledge11_due} pass without giving {pledge11_to} {pledge11_what}. {pledge11_to} trusts you less, and people around town will hear why.",
-        "zh": "你答应最迟{pledge11_due}给{pledge11_to}的{pledge11_what}，没给成。{pledge11_to}更不信你了。这事还会在镇上传开。"
+        "en": "You missed the deadline of {pledge11_due} to give {pledge11_to} {pledge11_what}. {pledge11_to} trusts you less, and word will spread.",
+        "zh": "你答应在{pledge11_due}给{pledge11_to}{pledge11_what}，却误了期。{pledge11_to}对你的信任少了，街坊也会听说。"
       },
       "next": [
         {
@@ -5941,9 +5943,9 @@ _SCRIPT = r"""
           "zh": "今天去找{pledge11_to}，当面兑现。"
         },
         {
-          "en": "Make good on your promise to {pledge11_to} in person by {pledge11_due}.",
+          "en": "See {pledge11_to} in person by {pledge11_due} to keep your promise.",
           "when": [],
-          "zh": "{pledge11_due}去找{pledge11_to}当面兑现，早点去也行。"
+          "zh": "最迟{pledge11_due}去见{pledge11_to}，当面兑现许诺。"
         }
       ],
       "pledge": 11,
@@ -5952,14 +5954,14 @@ _SCRIPT = r"""
       "text": {"en": "Keep the promise to {pledge11_to}", "zh": "兑现对{pledge11_to}的许诺"},
       "why": [
         {
-          "en": "You promised {pledge11_to} {pledge11_what}. Go in person today to make good on it.",
+          "en": "Your promise to give {pledge11_to} {pledge11_what} falls due today.",
           "when": [{"due": "today", "kind": "pledge", "n": 11, "state": "open"}],
-          "zh": "你答应给{pledge11_to}{pledge11_what}，今天就得当面给。"
+          "zh": "你答应给{pledge11_to}{pledge11_what}，今日到期。"
         },
         {
-          "en": "You promised {pledge11_to} {pledge11_what}, to give in person by {pledge11_due}. If you do not, {pledge11_to} will trust you less.",
+          "en": "You promised {pledge11_to} {pledge11_what}. Keep your word in person by {pledge11_due} or {pledge11_to} will trust you less.",
           "when": [],
-          "zh": "你答应给{pledge11_to}{pledge11_what}，最迟{pledge11_due}要当面给。到时不给，{pledge11_to}就不信你了。"
+          "zh": "你答应给{pledge11_to}{pledge11_what}，最迟{pledge11_due}当面兑现。误了期，{pledge11_to}往后就难信你了。"
         }
       ],
       "window": null
@@ -5984,8 +5986,8 @@ _SCRIPT = r"""
       "job": null,
       "kind": "promise",
       "lapse": {
-        "en": "You let {pledge12_due} pass without giving {pledge12_to} {pledge12_what}. {pledge12_to} trusts you less, and people around town will hear why.",
-        "zh": "你答应最迟{pledge12_due}给{pledge12_to}的{pledge12_what}，没给成。{pledge12_to}更不信你了。这事还会在镇上传开。"
+        "en": "You missed the deadline of {pledge12_due} to give {pledge12_to} {pledge12_what}. {pledge12_to} trusts you less, and word will spread.",
+        "zh": "你答应在{pledge12_due}给{pledge12_to}{pledge12_what}，却误了期。{pledge12_to}对你的信任少了，街坊也会听说。"
       },
       "next": [
         {
@@ -5994,9 +5996,9 @@ _SCRIPT = r"""
           "zh": "今天去找{pledge12_to}，当面兑现。"
         },
         {
-          "en": "Make good on your promise to {pledge12_to} in person by {pledge12_due}.",
+          "en": "See {pledge12_to} in person by {pledge12_due} to keep your promise.",
           "when": [],
-          "zh": "{pledge12_due}去找{pledge12_to}当面兑现，早点去也行。"
+          "zh": "最迟{pledge12_due}去见{pledge12_to}，当面兑现许诺。"
         }
       ],
       "pledge": 12,
@@ -6005,14 +6007,14 @@ _SCRIPT = r"""
       "text": {"en": "Keep the promise to {pledge12_to}", "zh": "兑现对{pledge12_to}的许诺"},
       "why": [
         {
-          "en": "You promised {pledge12_to} {pledge12_what}. Go in person today to make good on it.",
+          "en": "Your promise to give {pledge12_to} {pledge12_what} falls due today.",
           "when": [{"due": "today", "kind": "pledge", "n": 12, "state": "open"}],
-          "zh": "你答应给{pledge12_to}{pledge12_what}，今天就得当面给。"
+          "zh": "你答应给{pledge12_to}{pledge12_what}，今日到期。"
         },
         {
-          "en": "You promised {pledge12_to} {pledge12_what}, to give in person by {pledge12_due}. If you do not, {pledge12_to} will trust you less.",
+          "en": "You promised {pledge12_to} {pledge12_what}. Keep your word in person by {pledge12_due} or {pledge12_to} will trust you less.",
           "when": [],
-          "zh": "你答应给{pledge12_to}{pledge12_what}，最迟{pledge12_due}要当面给。到时不给，{pledge12_to}就不信你了。"
+          "zh": "你答应给{pledge12_to}{pledge12_what}，最迟{pledge12_due}当面兑现。误了期，{pledge12_to}往后就难信你了。"
         }
       ],
       "window": null
@@ -6037,8 +6039,8 @@ _SCRIPT = r"""
       "job": null,
       "kind": "promise",
       "lapse": {
-        "en": "You let {pledge13_due} pass without giving {pledge13_to} {pledge13_what}. {pledge13_to} trusts you less, and people around town will hear why.",
-        "zh": "你答应最迟{pledge13_due}给{pledge13_to}的{pledge13_what}，没给成。{pledge13_to}更不信你了。这事还会在镇上传开。"
+        "en": "You missed the deadline of {pledge13_due} to give {pledge13_to} {pledge13_what}. {pledge13_to} trusts you less, and word will spread.",
+        "zh": "你答应在{pledge13_due}给{pledge13_to}{pledge13_what}，却误了期。{pledge13_to}对你的信任少了，街坊也会听说。"
       },
       "next": [
         {
@@ -6047,9 +6049,9 @@ _SCRIPT = r"""
           "zh": "今天去找{pledge13_to}，当面兑现。"
         },
         {
-          "en": "Make good on your promise to {pledge13_to} in person by {pledge13_due}.",
+          "en": "See {pledge13_to} in person by {pledge13_due} to keep your promise.",
           "when": [],
-          "zh": "{pledge13_due}去找{pledge13_to}当面兑现，早点去也行。"
+          "zh": "最迟{pledge13_due}去见{pledge13_to}，当面兑现许诺。"
         }
       ],
       "pledge": 13,
@@ -6058,14 +6060,14 @@ _SCRIPT = r"""
       "text": {"en": "Keep the promise to {pledge13_to}", "zh": "兑现对{pledge13_to}的许诺"},
       "why": [
         {
-          "en": "You promised {pledge13_to} {pledge13_what}. Go in person today to make good on it.",
+          "en": "Your promise to give {pledge13_to} {pledge13_what} falls due today.",
           "when": [{"due": "today", "kind": "pledge", "n": 13, "state": "open"}],
-          "zh": "你答应给{pledge13_to}{pledge13_what}，今天就得当面给。"
+          "zh": "你答应给{pledge13_to}{pledge13_what}，今日到期。"
         },
         {
-          "en": "You promised {pledge13_to} {pledge13_what}, to give in person by {pledge13_due}. If you do not, {pledge13_to} will trust you less.",
+          "en": "You promised {pledge13_to} {pledge13_what}. Keep your word in person by {pledge13_due} or {pledge13_to} will trust you less.",
           "when": [],
-          "zh": "你答应给{pledge13_to}{pledge13_what}，最迟{pledge13_due}要当面给。到时不给，{pledge13_to}就不信你了。"
+          "zh": "你答应给{pledge13_to}{pledge13_what}，最迟{pledge13_due}当面兑现。误了期，{pledge13_to}往后就难信你了。"
         }
       ],
       "window": null
@@ -6090,8 +6092,8 @@ _SCRIPT = r"""
       "job": null,
       "kind": "promise",
       "lapse": {
-        "en": "You let {pledge14_due} pass without giving {pledge14_to} {pledge14_what}. {pledge14_to} trusts you less, and people around town will hear why.",
-        "zh": "你答应最迟{pledge14_due}给{pledge14_to}的{pledge14_what}，没给成。{pledge14_to}更不信你了。这事还会在镇上传开。"
+        "en": "You missed the deadline of {pledge14_due} to give {pledge14_to} {pledge14_what}. {pledge14_to} trusts you less, and word will spread.",
+        "zh": "你答应在{pledge14_due}给{pledge14_to}{pledge14_what}，却误了期。{pledge14_to}对你的信任少了，街坊也会听说。"
       },
       "next": [
         {
@@ -6100,9 +6102,9 @@ _SCRIPT = r"""
           "zh": "今天去找{pledge14_to}，当面兑现。"
         },
         {
-          "en": "Make good on your promise to {pledge14_to} in person by {pledge14_due}.",
+          "en": "See {pledge14_to} in person by {pledge14_due} to keep your promise.",
           "when": [],
-          "zh": "{pledge14_due}去找{pledge14_to}当面兑现，早点去也行。"
+          "zh": "最迟{pledge14_due}去见{pledge14_to}，当面兑现许诺。"
         }
       ],
       "pledge": 14,
@@ -6111,14 +6113,14 @@ _SCRIPT = r"""
       "text": {"en": "Keep the promise to {pledge14_to}", "zh": "兑现对{pledge14_to}的许诺"},
       "why": [
         {
-          "en": "You promised {pledge14_to} {pledge14_what}. Go in person today to make good on it.",
+          "en": "Your promise to give {pledge14_to} {pledge14_what} falls due today.",
           "when": [{"due": "today", "kind": "pledge", "n": 14, "state": "open"}],
-          "zh": "你答应给{pledge14_to}{pledge14_what}，今天就得当面给。"
+          "zh": "你答应给{pledge14_to}{pledge14_what}，今日到期。"
         },
         {
-          "en": "You promised {pledge14_to} {pledge14_what}, to give in person by {pledge14_due}. If you do not, {pledge14_to} will trust you less.",
+          "en": "You promised {pledge14_to} {pledge14_what}. Keep your word in person by {pledge14_due} or {pledge14_to} will trust you less.",
           "when": [],
-          "zh": "你答应给{pledge14_to}{pledge14_what}，最迟{pledge14_due}要当面给。到时不给，{pledge14_to}就不信你了。"
+          "zh": "你答应给{pledge14_to}{pledge14_what}，最迟{pledge14_due}当面兑现。误了期，{pledge14_to}往后就难信你了。"
         }
       ],
       "window": null
@@ -6143,8 +6145,8 @@ _SCRIPT = r"""
       "job": null,
       "kind": "promise",
       "lapse": {
-        "en": "You let {pledge15_due} pass without giving {pledge15_to} {pledge15_what}. {pledge15_to} trusts you less, and people around town will hear why.",
-        "zh": "你答应最迟{pledge15_due}给{pledge15_to}的{pledge15_what}，没给成。{pledge15_to}更不信你了。这事还会在镇上传开。"
+        "en": "You missed the deadline of {pledge15_due} to give {pledge15_to} {pledge15_what}. {pledge15_to} trusts you less, and word will spread.",
+        "zh": "你答应在{pledge15_due}给{pledge15_to}{pledge15_what}，却误了期。{pledge15_to}对你的信任少了，街坊也会听说。"
       },
       "next": [
         {
@@ -6153,9 +6155,9 @@ _SCRIPT = r"""
           "zh": "今天去找{pledge15_to}，当面兑现。"
         },
         {
-          "en": "Make good on your promise to {pledge15_to} in person by {pledge15_due}.",
+          "en": "See {pledge15_to} in person by {pledge15_due} to keep your promise.",
           "when": [],
-          "zh": "{pledge15_due}去找{pledge15_to}当面兑现，早点去也行。"
+          "zh": "最迟{pledge15_due}去见{pledge15_to}，当面兑现许诺。"
         }
       ],
       "pledge": 15,
@@ -6164,14 +6166,14 @@ _SCRIPT = r"""
       "text": {"en": "Keep the promise to {pledge15_to}", "zh": "兑现对{pledge15_to}的许诺"},
       "why": [
         {
-          "en": "You promised {pledge15_to} {pledge15_what}. Go in person today to make good on it.",
+          "en": "Your promise to give {pledge15_to} {pledge15_what} falls due today.",
           "when": [{"due": "today", "kind": "pledge", "n": 15, "state": "open"}],
-          "zh": "你答应给{pledge15_to}{pledge15_what}，今天就得当面给。"
+          "zh": "你答应给{pledge15_to}{pledge15_what}，今日到期。"
         },
         {
-          "en": "You promised {pledge15_to} {pledge15_what}, to give in person by {pledge15_due}. If you do not, {pledge15_to} will trust you less.",
+          "en": "You promised {pledge15_to} {pledge15_what}. Keep your word in person by {pledge15_due} or {pledge15_to} will trust you less.",
           "when": [],
-          "zh": "你答应给{pledge15_to}{pledge15_what}，最迟{pledge15_due}要当面给。到时不给，{pledge15_to}就不信你了。"
+          "zh": "你答应给{pledge15_to}{pledge15_what}，最迟{pledge15_due}当面兑现。误了期，{pledge15_to}往后就难信你了。"
         }
       ],
       "window": null
@@ -6196,8 +6198,8 @@ _SCRIPT = r"""
       "job": null,
       "kind": "promise",
       "lapse": {
-        "en": "You let {pledge16_due} pass without giving {pledge16_to} {pledge16_what}. {pledge16_to} trusts you less, and people around town will hear why.",
-        "zh": "你答应最迟{pledge16_due}给{pledge16_to}的{pledge16_what}，没给成。{pledge16_to}更不信你了。这事还会在镇上传开。"
+        "en": "You missed the deadline of {pledge16_due} to give {pledge16_to} {pledge16_what}. {pledge16_to} trusts you less, and word will spread.",
+        "zh": "你答应在{pledge16_due}给{pledge16_to}{pledge16_what}，却误了期。{pledge16_to}对你的信任少了，街坊也会听说。"
       },
       "next": [
         {
@@ -6206,9 +6208,9 @@ _SCRIPT = r"""
           "zh": "今天去找{pledge16_to}，当面兑现。"
         },
         {
-          "en": "Make good on your promise to {pledge16_to} in person by {pledge16_due}.",
+          "en": "See {pledge16_to} in person by {pledge16_due} to keep your promise.",
           "when": [],
-          "zh": "{pledge16_due}去找{pledge16_to}当面兑现，早点去也行。"
+          "zh": "最迟{pledge16_due}去见{pledge16_to}，当面兑现许诺。"
         }
       ],
       "pledge": 16,
@@ -6217,14 +6219,14 @@ _SCRIPT = r"""
       "text": {"en": "Keep the promise to {pledge16_to}", "zh": "兑现对{pledge16_to}的许诺"},
       "why": [
         {
-          "en": "You promised {pledge16_to} {pledge16_what}. Go in person today to make good on it.",
+          "en": "Your promise to give {pledge16_to} {pledge16_what} falls due today.",
           "when": [{"due": "today", "kind": "pledge", "n": 16, "state": "open"}],
-          "zh": "你答应给{pledge16_to}{pledge16_what}，今天就得当面给。"
+          "zh": "你答应给{pledge16_to}{pledge16_what}，今日到期。"
         },
         {
-          "en": "You promised {pledge16_to} {pledge16_what}, to give in person by {pledge16_due}. If you do not, {pledge16_to} will trust you less.",
+          "en": "You promised {pledge16_to} {pledge16_what}. Keep your word in person by {pledge16_due} or {pledge16_to} will trust you less.",
           "when": [],
-          "zh": "你答应给{pledge16_to}{pledge16_what}，最迟{pledge16_due}要当面给。到时不给，{pledge16_to}就不信你了。"
+          "zh": "你答应给{pledge16_to}{pledge16_what}，最迟{pledge16_due}当面兑现。误了期，{pledge16_to}往后就难信你了。"
         }
       ],
       "window": null
@@ -6249,8 +6251,8 @@ _SCRIPT = r"""
       "job": null,
       "kind": "promise",
       "lapse": {
-        "en": "You let {pledge17_due} pass without giving {pledge17_to} {pledge17_what}. {pledge17_to} trusts you less, and people around town will hear why.",
-        "zh": "你答应最迟{pledge17_due}给{pledge17_to}的{pledge17_what}，没给成。{pledge17_to}更不信你了。这事还会在镇上传开。"
+        "en": "You missed the deadline of {pledge17_due} to give {pledge17_to} {pledge17_what}. {pledge17_to} trusts you less, and word will spread.",
+        "zh": "你答应在{pledge17_due}给{pledge17_to}{pledge17_what}，却误了期。{pledge17_to}对你的信任少了，街坊也会听说。"
       },
       "next": [
         {
@@ -6259,9 +6261,9 @@ _SCRIPT = r"""
           "zh": "今天去找{pledge17_to}，当面兑现。"
         },
         {
-          "en": "Make good on your promise to {pledge17_to} in person by {pledge17_due}.",
+          "en": "See {pledge17_to} in person by {pledge17_due} to keep your promise.",
           "when": [],
-          "zh": "{pledge17_due}去找{pledge17_to}当面兑现，早点去也行。"
+          "zh": "最迟{pledge17_due}去见{pledge17_to}，当面兑现许诺。"
         }
       ],
       "pledge": 17,
@@ -6270,14 +6272,14 @@ _SCRIPT = r"""
       "text": {"en": "Keep the promise to {pledge17_to}", "zh": "兑现对{pledge17_to}的许诺"},
       "why": [
         {
-          "en": "You promised {pledge17_to} {pledge17_what}. Go in person today to make good on it.",
+          "en": "Your promise to give {pledge17_to} {pledge17_what} falls due today.",
           "when": [{"due": "today", "kind": "pledge", "n": 17, "state": "open"}],
-          "zh": "你答应给{pledge17_to}{pledge17_what}，今天就得当面给。"
+          "zh": "你答应给{pledge17_to}{pledge17_what}，今日到期。"
         },
         {
-          "en": "You promised {pledge17_to} {pledge17_what}, to give in person by {pledge17_due}. If you do not, {pledge17_to} will trust you less.",
+          "en": "You promised {pledge17_to} {pledge17_what}. Keep your word in person by {pledge17_due} or {pledge17_to} will trust you less.",
           "when": [],
-          "zh": "你答应给{pledge17_to}{pledge17_what}，最迟{pledge17_due}要当面给。到时不给，{pledge17_to}就不信你了。"
+          "zh": "你答应给{pledge17_to}{pledge17_what}，最迟{pledge17_due}当面兑现。误了期，{pledge17_to}往后就难信你了。"
         }
       ],
       "window": null
@@ -6302,8 +6304,8 @@ _SCRIPT = r"""
       "job": null,
       "kind": "promise",
       "lapse": {
-        "en": "You let {pledge18_due} pass without giving {pledge18_to} {pledge18_what}. {pledge18_to} trusts you less, and people around town will hear why.",
-        "zh": "你答应最迟{pledge18_due}给{pledge18_to}的{pledge18_what}，没给成。{pledge18_to}更不信你了。这事还会在镇上传开。"
+        "en": "You missed the deadline of {pledge18_due} to give {pledge18_to} {pledge18_what}. {pledge18_to} trusts you less, and word will spread.",
+        "zh": "你答应在{pledge18_due}给{pledge18_to}{pledge18_what}，却误了期。{pledge18_to}对你的信任少了，街坊也会听说。"
       },
       "next": [
         {
@@ -6312,9 +6314,9 @@ _SCRIPT = r"""
           "zh": "今天去找{pledge18_to}，当面兑现。"
         },
         {
-          "en": "Make good on your promise to {pledge18_to} in person by {pledge18_due}.",
+          "en": "See {pledge18_to} in person by {pledge18_due} to keep your promise.",
           "when": [],
-          "zh": "{pledge18_due}去找{pledge18_to}当面兑现，早点去也行。"
+          "zh": "最迟{pledge18_due}去见{pledge18_to}，当面兑现许诺。"
         }
       ],
       "pledge": 18,
@@ -6323,14 +6325,14 @@ _SCRIPT = r"""
       "text": {"en": "Keep the promise to {pledge18_to}", "zh": "兑现对{pledge18_to}的许诺"},
       "why": [
         {
-          "en": "You promised {pledge18_to} {pledge18_what}. Go in person today to make good on it.",
+          "en": "Your promise to give {pledge18_to} {pledge18_what} falls due today.",
           "when": [{"due": "today", "kind": "pledge", "n": 18, "state": "open"}],
-          "zh": "你答应给{pledge18_to}{pledge18_what}，今天就得当面给。"
+          "zh": "你答应给{pledge18_to}{pledge18_what}，今日到期。"
         },
         {
-          "en": "You promised {pledge18_to} {pledge18_what}, to give in person by {pledge18_due}. If you do not, {pledge18_to} will trust you less.",
+          "en": "You promised {pledge18_to} {pledge18_what}. Keep your word in person by {pledge18_due} or {pledge18_to} will trust you less.",
           "when": [],
-          "zh": "你答应给{pledge18_to}{pledge18_what}，最迟{pledge18_due}要当面给。到时不给，{pledge18_to}就不信你了。"
+          "zh": "你答应给{pledge18_to}{pledge18_what}，最迟{pledge18_due}当面兑现。误了期，{pledge18_to}往后就难信你了。"
         }
       ],
       "window": null
@@ -6355,8 +6357,8 @@ _SCRIPT = r"""
       "job": null,
       "kind": "promise",
       "lapse": {
-        "en": "You let {pledge19_due} pass without giving {pledge19_to} {pledge19_what}. {pledge19_to} trusts you less, and people around town will hear why.",
-        "zh": "你答应最迟{pledge19_due}给{pledge19_to}的{pledge19_what}，没给成。{pledge19_to}更不信你了。这事还会在镇上传开。"
+        "en": "You missed the deadline of {pledge19_due} to give {pledge19_to} {pledge19_what}. {pledge19_to} trusts you less, and word will spread.",
+        "zh": "你答应在{pledge19_due}给{pledge19_to}{pledge19_what}，却误了期。{pledge19_to}对你的信任少了，街坊也会听说。"
       },
       "next": [
         {
@@ -6365,9 +6367,9 @@ _SCRIPT = r"""
           "zh": "今天去找{pledge19_to}，当面兑现。"
         },
         {
-          "en": "Make good on your promise to {pledge19_to} in person by {pledge19_due}.",
+          "en": "See {pledge19_to} in person by {pledge19_due} to keep your promise.",
           "when": [],
-          "zh": "{pledge19_due}去找{pledge19_to}当面兑现，早点去也行。"
+          "zh": "最迟{pledge19_due}去见{pledge19_to}，当面兑现许诺。"
         }
       ],
       "pledge": 19,
@@ -6376,14 +6378,14 @@ _SCRIPT = r"""
       "text": {"en": "Keep the promise to {pledge19_to}", "zh": "兑现对{pledge19_to}的许诺"},
       "why": [
         {
-          "en": "You promised {pledge19_to} {pledge19_what}. Go in person today to make good on it.",
+          "en": "Your promise to give {pledge19_to} {pledge19_what} falls due today.",
           "when": [{"due": "today", "kind": "pledge", "n": 19, "state": "open"}],
-          "zh": "你答应给{pledge19_to}{pledge19_what}，今天就得当面给。"
+          "zh": "你答应给{pledge19_to}{pledge19_what}，今日到期。"
         },
         {
-          "en": "You promised {pledge19_to} {pledge19_what}, to give in person by {pledge19_due}. If you do not, {pledge19_to} will trust you less.",
+          "en": "You promised {pledge19_to} {pledge19_what}. Keep your word in person by {pledge19_due} or {pledge19_to} will trust you less.",
           "when": [],
-          "zh": "你答应给{pledge19_to}{pledge19_what}，最迟{pledge19_due}要当面给。到时不给，{pledge19_to}就不信你了。"
+          "zh": "你答应给{pledge19_to}{pledge19_what}，最迟{pledge19_due}当面兑现。误了期，{pledge19_to}往后就难信你了。"
         }
       ],
       "window": null
@@ -6408,8 +6410,8 @@ _SCRIPT = r"""
       "job": null,
       "kind": "promise",
       "lapse": {
-        "en": "You let {pledge20_due} pass without giving {pledge20_to} {pledge20_what}. {pledge20_to} trusts you less, and people around town will hear why.",
-        "zh": "你答应最迟{pledge20_due}给{pledge20_to}的{pledge20_what}，没给成。{pledge20_to}更不信你了。这事还会在镇上传开。"
+        "en": "You missed the deadline of {pledge20_due} to give {pledge20_to} {pledge20_what}. {pledge20_to} trusts you less, and word will spread.",
+        "zh": "你答应在{pledge20_due}给{pledge20_to}{pledge20_what}，却误了期。{pledge20_to}对你的信任少了，街坊也会听说。"
       },
       "next": [
         {
@@ -6418,9 +6420,9 @@ _SCRIPT = r"""
           "zh": "今天去找{pledge20_to}，当面兑现。"
         },
         {
-          "en": "Make good on your promise to {pledge20_to} in person by {pledge20_due}.",
+          "en": "See {pledge20_to} in person by {pledge20_due} to keep your promise.",
           "when": [],
-          "zh": "{pledge20_due}去找{pledge20_to}当面兑现，早点去也行。"
+          "zh": "最迟{pledge20_due}去见{pledge20_to}，当面兑现许诺。"
         }
       ],
       "pledge": 20,
@@ -6429,14 +6431,14 @@ _SCRIPT = r"""
       "text": {"en": "Keep the promise to {pledge20_to}", "zh": "兑现对{pledge20_to}的许诺"},
       "why": [
         {
-          "en": "You promised {pledge20_to} {pledge20_what}. Go in person today to make good on it.",
+          "en": "Your promise to give {pledge20_to} {pledge20_what} falls due today.",
           "when": [{"due": "today", "kind": "pledge", "n": 20, "state": "open"}],
-          "zh": "你答应给{pledge20_to}{pledge20_what}，今天就得当面给。"
+          "zh": "你答应给{pledge20_to}{pledge20_what}，今日到期。"
         },
         {
-          "en": "You promised {pledge20_to} {pledge20_what}, to give in person by {pledge20_due}. If you do not, {pledge20_to} will trust you less.",
+          "en": "You promised {pledge20_to} {pledge20_what}. Keep your word in person by {pledge20_due} or {pledge20_to} will trust you less.",
           "when": [],
-          "zh": "你答应给{pledge20_to}{pledge20_what}，最迟{pledge20_due}要当面给。到时不给，{pledge20_to}就不信你了。"
+          "zh": "你答应给{pledge20_to}{pledge20_what}，最迟{pledge20_due}当面兑现。误了期，{pledge20_to}往后就难信你了。"
         }
       ],
       "window": null
@@ -6777,25 +6779,25 @@ _SCRIPT = r"""
           "zh": "再请李老太借竹料。"
         },
         {
-          "en": "Go to the bridge by day and see what was left by the broken railing.",
+          "en": "Examine the ground beside the broken railing by daylight.",
           "when": [
             {"from": 7, "kind": "hours", "to": 17},
             {"not": {"items": ["e_footprint"], "kind": "looked"}},
             {"not": {"day": 3, "hour": 6, "kind": "after"}}
           ],
-          "zh": "白天去桥上看看断栏边留下了什么。"
+          "zh": "白天去石桥，查看断栏旁的痕迹。"
         },
         {
-          "en": "Look at the water under the bridge.",
+          "en": "Examine the pier exposed by the receding water.",
           "when": [
             {"from": 7, "kind": "hours", "to": 17},
             {"day": 3, "hour": 6, "kind": "after"},
             {"not": {"items": ["e_flood_debris"], "kind": "looked"}}
           ],
-          "zh": "去看看桥墩下面的水面。"
+          "zh": "到桥下查看水退后露出的桥墩。"
         },
         {
-          "en": "Zhou's Clerk passed by the bridge that night, so it's worth asking what the clerk saw.",
+          "en": "Zhou's Clerk was by the bridge that night. Ask what the clerk saw.",
           "when": [
             {
               "not": {
@@ -6804,47 +6806,47 @@ _SCRIPT = r"""
               }
             }
           ],
-          "zh": "周家伙计那晚从桥边走过，值得去问一问当时看见了什么。"
+          "zh": "那晚周家伙计在桥边。问问伙计看到了什么。"
         },
         {
-          "en": "The owner hasn't agreed to let you look at the boat, so start by going over for a chat.",
+          "en": "The owner depends on the ferry for a living. Ask permission at the landing before examining it.",
           "when": [
             {"from": 8, "kind": "hours", "to": 16},
             {"not": {"items": ["e_boat_scratches"], "kind": "looked"}},
             {"kind": "turned_down", "npc": "old_he", "request": "look"},
             {"not": {"kind": "talked_today", "npc": "old_he"}}
           ],
-          "zh": "船主还没答应让你看船，先去打声招呼再说。"
+          "zh": "船主靠这条船谋生。查验渡船前，先到渡口征得船主同意。"
         },
         {
-          "en": "The owner won't let you look at the boat yet. Try making a promise you can keep before you ask again.",
+          "en": "The owner won't let you inspect the ferry yet. Offer a favour and ask again.",
           "when": [
             {"from": 8, "kind": "hours", "to": 16},
             {"not": {"items": ["e_boat_scratches"], "kind": "looked"}},
             {"kind": "turned_down", "npc": "old_he", "request": "look"},
             {"kind": "can_promise", "npc": "old_he"}
           ],
-          "zh": "船主还不肯让你看船，可以先许一件做得到的事，再问一回。"
+          "zh": "船主还不肯让人查船。问清所需，许诺后再谈。"
         },
         {
-          "en": "The boat's owner doesn't trust you yet. Go back for a chat tomorrow.",
+          "en": "The owner declined. Try again at the landing tomorrow.",
           "when": [
             {"from": 8, "kind": "hours", "to": 16},
             {"not": {"items": ["e_boat_scratches"], "kind": "looked"}},
             {"kind": "turned_down", "npc": "old_he", "request": "look"}
           ],
-          "zh": "船主还信不过你。明天再去打个照面。"
+          "zh": "船主没有答应。明日再到渡口商量。"
         },
         {
-          "en": "Look at the boat at the Ferry Landing.",
+          "en": "Examine the ferry at the landing.",
           "when": [
             {"from": 8, "kind": "hours", "to": 16},
             {"not": {"items": ["e_boat_scratches"], "kind": "looked"}}
           ],
-          "zh": "去渡口看看那条船。"
+          "zh": "到渡口查验渡船。"
         },
         {
-          "en": "Xiaoman won't talk about that night just yet. Start with a chat.",
+          "en": "Xiaoman is reluctant to talk. Ask about the usual fishing hours.",
           "when": [
             {"from": 17, "kind": "hours", "to": 20},
             {"day": 3, "hour": 6, "kind": "after"},
@@ -6873,10 +6875,10 @@ _SCRIPT = r"""
             {"kind": "turned_down", "npc": "xiao_man", "request": "testify"},
             {"not": {"kind": "talked_today", "npc": "xiao_man"}}
           ],
-          "zh": "小满还不肯开口。先去聊几句。"
+          "zh": "小满不愿多说。问问平日几时去钓鱼。"
         },
         {
-          "en": "Xiaoman won't talk about that night yet. Make a promise before you ask again.",
+          "en": "Offer Xiaoman a favour you can honour, then ask about fishing that night.",
           "when": [
             {"from": 17, "kind": "hours", "to": 20},
             {"day": 3, "hour": 6, "kind": "after"},
@@ -6905,10 +6907,10 @@ _SCRIPT = r"""
             {"kind": "turned_down", "npc": "xiao_man", "request": "testify"},
             {"kind": "can_promise", "npc": "xiao_man"}
           ],
-          "zh": "小满还不肯讲那晚的事。先许一样东西，再问问。"
+          "zh": "给小满一个能兑现的许诺，再问夜钓的事。"
         },
         {
-          "en": "Xiaoman does not trust you yet. Talk again tomorrow evening.",
+          "en": "Xiaoman isn't ready to testify. Try tomorrow evening.",
           "when": [
             {"from": 17, "kind": "hours", "to": 20},
             {"day": 3, "hour": 6, "kind": "after"},
@@ -6936,10 +6938,10 @@ _SCRIPT = r"""
             },
             {"kind": "turned_down", "npc": "xiao_man", "request": "testify"}
           ],
-          "zh": "小满还信不过你。明天傍晚再去聊聊。"
+          "zh": "小满还不肯作证。明晚再问。"
         },
         {
-          "en": "Xiaoman often goes down to the river to fish at night. Call at the house in the evening to ask if Xiaoman was nearby that night.",
+          "en": "Xiaoman often fishes at night. From 17:00 visit Xiaoman's House and ask what was in sight from the bank.",
           "when": [
             {"from": 17, "kind": "hours", "to": 20},
             {"day": 3, "hour": 6, "kind": "after"},
@@ -6966,10 +6968,10 @@ _SCRIPT = r"""
               ]
             }
           ],
-          "zh": "小满常在夜里去河边钓鱼，傍晚去家里问问，说不定那晚也在附近。"
+          "zh": "小满常去夜钓。傍晚五点起去小满家，问问那晚在河边见过什么。"
         },
         {
-          "en": "The watchman won't say what was seen. Try talking first.",
+          "en": "The watchman is reluctant to testify. Ask about the patrol that night.",
           "when": [
             {"from": 15, "kind": "hours", "to": 22},
             {"day": 4, "hour": 6, "kind": "after"},
@@ -6983,10 +6985,10 @@ _SCRIPT = r"""
             {"kind": "turned_down", "npc": "gengfu", "request": "testify"},
             {"not": {"kind": "talked_today", "npc": "gengfu"}}
           ],
-          "zh": "更夫还不肯开口。先去聊几句。"
+          "zh": "更夫还不肯作证。问问那一夜是怎么巡更的。"
         },
         {
-          "en": "The watchman won't talk about that night yet. Make a promise you can keep, then ask again.",
+          "en": "Find out what the watchman wants. Offer a favour and ask for a statement.",
           "when": [
             {"from": 15, "kind": "hours", "to": 22},
             {"day": 4, "hour": 6, "kind": "after"},
@@ -7000,10 +7002,10 @@ _SCRIPT = r"""
             {"kind": "turned_down", "npc": "gengfu", "request": "testify"},
             {"kind": "can_promise", "npc": "gengfu"}
           ],
-          "zh": "更夫还不肯讲那晚的事。先许一件能做到的事，再开口问。"
+          "zh": "问清更夫的心愿，许诺后再请作证。"
         },
         {
-          "en": "The night watchman does not trust you yet. Talk again tomorrow afternoon.",
+          "en": "The watchman declined. Return to the Watch Post tomorrow afternoon.",
           "when": [
             {"from": 15, "kind": "hours", "to": 22},
             {"day": 4, "hour": 6, "kind": "after"},
@@ -7016,10 +7018,10 @@ _SCRIPT = r"""
             },
             {"kind": "turned_down", "npc": "gengfu", "request": "testify"}
           ],
-          "zh": "更夫还信不过你。明天下午再去聊聊。"
+          "zh": "更夫仍不肯作证。明日下午再访更铺。"
         },
         {
-          "en": "Find the watchman at the Watch Post in the afternoon and ask what was seen on the rounds near the bridge that night.",
+          "en": "At the Watch Post this afternoon, ask where the watchman stood and how much of the bridge was visible.",
           "when": [
             {"from": 15, "kind": "hours", "to": 22},
             {"day": 4, "hour": 6, "kind": "after"},
@@ -7031,12 +7033,12 @@ _SCRIPT = r"""
               }
             }
           ],
-          "zh": "等下午去更铺找更夫，问问巡到桥边时有没有瞧见什么。"
+          "zh": "下午去更铺。问更夫巡到了哪一段，能看清桥上的什么地方。"
         },
         {
-          "en": "By day see the bridge and the ferry, in the evening Xiaoman, and on the fourth afternoon the night watchman. Once the card is complete, go and speak in public.",
+          "en": "Examine the bridge and boat by day. Visit Xiaoman in the evening and the watchman on the fourth afternoon. Check your statement before speaking.",
           "when": [],
-          "zh": "白天去桥上和渡口看看，傍晚找小满。第四天下午再找更夫。讲稿写全了，就去当众说清楚。"
+          "zh": "白天查验石桥和渡船，傍晚去问小满。第四天下午再问更夫，核对讲稿后当众说明。"
         }
       ],
       "priority": 9,
@@ -7052,9 +7054,9 @@ _SCRIPT = r"""
           "zh": "桥的事当众说清了，李老太却还没松口。"
         },
         {
-          "en": "Granny Li won't lend the bamboo until the matter is cleared up in public. There are no rumours to follow, so start at the bridge and talk to anyone who might know something.",
+          "en": "Granny Li wants a public explanation before she lends the bamboo. With no account to trace yet, begin at the bridge.",
           "when": [],
-          "zh": "李老太说要等桥的事当众讲清，才肯借竹料。镇上没有现成的话头可追，得去桥边看看，再问问知情的人。"
+          "zh": "李老太要等众人听明白断栏的缘由才肯借竹料。眼下还没有可以追问的说法，先去桥边查看。"
         }
       ],
       "window": null
@@ -7142,27 +7144,27 @@ _SCRIPT = r"""
           "blocker": {"en": "The elder will not call the clan yet", "zh": "族长还不肯召集族人"},
           "next": [
             {
-              "en": "Talk with the elder first, so that the elder comes to trust you, then ask again.",
+              "en": "Talk to the elder before asking again for a meeting.",
               "when": [{"not": {"kind": "talked_today", "npc": "zuzhang"}}],
-              "zh": "先和族长聊几句，让族长信得过你。再请族长召集。"
+              "zh": "先与族长谈谈，再提召集族人的事。"
             },
             {
-              "en": "Promise the elder something, then ask again.",
+              "en": "Offer the elder a favour you can honour before asking for a clan meeting.",
               "when": [{"kind": "can_promise", "npc": "zuzhang"}],
-              "zh": "先许族长一件事，再请族长召集。"
+              "zh": "向族长许诺力所能及的事，再请族长召集族人。"
             },
             {
-              "en": "Ask the elder again tomorrow, when more of the town is with you.",
+              "en": "Gather more support and ask the elder again tomorrow.",
               "when": [],
-              "zh": "等更多人站到你这边，明天再请族长召集。"
+              "zh": "等愿意相助的街坊多些，明日再去请族长。"
             }
           ],
           "when": [{"kind": "turned_down", "npc": "zuzhang", "request": "convene"}],
           "why": [
             {
-              "en": "The elder wants to know you better and to see part of the town behind you.",
+              "en": "The elder still has doubts and is waiting to see who will lend a hand.",
               "when": [],
-              "zh": "族长要先信得过你，也要看到镇上有人站在你这边。"
+              "zh": "族长尚有疑虑，也在看街坊是否愿意相助。"
             }
           ]
         }
@@ -7174,9 +7176,9 @@ _SCRIPT = r"""
       "kind": "venue",
       "next": [
         {
-          "en": "Ask the elder at the Ancestral Hall in the morning to call a meeting. Show your evidence when the clan has gathered.",
+          "en": "Ask the elder to call a morning meeting. Present the evidence at the hall once everyone gathers.",
           "when": [],
-          "zh": "上午去祠堂请族长召集族人，再当着族人的面拿出凭据。"
+          "zh": "上午请族长召集族人。等众人到齐，再去祠堂出示凭据。"
         }
       ],
       "priority": 56,
@@ -7184,9 +7186,9 @@ _SCRIPT = r"""
       "text": {"en": "Ask the elder to call a meeting", "zh": "请族长召集族人"},
       "why": [
         {
-          "en": "The elder wants to see what evidence you have. You'll need the elder's trust and people in town to speak up for you.",
+          "en": "The elder wants to see the evidence and know who is willing to help.",
           "when": [],
-          "zh": "族长要看你手头有些什么凭据。得让族长信得过你，镇上也得有人肯帮你说话。"
+          "zh": "族长要先看凭据，也要知道镇上有多少人愿意相助。"
         }
       ],
       "window": null
@@ -7210,7 +7212,7 @@ _SCRIPT = r"""
   "variants": [
     {
       "id": "v_boat",
-      "label": "船夫老何夜里撑船撞的，瞒着没说",
+      "label": "老何夜里撑船撞断桥栏，事后瞒了下来",
       "true_negations": ["pr_dalang_not_bridge"],
       "true_props": [
         "pr_boat_damaged",
@@ -7231,7 +7233,7 @@ _SCRIPT = r"""
     },
     {
       "id": "v_flood",
-      "label": "真是秋汛冲的",
+      "label": "秋汛冲松了桥栏的旧榫",
       "true_negations": ["pr_dalang_not_bridge"],
       "true_props": [
         "pr_boat_scratched",
@@ -7251,7 +7253,7 @@ _SCRIPT = r"""
     },
     {
       "id": "v_drunk",
-      "label": "周家大郎醉酒踢的",
+      "label": "周家大郎酒后踢断了栏杆",
       "true_negations": [],
       "true_props": [
         "pr_dalang_at_bridge",
@@ -7275,8 +7277,8 @@ _SCRIPT = r"""
       "learned": [],
       "person": "zuzhang",
       "text": {
-        "en": "In five days, see both families carry their lanterns across the bridge together",
-        "zh": "五天后，让李、周两家一起提灯过桥"
+        "en": "For both families to carry their lanterns across the bridge together on the fifth night",
+        "zh": "第五天夜里，李、周两家能一道提灯过桥"
       }
     },
     {
@@ -7286,8 +7288,8 @@ _SCRIPT = r"""
       ],
       "person": "li_laotai",
       "text": {
-        "en": "Someone to stand up and set the record straight about Li Er",
-        "zh": "有人出来把「李二毁桥」这话当众说清"
+        "en": "For someone to ask in public who first blamed Li Er for the broken railing",
+        "zh": "有人当着街坊的面，问清是谁说李二弄断了栏杆"
       }
     },
     {
@@ -7295,8 +7297,8 @@ _SCRIPT = r"""
       "learned": [{"event": "talk_start", "kind": "event", "where": {"npc": "li_da"}}],
       "person": "li_da",
       "text": {
-        "en": "Wait for Granny Li's say-so before sending any bamboo",
-        "zh": "李老太点了头，竹料才能动"
+        "en": "To have Mother's consent before lending the bamboo",
+        "zh": "等娘点头，再动家里的竹料"
       }
     },
     {
@@ -7304,8 +7306,8 @@ _SCRIPT = r"""
       "learned": [{"kind": "note", "props": ["pr_liner_looking", "pr_set_straight"]}],
       "person": "li_er",
       "text": {
-        "en": "To be rid of the talk about the broken railing, and to find the lantern lost in the river",
-        "zh": "把毁桥的闲话说清，再找回掉进河里的灯笼"
+        "en": "To clear my name and find the lantern that fell into the river",
+        "zh": "洗清毁桥的嫌疑，找回落水的灯笼"
       }
     },
     {
@@ -7345,8 +7347,8 @@ _SCRIPT = r"""
       ],
       "person": "cha_laoban",
       "text": {
-        "en": "A full house on festival night, and every piece of news going out first from the teahouse tables",
-        "zh": "灯会那夜茶馆满座，镇上的新鲜事头一个从茶桌上传出去"
+        "en": "A full house on festival night and the first word of any news in town",
+        "zh": "灯会那夜茶馆满座。镇上有了新鲜事，先在茶桌上传开。"
       }
     },
     {
@@ -7354,15 +7356,15 @@ _SCRIPT = r"""
       "learned": [{"event": "talk_start", "kind": "event", "where": {"npc": "gengfu"}}],
       "person": "gengfu",
       "text": {
-        "en": "To be listened to when speaking of what is seen at night",
-        "zh": "夜里看到的事，也能有人听进去"
+        "en": "For people to believe what I see on my rounds",
+        "zh": "说起巡夜的见闻，有人肯信"
       }
     },
     {
       "id": "w_old_he_quiet",
       "learned": [{"event": "talk_start", "kind": "event", "where": {"npc": "old_he"}}],
       "person": "old_he",
-      "text": {"en": "To be left alone with the ferry", "zh": "守着渡船，不被人打扰"}
+      "text": {"en": "To run the ferry in peace", "zh": "安稳做渡口的生意"}
     }
   ]
 }

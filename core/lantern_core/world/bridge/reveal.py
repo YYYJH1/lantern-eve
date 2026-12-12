@@ -81,7 +81,7 @@ def ending_reveal(world_state: dict[str, Any]) -> dict[str, Any]:
 
     def text(prop_id: str) -> None:
         if prop_id not in texts:
-            texts[prop_id] = notebook.sentence(view[prop_id])
+            texts[prop_id] = notebook.sentence(view[prop_id], saved=True)
 
     entries = []
     for entry in mine["notebook"]:

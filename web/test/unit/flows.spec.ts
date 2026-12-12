@@ -180,6 +180,20 @@ test.describe("a request with a preview", () => {
     expect(play.state.talk?.lines.map((l) => l.who)).toEqual(["you", "them"]);
   });
 
+  test("an immediate yes appears once on the request card in either event order", async () => {
+    for (const ackFirst of [false, true]) {
+      const { client, play } = setup();
+      play.flows.begin("entrust", "li_da", REQUEST);
+      await settle();
+      play.flows.confirm();
+      const yes: CoreEvent = { kind: "entrusted", tick: tickNo, npc: "li_da", request: "material", result: "agreed", pending: false };
+      const applied = ack(client.last.action_id, "applied");
+      step(client, { talk: { npc: "li_da" } }, ackFirst ? [applied, yes] : [yes, applied]);
+      expect(play.flows.state.request).toMatchObject({ phase: "result", ok: true, facts: [] });
+      expect(play.state.notes).toEqual([]);
+    }
+  });
+
   test("shows a refusal as the result, with the reason, and not as a note over the map", async () => {
     const { client, play } = setup();
     play.flows.begin("entrust", "li_da", REQUEST);
@@ -505,6 +519,23 @@ test.describe("what the core says of the slice", () => {
     expect(play.state.notes[2]?.values).toMatchObject({ what: { zh: "四根竹料", en: "4 poles of bamboo" }, place: { en: "Stone Bridge" } });
     // `what` is the id of the thing she no longer stands in the way of, and the scene names it: in the middle of a sentence, so in lower case.
     expect(play.state.notes[3]?.values).toMatchObject({ name: { en: "Granny Li" }, what: { zh: "竹料", en: "bamboo" } });
+  });
+
+  test("the lane is announced once, even when the manager is following another lead", () => {
+    const ready = { kind: "flag", tick: 5, flag: "detour_done" };
+    const away = setup({ talk: null });
+    step(away.client, { extras: fake.tasks("t_source") }, [
+      { kind: "flag", tick: 5, flag: "lamps_hung" },
+      { kind: "goal", tick: 5, goal: "g_detour" },
+      ready,
+    ]);
+    expect(away.play.state.notes.map((n) => n.key)).toEqual(["note.detourReady"]);
+    const following = setup({ talk: null });
+    step(following.client, { extras: fake.tasks("t_source") }, [
+      ready,
+      { kind: "task_changed", tick: 5, from: "t_detour", to: "t_source", cause: "done", reason: { zh: "绕路已备好", en: "The detour is ready" } },
+    ]);
+    expect(following.play.state.notes.map((n) => n.key)).toEqual(["note.taskChanged.reason"]);
   });
 
   test("a delivery is told in plain words: poles of bamboo and of timber in English, and the Chinese with the count in numerals", () => {

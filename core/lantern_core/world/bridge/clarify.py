@@ -268,6 +268,27 @@ def stance_after(accepts: bool, silent: bool, before: str, held: int) -> str:
 WITNESS_LINE, ELDER_LINE = "witness_in_public", "elder_yes"
 LINES = {FOR: "took_in", AGAINST: "doubted", UNSURE: "elder_no"}  # the fixed line, by the stand
 
+# At the teahouse each household picks up a different part of the accusation.
+# A conditional offer from Li Da leaves the loan and its terms for the player to arrange.
+_TEAHOUSE_REPLIES = {
+    "li_laotai": {
+        "zh": "我家老二去过桥边，这我认。旁的，可别再往他头上安了。",
+        "en": "My youngest was at the bridge. I'll grant you that. Don't lay the rest at his door.",
+    },
+    "li_da": {
+        "zh": "我家若借竹子修桥，诸位可别说我们是在赔栏杆。",
+        "en": "If we lend bamboo for the bridge, don't take it as payment for the damage.",
+    },
+    "zhou_niangzi": {
+        "zh": "那我倒想问问，这「眼红」两个字是谁添上去的？",
+        "en": "Then who put in that bit about envy?",
+    },
+    "cha_laoban": {
+        "zh": "下回茶客再问，我可得把这两句话分开讲。",
+        "en": "Next time a customer asks, I'll stick to what the witness saw.",
+    },
+}
+
 
 def line_of(person: str, after: str, accepts: bool, witness: bool) -> str:
     """The fixed line ``person`` says in public. The witness says only what he saw, the elder gives
@@ -394,6 +415,12 @@ def apply(sim: Sim, body: dict[str, Any], place: str, here: list[str], culprit: 
     )  # fmt: skip
     audience: list[dict[str, Any]] = []
     yes: list[str] = []
+    at_bridge = (
+        place == "p_teahouse"
+        and claim_id == "pr_liner_damaged_jealous"
+        and basis_ids == ["pr_liner_at_bridge"]
+        and said == UNSUPPORTED
+    )
     for person in here:
         held = held_against(world_state, person, claim_id, basis_ids)
         before = stance_before(world_state, person, held)
@@ -402,12 +429,13 @@ def apply(sim: Sim, body: dict[str, Any], place: str, here: list[str], culprit: 
         accepts = not silent and (witness or score_of(world_state, person, strength, held).accepts)
         after = stance_after(accepts, silent, before, held)
         code = line_of(person, after, accepts, witness)
+        reply = _TEAHOUSE_REPLIES.get(person) if at_bridge and code == "took_in" else None
         audience.append(
             {
                 "npc": person,
                 "before": before,
                 "after": after,
-                "reason": voices.phrase(person, code, tick + gossip.BUBBLE_TICKS),
+                "reason": reply or voices.phrase(person, code, tick + gossip.BUBBLE_TICKS),
             }
         )
         if accepts:

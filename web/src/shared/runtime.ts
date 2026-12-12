@@ -170,6 +170,8 @@ export class HostRuntime {
   private game: GameLike | null = null;
   private header: CoreHeader | null = null;
   private mode: Mode = "idle";
+  /** The save being read or rebuilt, including the wait for storage. */
+  private activeLoad: AbortController | null = null;
   /** The tick the next call applies at. */
   private nextTick = 0;
   private corePaused = false;
@@ -232,6 +234,7 @@ export class HostRuntime {
 
   /** Stops the loop and ends every call. The runtime is not used again. */
   stop(): void {
+    this.cancelLoad();
     this.cancelTimer();
     this.abortAll();
     this.mode = "idle";
@@ -240,6 +243,7 @@ export class HostRuntime {
   }
 
   private resetSession(spec: GameSpec): void {
+    this.cancelLoad();
     this.cancelTimer();
     this.abortAll();
     this.game?.destroy();
@@ -713,14 +717,33 @@ export class HostRuntime {
     );
   }
 
+  private cancelLoad(): void {
+    this.activeLoad?.abort(new HostError("cancelled", "the save load was interrupted"));
+    this.activeLoad = null;
+  }
+
   /**
    * Rebuilds a saved session on the side and swaps it in only when every hash matched, so a bad
    * save changes nothing. The world is held (paused) afterwards. Requests that were still open at
    * the end of the saved session are sent again, or reported cancelled if the core had cancelled them.
    */
   private async loadGame(id: number): Promise<LoadInfo> {
-    if (this.mode === "loading") throw new HostError("busy", "a load is already running");
+    if (this.activeLoad !== null) throw new HostError("busy", "a load is already running");
+    const load = new AbortController();
+    this.activeLoad = load;
+    try {
+      return await this.loadFromStore(id, load.signal);
+    } catch (err) {
+      load.signal.throwIfAborted();
+      throw err;
+    } finally {
+      if (this.activeLoad === load) this.activeLoad = null;
+    }
+  }
+
+  private async loadFromStore(id: number, signal: AbortSignal): Promise<LoadInfo> {
     const record = await this.env.saves.get(id);
+    signal.throwIfAborted();
     if (record === undefined) throw new HostError("not_found", `there is no save ${id}`);
     const replay = validateReplay(record.replay);
     if (replay.header.format !== this.env.core.format) {
@@ -735,9 +758,13 @@ export class HostRuntime {
     let rebuilt: Awaited<ReturnType<typeof runReplay>>;
     try {
       rebuilt = await runReplay((spec) => this.env.newGame(spec), replay, {
-        yieldNow: () => this.env.yieldNow(),
+        yieldNow: async () => {
+          await this.env.yieldNow();
+          signal.throwIfAborted();
+        },
       });
     } catch (err) {
+      signal.throwIfAborted();
       this.mode = previous;
       if (previous === "running") {
         this.clock.reset(this.env.now());
@@ -757,6 +784,10 @@ export class HostRuntime {
         }
       }
       throw err;
+    }
+    if (signal.aborted) {
+      rebuilt.game.destroy();
+      signal.throwIfAborted();
     }
 
     this.abortAll();
@@ -825,6 +856,7 @@ export class HostRuntime {
   private fail(code: string, err: unknown): void {
     const message = describeError(err);
     this.env.log("error", `${code}: ${message}`);
+    this.cancelLoad();
     this.mode = "failed";
     this.cancelTimer();
     this.abortAll();

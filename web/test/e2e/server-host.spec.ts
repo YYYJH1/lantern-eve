@@ -249,7 +249,7 @@ test("the player plays the bridge town through a server host: a walk, a talk wit
     const wet = await page.evaluate(([x, y]) => window.__lantern.view.cellToScreen(x as number, y as number), [river.x, river.y]);
     await clearTheMap(page);
     await page.getByTestId("map").click({ position: wet });
-    await expect(page.getByTestId("game-note").last()).toHaveText("You cannot walk onto that spot.");
+    await expect(page.getByTestId("game-note").last()).toHaveText("The way is blocked.");
 
     // Talk to the keeper of the teahouse, who is somewhere near, and ask her about the boat.
     const spot = await page.evaluate(() => window.__lantern.view.screenPositionOf("cha_laoban"));
@@ -266,7 +266,7 @@ test("the player plays the bridge town through a server host: a walk, a talk wit
     await expect(page.getByTestId("talk-badge")).toBeVisible({ timeout: 30_000 });
     // The talk holds the world by itself: the core's clock is paused at the normal rate, the badge says that the world stands still and when the person has to go, and the bar says that the time is held. The page lets go of its own pause, so that nothing else holds it.
     await page.evaluate(() => window.__lantern.client.resume());
-    await expect(page.getByTestId("status")).toHaveText("time stopped");
+    await expect(page.getByTestId("status")).toHaveText("Time paused");
     expect(await page.evaluate(() => window.__lantern.client.state.rate)).toEqual([1, 1]);
     expect(await page.evaluate(() => window.__lantern.client.state.paused)).toBe(true);
     await expect(page.getByTestId("talk-still")).toBeVisible();

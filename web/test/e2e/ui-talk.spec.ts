@@ -54,9 +54,9 @@ test.describe("the acts of a talk", () => {
       }
     }
     await lantern.setLang("en");
-    await expect(page.getByTestId("talk-time-note")).toHaveText("The town clock pauses while you talk. Once an action is done, the clock advances by the time it took.");
+    await expect(page.getByTestId("talk-time-note")).toHaveText("Time pauses while you talk. The clock advances by the time each action takes.");
     await lantern.setLang("zh");
-    await expect(page.getByTestId("talk-time-note")).toHaveText("说话时镇上的钟会停着。等一件事办完，刚才用去的时间才算进去。");
+    await expect(page.getByTestId("talk-time-note")).toHaveText("交谈时暂停计时。办完一件事，时钟会走过这件事所用的时间。");
     await lantern.setLang("en");
     expect(lantern.pageErrors).toEqual([]);
   });
@@ -85,25 +85,25 @@ test.describe("the acts of a talk", () => {
     await fake.feedFrame(page, { hud: { verbs: fake.TALK_VERBS.filter((v) => v !== "gift"), verbs_off: { gift: "gift_today" }, gift: fake.giftHud(true, "zhou_zhanggui") } });
     const gift = page.getByTestId("gift-open");
     await expect(gift).toHaveAttribute("aria-disabled", "true");
-    await expect(gift).toHaveAttribute("title", "A gift has been given today already. Try again tomorrow.");
+    await expect(gift).toHaveAttribute("title", "You've given a gift today. Try again tomorrow.");
     await expect(page.getByTestId("talk-off")).toHaveCount(0);
     // A browser's own check of "enabled" counts aria-disabled as disabled: the press is forced, as a mouse press would be.
     await gift.click({ force: true });
-    await expect(page.getByTestId("talk-off")).toHaveText("A gift has been given today already. Try again tomorrow.");
+    await expect(page.getByTestId("talk-off")).toHaveText("You've given a gift today. Try again tomorrow.");
     await expect(page.getByTestId("talk-off")).toHaveAttribute("data-verb", "gift");
     expect((await fake.sentSoFar(page)).filter((s) => s.type === "gift")).toEqual([]);
     await expect(page.getByTestId("gift-panel")).toHaveCount(0);
     await lantern.switchLang("zh");
-    await expect(page.getByTestId("talk-off")).toHaveText("今天已经送过礼了，明天再送。");
+    await expect(page.getByTestId("talk-off")).toHaveText("今日已送过礼，明日再送。");
     // A person who has had two says so by name.
     await fake.feedFrame(page, { hud: { verbs: fake.TALK_VERBS.filter((v) => v !== "gift"), verbs_off: { gift: "gift_full" } } });
     await page.getByTestId("gift-open").click({ force: true });
-    await expect(page.getByTestId("talk-off")).toHaveText("李老太已经收过两份礼了。");
+    await expect(page.getByTestId("talk-off")).toHaveText("李老太已收过两份礼。");
     // An act that is off with a reason is there, greyed, and says why; one the frame gives no reason for is not drawn.
     await fake.feedFrame(page, { hud: { verbs: ["leave", "ask", "tell"], verbs_off: { entrust: "night" } } });
     await expect(page.getByTestId("verb-entrust")).toHaveAttribute("aria-disabled", "true");
     await page.getByTestId("verb-entrust").click({ force: true });
-    await expect(page.getByTestId("talk-off")).toHaveText("夜里了，人都睡了。");
+    await expect(page.getByTestId("talk-off")).toHaveText("夜深了，街坊已经歇下。");
     await fake.feedFrame(page, { hud: { verbs: ["leave", "ask"], verbs_off: {} } });
     await expect(page.getByTestId("verb-entrust")).toHaveCount(0);
     await expect(page.getByTestId("verb-tell")).toHaveCount(0);
@@ -247,7 +247,7 @@ test.describe("asking around", () => {
     const line = { id: "n_rail", text: n("栏杆是朝河那边断的。", "The rail broke on the river side."), source: heard, marks: [], chain: [{ ...n("茶馆老板娘", "Teahouse Keeper"), id: "cha_laoban" }, { ...n("周家伙计", "Zhou's Clerk"), id: "zhou_huoji" }, null] };
     await fake.startTalk(page, "zhou_huoji", { notebook: [...fake.notebook(), line] });
     await page.getByTestId("verb-ask").click();
-    await expect(page.getByTestId("ask-follow")).toHaveText("Who told you “The rail broke on the river side”?");
+    await expect(page.getByTestId("ask-follow")).toHaveText("“The rail broke on the river side” Who told you that?");
     await page.getByTestId("ask-follow").click();
     expect((await fake.sentSoFar(page)).at(-1)).toMatchObject({ type: "ask_source", entry: "n_rail" });
     // Another person is not the next to be asked.
@@ -270,11 +270,11 @@ test.describe("asking around", () => {
       { kind: "asked", tick: 2, npc: "zhou_huoji", topic: "t_rail", entry: "n_rail" },
       { kind: "action_ack", tick: 2, action_id: await lastId(page), result: "applied", reason: null },
     ]);
-    await expect(page.getByTestId("talk-follow")).toHaveText("Who told you?");
+    await expect(page.getByTestId("talk-follow")).toHaveText("Who told you that?");
     await page.getByTestId("talk-follow").click();
     expect((await fake.sentSoFar(page)).at(-1)).toMatchObject({ type: "ask_source", entry: "n_rail" });
     await lantern.setLang("zh");
-    await expect(page.getByTestId("talk-follow")).toHaveText("谁跟你说的？");
+    await expect(page.getByTestId("talk-follow")).toHaveText("这话是听谁说的？");
     // An answer the person gave from what they saw has none.
     const saw = { ...entry, id: "n_saw", source: { kind: "heard", who: { ...n("周家伙计", "Zhou's Clerk"), id: "zhou_huoji" }, how: "saw" }, chain: [{ ...n("周家伙计", "Zhou's Clerk"), id: "zhou_huoji" }] };
     await page.getByTestId("verb-ask").click();
@@ -292,7 +292,7 @@ test.describe("asking around", () => {
     const page = lantern.page;
     await fake.openFirstDay(lantern, fake.tasks("t_source"));
     await fake.recordSent(page);
-    await expect(page.getByTestId("task-do")).toHaveText("Ask Zhou's Clerk who said it");
+    await expect(page.getByTestId("task-do")).toHaveText("Ask Zhou's Clerk for the source");
     await fake.startTalk(page, "zhou_huoji", fake.tasks("t_source"));
     await openTheNote(page);
     await page.getByTestId("task-do").click();
@@ -302,7 +302,7 @@ test.describe("asking around", () => {
     await page.getByTestId("picker-askSource").getByTestId("picker-option").first().click();
     expect((await fake.sentSoFar(page)).at(-1)).toMatchObject({ type: "ask_source" });
     await lantern.setLang("zh");
-    await expect(page.getByTestId("task-do")).toHaveText("问周家伙计这话是谁说的");
+    await expect(page.getByTestId("task-do")).toHaveText("向周家伙计追问出处");
   });
 
   test("keeps the list above the strip under the slip when its note is open, so that the note and its buttons are not covered", async ({ lantern }) => {

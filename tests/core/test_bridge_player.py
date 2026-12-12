@@ -513,8 +513,37 @@ def test_the_page_reads_every_entry_the_session_wrote(two_days):
     order = ["contradicts", "unsupported", "sourceMismatch", "unconfirmed"]
     last = two_days.outs[-1]["frame"]["notebook"]
     assert len(last) >= 5
-    for entry in last:
-        assert set(entry) == {"id", "text", "source", "at", "marks", "chain"}
+    section = me(two_days.game)
+    roles = {
+        "pr_liner_at_bridge": "account",
+        "pr_liner_damaged": "claim",
+        "pr_liner_damaged_on_purpose": "claim",
+        "pr_liner_damaged_jealous": "claim",
+        "pr_li_damaged": "claim",
+        "pr_li_damaged_on_purpose": "claim",
+        "pr_li_damaged_jealous": "claim",
+    }
+    for stored, entry in zip(section["notebook"], last, strict=True):
+        assert entry["id"] == stored["id"]
+        keys = {"id", "text", "source", "at", "marks", "chain"}
+        if stored["prop"] in roles:
+            keys.add("case_role")
+            assert entry["case_role"] == roles[stored["prop"]]
+        if entry["source"]["kind"] == "seen":
+            item, detail = {
+                "pr_boat_scratched": ("e_boat_scratches", "scratches"),
+                "pr_dalang_at_bridge": ("e_footprint", "print"),
+                "pr_dalang_damaged": ("e_footprint", "wine"),
+            }[stored["prop"]]
+            assert item in section["evidence"]
+            keys.add("observations")
+            assert entry["observations"] == [
+                {"kind": detail, "text": entry["text"], "source": {"kind": "seen"}}
+            ]
+            if detail == "scratches":
+                keys.add("illustration")
+                assert entry["illustration"] == "boat_scratches"
+        assert set(entry) == keys
         assert entry["marks"] == [m for m in order if m in entry["marks"]]
         source = entry["source"]
         if source["kind"] == "heard":

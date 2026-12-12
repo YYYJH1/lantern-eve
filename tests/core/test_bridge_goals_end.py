@@ -411,7 +411,11 @@ def test_the_story_is_the_predicate_and_the_people_and_not_the_hour(variant):
 def test_the_reveal_holds_the_truth_the_chains_that_reached_anyone_and_who_believes_what(eve):
     h, out = at_the_end(eve)
     reveal = ending_of(out)["reveal"]
-    assert reveal == h.goals["ending"]["reveal"]
+    saved = h.goals["ending"]["reveal"]
+    assert reveal == goals_ending._shown_reveal(saved)
+    assert saved["truth"]["label"] == goals_ending.truth_label(
+        saved["truth"]["variant"], saved=True
+    )
     assert canon.loads(canon.dumps_str(reveal)) == reveal  # plain data, ints only
     section = h.state["social"]
     variant = lore.lore().variants[section["variant"]]
@@ -430,6 +434,8 @@ def test_the_reveal_holds_the_truth_the_chains_that_reached_anyone_and_who_belie
     (chain,) = reveal["chains"]  # the one rumour of the script, which reached people
     assert chain["id"] == "ch_li_er_rumor"
     props = [hop["prop"] for hop in SCRIPT["chains"][0]["hops"]]
+    assert chain["label"] == goals_ending.chain_label(props)
+    assert saved["chains"][0]["label"] == goals_ending.chain_label(props, saved=True)
     assert [hop[0] for hop in chain["planted"]] == props
     assert [pid for pid, _ in chain["held"]] == props
     claims = social.claims(section)
@@ -605,7 +611,10 @@ def test_the_event_keeps_its_keys_and_the_frame_of_that_call_carries_the_same_ob
     assert out["frame"]["ending"] == event
     assert out["frame"]["hud"]["ending"] == event["ending"]  # the id on the hud stays
     done = h.goals["ending"]
-    assert event["reveal"] == done["reveal"] and event["inputs"] == done["inputs"]
+    assert (
+        event["reveal"] == goals_ending._shown_reveal(done["reveal"])
+        and event["inputs"] == done["inputs"]
+    )
     assert event["label"] == {
         "zh": "两家各点各的灯",
         "en": "Each family lights its own lamps",

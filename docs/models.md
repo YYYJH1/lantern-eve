@@ -10,7 +10,7 @@ Browser players choose a provider in the model source menu. On the server host, 
 
 Choose a provider below or leave model calls off. Providers that require a key use the player's own key. The worker holds it in memory and sends it only to that provider. The browser saves it when the player checks “remember on this device”. Local Ollama requires no key.
 
-| Provider | Address | The cheap model | The strong model |
+| Provider | Address | Economy tier | Strong tier |
 |---|---|---|---|
 | Alibaba Bailian | `https://dashscope.aliyuncs.com/compatible-mode/v1` | `qwen-flash` | `qwen-plus` |
 | DeepSeek | `https://api.deepseek.com` | `deepseek-flash` | `deepseek-v4-pro` |
@@ -78,11 +78,11 @@ Each `[providers.<name>]` table is one service. `kind` fills in the address, the
 | `max_output_tokens` | a cap on the output of every call to this provider, below what the game asks for and never above it |
 | `max_tokens_field` | `max_tokens` (the default) or `max_completion_tokens`, whichever the service wants |
 
-The defaults keep thinking off and every call within the output cap the game asked for, because the budget of a game rests on a call never costing more than its reservation. For a model that rejects a field it does not know, set `extra_body = {}`. A provider file in which a key would travel over plain `http` to another machine is refused.
+By default, the host disables model thinking and caps output length to stay within the amount reserved for a call. Set `extra_body` to `{}` if the model rejects unknown fields. For providers that require keys, the configuration reader rejects plain HTTP addresses outside the local machine.
 
 ### Tiers
 
-The game asks for a tier, `cheap`, `strong` or `local`. The `[tiers.<tier>]` table names the `provider` and the `model` behind it. `cheap` and `strong` are required and carry `price_in` and `price_out`, in yuan per million tokens. `local` is optional and free. The game sends a request to it only after the host has found the model (see below), and a request for the local tier goes to the local provider and nowhere else.
+Each `[tiers.<tier>]` table names a `provider` and a `model`. Configure both the economy tier (`cheap`) and the strong tier (`strong`), including `price_in` and `price_out` in yuan per million tokens. The optional `local` tier carries no charge in the game. It becomes available once the host detects the model and sends requests only to the local provider.
 
 ### Prices and the budget
 
@@ -98,11 +98,13 @@ prices:
     currency: CNY
 ```
 
-A row for the model of a cloud tier takes the place of the price in the provider file. Other keys of a row are ignored, and a currency other than `CNY` is refused. A cloud tier with no price at all is an error, because no price is ever assumed.
+A matching model in the price list overrides the price in the provider file. The reader ignores extra fields and requires `CNY`. It reports an error if a cloud tier has no price in either file.
 
 ### Queue and timing
 
-Calls wait in four classes, 1 first and 4 last, which only decide who goes first. `[classes]` gives the class of each category of request, and a category it does not list gets `default_class`. The game asks under one category, `reply` (what a townsperson says to the manager), which the example file puts in class 1. The demo world `m0` of the tests asks under `chatter`. A free slot goes to the lowest class that has a request waiting, and inside a class to the one that came first. A running call is never pushed out. Each tier has a limit on the calls in flight of its own.
+Queues run from priority 1 (first) to 4 (last). Each free slot goes to the oldest waiting call in the highest-priority nonempty queue. Calls already in progress keep their slots. Each tier has its own concurrency limit.
+
+Assign priorities in `[classes]`. Unlisted classes use `default_class`. The example assigns priority 1 to `reply`, the townspeople’s answers to the manager. The `m0` demo uses `chatter`.
 
 | key | default | meaning |
 |---|---|---|
@@ -120,7 +122,7 @@ Calls wait in four classes, 1 first and 4 last, which only decide who goes first
 
 The timeout covers time spent in the queue and in flight. A request still in the queue is recorded at zero tokens. A request already sent is recorded with unknown usage, and the core charges the amount reserved for it.
 
-A timed-out request that is in flight keeps its slot until it ends. It continues running without a retry on another model. If it succeeds within `late_s`, the host reports actual usage. The core records those tokens separately without assigning them to a tier or charging again. The reply is discarded. The host does not report failures that arrive after the timeout.
+A timed-out call holds its slot until it finishes. The host does not retry it on another model. If it succeeds within `late_s`, the host reports usage. The core records that usage separately from tier totals and charges nothing extra. The game discards late replies and the host ignores late errors.
 
 A cancel from the core closes the connection and reports `cancelled` at once, with zero usage for a request that was still waiting and unknown usage for one that was out. A call that has already finished keeps its answer, which the core voids and still books.
 
@@ -130,10 +132,10 @@ The server host receives one JSON response per call, and the core reads its `usa
 
 The host tells the core two things that the core cannot see. The core records each as a `host` input, so a replay makes the same choices without probing anything.
 
-- `local_up`: a local provider is configured and its model list (`GET {base_url}/models`) answers and names the model of the local tier. The list is read when the game starts and again every `probe_s` seconds until the model is in it. A model name without a tag also matches its `:latest`. `local_down` follows `down_after` network failures in a row on the local tier, and `local_up` again when the list answers or a call gets through.
+- `local_up` signals that `GET {base_url}/models` on the local provider lists the selected model. A name without a tag also matches `:latest`. The host checks at startup and every `probe_s` seconds until it finds the model. After `down_after` consecutive network failures it sends `local_down`. It sends `local_up` again when the list responds or a call succeeds.
 - `cloud_down` after `down_after` network failures in a row on the cheap and strong tiers together. While the cloud is down the host looks at its services every `probe_s` seconds, and `cloud_up` follows when every one of them answers, which a call that gets through also brings about.
 
-A network failure is a connection that cannot be made or is cut, or a proxy that will not tunnel. A timeout, a 429 or a 5xx is not one, because the service is there, and the game decides what to do with a slow or busy one. A `thinking` notice is not an input of the core. It is a message to the page, with the request in its text, and the page may show it as the townsperson thinking.
+Network failures include failed connections, dropped connections and refused proxy tunnels. The game handles timeouts, 429 and 5xx responses separately. Only the page receives `thinking`. It uses the request ID to show which character is thinking.
 
 ## Keys
 
@@ -162,7 +164,7 @@ A provider on this machine is reached directly, whatever the environment says. A
 
 ## A few real calls
 
-`tests/host_server/test_live_transport.py` plays `m0` for a few hundred ticks against a real provider. The transport may make 5 calls in all, each capped at 48 tokens of output. The test prints statuses, latencies, token counts and the ledger of the core, and nothing a model said. It is skipped unless the environment names a provider and, where the provider needs one, its key:
+`tests/host_server/test_live_transport.py` runs `m0` with a live provider. It makes at most five calls with an output limit of 48 tokens each. It logs status, latency, token counts and the core ledger. The test skips when no provider is set. Supply a key in the environment if the service requires one.
 
 ```bash
 LANTERN_LIVE_PROVIDER=bailian uv run pytest tests/host_server/test_live_transport.py -s

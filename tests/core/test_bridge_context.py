@@ -280,7 +280,9 @@ def test_a_return_that_is_counted_for_nothing_until_it_is_promised_then_the_numb
         )
     )
     assert not any("answered this already" in b["en"] for b in after["blockers"])
-    assert any(r["sign"] == 1 and "weighs with them" in r["text"]["en"] for r in after["reasons"])
+    assert any(
+        r["sign"] == 1 and "remembers your offer" in r["text"]["en"] for r in after["reasons"]
+    )
     assert after["odds"] in ("mid", "low", "high")
 
 

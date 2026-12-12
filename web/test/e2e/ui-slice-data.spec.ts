@@ -73,7 +73,7 @@ test.describe("when a person has to go", () => {
     await fake.startTalk(page, "li_laotai");
     const badge = page.getByTestId("talk-badge");
     await expect(badge).toBeVisible();
-    await expect(badge.getByTestId("talk-still")).toHaveText("Time stands still while you talk");
+    await expect(badge.getByTestId("talk-still")).toHaveText("Time pauses during conversations");
     await expect(badge.getByTestId("talk-leaves")).toHaveText("Leaves at 15:30");
     await expect(badge.getByTestId("talk-leaves")).toHaveAttribute("data-hour", "15");
     await expect(page.getByTestId("person-leaves")).toHaveAttribute("data-minute", "30");
@@ -185,7 +185,7 @@ test.describe("a reply that sends the player to somebody", () => {
     // The player is in a talk, so the walk waits: the button is the same as the card's, and does nothing a talk would refuse.
     await lantern.setLang("zh");
     await expect(page.getByTestId("talk-line").last().getByTestId("pointer")).toHaveText("周家二郎");
-    await expect(lead).toContainText("李老太指的人");
+    await expect(lead).toContainText("李老太提到的人");
     await expect(lead.getByTestId("lead-go")).toHaveText("去找");
     // The same person pointed to again is the same lead.
     await page.getByTestId("talk-line").last().getByTestId("pointer").click();

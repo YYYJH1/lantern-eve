@@ -14,7 +14,7 @@ from typing import Any
 
 import pytest
 from agenda_helpers import frame_now, meet, slice_game, tasks_of
-from bridge_helpers import at, bridge, run_to, state_of
+from bridge_helpers import at, bridge, npc_of, run_to, state_of
 from dealings_helpers import believe, trust
 from player_helpers import acks, act, me
 
@@ -238,24 +238,82 @@ def test_the_words_of_the_card_in_the_frame_carry_the_numbers_of_the_moment():
     run_to(game, at(2, 7, 30))
     rest = tasks_of(frame_now(game))["t_bamboo_rest"]
     assert rest["why"] == {
-        "zh": "修桥要十根竹料。桥边只有四根。",
-        "en": "The bridge needs 10 bamboo poles. Only 4 have arrived.",
+        "zh": "修桥要十根竹料，桥边已有四根，还差六根。",
+        "en": "The bridge needs 10 bamboo poles. 4 have arrived and 6 are still needed.",
     }
+    assert rest["window"]["place"] == "p_li_house"
     meet(game, LI_DA)
     win_li_da(game)
     act(game, "entrust", kind="material")
     act(game, "leave")
     rest = tasks_of(frame_now(game))["t_bamboo_rest"]
     assert rest["why"] == {
-        "zh": "修桥要十根竹料。桥边已有四根，李大还答应送四根。",
-        "en": "The bridge needs 10 bamboo poles. There are 4 on site, "
-        "and Li Da has promised 4 more.",
+        "zh": "修桥共需十根竹料。桥边已有四根，另有四根等李大送来。",
+        "en": "The bridge needs 10 poles of bamboo. There are 4 at the bridge, "
+        "with 4 more due from Li Da.",
     }
     assert (
         rest["action"] is None and rest["window"]["place"] == "p_bridge"
     )  # at the promise's hours
     for word in ("zh", "en"):
         assert "{" not in rest["why"][word] and "}" not in rest["why"][word]
+
+    # The same promise can still be open after the due hour. The grace period is
+    # not a second delivery and gives no grounds for claiming the poles have arrived.
+    promised = state_of(game)["commitments"]["list"][-1]
+    at_due = agenda.wire(
+        game._kernel.world,
+        state_of(game),
+        agenda.book().by_id["t_bamboo_rest"],
+        state_of(game)["agenda"]["tasks"]["t_bamboo_rest"],
+        promised["due_at"],
+    )
+    assert at_due["action"] is None and at_due["window"] == rest["window"]
+    assert "已过" in at_due["next"]["zh"] and "overdue" in at_due["next"]["en"]
+
+    while not npc_of(game, LI_DA).get("qty") and game.tick < promised["due_at"]:
+        run_to(game, game.tick + 1)
+    on_road = tasks_of(frame_now(game))["t_bamboo_rest"]
+    assert on_road["action"] is None and on_road["window"] == rest["window"]
+    assert "正送四根" in on_road["next"]["zh"] and "还差两根" in on_road["next"]["zh"]
+    rain = Game.from_snapshot_json(game.snapshot_json())
+    state_of(rain)["weather"]["kind"] = "heavy_rain"
+    run_to(rain, rain.tick + 2)
+    shelter = tasks_of(frame_now(rain))["t_bamboo_rest"]
+    assert "避雨" in shelter["next"]["zh"] and shelter["window"] == rest["window"]
+    assert shelter["action"] is None and frame_now(rain)["site"]["bamboo"] == 4
+    while promised["state"] == "promised" and game.tick < promised["due_at"]:
+        run_to(game, game.tick + 1)
+    assert promised["state"] == "delivered"
+    unloaded = tasks_of(frame_now(game))["t_bamboo_rest"]
+    assert unloaded["window"] is None and unloaded["action"]["verb"] == "entrust"
+    assert "李大还在桥边" in unloaded["next"]["zh"]
+    assert "八根" in unloaded["why"]["zh"] and "还差两根" in unloaded["why"]["zh"]
+    assert "at the bridge" in unloaded["next"]["en"]
+    assert (
+        tasks_of(frame_now(Game.from_snapshot_json(game.snapshot_json())))["t_bamboo_rest"]
+        == unloaded
+    )
+
+    # A private exchange may keep Li Da from answering for a moment. It must
+    # not change the card or tomorrow's paper before the player asks him.
+    talking = Game.from_snapshot_json(game.snapshot_json())
+    index = talking._kernel.world.cast.index[LI_DA]
+    state_of(talking)["social"]["busy"][index] = talking.tick + 10
+    assert tasks_of(frame_now(talking))["t_bamboo_rest"] == unloaded
+    npc_of(talking, LI_DA)["mode"] = "task"
+    busy = tasks_of(frame_now(talking))["t_bamboo_rest"]
+    assert busy["action"] is None and "稍后再问" in busy["next"]["zh"]
+
+    run_to(game, game.tick + 25)
+    walking = tasks_of(frame_now(game))["t_bamboo_rest"]
+    assert walking["window"] is None and walking["action"] == unloaded["action"]
+    assert "正往家走" in walking["next"]["zh"]
+    assert "way home" in walking["next"]["en"]
+    run_to(game, at(2, 10))
+    home = tasks_of(frame_now(game))["t_bamboo_rest"]
+    assert home["window"] == {"day": 2, "place": "p_li_house", "from": 7, "to": 11}
+    assert "桥边" not in home["next"]["zh"]
 
 
 # ------------------------------------------------------------------------------ the terms

@@ -17,35 +17,35 @@
 
 predicates:
   at:
-    zh: "{who}[{when}]在{where}"
+    zh: "[{when}]{who}在{where}"
     en: "{who} was at {where}[ {when}]"
     neg:
-      zh: "{who}[{when}]没去{where}"
+      zh: "[{when}]{who}没去{where}"
       en: "{who} did not go to {where}[ {when}]"
     # said in place of the line when the place is the home of the person (``Lines.homes``)
     home:
-      zh: "{who}[{when}]在家"
+      zh: "[{when}]{who}在家"
       en: "{who} was at home[ {when}]"
       neg:
-        zh: "{who}[{when}]没在家"
+        zh: "[{when}]{who}没在家"
         en: "{who} was not at home[ {when}]"
   came_from:
-    zh: "{who}[{when}]是从{where}来的"
+    zh: "[{when}]{who}是从{where}来的"
     en: "{who} came from {where}[ {when}]"
     neg:
       zh: "{who}不是从{where}来的"
       en: "{who} did not come from {where}"
   fled_from:
-    zh: "{who}[{when}]从{where}跑掉了"
+    zh: "[{when}]{who}从{where}跑掉了"
     en: "{who} ran away from {where}[ {when}]"
     neg:
       zh: "{who}没从{where}跑掉"
       en: "{who} did not run away from {where}"
   looked_for:
-    zh: "{who}[{when}][在{where}]找{what}"
+    zh: "[{when}]{who}[在{where}]找{what}"
     en: "{who} was looking for {what}[ at {where}][ {when}]"
     neg:
-      zh: "{who}[{when}]没[在{where}]找{what}"
+      zh: "[{when}]{who}没[在{where}]找{what}"
       en: "{who} was not looking for {what}[ at {where}][ {when}]"
   wanted:
     zh: "有人在找{who}"
@@ -54,10 +54,10 @@ predicates:
       zh: "没人在找{who}"
       en: "nobody is looking for {who}"
   damaged:
-    zh: "{who}[{when}][在{where}]把{what}弄坏了"
+    zh: "[{when}]{who}[在{where}]把{what}弄坏了"
     en: "{who} broke {what}[ at {where}][ {when}]"
     neg:
-      zh: "{who}[{when}]没[在{where}]把{what}弄坏"
+      zh: "[{when}]{who}没[在{where}]把{what}弄坏"
       en: "{who} did not break {what}[ at {where}][ {when}]"
   flood_damaged:
     zh: "{what}是秋汛冲坏的"
@@ -66,25 +66,25 @@ predicates:
       zh: "{what}不是秋汛冲坏的"
       en: "{what} was not washed out by the flood"
   repaired:
-    zh: "{who}[{when}]把{what}修好了"
+    zh: "[{when}]{who}把{what}修好了"
     en: "{who} mended {what}[ {when}]"
     neg:
       zh: "{who}没修过{what}"
       en: "{who} did not mend {what}"
   took:
-    zh: "{who}[{when}][在{where}]拿走了{what}"
+    zh: "[{when}]{who}[在{where}]拿走了{what}"
     en: "{who} took {what}[ at {where}][ {when}]"
     neg:
       zh: "{who}没拿走{what}"
       en: "{who} did not take {what}"
   stole:
-    zh: "{who}[{when}][在{where}]偷走了{what}"
+    zh: "[{when}]{who}[在{where}]偷走了{what}"
     en: "{who} stole {what}[ at {where}][ {when}]"
     neg:
       zh: "{who}没偷{what}"
       en: "{who} did not steal {what}"
   hid:
-    zh: "{who}[{when}][在{where}]把{what}藏起来了"
+    zh: "[{when}]{who}[在{where}]把{what}藏起来了"
     en: "{who} hid {what}[ at {where}][ {when}]"
     neg:
       zh: "{who}没把{what}藏起来"
@@ -96,22 +96,22 @@ predicates:
       zh: "{what}不是{who}亲手做的"
       en: "{who} did not make {what} by hand"
   gave:
-    zh: "{who}[{when}]把{what}给了{whom}"
+    zh: "[{when}]{who}把{what}给了{whom}"
     en: "{who} gave {what} to {whom}[ {when}]"
     neg:
       zh: "{who}没把{what}给{whom}"
       en: "{who} did not give {what} to {whom}"
   refused:
-    zh: "{who}[{when}]回绝了{whom}"
+    zh: "[{when}]{who}回绝了{whom}"
     en: "{who} turned {whom} down[ {when}]"
     neg:
       zh: "{who}没回绝{whom}"
       en: "{who} did not turn {whom} down"
   drank:
-    zh: "{who}[{when}][在{where}]喝了酒"
+    zh: "[{when}]{who}[在{where}]喝了酒"
     en: "{who} was drinking[ at {where}][ {when}]"
     neg:
-      zh: "{who}[{when}]没[在{where}]喝酒"
+      zh: "[{when}]{who}没[在{where}]喝酒"
       en: "{who} was not drinking[ at {where}][ {when}]"
   broken:
     zh: "{what}坏了"
@@ -167,13 +167,13 @@ predicates:
     neg:
       zh: "{who}说话算数"
       en: "{who} keeps their word"
-  # two sentences, what was seen first and then that it was cleared, in both languages
+  # The public correction quotes the words passed on. Li Er can explain the lantern separately.
   set_straight:
-    zh: "{who}只看见{whom}在{where}找{what}。这事当众说清了"
-    en: "{who} only saw {whom} looking for {what} at {where}. That was cleared up in public"
+    zh: "{who}只说在{where}见过{whom}。这句原话已当众核实"
+    en: "{who} only reported seeing {whom} at {where}. Those words have been confirmed in public"
     neg:
-      zh: "{who}只看见{whom}在{where}找{what}。这事还没人当众说清"
-      en: "{who} only saw {whom} looking for {what} at {where}. Nobody has cleared that up in public yet"
+      zh: "{who}只说在{where}见过{whom}。这句原话尚未当众核实"
+      en: "{who} only reported seeing {whom} at {where}. Those words have yet to be confirmed in public"
 
 # Said after the line, set off by a comma, and in a sentence of its own when a person speaks (below), so
 # each reads after "it was" in English and after 是 in Chinese.
@@ -223,7 +223,7 @@ predicate_forms:
 when:
   last_night: {zh: 出事那晚, en: that night}
   lately: {zh: 这几天, en: over the past few days}
-  this_morning: {zh: 今早, en: this morning}
+  this_morning: {zh: 出事次日清早, en: on the morning after the incident}
 
 # How the speaker knows it. seen: the speaker saw it (worded so that it also fits what the speaker
 # did themselves). heard: somebody named told the speaker.

@@ -6,11 +6,11 @@ The web client uses LXGW WenKai for body text in both languages and Ma Shan Zhen
 
 | Face | File | Size | Characters |
 |---|---|---|---|
-| LXGW WenKai Regular | `lxgw-wenkai/LXGWWenKai-Regular.subset.woff2` | about 290 KB | about 1,400 |
-| LXGW WenKai Medium | `lxgw-wenkai/LXGWWenKai-Medium.subset.woff2` | about 290 KB | about 1,400 |
+| LXGW WenKai Regular | `lxgw-wenkai/LXGWWenKai-Regular.subset.woff2` | about 310 KB | about 1,460 |
+| LXGW WenKai Medium | `lxgw-wenkai/LXGWWenKai-Medium.subset.woff2` | about 315 KB | about 1,460 |
 | Ma Shan Zheng | `ma-shan-zheng/MaShanZheng-titles.subset.woff2` | about 80 KB | about 270 |
 
-`subsets.json` holds the exact size and character count of each cut.
+See `subsets.json` for exact sizes, character counts and missing glyphs. After editing dialogue or interface text, compile the content before running the font check below.
 
 WenKai Regular is the default weight. Use Medium for emphasis. Ma Shan Zheng covers the game title, the Town Gazette masthead, task names and empty states on slips, job names on the ledger, titles on completion cards, and surname seals in talks and on person cards. The title subset includes any names that appear there, every seal character and printable ASCII.
 

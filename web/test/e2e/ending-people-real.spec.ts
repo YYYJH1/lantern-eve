@@ -95,10 +95,10 @@ test.describe("the people at the end of a real game", () => {
     expect(top).toBeLessThan((await page.getByTestId("ending-numbers").boundingBox())?.y ?? 0);
     expect(top).toBeLessThan((await page.getByTestId("reveal-truth").boundingBox())?.y ?? 0);
 
-    // The story that was told is the boatman's, and his epilogue and Zhou Dalang's say so. No other epilogue names the cause.
+    // Boatman He admits to the collision. In the same ending, neighbours leave Zhou Dalang alone.
     const said = (id: string) => lines.find((line) => line.npc === id)?.text.en ?? "";
-    expect(said("old_he")).toContain("owned that the boat had struck the railing");
-    expect(said("zhou_dalang")).toContain("nobody made a point of the smell of wine");
+    expect(said("old_he")).toContain("admitted in the hall that the bow had broken the railing that night");
+    expect(said("zhou_dalang")).toContain("The neighbours passed without a word about the smell of wine.");
     for (const line of lines.filter((l) => !["old_he", "zhou_dalang"].includes(l.npc))) expect(line.text.en + line.text.zh).not.toMatch(/boat|rail(ing)? broke|撑船|船头|秋汛|踢/i);
 
     await lantern.setLang("zh");

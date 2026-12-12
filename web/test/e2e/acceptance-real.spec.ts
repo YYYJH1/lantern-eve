@@ -3,6 +3,7 @@ import path from "node:path";
 import type { Page } from "@playwright/test";
 import { expect, test } from "../support/fixtures.ts";
 import { asPlayer, frameOf, letGo, loadMoment, recordFollower } from "../support/follower.ts";
+import { steady } from "../support/steady.ts";
 import { fitsWidth } from "../support/slice.ts";
 
 // The statement and the days, on frames of the real core. The page of the game the opening page starts loads a recording of the follower
@@ -35,6 +36,7 @@ async function snap(page: Page, name: string, tag: string, finished = false): Pr
     );
     await page.waitForTimeout(300);
   }
+  await steady(page);
   await page.screenshot({ path: picture(name, tag) });
 }
 
@@ -73,7 +75,7 @@ interface Card {
 const cardOf = async (page: Page): Promise<Card> => ((await frameOf(page)) as unknown as { statement: Card }).statement;
 
 /** From the recording of the fourth evening: the card is filled in with the right option in each part, the manager walks to the hall by the button of the task, the notebook is turned to the card, and the full statement is made from it. */
-async function statementFromTheCard(page: Page, tag: string, lang: "zh" | "en", heldAt: number): Promise<void> {
+async function statementFromTheCard(page: Page, tag: string, lang: "zh" | "en", heldAt: number, amend = false): Promise<void> {
   const frame = await frameOf(page);
   expect(frame.time).toMatchObject({ day: 4, hour: 17 });
   let card = await cardOf(page);
@@ -108,6 +110,13 @@ async function statementFromTheCard(page: Page, tag: string, lang: "zh" | "en", 
   expect(await fitsWidth(page)).toBe(true);
   await snap(page, "statement-card", tag);
 
+  const initial = card.parts.map(p => p.chosen);
+  const cause = page.locator('[data-testid="statement-part"][data-part="cause"]');
+  if (amend) {
+    await cause.locator('[data-id="li_er"]').getByTestId("statement-pick").click();
+    await expect(cause).toHaveAttribute("data-chosen", "li_er");
+  }
+
   // the button asks first; the statement is made on the second press
   await page.getByTestId("statement-state").click();
   await expect(page.getByTestId("statement-confirm-box")).toBeVisible();
@@ -120,6 +129,26 @@ async function statementFromTheCard(page: Page, tag: string, lang: "zh" | "en", 
   await expect(result).toBeVisible({ timeout: 240_000 });
   await expect(result).toHaveAttribute("data-kind", "statement");
   card = await cardOf(page);
+  if (amend) {
+    expect(card.last).toMatchObject({ told: false, wrong: ["cause"] });
+    await expect(result.getByTestId("hearing")).toHaveAttribute("data-step", "amend");
+    await result.getByTestId("hearing-question").scrollIntoViewIfNeeded();
+    await snap(page, "fourth-mistake", tag, true);
+    await result.getByTestId("hearing-open").click();
+    await expect(page.getByTestId("return-draft")).toBeVisible();
+    await snap(page, "fourth-citation", tag);
+    await page.getByTestId("return-draft").click();
+    await expect(cause.getByTestId("statement-part-title")).toBeInViewport();
+    await cause.locator(`[data-id="${initial[0]}"]`).getByTestId("statement-pick").click();
+    await expect.poll(async () => (await cardOf(page)).parts.map(p => p.chosen)).toEqual(initial);
+    const record = page.getByTestId("speech-record");
+    await record.locator("summary").click();
+    await expect(record).toContainText("李二弄断了桥栏");
+    await expect(page.getByTestId("statement-state")).toBeDisabled();
+    await record.evaluate(node => node.scrollIntoView({ block: "start" }));
+    await snap(page, "fourth-original", tag);
+    return;
+  }
   expect(card.last).toMatchObject({ told: true, wrong: [], elder: "accepted" });
   expect(card.last?.accepted).toBeGreaterThanOrEqual(5);
   await expect(page.getByTestId("stated-result")).toHaveClass(/is-told/);
@@ -129,6 +158,10 @@ async function statementFromTheCard(page: Page, tag: string, lang: "zh" | "en", 
   expect(heard).toEqual({ cut: [], overlapping: 0 });
   expect(await fitsWidth(page)).toBe(true);
   await snap(page, "statement-result", tag, true);
+  const question = result.getByTestId("hearing-cause");
+  await question.locator("summary").click();
+  await question.getByTestId("hearing-open").scrollIntoViewIfNeeded();
+  await snap(page, "fourth-witness", tag, true);
   // they come into the panel one after the other, seven tenths of a second apart: all of them are there in the end
   await expect
     .poll(() => result.getByTestId("hearer").evaluateAll((rows) => rows.filter((row) => Number(getComputedStyle(row).opacity) > 0.99).length), { timeout: 15_000 })
@@ -179,6 +212,15 @@ test.describe("the full statement on the fourth evening, on the real core, in Ch
     const heldAt = recording.tick + 60;
     await loadMoment(page, () => lantern.waitReady(), lantern.servers.app.origin, "fourth evening", recording, heldAt);
     await statementFromTheCard(page, "zh-light-1280x760", "zh", heldAt);
+    expect(lantern.pageErrors).toEqual([]);
+  });
+
+  test("the fourth evening preserves the spoken words while one disputed line is corrected", async ({ lantern }) => {
+    test.setTimeout(900_000);
+    const recording = recordFollower(4, 17, 10);
+    const heldAt = recording.tick + 60;
+    await loadMoment(lantern.page, () => lantern.waitReady(), lantern.servers.app.origin, "amendment", recording, heldAt);
+    await statementFromTheCard(lantern.page, "zh-review", "zh", heldAt, true);
     expect(lantern.pageErrors).toEqual([]);
   });
 

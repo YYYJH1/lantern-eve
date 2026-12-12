@@ -180,6 +180,13 @@ def test_the_clarification_the_withdrawal_and_li_das_word_make_the_route_of_the_
         assert set(row["reason"]) == {"zh", "en"} and row["reason"]["zh"] and row["reason"]["en"]
     taken = stands(out)
     assert {p for p in FIVE if taken[p]["after"] == "for"} == set(FIVE)
+    assert "我家老二" in taken["li_laotai"]["reason"]["zh"]
+    assert "若借竹子" in taken["li_da"]["reason"]["zh"]
+    assert "If we lend bamboo" in taken["li_da"]["reason"]["en"]
+    assert "茶客" in taken["cha_laoban"]["reason"]["zh"]
+    if taken["zhou_niangzi"]["after"] == "for":
+        assert "眼红" in taken["zhou_niangzi"]["reason"]["zh"]
+        assert "envy" in taken["zhou_niangzi"]["reason"]["en"]
     for person in FIVE:
         assert trust_of(evening, person) == before[person] + clarify.ACCEPT_TRUST
     # Granny Li withdraws her objection and says so, and the task of the bamboo is free again
@@ -366,12 +373,10 @@ def test_an_acceptor_drops_the_claim_trusts_more_and_takes_in_what_was_said_in_p
     shown = step(evening)["frame"]["notebook"][-1]
     assert shown["id"] == "n5" and shown["source"] == {"kind": "seen"}
     assert shown["text"]["en"] == (
-        "Zhou's Clerk only saw Li Er looking for the lost lantern at the bridge. "
-        "That was cleared up in public."
+        "Zhou's Clerk only reported seeing Li Er at the bridge. "
+        "Those words have been confirmed in public."
     )
-    assert (
-        shown["text"]["zh"].startswith("周家伙计只看见李二") and "当众说清了" in shown["text"]["zh"]
-    )
+    assert shown["text"]["zh"] == "周家伙计只说在桥边见过李二。这句原话已当众核实。"
 
 
 def test_the_claim_has_a_story_of_its_own_so_the_quiet_of_the_opening_does_not_hold_it(evening):

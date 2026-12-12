@@ -19,8 +19,9 @@
  */
 import type { CoreEvent, HostToPage, PageNotes, SaveMeta } from "../shared/protocol.ts";
 import { type AutoMark, Autosave } from "./autosave.ts";
+import { type CaseNotes, readCaseNotes } from "./case-notes.ts";
 import type { HostClient } from "./client.ts";
-import { dealingNote, refusalKey } from "./deals.ts";
+import { refusalKey } from "./deals.ts";
 import { Director, type DirectorEnv, readMoments } from "./director.ts";
 import { Eggs, isAct } from "./eggs.ts";
 import { endingFromHud, type EndingView, readEnding } from "./ending.ts";
@@ -30,6 +31,7 @@ import { type LeavesAt, readFrame, readLeavesAt, type ViewFrame } from "./frame.
 import { Guide } from "./guide.ts";
 import { WorldHold } from "./hold.ts";
 import type { MessageKey } from "../i18n/index.ts";
+import { hearClerk, readClerk, type ClerkStory } from "./clerk.ts";
 import { readNotebook } from "./notebook.ts";
 import { type HeartWhy, whyOf } from "./relations.ts";
 import { entryOfAnswer } from "./talk-frame.ts";
@@ -102,8 +104,16 @@ export interface Destination {
   walking: boolean;
 }
 
+export type BoatInspection =
+  | { mode: "inspect"; scratched: boolean }
+  | { mode: "recorded"; entry: string | null }
+  | { mode: "review"; entry: string };
+
 export interface PlayState {
   notes: PlayNote[];
+  boatInspection: BoatInspection | null;
+  caseNotes: CaseNotes;
+  clerk: ClerkStory | null;
   destination: Destination | null;
   /** The person the player is walking up to, to talk to them. */
   approach: { npc: string; orders: number; lastTick: number } | null;
@@ -154,6 +164,8 @@ export interface Sent {
   npc?: string;
   /** A walk that is part of an approach. */
   approach?: boolean;
+  /** Orders already spent reaching the person when this greeting was sent. */
+  walks?: number;
   /** The flow of the slice (a request with its preview, a judgement, a hint, a speech in public) that waits for the answer, which `Flows` takes. */
   flow?: "request" | "judge" | "hint" | "clarify" | "statement";
   /** An action of the page and not of the player's, which says nothing when the core turns it down (the show controller's). */
@@ -162,7 +174,7 @@ export interface Sent {
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
 
-const fresh = (): PlayState => ({ notes: [], destination: null, approach: null, talk: null, thinking: null, fresh: [], ending: null, endingOpen: false, saved: null, saveFailed: null, ping: null, heartsOpen: null, pops: [] });
+const fresh = (): PlayState => ({ notes: [], boatInspection: null, caseNotes: {}, clerk: null, destination: null, approach: null, talk: null, thinking: null, fresh: [], ending: null, endingOpen: false, saved: null, saveFailed: null, ping: null, heartsOpen: null, pops: [] });
 
 /** How long the line that says the game was saved by itself stays over the map, in milliseconds. */
 export const SAVED_MS = 3500;
@@ -196,6 +208,7 @@ export class Play {
   readonly eggs: Eggs = new Eggs(this);
 
   private readonly sent = new Map<string, Sent>();
+  private lastAction = "";
   private noteId = 1;
   private knownEntries: Set<string> | null = null;
   /** Ids of the people who joined the call in the frame being read. */
@@ -232,6 +245,8 @@ export class Play {
   /** What a save keeps with the game: what the flows keep (the paper of the morning, the summary of the night), the pictures of the moments and the riddles that were guessed. Null where there is none. */
   private keepNotes(): PageNotes | null {
     const notes: PageNotes = { ...(this.flows.keep() ?? {}), ...(this.album.keep() ?? {}), ...(this.eggs.keep() ?? {}) };
+    if (this.state.clerk) notes.clerk = { ...this.state.clerk };
+    if (Object.keys(this.state.caseNotes).length) notes.caseNotes = { ...this.state.caseNotes };
     return Object.keys(notes).length === 0 ? null : notes;
   }
 
@@ -274,6 +289,9 @@ export class Play {
     if (raw !== this.sliceRaw) {
       this.sliceRaw = raw;
       this.sliceRead = raw === null ? EMPTY_SLICE : readSlice(raw);
+      const last = this.sliceRead.statement?.last;
+      const saved = last && this.flows.state.speeches.find(s => s.result.day === last.day);
+      if (last && saved?.result.minute !== undefined) last.minute = saved.result.minute;
     }
     return this.sliceRead;
   }
@@ -339,6 +357,7 @@ export class Play {
     if (extra.silent !== true && isAct(String(body.type))) this.eggs.acted();
     this.guide.noteUsed(body);
     const id = this.client.player(body);
+    if (extra.silent !== true) this.lastAction = id;
     this.sent.set(id, { type: String(body.type), ...extra });
     if (this.sent.size > 40) {
       const oldest = this.sent.keys().next();
@@ -373,17 +392,17 @@ export class Play {
     else this.walkUpTo(npc);
   }
 
-  talk(npc: string): void {
+  talk(npc: string, walks = 0): void {
     if (!this.playing) return;
     this.state.approach = null;
-    this.send({ type: "talk", npc }, { npc });
+    this.send({ type: "talk", npc }, { npc, walks });
   }
 
   /** Orders a walk to where the person stands, and talks to them when the player is close enough. */
-  walkUpTo(npc: string): void {
+  walkUpTo(npc: string, orders = 0): void {
     const them = this.view?.people.find((p) => p.id === npc);
     if (them === undefined || !this.playing) return;
-    this.state.approach = { npc, orders: 0, lastTick: this.tick };
+    this.state.approach = { npc, orders, lastTick: this.tick };
     this.orderApproach(them.x, them.y);
     this.client.touch();
   }
@@ -405,7 +424,15 @@ export class Play {
     const partner = this.state.talk?.npc;
     const again = partner !== undefined && this.flows.askedOf(partner).has(topic);
     if (partner !== undefined) this.flows.noteAsked(partner, topic);
-    const speech = topic === "li_er" ? (again ? "talk.you.askLiErAgain" : "talk.you.askLiEr") : undefined;
+    let speech: MessageKey | undefined;
+    if (topic === "li_er") {
+      if (partner === "li_er") speech = again ? "talk.you.askHimAgain" : "talk.you.askHim";
+      else if (again) speech = "talk.you.askLiErAgain";
+      else if (partner === "li_laotai") speech = "talk.you.askSon";
+      else if (partner === "cha_laoban") speech = "talk.you.askTea";
+      else if (partner === "zhou_huoji") speech = "talk.you.askClerk";
+      else speech = "talk.you.askLiEr";
+    }
     this.send({ type: "ask", topic }, { subject, ...(speech === undefined ? {} : { speech }), ...this.addressee() });
   }
 
@@ -459,7 +486,21 @@ export class Play {
   }
 
   look(at: string): void {
-    this.send({ type: "look", at });
+    this.send({ type: "look", at, ...(at === "t_he_boat" ? { boat: "view" } : {}) });
+  }
+
+  confirmBoat(boat: "side" | "clear"): void {
+    if (this.state.boatInspection?.mode === "inspect") this.send({ type: "look", at: "t_he_boat", boat });
+  }
+
+  reviewBoat(entry: string): void {
+    this.state.boatInspection = { mode: "review", entry };
+    this.touch();
+  }
+
+  closeBoat(): void {
+    this.state.boatInspection = null;
+    this.touch();
   }
 
   rally(): void {
@@ -520,6 +561,7 @@ export class Play {
       this.view = null;
       this.knownEntries = null;
       this.sent.clear();
+      this.lastAction = "";
       this.epoch++;
       this.asked = false;
       this.cloud = null;
@@ -530,6 +572,9 @@ export class Play {
       this.flows.restore(message.info.page);
       this.album.restore(message.info.page);
       this.eggs.restore(message.info.page);
+      const entries = readNotebook(this.view?.raw ?? {}) ?? [];
+      this.state.clerk = readClerk(message.info.page?.clerk, this.view?.time.day ?? 0, entries);
+      this.state.caseNotes = readCaseNotes(message.info.page?.caseNotes, entries.flatMap((e) => e.observations ?? []));
       this.skip.reset();
       this.client.touch();
       return;
@@ -619,6 +664,10 @@ export class Play {
   }
 
   private onEvent(event: CoreEvent, view: ViewFrame, declined: Set<string>): void {
+    if (!this.readOnly && (event.kind === "clarified" || event.kind === "told" || event.kind === "stated")) {
+      const repeated = event.kind === "stated" && this.slice.statement?.parts.some(p => p.part === "rumour" && p.chosen === "grew");
+      this.state.clerk = hearClerk(this.state.clerk, event, view.time.day, readNotebook(view.raw) ?? [], repeated);
+    }
     switch (event.kind) {
       case "action_ack":
         this.onAck(event, view, declined);
@@ -659,7 +708,18 @@ export class Play {
       case "look_start":
         if (typeof event.at === "string") this.note("info", "note.looking", { what: this.nameOf(event.at) });
         break;
+      case "boat_view":
+        if (!this.readOnly && typeof event.scratched === "boolean") {
+          this.state.boatInspection = { mode: "inspect", scratched: event.scratched };
+        }
+        break;
       case "inspected": {
+        if (!this.readOnly && event.at === "t_he_boat" && Array.isArray(event.found)) {
+          const ids: unknown[] = Array.isArray(event.entries) ? event.entries : [];
+          const entry = event.found.includes("e_boat_scratches") ? ids.find((id): id is string => typeof id === "string") ?? null : null;
+          this.state.boatInspection = { mode: "recorded", entry };
+          break;
+        }
         const written = Array.isArray(event.entries) ? event.entries.length : 0;
         this.note("info", written > 0 ? "note.inspected.some" : "note.inspected.none", { n: countName(written) });
         break;
@@ -701,7 +761,7 @@ export class Play {
         break;
       default: {
         // What came of telling, entrusting, promising and speaking in public.
-        const dealing = dealingNote(event, { nameOf: (id) => this.nameOf(id), playerId: this.scene?.player?.id ?? "player" });
+        const dealing = this.flows.dealingFor(event);
         if (dealing !== null) this.note(dealing.kind, dealing.key, dealing.values);
         // The events of the slice: a clarification, a task that changed, a promise, a delivery, the recap.
         this.flows.onEvent(event);
@@ -718,6 +778,14 @@ export class Play {
     if (meta.silent === true) return;
     const reason = typeof event.reason === "string" ? event.reason : null;
     if (event.result === "rejected") {
+      // A moving person can leave talking range before the host handles the greeting.
+      // Only follow the latest click and keep the walk limit across late greetings.
+      if (meta.type === "talk" && reason === "far" && id === this.lastAction && meta.npc !== undefined
+          && meta.walks !== undefined && meta.walks < MAX_APPROACH_ORDERS && view.player?.talk === null
+          && view.people.some((person) => person.id === meta.npc)) {
+        this.walkUpTo(meta.npc, meta.walks);
+        return;
+      }
       const answered = meta.type === "entrust" && this.frameEvents.some((e) => e.kind === "entrusted" && e.npc === meta.npc);
       if (answered) this.keepTalkExchange(meta, view);
       // A request with a preview and a judgement show the answer where they were made, and not in a note over the map.
@@ -824,8 +892,7 @@ export class Play {
       if (me == null || them === undefined || me.talk != null) {
         state.approach = null;
       } else if (cellDistance(me, them) <= TALK_RANGE) {
-        state.approach = null;
-        this.send({ type: "talk", npc: approach.npc }, { npc: approach.npc });
+        this.talk(approach.npc, approach.orders);
       } else if (me.activity !== "walk" && tick - approach.lastTick >= APPROACH_GAP) {
         if (approach.orders >= MAX_APPROACH_ORDERS) state.approach = null;
         else this.orderApproach(them.x, them.y);

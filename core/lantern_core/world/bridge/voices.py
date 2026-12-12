@@ -37,6 +37,7 @@ from collections import ChainMap
 from collections.abc import Mapping
 from typing import Any
 
+from lantern_core.cognition.beliefs import SELF_SEEN
 from lantern_core.cognition.lines import frame_key
 from lantern_core.cognition.props import Prop
 from lantern_core.world.bridge import phrases
@@ -143,6 +144,56 @@ def rival_words(prop: Prop, teller: str, speaker: str, said_at: int) -> dict[str
     )
 
 
+def firsthand_words(prop: Prop, speaker: str) -> dict[str, str] | None:
+    """A participant speaks of their own part. The crowd witnessed the correction in town."""
+    if speaker == "zhou_huoji" and prop.id in ("pr_liner_at_bridge", "pr_liner_looking"):
+        li = called(speaker, "li_er")
+        if prop.id == "pr_liner_looking":
+            return {
+                "zh": f"那晚小的瞧见{li['zh']}在桥边找那盏落水的灯笼。",
+                "en": f"I saw {li['en']} by the bridge that night, looking for the lost lantern.",
+            }
+        return {
+            "zh": f"那晚小的在桥边见过{li['zh']}。",
+            "en": f"I saw {li['en']} by the bridge that night.",
+        }
+    if prop.id == "pr_set_straight":
+        args = prop.args_dict()
+        person = args["whom"]
+        whom = {"zh": "我", "en": "me"} if speaker == person else called(speaker, person)
+        if speaker == args["who"]:
+            return {
+                "zh": f"小的只说在桥边见过{whom['zh']}。这句话，大伙儿已经当面核对过了。",
+                "en": f"All I said was that I saw {whom['en']} at the bridge. "
+                "We went over my words in public.",
+            }
+        clerk = called(speaker, args["who"])
+        return {
+            "zh": f"核对原话时，我也在场。{clerk['zh']}只说在桥边见过{whom['zh']}。",
+            "en": f"I was there when we checked the account. "
+            f"{clerk['en']} only reported seeing {whom['en']} at the bridge.",
+        }
+    if speaker != prop.arg("who"):
+        return None
+    if prop.id == "pr_he_repaired":
+        return {
+            "zh": "出事第二天一早，我就把渡船修好了。",
+            "en": "I mended the boat first thing the next morning.",
+        }
+    if prop.id == "pr_liner_looking":
+        return {
+            "zh": "出事那晚，我在桥边找灯笼。灯笼掉进水里了。",
+            "en": "I was looking for the lantern by the bridge that night. "
+            "It had fallen in the water.",
+        }
+    said = lore().lines.say(
+        prop, names_for(speaker), modality="assert", claimed_source=SELF_SEEN, speaker=speaker
+    )
+    if said["zh"].startswith("出事那晚我"):
+        said["zh"] = "出事那晚，我" + said["zh"].removeprefix("出事那晚我")
+    return said
+
+
 @functools.lru_cache(maxsize=4096)
 def claim_words(
     prop: Prop, modality: str, claimed_source: str, speaker: str, pick: int, said_at: int
@@ -151,6 +202,9 @@ def claim_words(
     their own voice. ``pick`` is the number of the claim (it chooses the hedge) and ``said_at``
     the tick it was made. The words are a function of these six things alone, and the result is
     shared by every caller of the cache: do not change it."""
+    key = frame_key(modality, claimed_source, speaker, lore().lines.is_known(prop))
+    if key == "seen" and (direct := firsthand_words(prop, speaker)):
+        return direct
     return lore().lines.say(
         prop,
         names_for(speaker),
@@ -158,10 +212,6 @@ def claim_words(
         claimed_source=claimed_source,
         speaker=speaker,
         pick=pick,
-        frame=frame(
-            speaker,
-            frame_key(modality, claimed_source, speaker, lore().lines.is_known(prop)),
-            said_at,
-        ),
+        frame=frame(speaker, key, said_at),
         hedges=hedges(speaker),
     )

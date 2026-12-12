@@ -23,6 +23,10 @@ seen, every prop such an item supports, and keeps the item. What the items would
 another variant is not there to be found. Either way the items are looked at (``looked``): a
 holder the player has looked at, or whose items are gone for good (past their ``until``), is not
 offered again, and the offer does not say whether there was anything to find.
+
+For an interactive look at the ferry, the paid search ends at the close-up. Keep that search
+across a save or a trip away. Only a matching observation completes it. Earlier recordings and
+non-interactive clients still use the single action.
 """
 
 from __future__ import annotations
@@ -33,6 +37,8 @@ from typing import Any
 from lantern_core.world.bridge import clock, notebook
 from lantern_core.world.bridge.data import SCRIPT
 from lantern_core.world.bridge.lore import lore
+
+BOAT = "t_he_boat"
 
 REACH = 1  # cells from the rectangle of the place
 LOCATION = {  # the place each thing that holds evidence lies at
@@ -168,10 +174,24 @@ def begin(
     return None, None
 
 
-def finish(world_state: dict[str, Any], tick: int) -> tuple[str, list[str], list[str]]:
-    """End the inspection: ``(where, items found, ids of the entries written)``."""
+def boat_scratched(world_state: dict[str, Any]) -> bool:
+    """The same detail is visible in more than one story, only after a paid look."""
+    return any(
+        item["id"] == notebook.BOAT_SCRATCHES
+        and world_state["social"]["variant"] in item["real_in"]
+        for item in items_at(BOAT)
+    )
+
+
+def finish(
+    world_state: dict[str, Any], *, pending: bool = False
+) -> tuple[str, list[str], list[str]]:
+    """Complete a search. Date the entry to the visit, even when confirmed later."""
     section = world_state["player"]
-    busy = section["busy"]
+    if pending:
+        busy = section.pop("boat_check")
+    else:
+        busy, section["busy"] = section["busy"], {}
     variant = world_state["social"].get("variant")
     found: list[str] = []
     written: list[str] = []
@@ -182,8 +202,9 @@ def finish(world_state: dict[str, Any], tick: int) -> tuple[str, list[str], list
         found.append(item["id"])
         section["evidence"].append(item["id"])
         for prop_id in item["supports"]:
-            entry, _ = notebook.add_seen(section, prop_id, tick)
+            entry, _ = notebook.add_seen(section, prop_id, busy["until"])
+            if pending:
+                entry["where"] = busy["where"]
             if entry["id"] not in written:
                 written.append(entry["id"])
-    section["busy"] = {}
     return busy["at"], found, written

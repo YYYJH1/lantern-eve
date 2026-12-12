@@ -108,10 +108,10 @@ test.describe("the task card", () => {
     await expect(page.getByTestId("task-text")).toHaveText("Get the first load of bamboo from the Li family");
     await expect(page.getByTestId("task-card")).toHaveAttribute("data-id", "t_bamboo_first");
     await fake.feedFrame(page, fake.tasks(null));
-    await expect(page.getByTestId("task-text")).toHaveText("Pick a task below to show it on the red slip.");
+    await expect(page.getByTestId("task-text")).toHaveText("Select a task to see the next step on the red slip.");
     await expect(page.getByTestId("task-more").locator("summary")).toHaveText("4 more");
     await lantern.setLang("zh");
-    await expect(page.getByTestId("task-text")).toHaveText("在下面选一件事，红签上就会记下这件事。");
+    await expect(page.getByTestId("task-text")).toHaveText("选定一件事，红签上便会记下下一步。");
   });
 });
 
@@ -378,13 +378,13 @@ test.describe("the card of a person", () => {
     const card = page.getByTestId("person-card");
     await expect(card.getByTestId("person-find").locator("dd")).toHaveText("Teahouse, 09:00 to 20:00");
     await expect(card.getByTestId("card-talk")).toBeVisible();
-    await expect(card.getByTestId("person-task")).toHaveText("Ask Zhou's Clerk who said it");
+    await expect(card.getByTestId("person-task")).toHaveText("Ask Zhou's Clerk for the source");
     await expect(card.getByTestId("person-task")).toHaveAttribute("data-verb", "ask_source");
     await card.getByTestId("person-task").click();
     // The talk is asked for first: the player is far, and walks up.
     await expect.poll(() => page.evaluate(() => window.__lantern.play.state.approach?.npc)).toBe("zhou_huoji");
     await lantern.setLang("zh");
-    await expect(card.getByTestId("person-task")).toHaveText("问周家伙计这话是谁说的");
+    await expect(card.getByTestId("person-task")).toHaveText("向周家伙计追问出处");
     await lantern.setLang("en");
     // Li Er has no task, no promise and nothing learned: the card is what it was before the slice.
     await pickOnMap(lantern, "li_er");
@@ -405,7 +405,7 @@ test.describe("the card of a person", () => {
     await pickOnMap(lantern, "li_laotai");
     const card = page.getByTestId("person-card");
     await expect(card.getByTestId("person-task")).toHaveCount(2);
-    await expect(card.getByTestId("person-task")).toHaveText(["Ask Granny Li", "Ask Granny Li who said it"]);
+    await expect(card.getByTestId("person-task")).toHaveText(["Ask Granny Li", "Ask Granny Li for the source"]);
     await expect(card.getByTestId("person-task").first()).toHaveAttribute("data-id", "t_bamboo_first");
     // The one button does what the task says.
     await fake.recordSent(page);

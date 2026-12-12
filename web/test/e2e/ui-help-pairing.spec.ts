@@ -135,7 +135,7 @@ test.describe("pairing in the notebook", () => {
     await lantern.setLang("zh");
     await expect(page.getByTestId("ans-unsupported").locator(".answer-name")).toHaveText("不足以证明");
     await expect(page.getByTestId("ans-contradicts").locator(".answer-name")).toHaveText("和这句话相反");
-    await expect(page.getByTestId("ans-mismatch").locator(".answer-name")).toHaveText("传走样了");
+    await expect(page.getByTestId("ans-mismatch").locator(".answer-name")).toHaveText("转述有误");
     await expect(page.getByTestId("ans-unsupported").locator(".answer-eg")).toHaveText(zh["pairing.eg.unsupported"]);
     await lantern.setLang("en");
     // The claim, pressed again, is put back, and the line shown goes with it.
@@ -201,7 +201,7 @@ test.describe("pairing in the notebook", () => {
     // It gives no answer: nothing in the words says which is right.
     expect(en["pairing.wrong"]).not.toMatch(/unsupported|carry|opposite|passed on/i);
     await lantern.setLang("zh");
-    await expect(outcome).toHaveText("先念清这两句各说了什么。若怀疑话传错了，也看看两句各是谁说的。");
+    await expect(outcome).toHaveText("再读一遍，两句话能否同时属实？若意思有变，查一查是谁转述的。");
     // Another answer for the same two lines is another try.
     await page.getByTestId("ans-unsupported").click();
     expect((await fake.sentSoFar(page)).filter((m) => m.type === "judge")).toHaveLength(2);

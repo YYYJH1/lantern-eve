@@ -43,7 +43,7 @@ test.describe("the page of the first six", () => {
       await expect(six.nth(index).getByTestId("people-six-name")).toHaveText(person?.en ?? "");
       await expect(six.nth(index).getByTestId("people-six-intro")).toHaveText(person?.intro.en ?? "");
     }
-    await expect(page.getByTestId("people-more")).toHaveText("Once you're in town, you can look up the people you've spoken to under People.");
+    await expect(page.getByTestId("people-more")).toHaveText("The People tab lists everyone you've spoken to in town.");
     // Their portraits are cut from the sprites of the map.
     await expect(page.locator('[data-testid="portrait"][data-drawn="true"]')).toHaveCount(6, { timeout: 30_000 });
     // The world is held behind the page, and the tutorial has not begun.
@@ -59,7 +59,7 @@ test.describe("the page of the first six", () => {
     await expect(page.getByTestId("people-opening-title")).toHaveText("镇上的人");
     await expect(six.nth(1).getByTestId("people-six-name")).toHaveText("李老太");
     await expect(six.nth(1).getByTestId("people-six-intro")).toHaveText(cast.find((p) => p.id === "li_laotai")?.intro.zh ?? "");
-    await expect(page.getByTestId("people-more")).toHaveText("进了镇，跟谁说过话，往后就在人物谱里找谁。");
+    await expect(page.getByTestId("people-more")).toHaveText("交谈过的街坊，日后都能在人物谱中查到。");
     await expect(page.getByTestId("people-enter")).toHaveText("进镇");
     // The button goes on to the first day: the page is gone, the world runs, and the tutorial gives its first card.
     await page.getByTestId("people-enter").click();
@@ -152,7 +152,7 @@ test.describe("the book of the people", () => {
     await openNotebook(page);
     await expect(page.getByTestId("workspace-tab-people")).toHaveText("People0");
     await page.getByTestId("workspace-tab-people").click();
-    await expect(page.getByTestId("people-empty")).toHaveText("Talk to someone in town to add your first entry.");
+    await expect(page.getByTestId("people-empty")).toHaveText("Speak to someone in town to add them here.");
     await expect(page.getByTestId("people-count")).toHaveText("0 people met");
     await feedPeople(page);
     await expect(page.getByTestId("workspace-tab-people")).toHaveText("People3");

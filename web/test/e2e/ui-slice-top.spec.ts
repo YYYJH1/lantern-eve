@@ -150,7 +150,7 @@ test.describe("the budget", () => {
     const cap = 3_000_000;
     await fake.feedFrame(page, { hud: { cap, spent: 2_200_000, held: 0, stage: 1, cloud: true, local: false } }, [{ kind: "budget_stage", tick: 301, stage: 1, previous: 0, spent: 2_200_000, held: 0, cap }]);
     const note = page.getByTestId("game-note");
-    await expect(note.last()).toContainText("70% of the budget is spent or held, so the strong model is off.");
+    await expect(note.last()).toContainText("Spending and reservations reached 70% of the budget. The strong tier is off.");
     await expect(note.last()).toHaveAttribute("data-kind", "bad");
     // The note has a button that puts it away.
     await note.last().getByRole("button").click();
@@ -159,13 +159,13 @@ test.describe("the budget", () => {
     await page.getByTestId("btn-menu").click();
     await expect(page.getByTestId("budget")).toHaveAttribute("data-stage", "1");
     await expect(page.getByTestId("budget-gauge")).toHaveAttribute("data-used", "73");
-    await expect(page.getByTestId("budget-notes")).toContainText("Spending and reservations have reached 70% of the budget.");
+    await expect(page.getByTestId("budget-notes")).toContainText("Spending and reservations reached 70% of the budget. Cloud replies now use the economy tier. All cloud models switch off at 90%.");
     await expect(page.getByTestId("stat-cost")).toContainText("¥2.20");
     // And in Chinese, with the note in Chinese too.
     await page.getByTestId("menu-close").click();
     await lantern.setLang("zh");
     await fake.feedFrame(page, { hud: { cap, spent: 2_800_000, held: 0, stage: 2, cloud: true, local: false } }, [{ kind: "budget_stage", tick: 302, stage: 2, previous: 1, spent: 2_800_000, held: 0, cap }]);
-    await expect(note.last()).toContainText("预算已用或已预留到 90%，云端模型都停了。");
+    await expect(note.last()).toContainText("已用及预留费用达到预算的 90%，所有云端模型已停用。");
     await note.last().getByRole("button").click();
     await expect(note).toHaveCount(0);
   });

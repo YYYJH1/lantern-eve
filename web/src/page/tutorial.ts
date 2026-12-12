@@ -31,7 +31,7 @@ export const CLERK = "zhou_huoji";
  */
 export const TASK = { bamboo: "t_bamboo_first", who: "t_who_said", proof: "t_what_proves", clear: "t_clear_rumour", evening: "t_tea_tonight" } as const;
 
-const isOpeningAccount = (entry: NotebookEntry): boolean =>
+export const isOpeningAccount = (entry: NotebookEntry): boolean =>
   entry.caseRole === "account" && entry.source.kind === "heard" && entry.source.how === "saw" && entry.source.whoId === CLERK;
 
 /** The opening case's route through the notes the player actually holds. */

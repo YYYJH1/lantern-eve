@@ -31,7 +31,7 @@ lines:
     - {zh: "这个嘛，生意上的事不好讲。", en: "Well now, business matters aren't for telling."}
     - {zh: "这事不好明说。", en: "It isn't something to say outright."}
   not_said:
-    - {zh: "我没说过这话，你可别乱安在我头上。", en: "I never said that. Don't put words in my mouth."}
+    - {zh: "总管，话得逐句核对。这一句，周某没说过。", en: "We should check the wording, Manager. I never said that."}
     - {zh: "这话我从没讲过。", en: "I have never said any such thing."}
   not_so:
     - {zh: "不对，不是这么回事。", en: "Not so. That isn't the way of it."}
@@ -49,7 +49,7 @@ lines:
     - {zh: "我听来的是另一番话。你这么说，是问过谁？", en: "I heard a different account. Who did you speak to?"}
     - {zh: "这就和我听的不一样了，你是从哪儿打听来的？", en: "That's different from what I heard. Where did you get it?"}
   caught:
-    - {zh: "既然这一句都能拿来糊弄我，往后总管再开口，我可得先问明白了。", en: "If you can fob me off with that, Manager, I'll have to ask a few questions next time you tell me something."}
+    - {zh: "总管，这话也能拿来哄我？下回请您带着凭据来。", en: "Did you think I'd swallow that, Manager? Bring proof next time."}
     - {zh: "原来这事是你编的。咱们先谈到这儿。", en: "So you made it up. We're done talking for now."}
   deal:
     - {zh: "好，这笔生意我接。", en: "All right. I'll take the deal."}
@@ -58,7 +58,7 @@ lines:
     - {zh: "口说无凭，我不信。", en: "Words prove nothing. I don't believe it."}
     - {zh: "没有实在的东西，空话我不收。", en: "Nothing solid behind it. I don't take empty words."}
   kept_thanks:
-    - {zh: "果然照说好的办成了，能跟总管这样说话作数的人打交道，我也省心。", en: "It was done just as agreed. I can rest easier dealing with a Manager who keeps their word."}
+    - {zh: "果然按约办妥了。跟总管做买卖，省心。", en: "Just as we agreed. It's a pleasure doing business with you, Manager."}
     - {zh: "你说到做到，这份情我记下了。", en: "You did what you said. I'll remember that kindness."}
   will_do:
     - {zh: "好说，这事我来办。", en: "Fair enough. I'll see to it."}
@@ -97,8 +97,8 @@ lines:
     - {zh: "那些闲话不当众说清，这事免谈。", en: "Until that talk is cleared up in public, this is not up for discussion."}
     - {zh: "先当众把话说清楚，再谈别的。", en: "Clear it up in public first. Then we can talk."}
   hard_hc_li_bamboo_rumour:
-    - {zh: "闲话满街都是，总管却不作声。这笔买卖，我不接。", en: "The street is full of talk and you keep quiet, Manager. I'm not taking this deal."}
-    - {zh: "闲话没澄清，总管又不开口。这货我不出手。", en: "The talk isn't cleared up and you won't speak, Manager. I won't part with the goods."}
+    - {zh: "断栏的账还在两家头上转。总管，这笔买卖得等您把话说清了再谈。", en: "The bill for the railing keeps changing hands. Let's settle who owes what before we do business."}
+    - {zh: "这会儿我若点头，街上又要添一桩闲话。您先把原委说清。", en: "If I agree now, there'll be another story going round by morning. Explain what happened first."}
   hard_other:
     - {zh: "没得商量。", en: "Not negotiable."}
     - {zh: "周家的东西，不是白拿的。", en: "What's the Zhou family's isn't had for nothing."}
@@ -127,10 +127,10 @@ lines:
     - {zh: "桥边的{item}够数了，再送也是白搭。", en: "The {item} at the bridge is the full count. More would be wasted."}
     - {zh: "{item}的数够了，不用再添。", en: "There's enough {item}. No need for more."}
   point_heard:
-    - {zh: "我只听{name}提了提，里头的事我也说不上来，您可以跟那边问清楚。", en: "I only heard of it in passing from {name}. You'd better ask there for the particulars."}
+    - {zh: "我听{name}说起过。内情如何，劳您亲自去问。", en: "I heard {name} mention it. You'll have to ask in person for the particulars."}
     - {zh: "我只听了几句。想问清楚就去找{name}。", en: "I only heard a little. If you want the full story, ask {name}."}
   point_hub:
-    - {zh: "对这事我不大熟，倒是{name}常听人讲镇上的事，您去问一声也好。", en: "I don't know the matter well, but {name} hears a lot of the town's news. It might be worth asking there."}
+    - {zh: "周某不清楚。{name}消息灵通，您去打听打听。", en: "I couldn't tell you. You might have better luck asking {name}."}
     - {zh: "这种事你去找{name}打听。", en: "If you want that kind of news, try asking {name}."}
   gift_like:
     - {zh: "{item}？好东西，我收下了。", en: "Some {item}? Good stuff. I'll take them."}
@@ -143,29 +143,29 @@ lines:
     - {zh: "{item}就免了吧。还是谢谢你。", en: "No {item} for me. Thank you all the same."}
 frames:
   seen:
-    - {zh: "我当时就在跟前，{line}，这是我亲眼看见的。", en: "I was close by and saw for myself that {line}."}
-    - {zh: "我亲眼瞧见，{line}。", en: "I saw plainly that {line}."}
+    - {zh: "{line}。当时我就在跟前，亲眼所见。", en: "{line}. I saw it for myself at close quarters."}
+    - {zh: "{line}。我瞧得分明。", en: "{line}. I saw it quite plainly."}
   heard:
-    - {zh: "这件事我听{teller}提过，说是{line}。", en: "I heard {teller} mention it in these terms: {line}."}
-    - {zh: "{teller}跟我说起过，说{line}。", en: "It came up with {teller}. The story I heard was that {line}."}
+    - {zh: "{teller}曾同我讲，{line}。", en: "I recall {teller} saying that {line}."}
+    - {zh: "{teller}和我说起此事，提到{line}。", en: "I was talking to {teller} and heard that {line}."}
   unknown:
     - {zh: "市面上都在说，{line}。", en: "The word in the market is that {line}."}
-    - {zh: "听来的，{line}。从谁那儿来的，说不清。", en: "It's hearsay that {line}. Where it came from, I couldn't say."}
+    - {zh: "听说{line}。来处我说不准。", en: "I've been told {line}. I couldn't put a name to it."}
   own:
-    - {zh: "照我估量，{line}。", en: "As I reckon it, {line}."}
+    - {zh: "依周某看，{line}。", en: "In my judgement, {line}."}
     - {zh: "我掂量过，{line}。", en: "I've weighed it up, and I'd say {line}."}
   guess_own:
-    - {zh: "不敢说是真的，{hedge}{line}。", en: "I won't state it as fact, but {hedge} {line}."}
+    - {zh: "周某也只敢猜一猜，{hedge}{line}。", en: "I can only guess. {hedge} {line}."}
     - {zh: "{hedge}{line}。光凭这点话可不作数。", en: "{hedge} {line}. I wouldn't put much stock in it yet."}
   guess_heard:
-    - {zh: "{teller}说过一些，{hedge}{line}。", en: "{teller} told me a little, and {hedge} {line}."}
+    - {zh: "{teller}略提过几句，{hedge}{line}。", en: "From the few words I had with {teller}, {hedge} {line}."}
     - {zh: "照{teller}的说法，{hedge}{line}。", en: "Going by what {teller} says, {hedge} {line}."}
   guess_unknown:
     - {zh: "不知道是谁传的，{hedge}{line}。", en: "I couldn't tell you who passed it on, but {hedge} {line}."}
     - {zh: "谁讲的我说不上来，{hedge}{line}。", en: "Couldn't tell you who said it, but {hedge} {line}."}
   rival:
-    - {zh: "您说的我听见了，不过{teller}说{line}。", en: "I heard what you said, but {teller}'s account was that {line}."}
-    - {zh: "还有{teller}那头的说法，说{line}。我还在掂量。", en: "There's the version from {teller}: {line}. I'm still weighing it up."}
+    - {zh: "这事还有个说法。我听{teller}说，{line}。", en: "There's also what {teller} told me. Apparently {line}."}
+    - {zh: "可{teller}说，{line}。这话我还得掂量。", en: "Still, {teller} said {line}. I'm weighing that up."}
   known:
     - {zh: "{line}。这是明面上的事。", en: "{line}. That's out in the open."}
     - {zh: "{line}，镇上做买卖的都清楚。", en: "{line}. Every trader in town knows."}
@@ -180,11 +180,11 @@ greet:
   - id: new
     when: [{kind: acquainted, is: new}]
     lines:
-      - {zh: "想必您就是新来的总管。若是为修桥的木料来的，我库里有，您说个数。", en: "You must be the new Manager. If you need timber for the bridge, I've some in my storehouse. Tell me how much."}
+      - {zh: "总管亲自登门，想是为修桥的木料？您先说个数，我好查查存货。", en: "Here about timber for the bridge, Manager? Tell me how much you need and I'll check my stock."}
   - id: broken
     when: [{kind: promised, state: broken}]
     lines:
-      - {zh: "上回你应下的事没办。这我得记着。", en: "You didn't do what you said you would. I'll bear that in mind."}
+      - {zh: "总管，上回应下的事还欠着。周某可没销这笔账。", en: "That promise of yours is still outstanding, Manager. I haven't crossed it off the books."}
   - id: festival
     when: [{kind: after, day: 5, hour: 15}]
     lines:
@@ -192,15 +192,15 @@ greet:
   - id: peace
     when: [{kind: flag, flag: reconcile_seen}]
     lines:
-      - {zh: "李家人跟我同桌吃了饭。这顿饭吃得值。", en: "The Lis ate at my table. That meal was worth it."}
+      - {zh: "这顿饭吃得值。李家人肯同桌，往后就还有生意可谈。", en: "That meal was worth it. If the Lis will share our table, we can do business again."}
   - id: truth
     when: [{kind: flag, flag: truth_told}]
     lines:
-      - {zh: "当着大伙的面把桥的事说清了。好，省得街上再猜。", en: "They cleared it up in front of everyone. Good. That ought to put a stop to the guessing."}
+      - {zh: "当众讲清楚也好，省得一个人来买木料，带进铺里一桩新说法。", en: "Good to have it out in the open. Every customer who came in for timber brought a new story."}
   - id: timber
     when: [{kind: commitment, by: zhou_zhanggui, item: timber, state: delivered}]
     lines:
-      - {zh: "木料已经送到桥边，数也点清了，您有空过去看一眼就是。", en: "I've had the timber delivered and counted. Go by the bridge and see for yourself when you can."}
+      - {zh: "木料送到桥边了。数目我点过，您也去验一验。", en: "The timber's at the bridge. I've counted it. Go and see if it tallies."}
   - id: kept
     when: [{kind: promised, state: kept}]
     lines:
@@ -208,7 +208,7 @@ greet:
   - id: stopped
     when: [{kind: stopped}]
     lines:
-      - {zh: "李家的不是，我不再当众提了。对生意没好处。", en: "I won't speak ill of the Li house in public again. It does the trade no good."}
+      - {zh: "总管，还有哪句话要同周某核对？", en: "Is there anything else you'd like to check with me, Manager?"}
   - id: again
     when: [{kind: acquainted, is: today}]
     lines:
@@ -237,12 +237,12 @@ chat:
       - {zh: "木头已经送到，剩下的看你了。", en: "The timber is delivered. The rest is up to you."}
   - id: plain
     lines:
-      - {zh: "还有话，改天铺子清闲了再说。", en: "Anything more can wait till the shop is quiet."}
+      - {zh: "恕我失陪，铺里还有一笔账等着核。", en: "You'll excuse me. I have an account to check at the shop."}
       - {zh: "好走。铺子要开门了。", en: "Mind the step. The shop must open."}
 epilogue:
   - id: word_broken
     when: [{kind: promised, state: broken}]
-    text: {zh: "周掌柜在账上添了一笔，记的是总管答应了却没办的那件事。", en: "Shopkeeper Zhou made one more entry in the ledger, for what the Manager had promised and not done."}
+    text: {zh: "周掌柜翻到总管那一页。应下的事还没办，那笔账也就没销。", en: "Shopkeeper Zhou turned to the Manager's page in the ledger. The promise still stood, and so did the entry."}
   - id: full_kept
     when: [{kind: flag, flag: bridge_fixed}, {kind: flag, flag: truth_told}, {kind: flag, flag: reconciled}, {kind: promised, state: kept}]
     text: {zh: "周掌柜在桥头跟李老太拱了拱手。总管答应的事都办到了，周掌柜记下了这份情。", en: "Shopkeeper Zhou bowed to Granny Li at the bridgehead. The Manager kept every promise, and the shopkeeper will not forget it."}

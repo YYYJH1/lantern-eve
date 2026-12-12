@@ -23,7 +23,7 @@ lines:
     - {zh: "不晓得。", en: "Don't know."}
     - {zh: "没听过。", en: "Never heard it."}
   evade:
-    - {zh: "这事我不想讲，你问旁人去。", en: "I'd sooner leave that alone. Ask someone else."}
+    - {zh: "河上的事，岸上未必看得清。您问这些做什么？", en: "You can't see everything from the bank. Why do you ask?"}
     - {zh: "你要问这个，我就没什么跟你讲的了。", en: "If that's what you're asking, I've nothing to tell you."}
   not_said:
     - {zh: "没说过。", en: "Never said it."}
@@ -32,8 +32,8 @@ lines:
     - {zh: "不对。", en: "Wrong."}
     - {zh: "没那回事。", en: "Didn't happen."}
   keeper_no:
-    - {zh: "你我拢共才见了几回，这会儿还不便给你看。", en: "We've only met a few times. I can't show you yet."}
-    - {zh: "等咱们熟了些，你再来问吧。", en: "Ask me again when we know each other better."}
+    - {zh: "总管，船是我谋生的家当。您要查什么，容我先问明白。", en: "That boat is my livelihood, Manager. I'd like to know what you're looking for first."}
+    - {zh: "我靠这条船吃饭，得信得过你，才敢让你查。", en: "My living depends on that boat. I have to trust you before I let you inspect it."}
   took_in:
     - {zh: "这事我记得了。", en: "I'll keep that in mind."}
     - {zh: "成，这下我听懂了。", en: "Right, I see what you mean now."}
@@ -57,7 +57,7 @@ lines:
     - {zh: "我还当要再等一阵，没想到你已经办妥了。", en: "I thought I'd be waiting a while yet. You've already done it."}
   will_do:
     - {zh: "我去。", en: "I'll go."}
-    - {zh: "办。", en: "On it."}
+    - {zh: "这趟我去。", en: "I'll make the trip."}
   cannot:
     - {zh: "帮不上。", en: "No help from me."}
     - {zh: "这个不会。", en: "Can't do that."}
@@ -65,8 +65,8 @@ lines:
     - {zh: "不答应。", en: "Won't agree."}
     - {zh: "不成。", en: "No go."}
   said_already:
-    - {zh: "说了。", en: "Said it."}
-    - {zh: "讲过。", en: "Told you."}
+    - {zh: "方才说过了。", en: "I've told you once."}
+    - {zh: "我就那几句话。", en: "That's all I have to say."}
   closed:
     - {zh: "这会儿没空，你晚点再来。", en: "I'm tied up just now. Come back later."}
     - {zh: "再等一阵，眼下还顾不上。", en: "Give it a while. I'm busy now."}
@@ -80,8 +80,8 @@ lines:
     - {zh: "那会儿我在跟前，见到什么我都说了。", en: "I was close by. I've told you everything I saw."}
     - {zh: "亲眼见的。", en: "Saw it myself."}
   too_late:
-    - {zh: "晚了。明早。", en: "Late. Morning."}
-    - {zh: "天黑了。明天。", en: "Dark. Tomorrow."}
+    - {zh: "天晚了，明早谈。", en: "It's late. Come back at first light."}
+    - {zh: "天黑了。明天再来。", en: "It's dark. Try again tomorrow."}
   will_ask:
     - {zh: "我去说。", en: "I'll tell them."}
     - {zh: "带话。", en: "I'll pass it on."}
@@ -92,8 +92,8 @@ lines:
     - {zh: "话没说清。不谈。", en: "Rumour's not cleared. No talk."}
     - {zh: "先当众说清。", en: "Clear it in public first."}
   hard_hc_li_bamboo_rumour:
-    - {zh: "都在传。你不吭声。不借。", en: "Everyone's talking. You say nothing. No lending."}
-    - {zh: "你不开口，我不借。", en: "You won't speak, I won't lend."}
+    - {zh: "等船的还在议论。先把话说清再来。", en: "The passengers are still talking. Come back when you've settled it."}
+    - {zh: "岸上还在传那句话。我不能借。", en: "That story's still going round on shore. I can't lend it."}
   hard_other:
     - {zh: "不谈。", en: "Won't discuss it."}
     - {zh: "休想。", en: "Not a chance."}
@@ -122,11 +122,11 @@ lines:
     - {zh: "{item}够了。", en: "Enough {item}."}
     - {zh: "桥边{item}多了。", en: "Plenty of {item} at the bridge."}
   point_heard:
-    - {zh: "这事{name}提过一回，我没听全，你得去问清楚。", en: "I heard {name} mention it once. I didn't get the whole story, so ask there."}
+    - {zh: "{name}提过。我没听全，问问去吧。", en: "I heard {name} mention it. Ask there. I missed the rest."}
     - {zh: "我是听{name}提起的，剩下的你去问吧。", en: "I heard it from {name}. Ask there for the rest."}
   point_hub:
     - {zh: "我哪晓得这许多？要打听镇上的事，你问{name}。", en: "How would I know all that? If you want the town's news, ask {name}."}
-    - {zh: "不管闲话。找{name}。", en: "Don't deal in gossip. See {name}."}
+    - {zh: "这事问{name}。我只管摆渡。", en: "Try {name}. I stick to my ferry."}
   gift_like:
     - {zh: "{item}。好。", en: "Some {item}. Good."}
     - {zh: "{item}啊。收了。", en: "Ah, {item}. Taken."}
@@ -138,20 +138,20 @@ lines:
     - {zh: "{item}……不用。", en: "Some {item}... no need."}
 frames:
   seen:
-    - {zh: "我亲眼看见{line}，这一点错不了。", en: "I saw for myself that {line}. I'm sure about that much."}
+    - {zh: "{line}。我亲眼所见，错不了。", en: "{line}. I know what I saw."}
     - {zh: "{line}，这一点我看清了。", en: "{line}. That much I saw clearly."}
   heard:
-    - {zh: "{teller}跟我提过一回，说{line}。", en: "{teller} once mentioned that {line}."}
+    - {zh: "我听{teller}说起过，{line}。", en: "I remember hearing from {teller} that {line}."}
     - {zh: "{teller}说，{line}。", en: "I heard {teller} say {line}."}
   unknown:
-    - {zh: "听说是{line}。", en: "Word is {line}."}
-    - {zh: "传的话，说{line}。", en: "Talk going round says {line}."}
+    - {zh: "听说，{line}。", en: "Word is {line}."}
+    - {zh: "外头都说，{line}。", en: "So they tell me, {line}."}
   own:
     - {zh: "我看，{line}。", en: "Way I see it, {line}."}
-    - {zh: "我看就这么回事。{line}。", en: "My take is that {line}."}
+    - {zh: "我想就是这么回事。{line}。", en: "Here's what I think. I reckon {line}."}
   guess_own:
     - {zh: "说不好。{hedge}{line}。", en: "Hard to say. {hedge} {line}."}
-    - {zh: "{hedge}{line}。先这么听。", en: "{hedge} {line}. Leave it there."}
+    - {zh: "{hedge}{line}。没准的事。", en: "{hedge} {line}. I couldn't swear to it."}
   guess_heard:
     - {zh: "{teller}讲了半句。{hedge}{line}。", en: "{teller} said half of it. {hedge} {line}."}
     - {zh: "{teller}没讲明。{hedge}{line}。", en: "{teller} didn't say it straight. {hedge} {line}."}
@@ -159,7 +159,7 @@ frames:
     - {zh: "不知谁讲的。{hedge}{line}。", en: "Who said it, no idea. {hedge} {line}."}
     - {zh: "听来的。{hedge}{line}。", en: "Just heard it. {hedge} {line}."}
   rival:
-    - {zh: "可我听{teller}讲过另一句。{line}。", en: "What I heard instead, from {teller}, was that {line}."}
+    - {zh: "可{teller}告诉我的却是，{line}。", en: "But the way {teller} told it, {line}."}
     - {zh: "{teller}却说{line}。", en: "But {teller} said {line}."}
   known:
     - {zh: "{line}。都知道。", en: "{line}. Everyone knows that."}
@@ -177,7 +177,7 @@ greet:
   - id: new
     when: [{kind: acquainted, is: new}]
     lines:
-      - {zh: "你找摆渡的？我叫老何，要过河就跟我说一声。", en: "Looking for the ferry? I'm Boatman He. Give me a word if you need to cross."}
+      - {zh: "总管要过河？若是来问水上的事，趁这会儿船还没开，您问。", en: "Crossing the river, Manager? If it's news of the water you want, ask before we cast off."}
   - id: broken
     when: [{kind: promised, state: broken}]
     lines:
@@ -185,11 +185,11 @@ greet:
   - id: festival
     when: [{kind: after, day: 5, hour: 15}]
     lines:
-      - {zh: "今晚不摆渡，你要是找我，我也去看灯了。", en: "There's no ferry tonight. If you're looking for me, I'll be out watching the lanterns."}
+      - {zh: "今晚歇渡。我也去看灯。", en: "No ferry tonight. I'm off to see the lanterns too."}
   - id: truth
     when: [{kind: flag, flag: truth_told}]
     lines:
-      - {zh: "桥的事，讲清了？", en: "The bridge business. It's settled?"}
+      - {zh: "断栏的事，岸上都听明白了？", en: "Do the folks on shore understand what happened to the railing now?"}
   - id: peace
     when: [{kind: flag, flag: reconcile_seen}]
     lines:
@@ -201,11 +201,11 @@ greet:
   - id: kept
     when: [{kind: promised, state: kept}]
     lines:
-      - {zh: "你说了，也办了。", en: "You said it, and you did it."}
+      - {zh: "你守了约。我记着。", en: "You kept your word. I'll remember."}
   - id: cleared
     when: [{kind: cleared}]
     lines:
-      - {zh: "闲话说清了。", en: "That talk is settled."}
+      - {zh: "等船的人改口了。如今问的是，那晚谁见过李二。", en: "The talk at the landing has changed. Now people ask who saw Li Er that night."}
   - id: rain
     when: [{kind: weather, is: heavy_rain}]
     lines:
@@ -231,25 +231,25 @@ chat:
   - id: truth
     when: [{kind: flag, flag: truth_told}]
     lines:
-      - {zh: "好。说开就好。", en: "Good. It's settled."}
+      - {zh: "那晚的事，说清了就好。", en: "I'm glad that's settled."}
   - id: bridge
     when: [{kind: flag, flag: bridge_fixed}]
     lines:
       - {zh: "桥通了。坐船的少了。", en: "Bridge is open. Fewer fares."}
   - id: plain
     lines:
-      - {zh: "走吧。", en: "Off you go."}
+      - {zh: "有人等船，失陪了。", en: "My passengers are waiting. Excuse me."}
       - {zh: "船要开了。", en: "Boat's leaving."}
 epilogue:
   - id: owned
     when: [{kind: told_cause, is: boat}]
-    text: {zh: "船夫老何在祠堂里开了口，认了那晚船头撞上栏杆的事。镇上没人骂，只请老何赔了木料钱。", en: "Boatman He spoke up in the hall and owned that the boat had struck the railing that night. Nobody cursed, and the town only asked Boatman He to pay for the timber."}
+    text: {zh: "在祠堂，老何认下了那晚船头撞断栏杆的事。街坊听完，只请老何赔了木料钱。", en: "Boatman He admitted in the hall that the bow had broken the railing that night. The neighbours asked only for the cost of the timber."}
   - id: flood
     when: [{kind: told_cause, is: flood}]
-    text: {zh: "栏杆是秋汛冲垮的，跟那条船没关系。再没人问老何那晚去了哪里。", en: "The flood had washed the railing out, and the boat had nothing to do with it. Nobody asked Boatman He again where the boat had been that night."}
+    text: {zh: "秋汛冲断桥栏的事说清后，渡口还有人问起刮痕。老何把船靠了岸，任人细看。", en: "Once the town knew the flood had broken the railing, someone still asked about the scratches. Boatman He drew alongside for a closer look."}
   - id: drunk
     when: [{kind: told_cause, is: drunk}]
-    text: {zh: "没人再疑心老何的船了。老何照旧天一亮就下了水，什么也没说。", en: "Nobody suspected Boatman He's boat any more. At first light the ferry went out as usual, and Boatman He said nothing."}
+    text: {zh: "没人再疑心那条船了。天刚亮，老何照旧解缆开船。", en: "Nobody suspected the ferry any more. At first light, Boatman He cast off as usual."}
   - id: idle
     when: [{kind: flag, flag: bridge_fixed}]
     text: {zh: "桥通了，坐船的人少了。老何照旧在渡口等到天黑才收桨。", en: "After the bridge reopened, fewer people took the ferry. Boatman He still waited at the landing until dark before putting the oars away."}

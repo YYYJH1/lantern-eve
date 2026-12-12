@@ -18,7 +18,7 @@ lines:
     - {zh: "香快烧完了，我得去续上。", en: "The incense is nearly burnt down. I must light more."}
     - {zh: "时辰到了，殿里还要打扫。", en: "It's time. The shrine still needs sweeping."}
   unknown:
-    - {zh: "这个我没听人说起过。", en: "I haven't heard anyone speak of that."}
+    - {zh: "承您来问，可惜此事我也不知情。", en: "I'm glad you asked, but I know very little about it."}
     - {zh: "来上香的人没提过这个。", en: "None of the people who come to pray have mentioned it."}
   evade:
     - {zh: "这话我不便讲。", en: "I'd best keep that to myself."}
@@ -42,7 +42,7 @@ lines:
     - {zh: "我听到的跟您讲的有点不同，您是在哪儿听的？", en: "What I heard differs a little from your account. Where did you hear it?"}
     - {zh: "这跟我听到的不一样。", en: "That's different from what I heard."}
   caught:
-    - {zh: "我先前信了您的话，如今想来，当时就该多问一声。", en: "I believed what you told me. Looking back, I should have asked another question."}
+    - {zh: "我原是信您的。早知如此，当初就该多问一句。", en: "I trusted you. I ought to have asked another question."}
     - {zh: "原来您一直在骗我。我心里凉了半截。", en: "So you were deceiving me all along. My heart sinks."}
   deal:
     - {zh: "好，我应下这件事。", en: "All right. You can count on me."}
@@ -75,8 +75,8 @@ lines:
     - {zh: "我没看见什么，说不上话。", en: "I didn't see anything, so I can't say."}
     - {zh: "这事我没什么好讲的。", en: "I have nothing to tell about that."}
   testified:
-    - {zh: "您问的那段我人在场，能讲的都是亲眼瞧见的。", en: "I was there for the part you asked about. I can tell you what I saw myself."}
-    - {zh: "没看见的我不会说。", en: "I won't speak of what I didn't see."}
+    - {zh: "那晚我留意过老何家的灯，直到半夜还亮着。屋里有谁，我可看不见。", en: "I noticed a light in Boatman He's house that night. It was still burning at midnight. I couldn't see who was inside."}
+    - {zh: "我见老何家亮着灯，一直亮到半夜。您若问我见没见着老何，我只能说看见了灯。", en: "There was a light in Boatman He's house until midnight. If you're asking whether I saw the boatman, all I saw was the light."}
   too_late:
     - {zh: "天晚了，庙门要关了。明早再来吧。", en: "It's late and the temple gate is closing. Come in the morning."}
     - {zh: "夜深了，明天再说。", en: "It's late at night. We'll talk tomorrow."}
@@ -90,8 +90,8 @@ lines:
     - {zh: "那些闲话不当众说清，这事办不成。", en: "Until that rumour is cleared up in public, this can't be done."}
     - {zh: "得先当众说清楚，才能谈别的。", en: "It has to be cleared up in public first. Then we can talk about the rest."}
   hard_hc_li_bamboo_rumour:
-    - {zh: "闲话满镇都是，总管却一句话不说。这事我不能答应。", en: "The rumour is all over town and you say nothing, Manager. I can't agree to this."}
-    - {zh: "闲话还没散，总管也不开口。这个我应不下来。", en: "The rumour hasn't gone and you won't speak, Manager. I can't agree to it."}
+    - {zh: "进庙的人都拿这桩事来问。我劝您先当众说清，再谈借料。", en: "People come to the temple asking about it. Explain it in public before you ask for supplies."}
+    - {zh: "眼下我不能应。传话的人多，少个能把原委讲明白的。", en: "I can't say yes yet. Plenty of people repeat the story. We need someone to explain it."}
   hard_other:
     - {zh: "这事不行。", en: "That won't do."}
     - {zh: "这个使不得，您别再提了。", en: "That can't be done. Please don't raise it again."}
@@ -120,7 +120,7 @@ lines:
     - {zh: "桥边的{item}够了，不用再送了。", en: "There's enough {item} at the bridge. No need to send more."}
     - {zh: "{item}已经够用，留着别处用吧。", en: "There's enough {item} already. Keep the rest for something else."}
   point_heard:
-    - {zh: "我只听{name}说了个大概，您若要问仔细，还得亲自去一趟。", en: "I only heard the outline from {name}. If you want the details, you'd best ask in person."}
+    - {zh: "我只听了个大概。您何不问问{name}？", en: "I only heard the outline. Have you asked {name}?"}
     - {zh: "我说不准，倒是{name}提起过，您可去问问。", en: "I can't say for sure, but {name} did bring it up. You might ask there."}
   point_hub:
     - {zh: "平日我都在庙里，街上的事您不如问问{name}，茶馆来往的人多。", en: "I spend most days at the temple. For news of the street, try {name}. The teahouse sees more people."}
@@ -136,14 +136,14 @@ lines:
     - {zh: "{item}就不必了。你的心意，菩萨知道。", en: "No need for {item}. Heaven knows your kindness."}
 frames:
   seen:
-    - {zh: "当时我也在场，瞧见{line}。", en: "I was there then and watched as {line}."}
-    - {zh: "{line}。我亲眼看见的，不说假话。", en: "{line}. I saw it myself, and I don't lie."}
+    - {zh: "{line}。当时我也在场，可以作证。", en: "{line}. I was there and can bear witness to it."}
+    - {zh: "我记得很清楚。{line}。", en: "{line}. I remember seeing it quite distinctly."}
   heard:
-    - {zh: "我记得{teller}说过，说是{line}。", en: "I remember {teller} saying that {line}."}
-    - {zh: "这句是我听{teller}提起的，说是{line}。", en: "I heard this part from {teller}, who said that {line}."}
+    - {zh: "据{teller}说，{line}。", en: "I recall {teller} telling me that {line}."}
+    - {zh: "我听{teller}提过一回，{line}。", en: "I once heard {teller} mention that {line}."}
   unknown:
-    - {zh: "这话我也听人讲过，说是{line}。", en: "I've heard it said that {line}, too."}
-    - {zh: "也不晓得是谁讲的，说{line}。", en: "I couldn't tell you who said it. All I heard was that {line}."}
+    - {zh: "这话我也听过，说是{line}。", en: "I've heard it said that {line}, too."}
+    - {zh: "听说{line}。谁说的，倒记不清了。", en: "I heard {line}. The name escapes me."}
   own:
     - {zh: "我心里想着，{line}。", en: "In my heart I believe {line}."}
     - {zh: "我想着，{line}。", en: "As I feel it, {line}."}
@@ -157,8 +157,8 @@ frames:
     - {zh: "也不晓得是谁传出来的。{hedge}{line}。", en: "Who set it going, I can't tell. {hedge} {line}."}
     - {zh: "哪儿听来的也记不清了，{hedge}{line}。", en: "I forget where I heard it, but {hedge} {line}."}
   rival:
-    - {zh: "不过我听{teller}讲起这事，倒说{line}。", en: "But when I heard {teller} speak of it, the account was that {line}."}
-    - {zh: "只是{teller}讲的略有不同，说是{line}。", en: "The version I heard from {teller} differs a little: {line}."}
+    - {zh: "只是我听{teller}说，{line}。", en: "What puzzles me is that {teller} said {line}."}
+    - {zh: "唯独{teller}的说法有出入。据说{line}。", en: "Yet according to {teller}, {line}."}
   known:
     - {zh: "{line}。镇上的人都知道。", en: "{line}. The people of the town all know it."}
     - {zh: "{line}，这是人人都知道的事。", en: "{line}. That's something everyone knows."}

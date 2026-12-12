@@ -647,6 +647,66 @@ test.describe("saves", () => {
     expect(await rebuildHash(replay, { requestEvery: 10 })).toEqual({ hash: host.game.hash(), tick: tickOf(host) });
   });
 
+  test("a second load is busy during the storage read and a new game can interrupt the read", async () => {
+    const { host } = await playedHost();
+    const { id } = await saveReply(host);
+    const get = host.saves.get.bind(host.saves);
+    const record = await get(id);
+    let finishRead!: (r: typeof record) => void;
+    const reading = new Promise<typeof record>((resolve) => {
+      finishRead = resolve;
+    });
+    host.saves.get = () => reading;
+    const load = host.call({ type: "call", reqId: 2, call: { op: "load", id } });
+    const duplicate = await host.call({ type: "call", reqId: 3, call: { op: "load", id } });
+    expect(duplicate).toMatchObject({ ok: false, error: { code: "busy" } });
+
+    host.runtime.handle({ type: "new-game", seed: 99 });
+    finishRead(record);
+    expect(await load).toMatchObject({ ok: false, error: { code: "cancelled" } });
+    expect(host.specs.map(({ seed }) => seed)).toEqual([42, 99]);
+    expect(host.runtime.buildReplay().header.seed).toBe(99);
+    expect(host.posted.some(({ type }) => type === "loaded")).toBe(false);
+
+    host.saves.get = get;
+    expect(await host.call({ type: "call", reqId: 4, call: { op: "load", id } })).toMatchObject({ ok: true });
+    expect(host.runtime.buildReplay().header.seed).toBe(42);
+  });
+
+  for (const interruption of ["new game", "stop", "fatal error"] as const) {
+    test(`a load discards what it rebuilt when a ${interruption} interrupts the replay`, async () => {
+      const host = started();
+      host.advance(27_000);
+      const { id, tick } = await saveReply(host);
+      expect(tick).toBeGreaterThan(250);
+      host.onYield = async () => {
+        if (interruption === "new game") host.runtime.handle({ type: "new-game", seed: 99 });
+        else if (interruption === "stop") host.runtime.stop();
+        else {
+          host.transport.configure = () => {
+            throw new Error("the transport stopped");
+          };
+          host.runtime.handle({ type: "configure", provider: "bailian" });
+        }
+      };
+
+      const load = await host.call({ type: "call", reqId: 2, call: { op: "load", id } });
+      expect(load).toMatchObject({ ok: false, error: { code: "cancelled" } });
+      expect(host.games[1]?.tick).toBe(250);
+      expect(host.games[1]?.destroyed).toBe(true);
+      expect(host.posted.some(({ type }) => type === "loaded")).toBe(false);
+      if (interruption === "new game") {
+        expect(host.runtime.buildReplay().header.seed).toBe(99);
+        expect(host.games[2]?.destroyed).toBe(false);
+      } else if (interruption === "stop") {
+        expect(() => host.runtime.buildReplay()).toThrow("no game is running");
+      } else {
+        expect(host.runtime.buildReplay().final.hash).toBe("");
+        expect(host.posted.some(({ type }) => type === "fatal")).toBe(true);
+      }
+    });
+  }
+
   test("a request the core had cancelled before the save is reported cancelled after the load, not sent again", async () => {
     const options: FakeOptions = { requestEvery: 10, cancelAt: { 14: "r10" } };
     const host = started(options);

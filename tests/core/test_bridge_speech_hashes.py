@@ -1,17 +1,19 @@
 """Pinned hashes of scripted games, and what the gate and the requests for words must keep.
 
-Three games are pinned:
+Four games are pinned:
 
 - the bridge world after 1,200 ticks with nobody talking, for the seeds 1, 7 and 2015
   (``BRIDGE_HASHES``), with the hash of the content they were made from (``CONTENT_HASH``);
 - the scripted game of ``tests/cross_host/bridge_driver.py`` over its first day: the hash after its
   last call (``DRIVER_LAST_HASH``), the digest of every output it sent (``DRIVER_OUTPUTS``) and the
   number of its calls (``DRIVER_CALLS``);
+- the opening through the second morning, including a clarification and a delivery
+  (``SLICE_STATES``, the digest of all state hashes in ``slice_driver``);
 - the scripted game of ``m0_driver`` (``M0_LAST_HASH`` and ``M0_OUTPUTS``).
 
 Changes to ``content/`` can move these values through the content hash that the state carries.
-The revised introductions keep the published content hash because they only change the scene
-shown to the player. Changes to the core's outputs can also move the scripted output digest.
+The revised wording keeps the published content hash so existing saves still open.
+Changes to the core's outputs can also move the scripted output digest.
 After verifying an intended change, run this file as a script from the root of the repository
 and paste the lines it prints over the constants below:
 
@@ -24,6 +26,7 @@ under Pyodide.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import subprocess
@@ -33,6 +36,7 @@ from pathlib import Path
 import bridge_driver
 import m0_driver
 import pytest
+import slice_driver
 import speech_driver
 from bridge_helpers import state_of
 from pyodide_runner import ROOT, build_wheel, needs_pyodide, run_pyodide
@@ -55,10 +59,21 @@ BRIDGE_HASHES = {
 }
 CONTENT_HASH = "b15fc24032bd7d6b08c89a44c0b42543fefefc7c6599b692240bb91f656f8123"
 DRIVER_LAST_HASH = "136e0ef3da8c1a4a767c05fe41f4e9f9aeee5c8999f5ee57c9eb216fac2a47c6"
-DRIVER_OUTPUTS = "9a3393a16b6c2746be3c88ebfeaa709fdf2b2277c98a0dffc22cc2e351b0db73"
+DRIVER_OUTPUTS = "740fe36610ff329521d4f2958019a2d0b36de9238a6f6a36a057848b6a3b0a18"
 DRIVER_CALLS = 2071  # 2,070 ticks, and the one call in which the world stood still (a talk opens)
+SLICE_STATES = "d5b926e59a0f91cd4e54836a489fc5316935b73a9787b2c58cebc62e43bee091"
 M0_LAST_HASH = "79b0a8997a3fbc5b560fe73e2981665415f06615d2d5b456b4e7fe3b0a73cf0d"
 M0_OUTPUTS = "70853215b3f57b0a82b4cb9976d16a607be3160150b27fa48e804f0c6f27e610"
+
+
+def opening_states() -> str:
+    # A queued utterance can change a replay checkpoint even if the final world is unchanged.
+    states = slice_driver.run()["hashes"]
+    return hashlib.sha256("".join(states).encode("ascii")).hexdigest()
+
+
+def test_the_opening_keeps_every_checkpoint_through_the_delivery():
+    assert opening_states() == SLICE_STATES
 
 
 def current_pins() -> str:
@@ -79,6 +94,7 @@ def current_pins() -> str:
         f'DRIVER_OUTPUTS = "{run["outputs_digest"]}"',
     ]
     rows += [f"DRIVER_CALLS = {len(run['hashes'])}"]
+    rows.append(f'SLICE_STATES = "{opening_states()}"')
     return "\n".join(rows)
 
 

@@ -1,9 +1,10 @@
 """Plays the follower on the game the opening page starts and writes the recording of it.
 
-Usage: python follower_recording.py OUT.json DAY HOUR [MINUTE]
+Usage: python follower_recording.py OUT.json DAY HOUR [MINUTE [DEFAULT_SEED|VARIANT]]
 
 The follower (tools/bots/follower.py) does only what the task card says: it follows the top bar. The
-game is the preset ``slice`` (seed 492), played to ``DAY`` ``HOUR``:``MINUTE`` of the game clock, and
+game is the preset ``slice`` (seed 492), or the bridge without the opening when DEFAULT_SEED is
+given. It is played to ``DAY`` ``HOUR``:``MINUTE`` of the game clock, and
 the recording is what ``lantern_core.replay.Recorder`` makes of it. A page can load it as a save and
 show the real frames of the days after the first, with no frame made by hand. The recording has the key
 ``final`` (the tick and the hash at its end) that the browser host writes and checks a load by. The
@@ -38,10 +39,15 @@ def main(argv: list[str]) -> int:
     out = Path(argv[1])
     day, hour = int(argv[2]), int(argv[3])
     minute = int(argv[4]) if len(argv) > 4 else 0
-    started = preset("slice")
-    game = Game(started["seed"], started["scenario"], {"budget_cap": 0, **started["config"]})
+    if len(argv) > 5 and not argv[5].startswith("v_"):
+        seed = int(argv[5])
+        game = Game(seed, "bridge", {"budget_cap": 0, "days": 5})
+    else:
+        started = preset("slice", variant=argv[5]) if len(argv) > 5 else preset("slice")
+        seed = started["seed"]
+        game = Game(seed, started["scenario"], {"budget_cap": 0, **started["config"]})
     recorder = Recorder(game)
-    bot = make("follower", json.loads(game.scene_json()), started["seed"])
+    bot = make("follower", json.loads(game.scene_json()), seed)
     obs = Obs(json.loads(recorder.step("[]")))
     until = tick_of(day, hour, minute)
     while game.tick < until:

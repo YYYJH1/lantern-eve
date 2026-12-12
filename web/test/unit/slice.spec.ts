@@ -37,6 +37,12 @@ test.describe("the tasks of the frame", () => {
     expect(tasks?.list[3]?.window).toBeNull();
   });
 
+  test("an immediate delivery stays distinct from a new request or an appointment", () => {
+    const task = { text: { en: "Bring timber" }, id: "t_timber", state: "open", waiting: "delivery" };
+    const tasks = [task, { ...task, waiting: "rain" }, { ...task, action: { verb: "entrust" } }, { ...task, state: "done" }, { ...task, waiting: "other" }];
+    expect(readTasks(frameOf({ tasks }))?.list.map((t) => t.waiting)).toEqual(["delivery", "rain", undefined, undefined, undefined]);
+  });
+
   test("name the request, the kind of speech and the person to talk round, where the action has them", () => {
     const action = (over: Record<string, unknown>): Record<string, unknown> => ({ id: "t", text: { zh: "甲", en: "A" }, action: { verb: "entrust", npc: "li_da", ...over } });
     const read = (over: Record<string, unknown>) => readTasks(frameOf({ tasks: [action(over)] }))?.list[0]?.action;

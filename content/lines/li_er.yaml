@@ -28,7 +28,7 @@ lines:
     - {zh: "我说了也没人信，你去问别人吧。", en: "Nobody believes me anyway. Go and ask someone else."}
     - {zh: "这个就别问了吧。", en: "Let's leave that one alone."}
   not_said:
-    - {zh: "我没说过这话啊。", en: "I never said that, you know."}
+    - {zh: "这话谁替我说的？我可从没这样讲过。", en: "Who's been speaking for me? I never said that."}
     - {zh: "我可没这么讲。", en: "I didn't put it like that."}
   not_so:
     - {zh: "不是的，不是那么回事。", en: "No, no, that's not it."}
@@ -67,7 +67,7 @@ lines:
     - {zh: "这个真不行，对不住。", en: "That one really won't do. Sorry."}
     - {zh: "我娘那边不松口，我不好答应你。", en: "My mother won't give way, so I can't say yes to you."}
   said_already:
-    - {zh: "这个我刚才说过了呀。", en: "I said that just now."}
+    - {zh: "我方才答过您了。", en: "I've answered that, Manager."}
     - {zh: "刚讲过啦，还是那样。", en: "I just told you. It's still the same."}
   closed:
     - {zh: "这会儿不行，换个时候吧。", en: "Not now. Come back another time."}
@@ -79,8 +79,8 @@ lines:
     - {zh: "我真没什么可说的。", en: "I honestly have nothing to say."}
     - {zh: "没啥可讲的，真的。", en: "Nothing to tell. Really."}
   testified:
-    - {zh: "你问的是我亲眼看见的，我照实给你说。", en: "If you want what I saw myself, I'll tell you straight."}
-    - {zh: "你问我看见什么，我就照实说。", en: "Ask what I saw and I'll tell you straight."}
+    - {zh: "那盏灯落了水，我才赶到桥边去找。您若要我作证，我就照实说。", en: "My lantern fell in the river, so I went to the bridge to look for it. That's what I'll say if I'm called to testify."}
+    - {zh: "我去桥边找灯，灯掉进河里了。这件事我认。", en: "I was at the bridge looking for a lantern I'd dropped in the river. I've never denied that."}
   too_late:
     - {zh: "太晚啦，明天早上再说吧。", en: "It's too late now. Let's do it tomorrow morning."}
     - {zh: "天都黑了，明早再来找我。", en: "It's dark already. Find me tomorrow morning."}
@@ -94,8 +94,8 @@ lines:
     - {zh: "那些闲话没说清楚，竹子一根都借不出来。", en: "Until that talk is cleared up, not one pole can be lent."}
     - {zh: "得先当众把话说清楚，不然竹子免谈。", en: "It has to be cleared up in public first. Otherwise, forget the bamboo."}
   hard_hc_li_bamboo_rumour:
-    - {zh: "大伙都说桥是我弄坏的……总管你也不吭声，这忙我就不好帮了。", en: "Everyone says I broke the bridge... and you've said nothing either, Manager. So I can't really help."}
-    - {zh: "都说桥是我弄坏的，总管也一声不吭。我哪还好意思答应呢？", en: "They all say I broke the bridge, and you stay quiet too. How could I say yes now?"}
+    - {zh: "他们都说是我弄断的。我再去帮忙，旁人会怎么想？", en: "Everyone says I broke the railing. What would it look like if I went to help?"}
+    - {zh: "总管，您听人家怎么说我了吧？这时候我哪敢答应。", en: "You've heard what people are saying about me, Manager? I daren't agree while that's going round."}
   hard_other:
     - {zh: "这个真不行。", en: "That really won't work."}
     - {zh: "没得谈，对不住啊。", en: "Nothing to talk about, sorry."}
@@ -124,11 +124,11 @@ lines:
     - {zh: "{item}够了够了，再送我都不好意思了。", en: "That's plenty of {item}. Any more and I'd feel silly."}
     - {zh: "桥边堆的{item}够用了。", en: "The {item} piled at the bridge is plenty."}
   point_heard:
-    - {zh: "我就听{name}随口提了几句，你真想弄明白，就去问问吧。", en: "I just heard {name} mention it in passing. Ask there if you want to get to the bottom of it."}
-    - {zh: "我是听{name}说的，后头要问什么，找那边比问我强。", en: "I heard it from {name}. You'll get a better answer there if you have more questions."}
+    - {zh: "{name}提过，凑巧叫我听见了。您问问去。", en: "I happened to hear {name} mention it. Try asking there."}
+    - {zh: "总管，这话我也是听{name}说的。您去问原委吧。", en: "I heard it from {name}, Manager. Ask how it happened."}
   point_hub:
     - {zh: "这我答不上来。你去问{name}，什么消息都听得到。", en: "I can't answer that. Ask {name}, who hears every bit of news."}
-    - {zh: "我不知道。{name}整天守着茶馆，镇上的事都清楚。", en: "I don't know. Try {name}, who sits in the teahouse all day and knows the town's business."}
+    - {zh: "我不清楚。总管，您找{name}问过没有？", en: "I don't know. Have you tried asking {name}, Manager?"}
   gift_like:
     - {zh: "{item}啊，正好。糊灯面就缺这个。", en: "Oh, {item}, perfect. That's just what the lantern shades need."}
     - {zh: "这{item}好，我得省着用。", en: "Good {item}. I'll have to make it last."}
@@ -141,28 +141,28 @@ lines:
 frames:
   seen:
     - {zh: "我当时就在那儿，{line}。", en: "I was there myself and saw that {line}."}
-    - {zh: "{line}，这一段我在场，看得清楚。", en: "{line}, and I was there to see that part myself."}
+    - {zh: "{line}。我在场时见到的就这一段。", en: "{line}. That's the part I saw."}
   heard:
-    - {zh: "你问我从哪儿听来的，我听{teller}讲过，说{line}。", en: "If you want to know where I heard it, {teller} told me that {line}."}
-    - {zh: "{teller}说起过这个，说是{line}。", en: "I remember how {teller} put it: {line}."}
+    - {zh: "{teller}告诉我，{line}。", en: "It was {teller} who told me that {line}."}
+    - {zh: "我记得{teller}说过，{line}。", en: "I remember hearing {teller} say {line}."}
   unknown:
-    - {zh: "都这么传，说{line}。", en: "That's what's going round, that {line}."}
+    - {zh: "传到我耳朵里，说是{line}。", en: "By the time it reached me, the story was that {line}."}
     - {zh: "有人这么讲，{line}。谁讲的我也说不上来。", en: "Some folks say {line}. Who said it first, I couldn't tell you."}
   own:
-    - {zh: "我觉着吧，{line}。", en: "If you want my take, {line}."}
-    - {zh: "要问我呢，{line}。", en: "If you ask me, I'd say {line}."}
+    - {zh: "依我想，{line}。", en: "If you ask my opinion, {line}."}
+    - {zh: "我倒觉得，{line}。", en: "My own feeling is that {line}."}
   guess_own:
-    - {zh: "这个嘛……{hedge}{line}。", en: "Well now... {hedge} {line}."}
+    - {zh: "我想想……{hedge}{line}。", en: "Let me think. {hedge} {line}."}
     - {zh: "说不好的，{hedge}{line}。", en: "Hard to say, but {hedge} {line}."}
   guess_heard:
     - {zh: "听{teller}那口气，{hedge}{line}。", en: "The way {teller} told it, {hedge} {line}."}
-    - {zh: "照{teller}那句说的，{hedge}{line}。", en: "Going by what {teller} said, {hedge} {line}."}
+    - {zh: "照{teller}的意思，{hedge}{line}。", en: "From what {teller} meant, {hedge} {line}."}
   guess_unknown:
     - {zh: "不知道谁讲的，{hedge}{line}。", en: "Can't say who told me, but {hedge} {line}."}
-    - {zh: "我也就听了一耳朵，{hedge}{line}。", en: "I only caught a little, but {hedge} {line}."}
+    - {zh: "我只听到一两句，{hedge}{line}。", en: "I only caught a word or two. {hedge} {line}."}
   rival:
-    - {zh: "不过{teller}跟我说的又不一样，说{line}。", en: "Though {teller} told me something different, that {line}."}
-    - {zh: "可还有一种讲法，我听{teller}说是{line}。", en: "There's another version too. I heard from {teller} that {line}."}
+    - {zh: "可我记得{teller}讲过，{line}。", en: "But I remember {teller} telling me {line}."}
+    - {zh: "有件事我不明白。{teller}说，{line}。", en: "One thing puzzles me. I heard {teller} say {line}."}
   known:
     - {zh: "{line}，这谁不知道啊。", en: "{line}. Ask anyone."}
     - {zh: "{line}。全镇都晓得。", en: "{line}. The whole town knows."}
@@ -177,15 +177,15 @@ greet:
   - id: new
     when: [{kind: acquainted, is: new}]
     lines:
-      - {zh: "你是来问石桥的吧？我是李二，有什么话你就问。", en: "You've come to ask about the bridge, have you? I'm Li Er. Go ahead and ask."}
+      - {zh: "我就是李二。总管，您也来问那晚桥边的事？", en: "I'm Li Er. Have you come to ask about that night by the bridge too, Manager?"}
   - id: broken
     when: [{kind: promised, state: broken}]
     lines:
-      - {zh: "你说过的事……算了，我也不好意思催。", en: "You said you would... never mind. I'd feel awkward pressing you."}
+      - {zh: "总管，上回您说的那件事……我还等着呢。", en: "About that promise, Manager... I'm still waiting."}
   - id: festival
     when: [{kind: after, day: 5, hour: 15}]
     lines:
-      - {zh: "今晚的灯有十二盏是我糊的，可别灭了。", en: "Twelve of tonight's lanterns are mine. Don't let them go out."}
+      - {zh: "今晚游灯，您数数看。我糊的就有十二盏。", en: "Count the lanterns in the parade tonight. I pasted the paper on twelve of them myself."}
   - id: truth
     when: [{kind: flag, flag: truth_told}]
     lines:
@@ -201,7 +201,7 @@ greet:
   - id: cleared
     when: [{kind: cleared}]
     lines:
-      - {zh: "我那晚本来就是去找灯笼的，要不是你肯开口，大家还不知要猜到几时。", en: "I went there that night to look for the lantern. You spoke up, or people would still be guessing."}
+      - {zh: "街坊还问我那晚去桥边做什么。这回倒肯听我说完了。", en: "People still ask why I went to the bridge that night. This time they let me finish."}
   - id: again
     when: [{kind: acquainted, is: today}]
     lines:
@@ -223,19 +223,19 @@ chat:
   - id: truth
     when: [{kind: flag, flag: truth_told}]
     lines:
-      - {zh: "往后再有人问桥的事，就有话回了。", en: "Next time someone asks about the bridge, I've got an answer."}
+      - {zh: "总管，往后街坊再问，我自己也能说清楚了。", en: "If the neighbours ask again, Manager, I can tell them myself now."}
   - id: cleared
     when: [{kind: cleared}]
     lines:
-      - {zh: "谢谢你替我说话啊。", en: "Thanks for speaking up for me."}
+      - {zh: "肯听我说完，多谢您了。", en: "Thank you for hearing me out."}
   - id: plain
     lines:
-      - {zh: "回见啊，总管。", en: "See you, Manager."}
+      - {zh: "那我先回去了，总管。", en: "I'd better be going, Manager."}
       - {zh: "我回工坊了，灯还没糊完。", en: "I'm off to the workshop. The lanterns aren't done."}
 epilogue:
   - id: full
     when: [{kind: cleared}, {kind: flag, flag: bridge_fixed}, {kind: flag, flag: truth_told}]
-    text: {zh: "李二糊的灯排在游灯队前头。路边再没人提李二弄坏桥的那桩闲话。", en: "Li Er's lanterns led the parade. Along the route, nobody brought up the story that Li Er broke the bridge."}
+    text: {zh: "李二糊的灯排在游灯队前头。一路上，没人再提李二弄断栏杆的闲话。", en: "Li Er's lanterns led the parade. All along the route, nobody repeated the rumour that Li Er had broken the railing."}
   - id: cleared_bridge
     when: [{kind: cleared}, {kind: flag, flag: bridge_fixed}]
     text: {zh: "李二提着自己糊的灯过了桥。街坊看见了，都点头打招呼。", en: "Li Er crossed the bridge with a lantern from the workshop. The neighbours saw and nodded hello."}
@@ -244,6 +244,6 @@ epilogue:
     text: {zh: "李二举着灯走进夹道，一路都有人打招呼。", en: "Li Er walked into the lane with a lantern raised, and people called out greetings all the way."}
   - id: blamed
     when: [{any: [{kind: flag, flag: bridge_fixed}, {kind: flag, flag: detour_done}]}]
-    text: {zh: "李二也提了灯。路边还有人压低声音，议论毁桥的事。", en: "Li Er carried a lantern too, but at the roadside some still lowered their voices over the broken railing."}
+    text: {zh: "李二提着灯走过人群。听见背后有人提起断栏，李二停了停，还是没有回头。", en: "Li Er carried a lantern through the crowd. At the sound of voices discussing the broken railing, Li Er paused but never turned round."}
   - id: apart
     text: {zh: "李二守在扎灯坊里，把没点的灯一盏盏收了起来。", en: "Li Er stayed in the workshop and put away the unlit lanterns one by one."}

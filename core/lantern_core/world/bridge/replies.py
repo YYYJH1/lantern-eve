@@ -123,7 +123,7 @@ def _topic(world_state: dict[str, Any], topic: str) -> tuple[dict[str, str], tup
     """What an ask is about in both languages, and the props it names (none for a subject)."""
     props = notebook.view(world_state["social"])
     if topic in props:
-        return notebook.sentence(props[topic]), (topic,)
+        return notebook.sentence(props[topic], saved=True), (topic,)
     return dict(lore().names.get(topic) or {"zh": topic, "en": topic}), ()
 
 
@@ -212,7 +212,7 @@ def _turn_of(sim: Sim, body: dict[str, Any], new: list[dict[str, Any]]) -> promp
         return prompts.Turn(
             "tell",
             told["outcome"],
-            notebook.sentence(prop),
+            notebook.sentence(prop, saved=True),
             how=told["how"],
             words=words,
             topic_props=(prop.id,),

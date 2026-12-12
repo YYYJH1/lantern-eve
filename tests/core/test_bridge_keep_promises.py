@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import pytest
 from agenda_helpers import changed, frame_now, meet, slice_game, tasks_of
-from bridge_helpers import at, run_to, state_of
+from bridge_helpers import at, npc_of, run_to, state_of
 from dealings_helpers import trust_of
 from player_helpers import acks, act, me
 
@@ -61,15 +61,15 @@ def test_a_promise_gets_a_task_that_says_what_was_promised_to_whom_and_by_when()
     assert (found["kind"], found["job"], found["state"]) == ("promise", None, "open")
     assert found["text"] == {"zh": "兑现对李大的许诺", "en": "Keep the promise to Li Da"}
     assert found["why"] == {
-        "zh": "你答应给李大灯会上的前排摊位，最迟第四天要当面给。到时不给，李大就不信你了。",
+        "zh": "你答应给李大灯会上的前排摊位，最迟第四天当面兑现。误了期，李大往后就难信你了。",
         "en": (
-            "You promised Li Da a front-row stall at the festival, to give in person by day 4. "
-            "If you do not, Li Da will trust you less."
+            "You promised Li Da a front-row stall at the festival. Keep your word in person "
+            "by day 4 or Li Da will trust you less."
         ),
     }
     assert found["next"] == {
-        "zh": "第四天去找李大当面兑现，早点去也行。",
-        "en": "Make good on your promise to Li Da in person by day 4.",
+        "zh": "最迟第四天去见李大，当面兑现许诺。",
+        "en": "See Li Da in person by day 4 to keep your promise.",
     }
     # nothing to do with it before the day: the bar stays on what it was
     assert found["action"] is None and found["blocker"] is None
@@ -126,8 +126,8 @@ def test_from_the_morning_it_falls_due_the_task_has_the_action_and_the_bar_follo
     run_to(game, at(4, 6, 5))
     found = task(game, 1)
     assert found["action"] == {"verb": "promise", "npc": LI_DA, "item": "k1", "kind": "keep"}
-    assert found["why"]["en"].startswith(
-        "You promised Li Da a front-row stall at the festival. Go in person today"
+    assert found["why"]["en"] == (
+        "Your promise to give Li Da a front-row stall at the festival falls due today."
     )
     assert found["next"] == {
         "zh": "今天去找李大，当面兑现。",
@@ -147,6 +147,26 @@ def test_the_bar_changes_to_it_when_its_day_comes_and_says_why():
         "zh": "该办「兑现对李大的许诺」了",
         "en": "It's time for “Keep the promise to Li Da”",
     }
+
+
+def test_a_helper_who_has_just_finished_work_can_be_paid_at_the_bridge():
+    game = slice_game()
+    run_to(game, at(1, 9))
+    assert acks(make(game, ZHOU, due=2)) == [("applied", None)]
+    assert task(game, 1)["window"]["day"] == 2
+    run_to(game, at(2, 9, 30))
+    helper = npc_of(game, ZHOU)
+    helper.update(x=24, y=16, mode="task", place="p_bridge")
+    working = task(game, 1)
+    assert working["window"] is None and working["action"] is None
+    assert "周掌柜" in working["next"]["zh"]
+    helper.update(mode="routine", place="p_zhou_house")
+    free = task(game, 1)
+    assert free["window"] is None and free["action"]["kind"] == "keep"
+    assert free["next"]["zh"] == "周掌柜还在桥边，可当面兑现许诺。"
+    assert "Shopkeeper Zhou" in free["next"]["en"]
+    helper.update(x=43, y=6)
+    assert task(game, 1)["window"]["place"] == "p_zhou_house"
 
 
 def test_the_card_offers_the_promise_to_keep_in_a_talk_with_the_person():
@@ -204,11 +224,11 @@ def test_a_promise_not_kept_by_its_day_goes_stale_and_the_bar_says_what_it_cost(
     gone = [e for e in seen if e["from"] == "t_keep_1" and e["cause"] == "stale"]
     assert len(gone) == 1
     assert gone[0]["reason"]["en"].startswith(
-        "You let day 3 pass without giving Li Da a front-row stall at the festival. "
-        "Li Da trusts you less, and people around town will hear why. Next is"
+        "You missed the deadline of day 3 to give Li Da a front-row stall at the festival. "
+        "Li Da trusts you less, and word will spread. Next is"
     )
     assert gone[0]["reason"]["zh"].startswith(
-        "你答应最迟第三天给李大的灯会上的前排摊位，没给成。李大更不信你了。这事还会在镇上传开。先办"
+        "你答应在第三天给李大灯会上的前排摊位，却误了期。李大对你的信任少了，街坊也会听说。先办"
     )
 
 
@@ -221,10 +241,10 @@ def test_when_another_task_is_followed_the_lapse_is_said_all_the_same_without_a_
     assert len(lapsed) == 1
     assert lapsed[0]["from"] == lapsed[0]["to"] == frame_now(game)["tracked"]  # nothing changes
     assert lapsed[0]["reason"]["zh"] == (
-        "你答应最迟第三天给李大的灯会上的前排摊位，没给成。李大更不信你了。这事还会在镇上传开。"
+        "你答应在第三天给李大灯会上的前排摊位，却误了期。李大对你的信任少了，街坊也会听说。"
     )
     assert lapsed[0]["reason"]["en"].startswith(
-        "You let day 3 pass without giving Li Da a front-row stall"
+        "You missed the deadline of day 3 to give Li Da a front-row stall"
     )
     assert "Next is" not in lapsed[0]["reason"]["en"]
 

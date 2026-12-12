@@ -23,7 +23,7 @@ import slice_driver
 from agenda_helpers import frame_now, meet, slice_game, tasks_of
 from bridge_helpers import at, run_to, state_of
 from dealings_helpers import believe, trust
-from player_helpers import acks, act, events, me
+from player_helpers import acks, act, events, me, put
 
 from bots.base import SWEETENERS, Obs
 from lantern_core.api import Game
@@ -269,10 +269,10 @@ def test_the_card_names_the_family_with_nobody_yet_and_the_words_carry_the_numbe
     helpers = tasks_of(frame_now(game))["t_helpers"]
     assert helpers["action"] == {"verb": "rally"}
     assert helpers["why"] == {
-        "zh": "桥边得凑够五个人，李家和周家至少各有一个人到场才行。",
-        "en": "You'll need 5 people at the bridge, with at least one from each family.",
+        "zh": "修桥需五名帮手，李、周两家至少各有一人在场。",
+        "en": "The repairs need 5 helpers, including at least one from each family.",
     }
-    assert helpers["next"]["en"] == "Put out a call and see who comes to help at the bridge."
+    assert helpers["next"]["en"] == "Call for volunteers to help at the bridge."
     act(game, "rally")  # one person comes, of the Zhou family
     helpers = tasks_of(frame_now(game))["t_helpers"]
     assert helpers["next"] == {
@@ -373,8 +373,8 @@ def test_after_three_promises_the_timber_card_waits_until_something_moves():
         "en": "Shopkeeper Zhou will not give the timber",
     }
     assert timber["next"] == {
-        "zh": "等更多人站到你这边，再请周掌柜送木料。",
-        "en": "Ask Shopkeeper Zhou again when more of the town is with you.",
+        "zh": "再请几位街坊帮工，回头找周掌柜谈。",
+        "en": "Bring in more helpers before you approach Shopkeeper Zhou again.",
     }
     run_to(game, game.tick + 240)  # the hours pass and nothing moves: still the same
     assert tasks_of(frame_now(game))["t_timber"]["state"] == "blocked"
@@ -441,8 +441,8 @@ def test_the_detour_is_offered_on_the_morning_of_the_fourth_day_and_leads_to_the
     assert detour["state"] == "open" and detour["kind"] == "need" and detour["job"] == "bridge"
     assert detour["action"] == {"verb": "entrust", "npc": KEEPER, "request": "lane"}
     # the card points to the route the parade can use
-    assert "游灯队伍可以改走庙后的夹道" in detour["why"]["zh"]
-    assert "The parade can take the lane behind the temple" in detour["why"]["en"]
+    assert "游灯可改走庙后的夹道" in detour["why"]["zh"]
+    assert "the parade can take the lane behind the temple" in detour["why"]["en"]
     assert "勉强" not in detour["why"]["zh"] and "Just enough" not in detour["why"]["en"]
     assert detour["next"] == {
         "zh": "请庙祝打开庙后的夹道。",
@@ -451,13 +451,13 @@ def test_the_detour_is_offered_on_the_morning_of_the_fourth_day_and_leads_to_the
     assert detour["window"]["day"] == 4  # where and when to find the temple keeper
     assert acks(request(game, KEEPER, "lane")) == [("applied", None)]
     agreed = tasks_of(frame_now(game))["t_detour"]  # she has agreed, and the lane opens in a while
-    assert agreed["action"] is None and agreed["next"]["zh"] == "等一会儿，夹道就开了。"
+    assert agreed["action"] is None and agreed["next"]["zh"] == "庙祝已答应开门，稍候再去查看。"
     run_to(game, at(4, 11))
     assert "lane_opened" in flags(game)
     detour = tasks_of(frame_now(game))["t_detour"]
     # the lane is open and nobody has joined: the card asks for hands, then sends the manager to
     # watch the lamps go up in the afternoon
-    assert detour["action"]["request"] == "join" and "下午帮手会去夹道挂灯" in detour["next"]["zh"]
+    assert detour["action"]["request"] == "join" and "下午到夹道挂灯" in detour["next"]["zh"]
     taken = follow_the_card(
         game,
         until=at(4, 12),
@@ -467,7 +467,37 @@ def test_the_detour_is_offered_on_the_morning_of_the_fourth_day_and_leads_to_the
     assert len(taken) == goals_work.DETOUR_WORKERS and all(
         r == [("applied", None)] for *_, r in taken
     )
-    assert tasks_of(frame_now(game))["t_detour"]["action"] == {"verb": "move", "place": "p_temple"}
+    away = tasks_of(frame_now(game))["t_detour"]
+    assert away["action"] == {"verb": "move", "place": "p_temple"}
+    assert away["window"] == {"day": 4, "from": 13, "to": 17, "place": "p_temple"}
+    # Read both sides of the day boundary without revealing tomorrow's weather.
+    wet = Game.from_snapshot_json(game.snapshot_json())
+    state_of(wet)["weather"]["kind"] = "heavy_rain"
+    postponed = tasks_of(frame_now(wet))["t_detour"]
+    assert postponed["window"] == {**away["window"], "day": 5}
+    assert "大雨" in postponed["why"]["zh"] and "明日" in postponed["next"]["zh"]
+    last_day = agenda.wire(
+        wet._kernel.world,
+        state_of(wet),
+        agenda.book().by_id["t_detour"],
+        state_of(wet)["agenda"]["tasks"]["t_detour"],
+        at(5, 14),
+    )
+    assert last_day["window"] is None and last_day["action"] is None
+    assert "大雨" in last_day["next"]["zh"] and "tomorrow" not in last_day["next"]["en"]
+    put(game, 50, 18)  # the temple door
+    waiting = tasks_of(frame_now(game))["t_detour"]
+    assert waiting["action"] is None and waiting["window"] == away["window"]
+    assert "请三名帮手" not in waiting["why"]["zh"]
+    assert "13:00" in waiting["next"]["zh"] and "13:00" in waiting["next"]["en"]
+    put(game, 50, 24)  # already behind the temple, in the lane
+    assert tasks_of(frame_now(game))["t_detour"]["action"] is None
+    run_to(game, at(4, 13) + 2)
+    working = tasks_of(frame_now(game))["t_detour"]
+    assert "还没收工" in working["next"]["zh"] and working["action"] is None
+    assert "finished" in working["next"]["en"]
+    put(game, 27, 15)  # the helpers finish even when the player leaves
+    assert tasks_of(frame_now(game))["t_detour"]["action"] == away["action"]
     run_to(game, at(4, 18))
     assert {"lane_opened", "lamps_hung", "detour_done"} <= set(flags(game))
     assert tasks_of(frame_now(game))["t_detour"]["state"] == "done"
@@ -560,14 +590,14 @@ def test_five_helpers_need_two_mornings_and_the_task_of_each_says_how_far_the_wo
     assert work["state"] == "open" and work["action"] == {"verb": "move", "place": "p_bridge"}
     assert work["window"] == {"day": 3, "from": 8, "to": 12, "place": "p_bridge"}
     # an hour each: ten hours at five a morning, said in mornings (the hours are on the board)
-    assert work["why"]["en"] == "This crew can finish the bridge in two more mornings."
-    assert work["why"]["zh"] == "这几个人再干两个早上，就能把桥修好。"
+    assert work["why"]["en"] == "At this rate, the crew needs two more mornings."
+    assert work["why"]["zh"] == "按现有人手算，还需两个早上才能完工。"
     run_to(game, at(3, 13) + 2)
     assert state_of(game)["goals"]["metrics"]["work_progress"] == 50  # five hours of ten
     tasks = tasks_of(frame_now(game))
     assert tasks["t_work_3"]["state"] == "stale" and tasks["t_work_4"]["state"] == "open"
     # five of the ten are done, and the last morning, tomorrow's, does the rest
-    assert tasks["t_work_4"]["why"]["zh"] == "明早是最后一次开工，眼下的人手够把桥修好。"
+    assert tasks["t_work_4"]["why"]["zh"] == "只剩明早半天，现有的帮手来得及做完。"
     assert tasks["t_work_4"]["window"] == {"day": 4, "from": 8, "to": 12, "place": "p_bridge"}
     assert "t_detour" not in tasks  # five hours more on the last morning is enough
     run_to(game, at(4, 13) + 2)
@@ -616,8 +646,14 @@ def test_the_board_and_the_cards_of_the_bridge_say_the_same_numbers_at_every_ste
                     assert said["en"] in task["why"]["en"] and said["zh"] in task["why"]["zh"]
                 else:  # whether the last morning finishes it, at that pace
                     done = left <= facts["morning"]
-                    assert ("this crew can finish in time" in task["why"]["en"]) == done
-                    assert ("人手够把桥修好" in task["why"]["zh"]) == done
+                    assert (
+                        task["why"]["en"]
+                        in (
+                            "The crew has just tomorrow morning left, enough time to finish.",
+                            "The crew can finish by noon today.",
+                        )
+                    ) == done
+                    assert ("现有的帮手来得及做完" in task["why"]["zh"]) == done
     assert tasks_of(frame_now(game))["t_work_4"]["state"] == "done"
 
 

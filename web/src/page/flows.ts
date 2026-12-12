@@ -5,9 +5,10 @@
  * `judge`, `hint`, `speak` with the kind `clarify`, and the requests with the version of the preview they were
  * made on), reads what the core answers, and keeps what the views need to show it.
  */
+import { readSpeeches, speechAt, type Citation, type Speech } from "./hearing.ts";
 import type { CoreEvent, PageNotes } from "../shared/protocol.ts";
 import { hasMessage, type MessageKey, translate } from "../i18n/index.ts";
-import { dealingNote } from "./deals.ts";
+import { type Dealing, dealingNote } from "./deals.ts";
 import type { Offer } from "./frame.ts";
 import type { Play } from "./play.ts";
 import { askPreview, type Preview, type PreviewAction, type PreviewVerb } from "./preview.ts";
@@ -179,6 +180,9 @@ export interface FlowState {
   stated: Stated | null;
   /** The note of the notebook that a line of the statement card sent the player to, for a few seconds. */
   pointed: string | null;
+  citation: Citation | null;
+  returnPart: StatementPart | null;
+  speeches: Speech[];
 }
 
 /** How long a task's button waits for the talk it asked for, in ticks: a minute of the common pace. */
@@ -207,6 +211,9 @@ const fresh = (): FlowState => ({
   statement: freshStatement(),
   stated: null,
   pointed: null,
+  citation: null,
+  returnPart: null,
+  speeches: [],
 });
 
 /** How long the note that the statement card pointed to stays marked, in milliseconds. */
@@ -510,11 +517,19 @@ export class Flows {
     return said === undefined ? null : said.text;
   }
 
+  /** A direct yes is the heading of the result. Keep the delivery details and any pending work. */
+  dealingFor(event: CoreEvent): Dealing | null {
+    const note = dealingNote(event, { nameOf: (id) => this.play.nameOf(id), playerId: this.play.scene?.player?.id ?? "player" });
+    const request = this.state.request;
+    if (note?.key === "note.entrust.agreed" && request?.verb === "entrust" && request.npc === event.npc &&
+        (request.phase === "sending" || (request.phase === "result" && request.ok))) return null;
+    return note;
+  }
+
   private factsOf(events: readonly CoreEvent[]): Fact[] {
     const facts: Fact[] = [];
-    const ctx = { nameOf: (id: string) => this.play.nameOf(id), playerId: this.play.scene?.player?.id ?? "player" };
     for (const event of events) {
-      const dealing = dealingNote(event, ctx);
+      const dealing = this.dealingFor(event);
       if (dealing !== null && dealing.kind === "info") facts.push({ key: dealing.key, values: dealing.values });
     }
     return facts;
@@ -743,8 +758,14 @@ export class Flows {
   private keepStated(): void {
     const key = `statement:${this.play.now}`;
     const last = this.slice.statement?.last ?? null;
+    const time = this.play.view?.time;
+    if (last && time && last.day === time.day && last.hour === time.hour) last.minute = time.minute;
     const event = this.play.frameEvents.find((e) => (e.kind === "spoke" || e.kind === "stated" || e.kind === "clarified") && Array.isArray(e.audience));
     if (event?.kind === "clarified") this.state.clarified = null;
+    const record = this.slice.statement && speechAt(this.slice.statement, event?.proof);
+    if (record) {
+      this.state.speeches = [...this.state.speeches.filter(s => s.result.day < record.result.day), record].slice(-2);
+    }
     const nobody: Clarified = { key, venue: last?.venue ?? null, claim: null, basis: [], accepted: last?.accepted ?? null, audience: [] };
     this.state.stated = { key, last, heard: (event === undefined ? null : readClarified(event, key)) ?? nobody };
   }
@@ -758,7 +779,16 @@ export class Flows {
   }
 
   /** Opens the notebook at a note and marks it for a few seconds: a line of the statement card names the notes behind its counts. */
-  pointAt(id: string): void {
+  returnToDraft(part: StatementPart): void {
+    this.state.citation = null;
+    this.state.returnPart = part;
+    this.onCard?.();
+    this.touch();
+  }
+
+  pointAt(id: string, citation?: Citation): void {
+    this.state.citation = citation ?? null;
+    this.state.returnPart = null;
     this.state.pointed = id;
     this.play.guide.onNotebook?.(true);
     this.touch();
@@ -810,6 +840,7 @@ export class Flows {
   /** What the page keeps with a save: the paper or the recap and the summary of the night the player has not put away, so that loading the save brings them back. Null where there is none. */
   keep(): PageNotes | null {
     const notes: PageNotes = {};
+    if (this.state.speeches.length) notes.speeches = this.state.speeches;
     const kept = this.state.recap;
     if (kept !== null) {
       notes.recap = { key: kept.key, lines: kept.lines.map((line) => ({ text: line.text, events: line.events })), ...(kept.gazette === null ? {} : { gazette: kept.gazette }) };
@@ -821,6 +852,10 @@ export class Flows {
 
   /** Takes back what `keep` kept, when a save is loaded. Anything it does not understand is left. */
   restore(notes: PageNotes | undefined): void {
+    this.state.speeches = readSpeeches(notes?.speeches, this.slice.statement);
+    const last = this.slice.statement?.last;
+    const minute = this.state.speeches.at(-1)?.result.minute;
+    if (last && minute !== undefined) last.minute = minute;
     const kept = notes?.recap;
     if (typeof kept === "object" && kept !== null && !Array.isArray(kept)) {
       const raw = kept as Record<string, unknown>;
@@ -868,6 +903,12 @@ export class Flows {
       }
       case "recap":
         this.state.recapSeen = null;
+        break;
+      case "flag":
+        // When the player follows the detour, the change of task already announces it.
+        if (event.flag === "detour_done" && !play.frameEvents.some((e) => e.kind === "task_changed" && e.from === "t_detour" && e.cause === "done" && e.tick === event.tick)) {
+          play.note("info", "note.detourReady");
+        }
         break;
       case "task_changed": {
         const target = typeof event.to === "string" ? event.to : null;

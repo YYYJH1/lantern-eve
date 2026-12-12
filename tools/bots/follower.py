@@ -7,7 +7,8 @@ and does the ``action`` of the task that is followed (``tracked``): it walks to 
 place, opens a talk and does the verb with what the action names, picking from the offers and the
 topics of the frame the first that matches. It leaves a talk as soon as its verb is done and never
 waits for the clock inside one. Where the card has no action it waits where its window says, as a
-player does who reads the top bar, and where it has neither an action nor a time to wait for, it
+player does who reads the top bar. It waits on a delivery that the card says is under way.
+Where it has neither an action nor anything to wait for, it
 presses the hint button of the notebook and judges the pair that the hint names (so it does for the
 verb ``judge``). A person the card names is waited for until their window opens, since the window
 is when they are about; but a card of an occasion (it lists who is expected at the place) has the
@@ -467,6 +468,12 @@ class Follower(Bot):
         action, window = task["action"], task["window"]
         phase = window_phase(o, window)
         if action is None:
+            if window is None and task.get("waiting") in ("delivery", "rain"):
+                # There is no appointment to walk to. An overdue wait still counts in idle().
+                if task["waiting"] == "rain" and o.frame.get("weather") == "heavy_rain":
+                    self._legit.add(tid)
+                self._waits[tid] = "waiting for a delivery without an agreed hour"
+                return None
             if window is None:  # nothing to do and nothing to wait for: look at the notebook
                 if "hint" not in o.verbs:
                     self._waits[tid] = "no action, no time, and no pair of lines to compare"

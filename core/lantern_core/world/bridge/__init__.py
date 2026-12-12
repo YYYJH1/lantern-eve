@@ -217,11 +217,14 @@ and these three, which the subsystems of the festival manager and of the festiva
 and these three, which ``agenda`` adds (the shapes are in its docstring and in ``cards``)::
 
     "tasks"    [{"id", "kind", "job", "text", "why", "next", "state", "blocker", "action",
-                 "window", "expected"?}, ...]   what the manager is told to do: the tasks that have
+                 "window", "expected"?, "waiting"?}, ...]   the tasks that have
                     appeared, the most urgent first; ``state`` is ``open``, ``blocked``, ``done``
                     or ``stale``, and a task that is done or stale has no ``why``, ``next``,
                     ``blocker`` or ``action``; ``window`` is that of the promise the task waits
                     on, else its own, else where and when to find the person of its action;
+                    ``waiting`` is present only for an accepted delivery with no appointment.
+                    It reads ``"rain"`` while the carrier shelters from heavy rain and
+                    ``"delivery"`` otherwise. Neither has an action or a window.
                     ``action`` is ``{"verb", "npc"?, "place"?, "item"?, "request"?, "kind"?,
                     "target"?}``: the kind of request of an ``entrust`` (with only ``item`` it is
                     the goods), the kind of a ``speak`` and the person a request to persuade is
@@ -380,8 +383,10 @@ is true in the game, or what a person believes, changes neither::
     people[]                known   id known hearts           who each person is, how close they
                                     likes_known gifts card    stand, what the manager learned of
                                     met asked                 them, where they met
-    notebook[]              known   id text source at marks   the manager's notes, their sources and
-                                    chain case_role           their role in the opening comparison
+    notebook[]              known   id text source at marks   the manager's notes, when they learned
+                                    chain case_role           them, sources traced and drawings of
+                                    illustration              evidence
+                                    observations
     judgments[]             known   a b relation made         how two notes stand to each other, as
                                                               the manager judged it and the core
                                                               found it holds
@@ -391,9 +396,10 @@ is true in the game, or what a person believes, changes neither::
     statement               known   parts can_state why_not   the statement card: options a note
                                     used_today last           bears on, the manager's choices, the
                                                               last statement
-    tasks[]                 known   id kind job text why      worked out from the notebook, what the
-                                    next state blocker        manager did, the clock and the
-                                    action window expected    routines
+    tasks[]                 known   id kind job text why      from the notebook, the manager's
+                                    next state blocker        actions, the clock, routines,
+                                    action window expected    positions and accepted jobs
+                                    waiting
     tracked                 known   all                       the task the manager follows
     commitments[]           known   id by to what item        what people promised the manager, and
                                     amount due state reason   whether it came
@@ -433,7 +439,7 @@ The events, by kind (``projection.visible`` tells the ones a page may show)::
                                                             shows
     action_ack arrived talk_start talk_end          known   what the manager did, and what came of
     declined asked heard look_start look_refused            it
-    inspected
+    boat_view inspected
     told[manager] lie_caught entrusted              known   the dealings of the manager with people
     entrust_done entrust_withdrawn testified
     convened pledged pledge_empty pledge_kept
@@ -511,8 +517,9 @@ Events
 (``task_start``, ``task_done``, ``task_fail``, ``taken``, ``delivered``, see ``tasks``) and the
 ``action_ack`` of a player action, the ``told``, ``conflict``, ``street`` and ``refused`` events of
 the talk (see ``social``), the events of the festival manager (``arrived``, ``talk_start``,
-``talk_end``, ``declined``, ``asked``, ``heard``, ``look_start``, ``look_refused``, ``inspected``,
-and for the dealings with people ``told``, ``lie_caught``, ``entrusted``, ``entrust_done``,
+``talk_end``, ``declined``, ``asked``, ``heard``, ``look_start``, ``look_refused``,
+``boat_view``, ``inspected``, and for the dealings with people ``told``, ``lie_caught``,
+``entrusted``, ``entrust_done``,
 ``entrust_withdrawn``, ``testified``, ``convened``, ``pledged``, ``pledge_empty``,
 ``pledge_kept``, ``pledge_broken``, ``spoke``, ``stated`` and ``feast``, see ``player``),
 ``reflected`` and ``errand`` (the night's thinking over of a person and the end of the errand they

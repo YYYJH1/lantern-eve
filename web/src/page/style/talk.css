@@ -914,3 +914,14 @@
 .gift-panel .picker-note {
   margin-bottom: 2px;
 }
+
+.clerk-request {
+  border-block-start: 1px solid var(--structure);
+  margin: 5px 0;
+  padding: 5px 0 0;
+  max-height: 9em;
+  overflow: auto;
+}
+.clerk-request p { margin: 0 0 4px; }
+.clerk-request > div { display: flex; flex-wrap: wrap; gap: 3px 18px; }
+.clerk-request .ink-act { text-align: left; white-space: normal; }

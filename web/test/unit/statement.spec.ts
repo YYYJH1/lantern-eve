@@ -25,7 +25,7 @@ test.describe("the reader of the statement key", () => {
     expect(cause?.title).toEqual({ zh: "桥是怎么坏的", en: "How the bridge broke" });
     expect(cause?.chosen).toBe("c_boat");
     expect(cause?.gap).toBe(false);
-    expect(cause?.options[0]).toEqual({ id: "c_boat", text: { zh: "船夫老何夜里撑船，船头撞断了栏杆", en: "Boatman He's boat struck the railing in the night" }, support: 2, against: 0, entries: ["n_scrape", "n_boat"] });
+    expect(cause?.options[0]).toEqual({ id: "c_boat", text: { zh: "老何的渡船撞断了桥栏", en: "Boatman He's ferry struck the railing and broke it" }, support: 2, against: 0, entries: ["n_scrape", "n_boat"] });
     expect(card.parts[1]?.chosen).toBeNull();
     expect(card.canState).toBe(false);
     expect(card.whyNot).toEqual(stmt.WHY_NOT);
@@ -182,26 +182,26 @@ test.describe("the words and the state of the card", () => {
     // Today's is made and the core gives no reason: the page says so.
     const used = readStatement(frameWith(stmt.statementKey({ ...stmt.READY }, { why_not: null, used_today: true })));
     expect(stateButton(used, false, "en")).toEqual({ enabled: false, why: translate("en", "statement.used"), state: "used" });
-    expect(stateButton(used, false, "zh").why).toBe("今天已经照讲稿说过一回了。");
+    expect(stateButton(used, false, "zh").why).toBe("今日已宣读过讲稿。");
     // No reason of any kind, and no card at all.
     const bare = readStatement(frameWith({}));
-    expect(stateButton(bare, false, "en")).toEqual({ enabled: false, why: "You cannot make the statement now.", state: "unknown" });
-    expect(stateButton(null, false, "zh")).toEqual({ enabled: false, why: "这会儿还不能照讲稿说。", state: "unknown" });
+    expect(stateButton(bare, false, "en")).toEqual({ enabled: false, why: "You can't give a statement yet.", state: "unknown" });
+    expect(stateButton(null, false, "zh")).toEqual({ enabled: false, why: "暂时无法宣读讲稿。", state: "unknown" });
   });
 
   test("says which parts did not hold, by name, in both languages", () => {
     const card = readStatement(frameWith(stmt.statementKey({}, { last: { ...stmt.LAST_WRONG, wrong: ["cause", "rumour"] } })));
     setLang("en");
     expect(partNames(card, ["cause", "rumour"], "en")).toBe("How the bridge broke, Why people got it wrong");
-    expect(wrongLine(card, ["cause", "course"], "en")).toBe("Couldn't back up How the bridge broke, What happened that night");
+    expect(wrongLine(card, ["cause", "course"], "en")).toBe("There are problems with “How the bridge broke, What happened that night”");
     setLang("zh");
     expect(partNames(card, ["course", "rumour"], "zh")).toBe("那晚的经过、大家为什么会误会");
-    expect(wrongLine(card, ["cause"], "zh")).toBe("站不住的是「桥是怎么坏的」");
+    expect(wrongLine(card, ["cause"], "zh")).toBe("「桥是怎么坏的」尚有疑点");
     expect(wrongLine(card, [], "zh")).toBeNull();
     // Without a card the page's own names are used.
-    expect(wrongLine(null, ["course"], "zh")).toBe("站不住的是「那晚的经过」");
+    expect(wrongLine(null, ["course"], "zh")).toBe("「那晚的经过」尚有疑点");
     setLang("en");
-    expect(wrongLine(null, ["rumour"], "en")).toBe("Couldn't back up Why people got it wrong");
+    expect(wrongLine(null, ["rumour"], "en")).toBe("There are problems with “Why people got it wrong”");
   });
 });
 

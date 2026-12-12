@@ -37,10 +37,10 @@ test.describe("the notebook", () => {
 
     // Every mark has a seal of its own, in the language of the page, with what it means to hover on.
     const seals = {
-      contradicts: ["Says the opposite", "Another account says the opposite. They cannot both be true."],
-      unsupported: ["Insufficient evidence", "This clue bears on the account. It doesn't establish it on its own."],
-      sourceMismatch: ["Changed on the way", "The person named as the source gave a different account."],
-      unconfirmed: ["No eyewitness found", "So far, the sources you have don't lead to an eyewitness."],
+      contradicts: ["Says the opposite", "The two accounts contradict each other. At most one can be true."],
+      unsupported: ["Insufficient evidence", "This clue concerns the same incident. It falls short of proving the claim."],
+      sourceMismatch: ["Misquoted", "The account differs from what the named source actually said."],
+      unconfirmed: ["No eyewitness yet", "None of the sources traced so far saw the event firsthand."],
     } as const;
     for (const [mark, [label, hint]] of Object.entries(seals)) {
       const seal = page.getByTestId(`seal-${mark}`).first();
@@ -55,7 +55,7 @@ test.describe("the notebook", () => {
 
     // Chinese: the same marks under their Chinese names.
     await lantern.setLang("zh");
-    for (const [mark, label] of [["contradicts", "说法相反"], ["unsupported", "证据不足"], ["sourceMismatch", "传走样了"], ["unconfirmed", "还没找到目击者"]] as const) {
+    for (const [mark, label] of [["contradicts", "说法相反"], ["unsupported", "证据不足"], ["sourceMismatch", "转述有误"], ["unconfirmed", "尚无目击证言"]] as const) {
       await expect(page.getByTestId(`seal-${mark}`).first()).toHaveText(label);
     }
     await expect(notes.nth(0).getByTestId("source-badge")).toHaveText("亲眼所见");
@@ -85,7 +85,7 @@ test.describe("the notebook", () => {
     await lantern.waitForTick(300);
     await expect(page.getByTestId("notebook-count")).toHaveText("0");
     await page.getByTestId("btn-notebook").click();
-    await expect(page.getByTestId("notebook-empty")).toHaveText("What you hear and what you find in town goes here. Next time someone mentions the same thing, you can check what you wrote.");
+    await expect(page.getByTestId("notebook-empty")).toHaveText("Your observations and the accounts you collect will appear here.");
     await expect(page.getByTestId("notebook-sample")).toHaveCount(0);
 
     await page.evaluate(() =>

@@ -110,7 +110,7 @@ FRAME: tuple[Row, ...] = (
         "npc text until talking",
         PUBLIC,
         "words over a head, only within earshot; farther off, just that people are talking",
-        "头顶的话，听得到的才有字；远处只表示有人在说话",
+        "近处显示谈话原文，远处只标明有人在交谈",
     ),
     row(
         "dots[]",
@@ -160,10 +160,10 @@ FRAME: tuple[Row, ...] = (
     ),
     row(
         "notebook[]",
-        "id text source at marks chain case_role",
+        "id text source at marks chain case_role illustration observations",
         KNOWN,
-        "the manager's notes, their sources and their role in the opening comparison",
-        "听见或看见的事、记录时间、追问过的来源，以及记录在开场核对中的用途",
+        "the manager's notes, when they learned them, sources traced and drawings of evidence",
+        "听见或看见的事、记录时间、追问过的来源，以及查到的物证图",
     ),
     row(
         "judgments[]",
@@ -188,10 +188,11 @@ FRAME: tuple[Row, ...] = (
     ),
     row(
         "tasks[]",
-        "id kind job text why next state blocker action window expected",
+        "id kind job text why next state blocker action window expected waiting",
         KNOWN,
-        "worked out from the notebook, what the manager did, the clock and the routines",
-        "由见闻簿、总管做过的事、时钟和作息得出",
+        "from the notebook, the manager's actions, the clock, routines, positions and "
+        "accepted jobs",
+        "来自见闻簿、总管做过的事、时钟、作息、所在位置和已接下的差事",
     ),
     row("tracked", "", KNOWN, "the task the manager follows", "总管正在追踪的事项"),
     row(
@@ -262,7 +263,7 @@ FRAME: tuple[Row, ...] = (
         "kind tick place x y prop from round",
         KNOWN,
         "the moments of the festival so far, and for an echo who brought the words back",
-        "灯会里已出现的几个时刻；回声是说总管说过的话绕回来了，是谁带回来的",
+        "灯会上已经发生的事。若总管早先说过的话又传回来，记下传话人",
     ),
     row(
         "moment_hold",
@@ -284,7 +285,7 @@ EVENTS: tuple[Row, ...] = (
     ),
     row(
         "action_ack arrived talk_start talk_end declined asked heard look_start look_refused"
-        " inspected",
+        " boat_view inspected",
         "",
         KNOWN,
         "what the manager did, and what came of it",
@@ -303,7 +304,7 @@ EVENTS: tuple[Row, ...] = (
         "",
         KNOWN,
         "how close a person stands to the manager now, and how a small thing was taken",
-        "某人和总管的亲近程度变了；一件小东西送出去，对方怎么收",
+        "街坊与总管的交情变化，收到礼物时的反应",
     ),
     row(
         "rally joined promised agreed flag goal ending eased",
@@ -325,7 +326,7 @@ EVENTS: tuple[Row, ...] = (
         "",
         KNOWN,
         "a promise made to the manager, broken or taken back; the recap of the morning",
-        "别人答应总管的事有了变化；早上的回顾",
+        "街坊履约的进展与清晨回顾",
     ),
     row(
         "judged",
@@ -361,7 +362,7 @@ EVENTS: tuple[Row, ...] = (
         DEBUG,
         "what a person thought over in the night and the errand chosen; the player sees only "
         "the person going about",
-        "夜里每个人想了什么、选了什么差事；玩家只看到这个人在街上走动",
+        "街坊夜里的想法和选定的差事。玩家只能看见人在街上走动",
     ),
 )
 

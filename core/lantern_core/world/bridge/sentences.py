@@ -68,14 +68,14 @@ _SENTENCES = r"""
       "en": "{who} was at {where}[ {when}]",
       "home": {
         "en": "{who} was at home[ {when}]",
-        "neg": {"en": "{who} was not at home[ {when}]", "zh": "{who}[{when}]没在家"},
-        "zh": "{who}[{when}]在家"
+        "neg": {"en": "{who} was not at home[ {when}]", "zh": "[{when}]{who}没在家"},
+        "zh": "[{when}]{who}在家"
       },
       "neg": {
         "en": "{who} did not go to {where}[ {when}]",
-        "zh": "{who}[{when}]没去{where}"
+        "zh": "[{when}]{who}没去{where}"
       },
-      "zh": "{who}[{when}]在{where}"
+      "zh": "[{when}]{who}在{where}"
     },
     "broke_promise": {
       "en": "{who} broke their word",
@@ -90,28 +90,28 @@ _SENTENCES = r"""
     "came_from": {
       "en": "{who} came from {where}[ {when}]",
       "neg": {"en": "{who} did not come from {where}", "zh": "{who}不是从{where}来的"},
-      "zh": "{who}[{when}]是从{where}来的"
+      "zh": "[{when}]{who}是从{where}来的"
     },
     "damaged": {
       "en": "{who} broke {what}[ at {where}][ {when}]",
       "neg": {
         "en": "{who} did not break {what}[ at {where}][ {when}]",
-        "zh": "{who}[{when}]没[在{where}]把{what}弄坏"
+        "zh": "[{when}]{who}没[在{where}]把{what}弄坏"
       },
-      "zh": "{who}[{when}][在{where}]把{what}弄坏了"
+      "zh": "[{when}]{who}[在{where}]把{what}弄坏了"
     },
     "drank": {
       "en": "{who} was drinking[ at {where}][ {when}]",
       "neg": {
         "en": "{who} was not drinking[ at {where}][ {when}]",
-        "zh": "{who}[{when}]没[在{where}]喝酒"
+        "zh": "[{when}]{who}没[在{where}]喝酒"
       },
-      "zh": "{who}[{when}][在{where}]喝了酒"
+      "zh": "[{when}]{who}[在{where}]喝了酒"
     },
     "fled_from": {
       "en": "{who} ran away from {where}[ {when}]",
       "neg": {"en": "{who} did not run away from {where}", "zh": "{who}没从{where}跑掉"},
-      "zh": "{who}[{when}]从{where}跑掉了"
+      "zh": "[{when}]{who}从{where}跑掉了"
     },
     "flood_damaged": {
       "en": "{what} was washed out by the flood",
@@ -126,12 +126,12 @@ _SENTENCES = r"""
     "gave": {
       "en": "{who} gave {what} to {whom}[ {when}]",
       "neg": {"en": "{who} did not give {what} to {whom}", "zh": "{who}没把{what}给{whom}"},
-      "zh": "{who}[{when}]把{what}给了{whom}"
+      "zh": "[{when}]{who}把{what}给了{whom}"
     },
     "hid": {
       "en": "{who} hid {what}[ at {where}][ {when}]",
       "neg": {"en": "{who} did not hide {what}", "zh": "{who}没把{what}藏起来"},
-      "zh": "{who}[{when}][在{where}]把{what}藏起来了"
+      "zh": "[{when}]{who}[在{where}]把{what}藏起来了"
     },
     "left_at": {
       "en": "{what} was left at {where}[ {when}]",
@@ -152,9 +152,9 @@ _SENTENCES = r"""
       "en": "{who} was looking for {what}[ at {where}][ {when}]",
       "neg": {
         "en": "{who} was not looking for {what}[ at {where}][ {when}]",
-        "zh": "{who}[{when}]没[在{where}]找{what}"
+        "zh": "[{when}]{who}没[在{where}]找{what}"
       },
-      "zh": "{who}[{when}][在{where}]找{what}"
+      "zh": "[{when}]{who}[在{where}]找{what}"
     },
     "made": {
       "en": "{who} made {what} by hand",
@@ -174,12 +174,12 @@ _SENTENCES = r"""
     "refused": {
       "en": "{who} turned {whom} down[ {when}]",
       "neg": {"en": "{who} did not turn {whom} down", "zh": "{who}没回绝{whom}"},
-      "zh": "{who}[{when}]回绝了{whom}"
+      "zh": "[{when}]{who}回绝了{whom}"
     },
     "repaired": {
       "en": "{who} mended {what}[ {when}]",
       "neg": {"en": "{who} did not mend {what}", "zh": "{who}没修过{what}"},
-      "zh": "{who}[{when}]把{what}修好了"
+      "zh": "[{when}]{who}把{what}修好了"
     },
     "scratched": {
       "en": "{what} has fresh scratches",
@@ -187,22 +187,22 @@ _SENTENCES = r"""
       "zh": "{what}上有新刮痕"
     },
     "set_straight": {
-      "en": "{who} only saw {whom} looking for {what} at {where}. That was cleared up in public",
+      "en": "{who} only reported seeing {whom} at {where}. Those words have been confirmed in public",
       "neg": {
-        "en": "{who} only saw {whom} looking for {what} at {where}. Nobody has cleared that up in public yet",
-        "zh": "{who}只看见{whom}在{where}找{what}。这事还没人当众说清"
+        "en": "{who} only reported seeing {whom} at {where}. Those words have yet to be confirmed in public",
+        "zh": "{who}只说在{where}见过{whom}。这句原话尚未当众核实"
       },
-      "zh": "{who}只看见{whom}在{where}找{what}。这事当众说清了"
+      "zh": "{who}只说在{where}见过{whom}。这句原话已当众核实"
     },
     "stole": {
       "en": "{who} stole {what}[ at {where}][ {when}]",
       "neg": {"en": "{who} did not steal {what}", "zh": "{who}没偷{what}"},
-      "zh": "{who}[{when}][在{where}]偷走了{what}"
+      "zh": "[{when}]{who}[在{where}]偷走了{what}"
     },
     "took": {
       "en": "{who} took {what}[ at {where}][ {when}]",
       "neg": {"en": "{who} did not take {what}", "zh": "{who}没拿走{what}"},
-      "zh": "{who}[{when}][在{where}]拿走了{what}"
+      "zh": "[{when}]{who}[在{where}]拿走了{what}"
     },
     "wanted": {
       "en": "someone is looking for {who}",
@@ -224,7 +224,7 @@ _SENTENCES = r"""
   "when": {
     "last_night": {"en": "that night", "zh": "出事那晚"},
     "lately": {"en": "over the past few days", "zh": "这几天"},
-    "this_morning": {"en": "this morning", "zh": "今早"}
+    "this_morning": {"en": "on the morning after the incident", "zh": "出事次日清早"}
   }
 }
 """

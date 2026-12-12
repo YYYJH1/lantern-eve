@@ -6,11 +6,11 @@
 
 | 字体 | 文件 | 大小 | 字数 |
 |---|---|---|---|
-| 霞鹜文楷 常规 | `lxgw-wenkai/LXGWWenKai-Regular.subset.woff2` | 约 290 KB | 约 1,400 |
-| 霞鹜文楷 中粗 | `lxgw-wenkai/LXGWWenKai-Medium.subset.woff2` | 约 290 KB | 约 1,400 |
+| 霞鹜文楷 常规 | `lxgw-wenkai/LXGWWenKai-Regular.subset.woff2` | 约 310 KB | 约 1,460 |
+| 霞鹜文楷 中粗 | `lxgw-wenkai/LXGWWenKai-Medium.subset.woff2` | 约 315 KB | 约 1,460 |
 | 马善政 | `ma-shan-zheng/MaShanZheng-titles.subset.woff2` | 约 80 KB | 约 270 |
 
-每次裁出的确切大小和字数记在 `subsets.json` 里。
+精确大小、字数和缺字清单见 `subsets.json`。改过人物对白或界面文字后，先编译内容，再运行下方的字库检查。
 
 正文默认用文楷常规，强调处用中粗。马善政用于游戏名、《镇报》报头、红签上的任务名和空状态、账簿事项名、办妥卡的标题，以及谈话和人物卡上的姓氏印。标题子集收进这些地方出现的人名、印上的字和可打印的 ASCII 字符。
 

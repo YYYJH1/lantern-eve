@@ -6,13 +6,15 @@ Please open an issue before a pull request.
 
 ## Documents in two languages
 
-Every document for readers exists in English (`X.md`, the source) and in Chinese (`X_zh.md`, in the same folder). When you change an English document, change its Chinese version with it. `tests/test_doc_mirrors.py` checks that the two carry the language switch on the first line, have the same heading levels in the same order and have the same number of code blocks.
+Every English guide `X.md` has a Chinese companion `X_zh.md` in the same directory. Edit both together, using English as the reference. Put the language switch on the first line. `tests/test_doc_mirrors.py` checks heading levels, their order and the number of code blocks.
 
 ## In-game writing
 
-Read the whole exchange in play order. Listen for what the character picks up from the player's question and why the player asks the next one. Include the controls and replies when borrowing supplies, showing evidence or setting a rumour straight. When a scene relies on evidence, keep what someone saw distinct from what someone passed along.
+Read the question, the reply and the follow-up together. If the manager asks whether the watchman could see Dalang’s feet, first establish where the watchman stood. Leave anything hidden by the railing for the player to investigate.
 
-Name controls for what they do. Tell the player who they can ask or what they can check next. If a task carries over to another day, check that the date still makes sense. In contributor docs, start with what to run, where to make the change and how to check it. Use the game's terms when referring to people or controls.
+Name buttons for the action they perform. Hints should point to an available person, place or entry. When Granny Li hesitates over the bamboo, let the manager ask about her concern. Reopen dated clues the following morning and check which night “last night” now means.
+
+Record the scrape you can see. Establish who owned the boat separately. **Read the exchange** needs a firsthand account already in the notebook. Test a different witness, an absent witness and a reload. Compare both the visible text and the replay hashes. Gazette headlines, ending records and pending requests can all persist in a save.
 
 Check Chinese and English together for the same facts, sources and degree of certainty. Keep message keys and placeholders intact. After editing content, rebuild it and run the content and font checks.
 

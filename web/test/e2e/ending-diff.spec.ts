@@ -22,7 +22,7 @@ test.describe("the words that changed in a telling", () => {
   test("are marked in English by the word: choosing the telling that changed a story shows it beside the telling before, with the new words marked", async ({ lantern }) => {
     await open(lantern);
     const page = lantern.page;
-    await expect(page.getByTestId("tree-diff-hint")).toHaveText("Select the line between two people to see what changed when the story passed from one to the other.");
+    await expect(page.getByTestId("tree-diff-hint")).toHaveText("Select the line between two people to compare what was heard with what was passed on.");
     // c6: Niangzi told Huoji "The Li family wrecked the bridge on purpose, to spoil the Zhou family's night." (p3), which she had heard from Zhanggui as the same words
     // c7: Huoji told the shopkeeper p4: the same, with "and blamed a drunk" added
     await pressTelling(lantern.page, "c7");
@@ -50,7 +50,7 @@ test.describe("the words that changed in a telling", () => {
   test("are marked in Chinese by the character", async ({ lantern }) => {
     await open(lantern, "zh");
     const page = lantern.page;
-    await expect(page.getByTestId("tree-diff-hint")).toHaveText("点开两人之间的线，看看这句话到了下一张嘴，哪里变了。");
+    await expect(page.getByTestId("tree-diff-hint")).toHaveText("点两人之间的连线，核对转述前后的两句话。");
     await pressTelling(lantern.page, "c7");
     await expect(page.getByTestId("diff-before")).toHaveText("李家故意毁桥，不想让周家出风头。");
     await expect(page.getByTestId("diff-after")).toHaveText("李家故意毁桥，不想让周家出风头，还嫁祸给醉汉。");

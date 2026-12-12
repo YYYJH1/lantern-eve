@@ -1,3 +1,4 @@
+import { ClerkRequest } from "./clerk.tsx";
 import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 import { type Lang, pick, t } from "../../i18n/index.ts";
 import { refusalKey } from "../deals.ts";
@@ -565,6 +566,7 @@ export function TalkArea({ lang, scene, frame, play, enabled, entries }: TalkAre
         </div>
       )}
       <TalkLog lines={talk.lines} opening={talk.opening} partner={partner} lang={lang} scene={scene} onPoint={(npc) => play.pointTo(npc, partner)} entries={entries} onFollow={(entry, subject) => play.askSource(entry, subject)} signal={(key) => signalClass(play, key)} />
+      {panel === null && !owing ? <ClerkRequest play={play} frame={frame} npc={partner} /> : null}
       <div class="verbs verbs-talk" role="group" aria-label={t("dialogue.inTalk")} data-testid="talk-verbs">
         {MAIN.map(mainButton)}
       </div>

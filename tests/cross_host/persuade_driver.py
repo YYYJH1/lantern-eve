@@ -252,7 +252,7 @@ def beats() -> list[Beat]:
         Do("granny-lend-now", "entrust", kind="lend"),
         # the bamboo is Li Da's, and he was there when it was cleared
         Meet("li_da"),
-        Do("li-da-bamboo", "entrust", kind="material", cite=[Note("cleared up in public")]),
+        Do("li-da-bamboo", "entrust", kind="material", cite=[Note("confirmed in public")]),
         # the call was for the crew of five and the Li family had nobody in it: he is asked to join,
         # and joins once the manager has promised him three things
         Do("li-da-stall", "promise", what="stall", item="front", due=4),

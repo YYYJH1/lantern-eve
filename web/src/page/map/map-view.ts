@@ -584,6 +584,11 @@ export class MapView {
     return { labels: this.labels.texts(), bubbles: this.bubbles.texts() };
   }
 
+  /** Rectangles of the current speech, relative to the canvas, including the tails. */
+  speechBoxes(): readonly Box[] {
+    return this.bubbles.boxes;
+  }
+
   /** The words the page has people say over the map of its own, as they are showing (`eggs.ts`). */
   pageTexts(): string[] {
     return this.pageBubbles.texts();
@@ -779,9 +784,12 @@ export class MapView {
     const you = this.people.positionOf(PLAYER_ID);
     const youAt = you === null ? null : this.camera.project(you.x, you.y - you.mid);
     this.labels.dodge(youAt === null ? null : youAt.x, youAt === null ? 0 : youAt.y, you === null ? 0 : Math.max(you.radius, you.mid) * this.camera.zoom);
-    this.bubbles.update(this.frame?.bubbles ?? [], this.frameTick, this.lang, this.people, this.camera, app.screen.width, app.screen.height);
-    // The lines of the page keep clear of the lines of the game and of the acts that hang over the manager's piece (the chips), which are boxes of the page.
-    this.pageBubbles.update(this.pageLines, this.frameTick, this.lang, this.people, this.camera, app.screen.width, app.screen.height, this.pageLines.length === 0 ? [] : [...this.bubbles.boxes, ...this.chipBoxes(app.canvas)]);
+    // The actions by the manager's feet can sit just under the slip, where a
+    // speaker's line would otherwise go. Both layers share one measurement.
+    const lines = this.frame?.bubbles ?? [];
+    const chips = lines.length || this.pageLines.length ? this.chipBoxes(app.canvas) : [];
+    this.bubbles.update(lines, this.frameTick, this.lang, this.people, this.camera, app.screen.width, app.screen.height, this.over, chips);
+    this.pageBubbles.update(this.pageLines, this.frameTick, this.lang, this.people, this.camera, app.screen.width, app.screen.height, this.over, this.pageLines.length === 0 ? [] : [...this.bubbles.boxes, ...chips]);
     this.talkMarks.update(this.frame?.talkers ?? [], this.people, this.camera, app.screen.width, app.screen.height);
     this.nameTags.update(this.tagItems(scene), this.nightLabels, app.screen.width, app.screen.height);
     this.headLabels.update(this.headItems(), this.nightLabels, app.screen.width, app.screen.height, this.over, this.labels.boxes());
@@ -791,7 +799,7 @@ export class MapView {
 
   /**
    * Reads the boxes of the page that lie over the map, a few times a second, since they change with the window and with the sheets that come and
-   * go. The names of the places and the tags over the heads keep clear of them.
+   * go. Place names, tags and speech bubbles use these same boxes.
    */
   private sampleOver(canvas: HTMLCanvasElement, force = false): boolean {
     const now = performance.now();
@@ -805,9 +813,9 @@ export class MapView {
     return true;
   }
 
-  /** The boxes of the acts that hang over the map (`.map-chip`), in the pixels of the canvas. */
+  /** The anchor (.map-chip) is a point. Its stack holds the visible buttons. */
   private chipBoxes(canvas: HTMLCanvasElement): Box[] {
-    return boxesOver(canvas.getBoundingClientRect(), Array.from(document.querySelectorAll(".map-chip"), (element) => element.getBoundingClientRect()));
+    return boxesOver(canvas.getBoundingClientRect(), Array.from(document.querySelectorAll(".map-chip .chip-stack"), (element) => element.getBoundingClientRect()));
   }
 
   /** What the name tags say: the people who are picked or under the pointer, with their names and the badges of their families. */

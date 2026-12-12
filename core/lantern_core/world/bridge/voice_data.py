@@ -29,8 +29,8 @@ _VOICES = r"""
         "id": "broken",
         "lines": [
           {
-            "en": "People are starting to ask about that thing you promised.",
-            "zh": "您应下那件事，茶桌上已经有人问起来了。"
+            "en": "What am I to tell the next customer who asks about that promise?",
+            "zh": "再有人问您那桩事，我可怎么答？"
           }
         ],
         "when": [{"kind": "promised", "state": "broken"}]
@@ -46,8 +46,8 @@ _VOICES = r"""
         "id": "truth",
         "lines": [
           {
-            "en": "Next time someone asks what happened to the bridge, I'll tell them what came out in public.",
-            "zh": "再有人问桥是怎么坏的，我就照当众说的那一回讲。"
+            "en": "Next time a customer asks about the railing, I'll tell it the way you did.",
+            "zh": "往后茶客问起断栏的事，我就照您那天讲的说。"
           }
         ],
         "when": [{"flag": "truth_told", "kind": "flag"}]
@@ -56,8 +56,8 @@ _VOICES = r"""
         "id": "peace",
         "lines": [
           {
-            "en": "Both families sat at the same table and finished the pot today. They stayed till the end.",
-            "zh": "这一壶茶两家同桌喝完了，今儿总算坐得住。"
+            "en": "The Lis and the Zhous sat through a whole pot of tea together. That's a rare sight.",
+            "zh": "李、周两家同桌喝完了这一壶茶，难得。"
           }
         ],
         "when": [{"flag": "reconcile_seen", "kind": "flag"}]
@@ -66,8 +66,8 @@ _VOICES = r"""
         "id": "plain",
         "lines": [
           {
-            "en": "Take care out there. If you hear anything else, come and tell me when you have time.",
-            "zh": "您路上慢些，要是又打听到什么，得空来讲给我听。"
+            "en": "Mind how you go. I'll save you a quiet seat next time.",
+            "zh": "您慢走。再来时，我给您留个清静座儿。"
           },
           {"en": "Come back for tea sometime.", "zh": "回头再来喝茶。"}
         ],
@@ -106,8 +106,8 @@ _VOICES = r"""
       {
         "id": "bridge",
         "text": {
-          "en": "The teahouse keeper set up a stall by the bridge. As people sat down for tea, they went over the families' guesses about how it broke all over again.",
-          "zh": "茶馆老板娘在桥边摆了摊子，来客一坐下喝茶，各家的猜法又从头讲了一遍。"
+          "en": "The teahouse keeper set up a stall by the bridge. Before the first pot was empty, several stories about the railing were going round.",
+          "zh": "茶馆老板娘在桥头摆了茶摊。头一壶还没喝完，断栏的事就有了好几种说法。"
         },
         "when": [{"flag": "bridge_fixed", "kind": "flag"}]
       },
@@ -153,12 +153,12 @@ _VOICES = r"""
       ],
       "heard": [
         {
-          "en": "Come to think of it, {teller} told me {line}.",
-          "zh": "说到这事，{teller}倒跟我提过，说{line}。"
+          "en": "I first heard from {teller} that {line}.",
+          "zh": "{teller}头一个跟我提起这事，说是{line}。"
         },
         {
-          "en": "I got this from {teller}, who told me that {line}.",
-          "zh": "这话是{teller}告诉我的，说是{line}。"
+          "en": "I heard from {teller} that {line}. Has the story reached you too?",
+          "zh": "我听{teller}说，{line}。怎么，您也听说了？"
         }
       ],
       "known": [
@@ -170,27 +170,33 @@ _VOICES = r"""
       ],
       "own": [
         {"en": "Here's how I see it: {line}.", "zh": "这话是我自己琢磨的，{line}。"},
-        {"en": "If you want my opinion, {line}.", "zh": "要我说呀，{line}。"}
+        {"en": "To my mind, {line}.", "zh": "依我的意思，{line}。"}
       ],
       "rival": [
         {
-          "en": "But I've also heard from {teller}, who says that {line}.",
-          "zh": "可我又听{teller}说起过这事，说{line}。"
+          "en": "But I also heard {teller} say that {line}.",
+          "zh": "可我又听{teller}说，{line}。"
         },
         {
-          "en": "Then there's the account I heard from {teller}, that {line}.",
-          "zh": "还有{teller}那边的说法。{line}。"
+          "en": "Curiously, I heard from {teller} that {line}.",
+          "zh": "说来也巧，{teller}告诉我的却是另一回事。听说{line}。"
         }
       ],
       "seen": [
         {
-          "en": "I was there at the time and witnessed that {line}.",
-          "zh": "我那时就在跟前，亲眼瞧见{line}。"
+          "en": "{line}. I was there to see it this time, Manager.",
+          "zh": "{line}。总管，这回我就在旁边看着。"
         },
-        {"en": "I was right there when I saw that {line}.", "zh": "我就在那儿看着呢，{line}。"}
+        {
+          "en": "{line}. I had a good view from where I stood.",
+          "zh": "当时我就在跟前，瞧得清楚。{line}。"
+        }
       ],
       "unknown": [
-        {"en": "Someone told me that {line}.", "zh": "我听人讲过，说是{line}。"},
+        {
+          "en": "So many people come in here. I can't remember who told me {line}.",
+          "zh": "客人多，我记不清是哪位说的了。只听说{line}。"
+        },
         {
           "en": "Who was it that told me? What I heard was that {line}.",
           "zh": "是谁跟我说的来着？说是{line}。"
@@ -202,8 +208,8 @@ _VOICES = r"""
         "id": "new",
         "lines": [
           {
-            "en": "Are you the new Manager? Come and sit down. I'll pour you a bowl of tea.",
-            "zh": "您就是新来的总管吧？别站着，过来坐，我给您倒碗茶。"
+            "en": "Come in, Manager. There's a quiet seat by the window. If it's news you're after, sit by me.",
+            "zh": "总管，里头请。要歇脚就坐窗下，想听街上的消息，坐我这儿。"
           }
         ],
         "when": [{"is": "new", "kind": "acquainted"}]
@@ -212,8 +218,8 @@ _VOICES = r"""
         "id": "broken",
         "lines": [
           {
-            "en": "Manager, you didn't do what you promised. It's being talked about at every table.",
-            "zh": "总管，您答应人家的事没办。茶桌上都在讲了。"
+            "en": "Still haven't kept that promise, Manager? I've had questions from every table.",
+            "zh": "总管，您那件事还没办妥？这几桌客人可都问过我了。"
           }
         ],
         "when": [{"kind": "promised", "state": "broken"}]
@@ -232,8 +238,8 @@ _VOICES = r"""
         "id": "peace",
         "lines": [
           {
-            "en": "I've poured tea for those two families for years, and at last I've seen Granny Li and Shopkeeper Zhou at the same table.",
-            "zh": "我在这儿给两家倒了这么多年的茶，今儿可算见着李家老太太跟周掌柜坐一张桌了。"
+            "en": "After all these years I can finally serve both families from one pot. Granny Li and Shopkeeper Zhou are sharing a table!",
+            "zh": "给这两家沏了这么多年的茶，今儿总算能用一把壶了。李老太和周掌柜坐到了一桌！"
           }
         ],
         "when": [{"flag": "reconcile_seen", "kind": "flag"}]
@@ -242,8 +248,8 @@ _VOICES = r"""
         "id": "truth",
         "lines": [
           {
-            "en": "You finally cleared up what happened at the bridge. I felt something was off, but I couldn't put my finger on it.",
-            "zh": "您可把桥的事讲明白了，我先前只觉着不对劲，可真说不出哪儿不对。"
+            "en": "After hearing you out, Manager, I can think of a few questions I should have asked that day.",
+            "zh": "总管，听您讲完我才明白，那天茶馆里少问了好几句。"
           }
         ],
         "when": [{"flag": "truth_told", "kind": "flag"}]
@@ -252,8 +258,8 @@ _VOICES = r"""
         "id": "kept",
         "lines": [
           {
-            "en": "When the customers ask after that promise of yours, I can tell them you kept it.",
-            "zh": "客人问您答应的事办了没有，我这下也好告诉人家，您把事办成了。"
+            "en": "My regulars asked about you again. This time I could tell them you'd kept your word.",
+            "zh": "客人又来问您那桩事了。这回我敢说，您没失信。"
           }
         ],
         "when": [{"kind": "promised", "state": "kept"}]
@@ -262,8 +268,8 @@ _VOICES = r"""
         "id": "cleared",
         "lines": [
           {
-            "en": "Li Er's business was put straight in front of a full room. I was standing right there.",
-            "zh": "李家老二的事当着一屋子人说清了，我就在边上听着。"
+            "en": "After you left, one of my regulars wanted to know exactly what the clerk had said to begin with.",
+            "zh": "您走后，有位老客还追着我问，伙计起初究竟怎么说的。"
           }
         ],
         "when": [{"kind": "cleared"}]
@@ -313,8 +319,8 @@ _VOICES = r"""
       ],
       "busy": [
         {
-          "en": "Please give me a moment. I've a room full of people waiting for their tea and can't get away just now.",
-          "zh": "劳您等一等，满屋子客人都等着续水，我这会儿实在腾不出手。"
+          "en": "Every cup in the room needs filling. Give me a moment, Manager.",
+          "zh": "这一屋子人都等着续水。总管，劳您稍候。"
         },
         {
           "en": "The water in the back isn't boiling yet and another table just sat down out front. You go on with your day.",
@@ -379,8 +385,8 @@ _VOICES = r"""
       ],
       "evade": [
         {
-          "en": "Oh, that one I can't tell. Though... no, don't ask me.",
-          "zh": "这个呀，我可不能讲。不过……算了，您别问了。"
+          "en": "A customer told me that in private. I won't say more.",
+          "zh": "客人私下说给我听的，您就别追问了。"
         },
         {"en": "I promised I wouldn't pass that one on.", "zh": "这事我答应过人家，不往外说的。"}
       ],
@@ -433,12 +439,12 @@ _VOICES = r"""
       ],
       "hard_hc_li_bamboo_rumour": [
         {
-          "en": "The whole town is passing that rumour round and you haven't said a word. I can't say yes to this.",
-          "zh": "满镇都在传那些闲话，您一句话也不说。这事我不能点头。"
+          "en": "Li Er's name has gone round the room in the time it takes to brew a pot. Clear that up for my customers first, Manager.",
+          "zh": "一壶茶的工夫，李二的事就传过了好几桌。总管，您先跟茶客讲明白，我才好应。"
         },
         {
-          "en": "That rumour comes up at my tables every day and you keep quiet about it. I won't agree to this.",
-          "zh": "茶桌上天天在讲那些闲话，您倒一声不吭。这个我不应。"
+          "en": "What do I tell my customers if I agree? They still need to hear from you, Manager.",
+          "zh": "茶客问我凭什么答应，我怎么回话？总管，您还欠他们一句解释。"
         }
       ],
       "hard_other": [
@@ -487,8 +493,8 @@ _VOICES = r"""
       ],
       "not_said": [
         {
-          "en": "I didn't pass that around. Where did you hear it?",
-          "zh": "这句话不是我传出去的，您是在哪儿听见的？"
+          "en": "I hear a hundred voices a day. Can you recall which guest said it?",
+          "zh": "我这儿一天来多少客人，您再想想，是哪一位说的？"
         },
         {"en": "Those words never left my mouth.", "zh": "这话不是从我嘴里出去的。"}
       ],
@@ -512,12 +518,12 @@ _VOICES = r"""
       ],
       "point_heard": [
         {
-          "en": "I couldn't tell you much myself, but I heard {name} say something about it. If you want the full story, try asking there.",
-          "zh": "这事我也说不上来，倒听{name}讲过几句。您真想问清楚，不妨去找找。"
+          "en": "I was pouring tea when {name} mentioned it. Try asking there.",
+          "zh": "有一回{name}说起这件事，我正忙着添茶。您去问问吧。"
         },
         {
-          "en": "The bit I heard came from {name}. You'd better ask there for the whole of it.",
-          "zh": "我那半句是从{name}那里听来的，您要听全了，还是去问问吧。"
+          "en": "I only heard half of it. Ask {name} for the rest.",
+          "zh": "我只听了半截。您问问{name}，好把后半截补上。"
         }
       ],
       "point_hub": [
@@ -624,7 +630,7 @@ _VOICES = r"""
     "chat": [
       {
         "id": "broken",
-        "lines": [{"en": "A word ought to count...", "zh": "说话得算话……"}],
+        "lines": [{"en": "Mind the time next time.", "zh": "下回可别误了时辰。"}],
         "when": [{"kind": "promised", "state": "broken"}]
       },
       {
@@ -645,7 +651,10 @@ _VOICES = r"""
       {
         "id": "plain",
         "lines": [
-          {"en": "Talk again at night.", "zh": "夜里再说吧。"},
+          {
+            "en": "Time for my rounds. If anything comes back to me, I'll let you know.",
+            "zh": "到时辰了，我得去巡更。想起别的，再告诉您。"
+          },
           {"en": "I must catch some sleep.", "zh": "我得去眯一会儿。"}
         ],
         "when": []
@@ -655,8 +664,8 @@ _VOICES = r"""
       {
         "id": "heard_kept",
         "text": {
-          "en": "The Night Watchman led the parade with the gong. The Manager kept the promise, and that night people stopped to hear the watchman's account.",
-          "zh": "更夫打着锣走在游灯队前头。总管应的事办到了，这一夜也有人停下来听更夫说话。"
+          "en": "The Manager kept the promise. As the watchman led the parade, people stopped to listen to the story of that night's rounds.",
+          "zh": "总管守了约。更夫敲锣领着游灯队，说起那晚的见闻，路边有人停下脚来听。"
         },
         "when": [
           {"flag": "truth_told", "kind": "flag"},
@@ -699,8 +708,8 @@ _VOICES = r"""
     "frames": {
       "guess_heard": [
         {
-          "en": "{teller} said something vague about it. {hedge} {line}.",
-          "zh": "{teller}含含糊糊提了一嘴。{hedge}{line}。"
+          "en": "From the little {teller} said, {hedge} {line}.",
+          "zh": "{teller}提过几句，{hedge}{line}。"
         },
         {
           "en": "From what {teller} said, {hedge} {line}.",
@@ -716,45 +725,45 @@ _VOICES = r"""
       ],
       "guess_unknown": [
         {"en": "No idea who said it. {hedge} {line}.", "zh": "不知哪个说的。{hedge}{line}。"},
-        {
-          "en": "I only caught a few words, and {hedge} {line}.",
-          "zh": "就听人提了一嘴，{hedge}{line}。"
-        }
+        {"en": "I heard it in passing. {hedge} {line}.", "zh": "只听人顺口提过。{hedge}{line}。"}
       ],
       "heard": [
         {
-          "en": "The word I had from {teller} was that {line}.",
-          "zh": "我听{teller}讲过，说是{line}。"
+          "en": "{teller} said {line}. I know no more than that.",
+          "zh": "{teller}说，{line}。旁的我就不知道了。"
         },
         {
-          "en": "That's a bit I heard from {teller}, who said that {line}.",
-          "zh": "这句是{teller}讲给我听的，说是{line}。"
+          "en": "All I remember is {teller} telling me that {line}.",
+          "zh": "{teller}告诉我，{line}。我只记得这几句。"
         }
       ],
       "known": [
         {"en": "{line}. Everyone knows.", "zh": "{line}。谁都晓得。"},
-        {"en": "{line}. Even a night watchman knows that...", "zh": "{line}，打更的都知道……"}
+        {
+          "en": "{line}. Anyone who walks the night watch knows that.",
+          "zh": "{line}。我们巡夜的都知道。"
+        }
       ],
       "own": [
         {"en": "I see it this way: {line}.", "zh": "我想了想，{line}。"},
         {"en": "If you're asking me, {line}.", "zh": "要我讲，{line}。"}
       ],
       "rival": [
-        {"en": "But I heard {teller} say that {line}.", "zh": "{teller}没这么讲，倒说{line}。"},
+        {"en": "Yet I heard {teller} say {line}.", "zh": "{teller}却跟我说，{line}。"},
         {
-          "en": "Then there's {teller}'s account, that {line}. It doesn't fit.",
-          "zh": "还有{teller}讲的我可对不上，说是{line}。"
+          "en": "One thing doesn't fit. I heard from {teller} that {line}.",
+          "zh": "有一处对不上。{teller}说，{line}。"
         }
       ],
       "seen": [
-        {"en": "{line}. That part I saw clearly.", "zh": "{line}，这一段我看清楚了。"},
-        {"en": "What I saw at the time was that {line}.", "zh": "我那时候瞧见了。{line}。"}
+        {"en": "{line}. I saw it on my rounds.", "zh": "{line}。我巡到那儿，亲眼所见。"},
+        {"en": "On my rounds I saw that {line}.", "zh": "巡到那儿的时候，我看得分明。{line}。"}
       ],
       "unknown": [
         {"en": "What got to me was that {line}.", "zh": "我听人讲过，{line}。"},
         {
-          "en": "I heard someone say that {line}. Didn't catch who.",
-          "zh": "有人这么讲，说{line}。是谁没留意。"
+          "en": "Someone said {line}. I didn't catch who it was.",
+          "zh": "有人说，{line}。我没留意是谁。"
         }
       ]
     },
@@ -763,8 +772,8 @@ _VOICES = r"""
         "id": "new",
         "lines": [
           {
-            "en": "Were you looking for me, Manager? They call me the Night Watchman. If it's about the night, ask away.",
-            "zh": "总管找我？镇上人叫我更夫，你若要打听夜里的事，就直说吧。"
+            "en": "Which night do you mean, Manager? Let me go over my rounds in order.",
+            "zh": "总管要问哪一夜的事？我按巡更的路，替您从头想一遍。"
           }
         ],
         "when": [{"is": "new", "kind": "acquainted"}]
@@ -773,8 +782,8 @@ _VOICES = r"""
         "id": "broken",
         "lines": [
           {
-            "en": "You said you would... never mind. A watchman doesn't expect much.",
-            "zh": "你应的事……算了，打更的也不指望。"
+            "en": "I have to be on time for my rounds, Manager. That promise of yours is overdue.",
+            "zh": "总管，我巡更不能误时辰。你应下的事，也该办了。"
           }
         ],
         "when": [{"kind": "promised", "state": "broken"}]
@@ -793,8 +802,8 @@ _VOICES = r"""
         "id": "truth",
         "lines": [
           {
-            "en": "Now that people know what happened, I'll have an answer if it comes up on my rounds.",
-            "zh": "大伙儿既然都听明白了，夜里再有人议论，我也有话答。"
+            "en": "If anyone stops me on my rounds now, I can tell them what happened at the bridge that night.",
+            "zh": "往后夜里巡到桥边，再有人问，我也能把那晚的事说清楚了。"
           }
         ],
         "when": [{"flag": "truth_told", "kind": "flag"}]
@@ -823,8 +832,8 @@ _VOICES = r"""
         "id": "cleared",
         "lines": [
           {
-            "en": "The talk about Li Er was cleared in public. Even the watch post heard of it.",
-            "zh": "李二那闲话当众说清了。更铺里都听说了。"
+            "en": "Word reached the watch post too. Someone saw Li Er at the bridge. How the railing broke is another question.",
+            "zh": "更铺也听说了。有人见过李二在桥边，至于栏杆怎么断的，还得另问。"
           }
         ],
         "when": [{"kind": "cleared"}]
@@ -832,7 +841,7 @@ _VOICES = r"""
       {
         "id": "again",
         "lines": [
-          {"en": "What, back again?", "zh": "怎么又来了？"},
+          {"en": "Which part did I leave out?", "zh": "还有哪一段没问清？"},
           {"en": "Go on, I'm listening.", "zh": "说吧，我听着。"}
         ],
         "when": [{"is": "today", "kind": "acquainted"}]
@@ -840,7 +849,10 @@ _VOICES = r"""
       {
         "id": "plain",
         "lines": [
-          {"en": "Take your time. I don't like to be hurried.", "zh": "有话慢慢说，我不爱急。"},
+          {
+            "en": "Take your time. I have to think where I was on my rounds.",
+            "zh": "慢慢讲，我也得想想当时巡到了哪儿。"
+          },
           {
             "en": "Walked the rounds all night and my legs still ache.",
             "zh": "巡了一夜，腿还酸着。"
@@ -889,7 +901,10 @@ _VOICES = r"""
           "en": "I can't stop right now. We'll talk when I'm free.",
           "zh": "这会儿走不开，等我得了空再说。"
         },
-        {"en": "I sleep in the morning. Come in the afternoon.", "zh": "上午我得睡觉，下午再来。"}
+        {
+          "en": "I'm still getting my rest. Try me a little later.",
+          "zh": "这时辰我还没歇够，过些时候再来吧。"
+        }
       ],
       "deal": [
         {"en": "Right, that counts.", "zh": "行，算数。"},
@@ -967,12 +982,12 @@ _VOICES = r"""
       ],
       "hard_hc_li_bamboo_rumour": [
         {
-          "en": "The whole town is talking and you haven't made a sound. I won't agree.",
-          "zh": "镇上都在传，你一声不吭。我不应。"
+          "en": "I hear that story in every street on my rounds. I can't agree until you speak up.",
+          "zh": "我巡过几条街，听到的都是同一句闲话。您还没出面，我不能应。"
         },
         {
-          "en": "Gossip all over the street, and you keep quiet, Manager... forget it.",
-          "zh": "闲话满街跑，总管不吭声……这事免了。"
+          "en": "They're talking about it at the watch post too. You'll have to clear it up first, Manager.",
+          "zh": "更铺也在议论。总管，您得先把事情讲清楚。"
         }
       ],
       "hard_other": [
@@ -984,7 +999,10 @@ _VOICES = r"""
           "en": "We've only met a few times. I can't show you this yet.",
           "zh": "咱俩才见过几面，这东西还不能给你看。"
         },
-        {"en": "Strangers don't ask. That's the rule.", "zh": "生人别问，这是规矩。"}
+        {
+          "en": "I hardly know you, Manager. I have to be careful about what I say of my rounds.",
+          "zh": "总管，咱们还不熟。巡夜的事，我得慎重些。"
+        }
       ],
       "kept_thanks": [
         {"en": "You played it straight. I'll remember.", "zh": "你没糊弄人，我记着。"},
@@ -1022,18 +1040,18 @@ _VOICES = r"""
       ],
       "point_heard": [
         {
-          "en": "I heard a word from {name} but didn't ask for the details. You'd best ask there.",
-          "zh": "我听{name}提过一嘴，也没问个明白，你自己去问吧。"
+          "en": "I didn't catch much. Try {name}, who mentioned it to me.",
+          "zh": "{name}提过一句。您去问问，我没顾上细听。"
         },
         {
-          "en": "I didn't ask for details. I heard it from {name}. Try asking there.",
-          "zh": "我没细问，是{name}跟我提的，你去问问吧。"
+          "en": "I heard {name} mention it on my rounds. You'd best ask in person.",
+          "zh": "我巡更时听{name}提过，您还得再问一问。"
         }
       ],
       "point_hub": [
         {
-          "en": "I couldn't tell you much about that. Try {name}. More of the town's talk gets there.",
-          "zh": "这事我说不明白，你去找{name}问问，镇上的话那里听得多。"
+          "en": "I'm on the night watch. For news of the town, try {name}.",
+          "zh": "我巡夜，白天的事听得少。您找{name}打听吧。"
         },
         {
           "en": "I don't know... for town talk, ask {name}.",
@@ -1055,10 +1073,13 @@ _VOICES = r"""
         {"en": "I just said... didn't you hear?", "zh": "刚才讲了……你没听见？"}
       ],
       "testified": [
-        {"en": "I saw it at night with my own eyes. It's true.", "zh": "夜里我亲眼看见的，不假。"},
         {
-          "en": "You asked what I saw on my round. This is all I saw.",
-          "zh": "你问我打更时看见什么，我只瞧见这些。"
+          "en": "That's the part I saw on my rounds that night. You can put it down just as I told it.",
+          "zh": "当夜巡更，我就看清了这一段。您照实记下便是。"
+        },
+        {
+          "en": "I can vouch for what I saw on my rounds, nothing more.",
+          "zh": "我只能替自己亲眼见的这一段作证。"
         }
       ],
       "timeout": [
@@ -1067,7 +1088,7 @@ _VOICES = r"""
       ],
       "too_late": [
         {"en": "It's late. Go and get some rest.", "zh": "夜深了，回去歇着吧。"},
-        {"en": "It's nearly dawn. Ask me in the morning.", "zh": "天快亮了，明早再说。"}
+        {"en": "The hour's past. We'll talk tomorrow.", "zh": "已经过了时辰，明日再谈。"}
       ],
       "took_in": [
         {
@@ -1081,7 +1102,10 @@ _VOICES = r"""
         {"en": "I can't say yes to that.", "zh": "这个我不能点头。"}
       ],
       "unknown": [
-        {"en": "That... I didn't notice.", "zh": "那个……我没留意。"},
+        {
+          "en": "My rounds take me down a handful of streets. I can't help you with that one.",
+          "zh": "我巡更只走那几条街。这件事，我答不上来。"
+        },
         {"en": "Never heard a word of it.", "zh": "这事没听说过。"}
       ],
       "will_ask": [
@@ -1152,8 +1176,14 @@ _VOICES = r"""
       {
         "id": "plain",
         "lines": [
-          {"en": "I have bamboo to count. I'll be off.", "zh": "我还得点竹料，先走了。"},
-          {"en": "Come back when you have news.", "zh": "有消息再来。"}
+          {
+            "en": "I'd best get back and count the bamboo. Good day, Manager.",
+            "zh": "我还得回去点一遍竹料。总管，告辞了。"
+          },
+          {
+            "en": "Come and see me if you need more bamboo, Manager.",
+            "zh": "总管，回头若还缺竹料，来找我。"
+          }
         ],
         "when": []
       }
@@ -1231,8 +1261,8 @@ _VOICES = r"""
     "frames": {
       "guess_heard": [
         {
-          "en": "{teller} brought it up, and {hedge} {line}.",
-          "zh": "{teller}提过一嘴，{hedge}{line}。"
+          "en": "I heard {teller} mention it. {hedge} {line}.",
+          "zh": "{teller}跟我提起过这事。{hedge}{line}。"
         },
         {
           "en": "Going by what {teller} meant, {hedge} {line}.",
@@ -1241,8 +1271,8 @@ _VOICES = r"""
       ],
       "guess_own": [
         {
-          "en": "I wouldn't swear to it, but {hedge} {line}.",
-          "zh": "我不敢打包票，{hedge}{line}。"
+          "en": "I wouldn't promise it, but {hedge} {line}.",
+          "zh": "我不敢说准了，{hedge}{line}。"
         },
         {
           "en": "{hedge} {line}. That's as far as I'd go.",
@@ -1257,11 +1287,11 @@ _VOICES = r"""
         {"en": "It's only talk, but {hedge} {line}.", "zh": "只是听人讲，{hedge}{line}。"}
       ],
       "heard": [
+        {"en": "{teller} came and told me {line}.", "zh": "{teller}来同我说过，{line}。"},
         {
-          "en": "{teller} told me about it once and said {line}.",
-          "zh": "{teller}跟我讲过一回，说{line}。"
-        },
-        {"en": "I had it from {teller} that {line}.", "zh": "照{teller}说的，{line}。"}
+          "en": "The way I heard it from {teller}, {line}.",
+          "zh": "照{teller}的说法，{line}。"
+        }
       ],
       "known": [
         {"en": "{line}. The whole town knows that.", "zh": "{line}，镇上人都知道。"},
@@ -1272,13 +1302,10 @@ _VOICES = r"""
         {"en": "I've thought it over. My view is that {line}.", "zh": "这个我想过，{line}。"}
       ],
       "rival": [
+        {"en": "Yet {teller} told me {line}.", "zh": "可{teller}告诉我，{line}。"},
         {
-          "en": "Yet {teller} had a different story: {line}.",
-          "zh": "可{teller}那头讲的不同，说{line}。"
-        },
-        {
-          "en": "But the word I got from {teller} was that {line}.",
-          "zh": "我在{teller}那儿还听见一句，说{line}。"
+          "en": "What I heard from {teller} was that {line}.",
+          "zh": "我从{teller}那儿听到的却是，{line}。"
         }
       ],
       "seen": [
@@ -1286,10 +1313,10 @@ _VOICES = r"""
         {"en": "{line}, and I had a clear view of it.", "zh": "{line}，我当时看得分明。"}
       ],
       "unknown": [
-        {"en": "The word going round is that {line}.", "zh": "外头传过这么一句，说{line}。"},
+        {"en": "The story going round is that {line}.", "zh": "外头传的是，{line}。"},
         {
           "en": "I heard someone say that {line}. Couldn't tell you who.",
-          "zh": "有人讲过{line}。问谁说的我就不知道了。"
+          "zh": "听人说，{line}。谁先说的我就不知道了。"
         }
       ]
     },
@@ -1298,8 +1325,8 @@ _VOICES = r"""
         "id": "new",
         "lines": [
           {
-            "en": "You're the Manager? I'm Li Da. If you need bamboo from our family, ask me.",
-            "zh": "总管是吧？我是李大。要找李家的竹料，问我就行。"
+            "en": "I'm Li Da. I look after our bamboo. Have you spoken to my mother, Manager?",
+            "zh": "我是李大，家里的竹料归我照管。总管，您同我娘商量过了？"
           }
         ],
         "when": [{"is": "new", "kind": "acquainted"}]
@@ -1308,8 +1335,8 @@ _VOICES = r"""
         "id": "broken",
         "lines": [
           {
-            "en": "Mother has asked me twice about what you promised. How's it coming along?",
-            "zh": "娘已经问过我两回了，你上回答应的事，眼下办得怎么样？"
+            "en": "Mother's asked me twice now, Manager. What shall I say about your promise?",
+            "zh": "娘已经问过我两回了。总管，上回您应下的事，我回去怎么答？"
           }
         ],
         "when": [{"kind": "promised", "state": "broken"}]
@@ -1328,8 +1355,8 @@ _VOICES = r"""
         "id": "truth",
         "lines": [
           {
-            "en": "Now that people know how the bridge broke, Mother doesn't have to keep out of their way.",
-            "zh": "桥怎么坏的，总算说清了，娘也不用再躲着人走。"
+            "en": "Now everyone knows how the railing broke, Mother won't have to cross the street to avoid the neighbours.",
+            "zh": "断栏的事说清了。往后娘见着街坊，不用再绕道走了。"
           }
         ],
         "when": [{"flag": "truth_told", "kind": "flag"}]
@@ -1346,15 +1373,20 @@ _VOICES = r"""
       },
       {
         "id": "kept",
-        "lines": [{"en": "What you promised last time, you did.", "zh": "上回答应的事，你办到了。"}],
+        "lines": [
+          {
+            "en": "You kept your word. I'll tell Mother when I get home.",
+            "zh": "您没失信。回去我就告诉娘。"
+          }
+        ],
         "when": [{"kind": "promised", "state": "kept"}]
       },
       {
         "id": "bamboo",
         "lines": [
           {
-            "en": "I've counted the bamboo by the bridge. If you're still short, give me a number.",
-            "zh": "桥边那批竹子我都点过了，要是还缺，你给我个数。"
+            "en": "I counted the last load before I put it down. How many more poles do you need, Manager?",
+            "zh": "上批竹子我点过数才卸的。总管，还缺几根？"
           }
         ],
         "when": [
@@ -1365,8 +1397,8 @@ _VOICES = r"""
         "id": "cleared",
         "lines": [
           {
-            "en": "I heard you set it straight in front of everyone. My brother needn't take that blame any more.",
-            "zh": "听说你当着大伙儿把话说开了，老二也不用白受这口气。"
+            "en": "I hear you cleared up that story about my brother in front of everyone. Mother will be relieved.",
+            "zh": "听说您当众问清了老二的事。我娘也能宽心些了。"
           }
         ],
         "when": [{"kind": "knows", "props": ["pr_set_straight"]}]
@@ -1402,29 +1434,26 @@ _VOICES = r"""
       ],
       "bamboo_arrived": [
         {
-          "en": "The bamboo I promised is by the bridge now. Go and count it.",
-          "zh": "答应你的竹子搁在桥边了，你过去点一点。"
+          "en": "The bamboo's by the bridge, Manager. Please check the count.",
+          "zh": "竹子已经送到桥边了。总管，劳您点个数。"
         },
         {
-          "en": "The bamboo we agreed on is stacked by the bridge, every pole of it.",
-          "zh": "说好的竹料都码在桥边了，一根不少。"
+          "en": "I've stacked the bamboo by the bridge. Please check the count against what we agreed.",
+          "zh": "竹料都码在桥边了。您照约好的数目点一点。"
         }
       ],
       "batch_promised": [
         {
-          "en": "You can count on me. I'll carry the bamboo over in the morning and leave it by the bridge.",
-          "zh": "你放心，明早我就扛竹子过去，搁在桥边。"
+          "en": "I'll have them at the bridge in the morning. I'll pick poles of much the same thickness to make the carpenter's job easier.",
+          "zh": "明早送到桥边。我挑几根粗细相近的，木匠接起来也省事。"
         },
         {
-          "en": "All you need to do is be there for it. I'll bring the bamboo to the bridge first thing tomorrow.",
-          "zh": "你等着收料就是，明早天一亮我就把竹子扛到桥边。"
+          "en": "I'll carry this lot down to the bridge at first light tomorrow.",
+          "zh": "明早天一亮，我就把这批竹子扛到桥边。"
         }
       ],
       "busy": [
-        {
-          "en": "I haven't finished this yet. Let's talk once I'm done.",
-          "zh": "手上的活还没做完，你等我忙完了再说吧。"
-        },
+        {"en": "I'm finishing a job. Give me a moment, please.", "zh": "手上这点活还没做完，您稍等。"},
         {"en": "My hands are full just now. Come back later.", "zh": "这会儿腾不出手，你晚点再来。"}
       ],
       "cannot": [
@@ -1433,8 +1462,8 @@ _VOICES = r"""
       ],
       "caught": [
         {
-          "en": "I thought I could take the Manager's word for it. From now on I'll ask around first.",
-          "zh": "我想着你是总管，总不会拿瞎话糊弄人，往后我可得多问一声了。"
+          "en": "I took your word for it. Next time I'll check before I pass anything on.",
+          "zh": "亏我信了您。下回再有人来问，我得先把话查实。"
         },
         {
           "en": "You made that up? Then don't come to me again.",
@@ -1505,22 +1534,22 @@ _VOICES = r"""
       ],
       "hard_hc_li_bamboo": [
         {
-          "en": "Has that talk been cleared up in public? I haven't heard, so the bamboo stays put.",
-          "zh": "那些闲话当众说清了没有？我没听说，竹子先不动。"
+          "en": "Who saw my brother touch the railing, Manager? I haven't heard that anyone settled it in public.",
+          "zh": "总管，谁见老二动过栏杆？我还没听说有人当众讲清这件事。"
         },
         {
-          "en": "I haven't heard that the talk was cleared up in public. The bamboo stays where it is.",
-          "zh": "我没听说那些闲话当众说清了，竹子不能动。"
+          "en": "You've cleared it up in public? Word hasn't reached me yet. Leave the bamboo standing.",
+          "zh": "您当众说清了？这消息还没到我耳朵里，竹子先别砍。"
         }
       ],
       "hard_hc_li_bamboo_rumour": [
         {
-          "en": "The town is still blaming my brother, and Mother is waiting for you to speak. What will you tell the neighbours, Manager?",
-          "zh": "镇上还在怪我家老二，娘等你说句话。总管，你打算怎么跟街坊说？"
+          "en": "They're still blaming my brother. What will you tell the neighbours, Manager?",
+          "zh": "他们还在怪老二。总管，您想好怎么同街坊说了吗？"
         },
         {
-          "en": "Manager, the bamboo is Mother's to lend. She won't agree while that talk is still going round.",
-          "zh": "总管，借竹子得先问我娘。外头那些话还没说清，娘不会点头。"
+          "en": "Mother won't lend the bamboo while that story stands. I look after the grove, but the decision is Mother's.",
+          "zh": "这话一日不说清，娘就一日不肯借。竹料归我照管，主意得娘拿。"
         }
       ],
       "hard_other": [
@@ -1576,8 +1605,8 @@ _VOICES = r"""
       ],
       "point_heard": [
         {
-          "en": "I only heard {name} mention it in passing. If you want the whole story, ask there.",
-          "zh": "我只听{name}顺口提过这事，真要问明白，你还得找那边。"
+          "en": "I only heard a few words from {name}. You'd best ask in person, Manager.",
+          "zh": "我只听{name}提过几句。总管，您得当面去问。"
         },
         {"en": "Try {name}. I only heard a bit of it.", "zh": "你找{name}再问问。我就听了几句。"}
       ],
@@ -1622,8 +1651,8 @@ _VOICES = r"""
       ],
       "took_in": [
         {
-          "en": "So that's what happened. I'll tell Mother when I get home.",
-          "zh": "原来是这么回事，我回去也跟娘说一声。"
+          "en": "I see how it came about now. Thank you for telling me.",
+          "zh": "原来还有这层缘故。多谢您告诉我。"
         },
         {
           "en": "I follow now. If anyone asks me outside, I'll have an answer.",
@@ -1638,7 +1667,10 @@ _VOICES = r"""
         }
       ],
       "unknown": [
-        {"en": "I really don't know.", "zh": "这个我真不知道。"},
+        {
+          "en": "I had no part in it. I couldn't give you the particulars.",
+          "zh": "这桩事没经我的手，详情说不上来。"
+        },
         {"en": "Nobody's mentioned that to me.", "zh": "没听人提过这事。"}
       ],
       "will_ask": [
@@ -1685,21 +1717,21 @@ _VOICES = r"""
         "id": "truth",
         "lines": [
           {
-            "en": "Next time someone asks about the bridge, I've got an answer.",
-            "zh": "往后再有人问桥的事，就有话回了。"
+            "en": "If the neighbours ask again, Manager, I can tell them myself now.",
+            "zh": "总管，往后街坊再问，我自己也能说清楚了。"
           }
         ],
         "when": [{"flag": "truth_told", "kind": "flag"}]
       },
       {
         "id": "cleared",
-        "lines": [{"en": "Thanks for speaking up for me.", "zh": "谢谢你替我说话啊。"}],
+        "lines": [{"en": "Thank you for hearing me out.", "zh": "肯听我说完，多谢您了。"}],
         "when": [{"kind": "cleared"}]
       },
       {
         "id": "plain",
         "lines": [
-          {"en": "See you, Manager.", "zh": "回见啊，总管。"},
+          {"en": "I'd better be going, Manager.", "zh": "那我先回去了，总管。"},
           {
             "en": "I'm off to the workshop. The lanterns aren't done.",
             "zh": "我回工坊了，灯还没糊完。"
@@ -1712,8 +1744,8 @@ _VOICES = r"""
       {
         "id": "full",
         "text": {
-          "en": "Li Er's lanterns led the parade. Along the route, nobody brought up the story that Li Er broke the bridge.",
-          "zh": "李二糊的灯排在游灯队前头。路边再没人提李二弄坏桥的那桩闲话。"
+          "en": "Li Er's lanterns led the parade. All along the route, nobody repeated the rumour that Li Er had broken the railing.",
+          "zh": "李二糊的灯排在游灯队前头。一路上，没人再提李二弄断栏杆的闲话。"
         },
         "when": [
           {"kind": "cleared"},
@@ -1740,8 +1772,8 @@ _VOICES = r"""
       {
         "id": "blamed",
         "text": {
-          "en": "Li Er carried a lantern too, but at the roadside some still lowered their voices over the broken railing.",
-          "zh": "李二也提了灯。路边还有人压低声音，议论毁桥的事。"
+          "en": "Li Er carried a lantern through the crowd. At the sound of voices discussing the broken railing, Li Er paused but never turned round.",
+          "zh": "李二提着灯走过人群。听见背后有人提起断栏，李二停了停，还是没有回头。"
         },
         "when": [
           {
@@ -1768,12 +1800,12 @@ _VOICES = r"""
           "zh": "听{teller}那口气，{hedge}{line}。"
         },
         {
-          "en": "Going by what {teller} said, {hedge} {line}.",
-          "zh": "照{teller}那句说的，{hedge}{line}。"
+          "en": "From what {teller} meant, {hedge} {line}.",
+          "zh": "照{teller}的意思，{hedge}{line}。"
         }
       ],
       "guess_own": [
-        {"en": "Well now... {hedge} {line}.", "zh": "这个嘛……{hedge}{line}。"},
+        {"en": "Let me think. {hedge} {line}.", "zh": "我想想……{hedge}{line}。"},
         {"en": "Hard to say, but {hedge} {line}.", "zh": "说不好的，{hedge}{line}。"}
       ],
       "guess_unknown": [
@@ -1782,47 +1814,41 @@ _VOICES = r"""
           "zh": "不知道谁讲的，{hedge}{line}。"
         },
         {
-          "en": "I only caught a little, but {hedge} {line}.",
-          "zh": "我也就听了一耳朵，{hedge}{line}。"
+          "en": "I only caught a word or two. {hedge} {line}.",
+          "zh": "我只听到一两句，{hedge}{line}。"
         }
       ],
       "heard": [
-        {
-          "en": "If you want to know where I heard it, {teller} told me that {line}.",
-          "zh": "你问我从哪儿听来的，我听{teller}讲过，说{line}。"
-        },
-        {
-          "en": "I remember how {teller} put it: {line}.",
-          "zh": "{teller}说起过这个，说是{line}。"
-        }
+        {"en": "It was {teller} who told me that {line}.", "zh": "{teller}告诉我，{line}。"},
+        {"en": "I remember hearing {teller} say {line}.", "zh": "我记得{teller}说过，{line}。"}
       ],
       "known": [
         {"en": "{line}. Ask anyone.", "zh": "{line}，这谁不知道啊。"},
         {"en": "{line}. The whole town knows.", "zh": "{line}。全镇都晓得。"}
       ],
       "own": [
-        {"en": "If you want my take, {line}.", "zh": "我觉着吧，{line}。"},
-        {"en": "If you ask me, I'd say {line}.", "zh": "要问我呢，{line}。"}
+        {"en": "If you ask my opinion, {line}.", "zh": "依我想，{line}。"},
+        {"en": "My own feeling is that {line}.", "zh": "我倒觉得，{line}。"}
       ],
       "rival": [
         {
-          "en": "Though {teller} told me something different, that {line}.",
-          "zh": "不过{teller}跟我说的又不一样，说{line}。"
+          "en": "But I remember {teller} telling me {line}.",
+          "zh": "可我记得{teller}讲过，{line}。"
         },
         {
-          "en": "There's another version too. I heard from {teller} that {line}.",
-          "zh": "可还有一种讲法，我听{teller}说是{line}。"
+          "en": "One thing puzzles me. I heard {teller} say {line}.",
+          "zh": "有件事我不明白。{teller}说，{line}。"
         }
       ],
       "seen": [
         {"en": "I was there myself and saw that {line}.", "zh": "我当时就在那儿，{line}。"},
-        {
-          "en": "{line}, and I was there to see that part myself.",
-          "zh": "{line}，这一段我在场，看得清楚。"
-        }
+        {"en": "{line}. That's the part I saw.", "zh": "{line}。我在场时见到的就这一段。"}
       ],
       "unknown": [
-        {"en": "That's what's going round, that {line}.", "zh": "都这么传，说{line}。"},
+        {
+          "en": "By the time it reached me, the story was that {line}.",
+          "zh": "传到我耳朵里，说是{line}。"
+        },
         {
           "en": "Some folks say {line}. Who said it first, I couldn't tell you.",
           "zh": "有人这么讲，{line}。谁讲的我也说不上来。"
@@ -1834,8 +1860,8 @@ _VOICES = r"""
         "id": "new",
         "lines": [
           {
-            "en": "You've come to ask about the bridge, have you? I'm Li Er. Go ahead and ask.",
-            "zh": "你是来问石桥的吧？我是李二，有什么话你就问。"
+            "en": "I'm Li Er. Have you come to ask about that night by the bridge too, Manager?",
+            "zh": "我就是李二。总管，您也来问那晚桥边的事？"
           }
         ],
         "when": [{"is": "new", "kind": "acquainted"}]
@@ -1844,8 +1870,8 @@ _VOICES = r"""
         "id": "broken",
         "lines": [
           {
-            "en": "You said you would... never mind. I'd feel awkward pressing you.",
-            "zh": "你说过的事……算了，我也不好意思催。"
+            "en": "About that promise, Manager... I'm still waiting.",
+            "zh": "总管，上回您说的那件事……我还等着呢。"
           }
         ],
         "when": [{"kind": "promised", "state": "broken"}]
@@ -1854,8 +1880,8 @@ _VOICES = r"""
         "id": "festival",
         "lines": [
           {
-            "en": "Twelve of tonight's lanterns are mine. Don't let them go out.",
-            "zh": "今晚的灯有十二盏是我糊的，可别灭了。"
+            "en": "Count the lanterns in the parade tonight. I pasted the paper on twelve of them myself.",
+            "zh": "今晚游灯，您数数看。我糊的就有十二盏。"
           }
         ],
         "when": [{"day": 5, "hour": 15, "kind": "after"}]
@@ -1894,8 +1920,8 @@ _VOICES = r"""
         "id": "cleared",
         "lines": [
           {
-            "en": "I went there that night to look for the lantern. You spoke up, or people would still be guessing.",
-            "zh": "我那晚本来就是去找灯笼的，要不是你肯开口，大家还不知要猜到几时。"
+            "en": "People still ask why I went to the bridge that night. This time they let me finish.",
+            "zh": "街坊还问我那晚去桥边做什么。这回倒肯听我说完了。"
           }
         ],
         "when": [{"kind": "cleared"}]
@@ -2041,12 +2067,12 @@ _VOICES = r"""
       ],
       "hard_hc_li_bamboo_rumour": [
         {
-          "en": "Everyone says I broke the bridge... and you've said nothing either, Manager. So I can't really help.",
-          "zh": "大伙都说桥是我弄坏的……总管你也不吭声，这忙我就不好帮了。"
+          "en": "Everyone says I broke the railing. What would it look like if I went to help?",
+          "zh": "他们都说是我弄断的。我再去帮忙，旁人会怎么想？"
         },
         {
-          "en": "They all say I broke the bridge, and you stay quiet too. How could I say yes now?",
-          "zh": "都说桥是我弄坏的，总管也一声不吭。我哪还好意思答应呢？"
+          "en": "You've heard what people are saying about me, Manager? I daren't agree while that's going round.",
+          "zh": "总管，您听人家怎么说我了吧？这时候我哪敢答应。"
         }
       ],
       "hard_other": [
@@ -2085,7 +2111,10 @@ _VOICES = r"""
         }
       ],
       "not_said": [
-        {"en": "I never said that, you know.", "zh": "我没说过这话啊。"},
+        {
+          "en": "Who's been speaking for me? I never said that.",
+          "zh": "这话谁替我说的？我可从没这样讲过。"
+        },
         {"en": "I didn't put it like that.", "zh": "我可没这么讲。"}
       ],
       "not_so": [
@@ -2108,12 +2137,12 @@ _VOICES = r"""
       ],
       "point_heard": [
         {
-          "en": "I just heard {name} mention it in passing. Ask there if you want to get to the bottom of it.",
-          "zh": "我就听{name}随口提了几句，你真想弄明白，就去问问吧。"
+          "en": "I happened to hear {name} mention it. Try asking there.",
+          "zh": "{name}提过，凑巧叫我听见了。您问问去。"
         },
         {
-          "en": "I heard it from {name}. You'll get a better answer there if you have more questions.",
-          "zh": "我是听{name}说的，后头要问什么，找那边比问我强。"
+          "en": "I heard it from {name}, Manager. Ask how it happened.",
+          "zh": "总管，这话我也是听{name}说的。您去问原委吧。"
         }
       ],
       "point_hub": [
@@ -2122,8 +2151,8 @@ _VOICES = r"""
           "zh": "这我答不上来。你去问{name}，什么消息都听得到。"
         },
         {
-          "en": "I don't know. Try {name}, who sits in the teahouse all day and knows the town's business.",
-          "zh": "我不知道。{name}整天守着茶馆，镇上的事都清楚。"
+          "en": "I don't know. Have you tried asking {name}, Manager?",
+          "zh": "我不清楚。总管，您找{name}问过没有？"
         }
       ],
       "promise_open": [
@@ -2137,15 +2166,18 @@ _VOICES = r"""
         }
       ],
       "said_already": [
-        {"en": "I said that just now.", "zh": "这个我刚才说过了呀。"},
+        {"en": "I've answered that, Manager.", "zh": "我方才答过您了。"},
         {"en": "I just told you. It's still the same.", "zh": "刚讲过啦，还是那样。"}
       ],
       "testified": [
         {
-          "en": "If you want what I saw myself, I'll tell you straight.",
-          "zh": "你问的是我亲眼看见的，我照实给你说。"
+          "en": "My lantern fell in the river, so I went to the bridge to look for it. That's what I'll say if I'm called to testify.",
+          "zh": "那盏灯落了水，我才赶到桥边去找。您若要我作证，我就照实说。"
         },
-        {"en": "Ask what I saw and I'll tell you straight.", "zh": "你问我看见什么，我就照实说。"}
+        {
+          "en": "I was at the bridge looking for a lantern I'd dropped in the river. I've never denied that.",
+          "zh": "我去桥边找灯，灯掉进河里了。这件事我认。"
+        }
       ],
       "timeout": [
         {"en": "The paste will dry. I have to get back.", "zh": "糨糊要干了，我得回去了。"},
@@ -2239,8 +2271,8 @@ _VOICES = r"""
         "lines": [
           {"en": "Go on, and don't neglect the work.", "zh": "去吧，别误了正事。"},
           {
-            "en": "Take care on your way. I won't see you to the door.",
-            "zh": "慢着点儿走，老婆子就不送你出门了。"
+            "en": "Take care on your way, Manager. This is as far as I'll see you out.",
+            "zh": "总管慢走，老婆子就不远送了。"
           }
         ],
         "when": []
@@ -2271,8 +2303,8 @@ _VOICES = r"""
       {
         "id": "full",
         "text": {
-          "en": "Granny Li crossed the Stone Bridge slowly, leaning on a stick. Shopkeeper Zhou bowed at the far end, and the old woman nodded.",
-          "zh": "李老太拄着拐杖，慢慢走过了石桥。桥那头的周掌柜拱了拱手，老人家点了点头。"
+          "en": "Granny Li crossed the Stone Bridge, leaning on a stick. When Shopkeeper Zhou bowed at the far end, Granny Li nodded in return.",
+          "zh": "李老太拄着拐杖，一步步过了石桥。桥那头，周掌柜拱手作揖，老人家也点了点头。"
         },
         "when": [
           {"flag": "bridge_fixed", "kind": "flag"},
@@ -2344,15 +2376,15 @@ _VOICES = r"""
           "zh": "{teller}这么一说，{hedge}{line}。"
         },
         {
-          "en": "The way {teller} put it, {hedge} {line}.",
-          "zh": "听{teller}那么一说，{hedge}{line}。"
+          "en": "Remembering what {teller} said, {hedge} {line}.",
+          "zh": "想起{teller}那句话，{hedge}{line}。"
         }
       ],
       "guess_own": [
         {"en": "I won't swear to it, but {hedge} {line}.", "zh": "我不敢说准，{hedge}{line}。"},
         {
-          "en": "{hedge} {line}. We'll leave it there for now.",
-          "zh": "{hedge}{line}。这话先搁这儿吧。"
+          "en": "{hedge} {line}. I'd want a witness before I swore to it.",
+          "zh": "{hedge}{line}。得有人见过，我才敢认。"
         }
       ],
       "guess_unknown": [
@@ -2367,13 +2399,10 @@ _VOICES = r"""
       ],
       "heard": [
         {
-          "en": "{teller} brought it up with me and said {line}.",
-          "zh": "{teller}跟我提过这事，说{line}。"
+          "en": "I heard straight from {teller} that {line}.",
+          "zh": "{teller}亲口告诉我，{line}。"
         },
-        {
-          "en": "This is all I know. I heard from {teller} that {line}.",
-          "zh": "我知道的就这么多。听{teller}说，{line}。"
-        }
+        {"en": "The way {teller} told it, {line}.", "zh": "听{teller}的意思，{line}。"}
       ],
       "known": [
         {"en": "{line}. That needs no asking.", "zh": "{line}。这还用问。"},
@@ -2387,24 +2416,24 @@ _VOICES = r"""
         {"en": "I've given it some thought, and I say {line}.", "zh": "老婆子想过了，{line}。"}
       ],
       "rival": [
+        {"en": "Yet I heard from {teller} that {line}.", "zh": "可{teller}说的却是，{line}。"},
         {
-          "en": "But {teller} told me different, that {line}.",
-          "zh": "可{teller}跟我讲的不一样，说{line}。"
-        },
-        {
-          "en": "Yet what I heard from {teller} was that {line}.",
-          "zh": "我听{teller}讲过另一句，说{line}。"
+          "en": "I do recall {teller} telling me {line}.",
+          "zh": "我倒记得{teller}说过，{line}。"
         }
       ],
       "seen": [
         {
-          "en": "{line}, and this old woman saw it herself.",
-          "zh": "{line}，我这个老婆子可亲眼看见了。"
+          "en": "{line}. I saw that much and can vouch for it.",
+          "zh": "{line}。这一点，我能作证。"
         },
-        {"en": "{line}, and these eyes of mine watched it.", "zh": "{line}，我这双眼睛看着的。"}
+        {
+          "en": "{line}. There's nothing wrong with my eyesight.",
+          "zh": "{line}。我这双眼睛还看得清。"
+        }
       ],
       "unknown": [
-        {"en": "There's talk going round that {line}.", "zh": "外头有人传，说{line}。"},
+        {"en": "The whole street's been saying {line}.", "zh": "街上都在传，{line}。"},
         {
           "en": "I don't know who started it. What people are saying is that {line}.",
           "zh": "也不知是谁先传的，说是{line}。"
@@ -2416,8 +2445,8 @@ _VOICES = r"""
         "id": "new",
         "lines": [
           {
-            "en": "Are you the Manager the elder sent to see to the festival? I speak for the Li household. What have you come about?",
-            "zh": "族长托你来办灯会的吧？李家的事我能做主，你有什么事就同我说。"
+            "en": "The elder sent word. What can we do to help with the festival, Manager?",
+            "zh": "族长捎过话了。总管，灯会上有什么事要李家出力？"
           }
         ],
         "when": [{"is": "new", "kind": "acquainted"}]
@@ -2426,8 +2455,8 @@ _VOICES = r"""
         "id": "broken",
         "lines": [
           {
-            "en": "You haven't done what you promised last time. I've been waiting to hear from you.",
-            "zh": "你上回应我的事还没办，老婆子可一直等着你的回话。"
+            "en": "I'm still waiting to hear about that promise of yours, Manager.",
+            "zh": "总管，你上回应我的事，老婆子还在等个回音。"
           }
         ],
         "when": [{"kind": "promised", "state": "broken"}]
@@ -2446,8 +2475,8 @@ _VOICES = r"""
         "id": "peace",
         "lines": [
           {
-            "en": "Since Shopkeeper Zhou was willing to sit down and eat with us, I've no reason to go on quarrelling.",
-            "zh": "周家那个掌柜既肯坐下来跟我们吃饭，老婆子也就没什么好争的了。"
+            "en": "If Shopkeeper Zhou can sit down to a meal with us, I can let an old quarrel rest.",
+            "zh": "周掌柜既肯同我们吃这顿饭，老婆子也就不翻旧账了。"
           }
         ],
         "when": [{"flag": "reconcile_seen", "kind": "flag"}]
@@ -2476,8 +2505,8 @@ _VOICES = r"""
         "id": "bamboo",
         "lines": [
           {
-            "en": "My eldest has taken the bamboo to the bridge, every pole of it.",
-            "zh": "老大把竹料送到桥边了，一根不少。"
+            "en": "My eldest tells me the bamboo has arrived. What else do you need for the bridge?",
+            "zh": "老大说竹子已经送到了。总管，桥上还缺些什么？"
           }
         ],
         "when": [
@@ -2488,8 +2517,8 @@ _VOICES = r"""
         "id": "cleared",
         "lines": [
           {
-            "en": "Now that it's been set straight in front of everyone, I can breathe a little easier.",
-            "zh": "那几句话既然已经当众说清了，老婆子也能缓口气了。"
+            "en": "I hear you asked about that story in front of the neighbours. Thank you for taking the trouble, Manager.",
+            "zh": "听说您当着街坊的面，替老二问清了那句话。总管，劳您费心了。"
           }
         ],
         "when": [{"kind": "knows", "props": ["pr_set_straight"]}]
@@ -2634,22 +2663,22 @@ _VOICES = r"""
       ],
       "hard_hc_li_bamboo": [
         {
-          "en": "If you want the bamboo, you'll have to set that talk straight in front of everyone before the Li family can agree.",
-          "zh": "你要借竹料，先当着大伙的面把那些闲话说清，李家才能点头。"
+          "en": "People are still talking about my boy. Let's speak of the bamboo once you've answered them in public.",
+          "zh": "街坊还在议论老二。总管，等您当众把话讲明白，咱们再谈竹子。"
         },
         {
-          "en": "Let's leave the bamboo for now. Come back when you've set the story straight in front of everyone.",
-          "zh": "借竹料的事先放一放，等你当众把那些话说明白了再来找我。"
+          "en": "If I agree now, people will take it for an admission. Please clear the matter up in front of them first.",
+          "zh": "我若就这么应了，街坊还当李家认下了这桩事。请您先当众把话说明白。"
         }
       ],
       "hard_hc_li_bamboo_rumour": [
         {
-          "en": "You've come for bamboo, but people blame my youngest for the bridge. You haven't said a word for us, Manager. How can I lend it?",
-          "zh": "你来借竹，可外头都说桥是老二弄坏的。总管，你连句话都没替我们说，我怎么借？"
+          "en": "We can spare a few poles. But the neighbours say my youngest broke the railing. Has anyone come forward to swear to that?",
+          "zh": "几根竹子，李家出得起。可街坊都说是老二弄断了栏杆。总管，这话可有人作证？"
         },
         {
-          "en": "The bamboo can wait, Manager. Everyone's blaming my youngest. What will you tell them when they're all there?",
-          "zh": "竹料先缓缓。总管，街坊都在怪我家老二，你打算在大伙儿跟前怎么说？"
+          "en": "Send bamboo today and tomorrow they'll say we paid for the damage. Tell me, who saw my youngest lay a hand on that railing?",
+          "zh": "总管，我今日把竹子送过去，明日就有人说李家赔了栏杆。您替我问问，谁见老二动过手？"
         }
       ],
       "hard_other": [
@@ -2685,7 +2714,10 @@ _VOICES = r"""
         {"en": "Without the elder's nod, I won't say yes.", "zh": "族长不点头，我不敢应。"}
       ],
       "not_said": [
-        {"en": "You didn't hear that from me.", "zh": "这话可不是从我嘴里出去的。"},
+        {
+          "en": "You'll have to ask elsewhere, Manager. Those words never came from me.",
+          "zh": "总管，这句话您可得另问出处。我没说过。"
+        },
         {"en": "I never said that. I only know this much.", "zh": "这句我可没说过，我知道的就那一点。"}
       ],
       "not_so": [
@@ -2701,18 +2733,18 @@ _VOICES = r"""
       ],
       "objection_withdrawn": [
         {
-          "en": "I take your point about my youngest. Talk to my eldest about the bamboo.",
-          "zh": "老二的事，我听明白了。竹料你找老大商量。"
+          "en": "Now the neighbours have heard what was said, we'll lend the bamboo. Speak to my eldest about the delivery.",
+          "zh": "既然街坊都听清了，修桥的竹料，李家肯借。您去同老大商量吧。"
         },
         {
-          "en": "Now that it's been said plainly in front of everyone, I won't stand in the way of the loan. Go see my eldest.",
-          "zh": "这些话既然当众说明白了，借竹子的事我就不拦了，找老大去吧。"
+          "en": "I'm glad that's been cleared up about my boy. Manager, settle the number of poles with my eldest.",
+          "zh": "老二的事当众说清了，我也就放心了。总管，借多少竹子，您同老大定吧。"
         }
       ],
       "point_heard": [
         {
-          "en": "I only heard a few words myself. You'll need to ask {name} for the whole story.",
-          "zh": "我也是听了几句，若要问前因后果，你得去找{name}。"
+          "en": "Try {name}. I've only heard the bare bones of it.",
+          "zh": "问问{name}吧。老婆子只听了个大概。"
         },
         {
           "en": "I didn't pay it much mind, but {name} mentioned it. Try asking there.",
@@ -2809,7 +2841,7 @@ _VOICES = r"""
         }
       ],
       "guess_own": [
-        {"en": "{hedge} {line}. Hard to say, though.", "zh": "{hedge}{line}。我也说不好。"},
+        {"en": "I'm not certain. {hedge} {line}.", "zh": "我也拿不准。{hedge}{line}。"},
         {
           "en": "I can't be certain of it, but {hedge} {line}.",
           "zh": "这我可拿不准，{hedge}{line}。"
@@ -2827,10 +2859,10 @@ _VOICES = r"""
       ],
       "heard": [
         {
-          "en": "I remember {teller} bringing it up once and saying that {line}.",
-          "zh": "我记得{teller}提过一回，说是{line}。"
+          "en": "If I remember right, it was {teller} who said {line}.",
+          "zh": "听{teller}说，{line}。我记得是这么讲的。"
         },
-        {"en": "{line}. That's what {teller} told me.", "zh": "{line}。这是{teller}告诉我的。"}
+        {"en": "I remember {teller} telling me {line}.", "zh": "{teller}说给我听的，{line}。"}
       ],
       "known": [
         {"en": "{line}. Everybody knows that, you know.", "zh": "{line}，大家都知道的呀。"},
@@ -2846,7 +2878,7 @@ _VOICES = r"""
       "rival": [
         {
           "en": "There's one part that's different. I heard from {teller} that {line}.",
-          "zh": "还有个地方不一样，我听{teller}说{line}。"
+          "zh": "我还记得{teller}跟我说过，{line}。"
         },
         {
           "en": "But I'd heard {teller} say that {line}.",
@@ -2855,8 +2887,8 @@ _VOICES = r"""
       ],
       "seen": [
         {
-          "en": "{line}, that much I can say. I was standing right there.",
-          "zh": "{line}，这个我敢说，当时我就在旁边。"
+          "en": "{line}. I was close enough to see quite clearly.",
+          "zh": "{line}。我当时离得很近，看清了。"
         },
         {"en": "{line}, and I saw it myself.", "zh": "{line}，我自己看见的。"}
       ],
@@ -2977,12 +3009,12 @@ _VOICES = r"""
       ],
       "hard_hc_li_bamboo_rumour": [
         {
-          "en": "The whole town says my uncle broke the bridge. You haven't said a word, Manager, so Granny won't lend the bamboo.",
-          "zh": "镇上都在说我二叔弄坏了桥。总管一声不吭，奶奶才不肯借竹子呢。"
+          "en": "People are blaming my uncle. Granny says there'll be no bamboo until that's cleared up.",
+          "zh": "外头都在怪我二叔。奶奶说，闲话不说清，竹子就不借。"
         },
         {
-          "en": "The talk is everywhere, and you keep quiet, Manager. I don't dare say yes.",
-          "zh": "闲话传得到处都是，总管一直不吭声。我不敢点头。"
+          "en": "Nobody's cleared up that story about my uncle yet. I can't agree.",
+          "zh": "二叔的事还没人出来说明白。我不能答应。"
         }
       ],
       "hard_other": [
@@ -2999,15 +3031,12 @@ _VOICES = r"""
       "kept_thanks": [
         {"en": "You really kept your word. Thank you.", "zh": "你真的说话算数，谢谢你。"},
         {
-          "en": "I was worrying over what to do. You went and took care of it for me.",
-          "zh": "这事我原先还发愁，不知道怎么办才好，你倒替我办妥了。"
+          "en": "I was still wondering what to do. Thank you for sorting it out.",
+          "zh": "我还发愁该怎么办呢。谢谢你替我办妥。"
         }
       ],
       "knew": [
-        {
-          "en": "I knew that ages ago. The whole workshop is talking... never mind, I'll stop.",
-          "zh": "这个我早知道啦。坊里都传遍了……算了，不说了。"
-        },
+        {"en": "Word went round the workshop ages ago.", "zh": "坊里早就传开了，我也听说了。"},
         {"en": "I'd heard about it.", "zh": "我听说过的。"}
       ],
       "needs_nod": [
@@ -3018,7 +3047,7 @@ _VOICES = r"""
         }
       ],
       "not_said": [
-        {"en": "I didn't say that, honestly.", "zh": "我没说过这话。"},
+        {"en": "Wait, when did I ever say that?", "zh": "等等，我几时说过这句？"},
         {"en": "That's not what I meant.", "zh": "我不是这个意思。"}
       ],
       "not_so": [
@@ -3035,8 +3064,8 @@ _VOICES = r"""
       ],
       "point_heard": [
         {
-          "en": "I really don't know myself, but {name} did mention it. Could you ask there?",
-          "zh": "我自己是真不知道，倒是听{name}提起过，你去问问好不好？"
+          "en": "I missed part of it. Try asking {name} for the whole story.",
+          "zh": "我没听全。你再问问{name}，兴许能问明白。"
         },
         {
           "en": "I only heard {name} mention it in passing. Why not ask?",
@@ -3049,8 +3078,8 @@ _VOICES = r"""
           "zh": "我不大清楚，你去找{name}问问，兴许能问出来。"
         },
         {
-          "en": "I don't know. Go and find {name}, who knows all the town's business.",
-          "zh": "我不知道呢。去找{name}吧，镇上的事那儿最清楚。"
+          "en": "I'd like to know too. Try {name} for news.",
+          "zh": "我也想知道呢。找{name}打听打听吧。"
         }
       ],
       "promise_open": [
@@ -3103,7 +3132,10 @@ _VOICES = r"""
         {"en": "That... really can't be done.", "zh": "这个……真的不行。"}
       ],
       "unknown": [
-        {"en": "That... nobody's told me about it.", "zh": "这个……没人跟我说起过。"},
+        {
+          "en": "I don't know about that. Give me a moment to think.",
+          "zh": "这我就不知道了。您让我再想想。"
+        },
         {"en": "I haven't heard anything about it.", "zh": "我没听说过呢。"}
       ],
       "will_ask": [
@@ -3161,13 +3193,10 @@ _VOICES = r"""
         }
       ],
       "heard": [
+        {"en": "I recall {teller} telling me that {line}.", "zh": "据{teller}说，{line}。"},
         {
-          "en": "I remember {teller} saying that {line}.",
-          "zh": "我记得{teller}说过，说是{line}。"
-        },
-        {
-          "en": "I heard this part from {teller}, who said that {line}.",
-          "zh": "这句是我听{teller}提起的，说是{line}。"
+          "en": "I once heard {teller} mention that {line}.",
+          "zh": "我听{teller}提过一回，{line}。"
         }
       ],
       "known": [
@@ -3180,24 +3209,21 @@ _VOICES = r"""
       ],
       "rival": [
         {
-          "en": "But when I heard {teller} speak of it, the account was that {line}.",
-          "zh": "不过我听{teller}讲起这事，倒说{line}。"
+          "en": "What puzzles me is that {teller} said {line}.",
+          "zh": "只是我听{teller}说，{line}。"
         },
-        {
-          "en": "The version I heard from {teller} differs a little: {line}.",
-          "zh": "只是{teller}讲的略有不同，说是{line}。"
-        }
+        {"en": "Yet according to {teller}, {line}.", "zh": "唯独{teller}的说法有出入。据说{line}。"}
       ],
       "seen": [
-        {"en": "I was there then and watched as {line}.", "zh": "当时我也在场，瞧见{line}。"},
-        {"en": "{line}. I saw it myself, and I don't lie.", "zh": "{line}。我亲眼看见的，不说假话。"}
+        {
+          "en": "{line}. I was there and can bear witness to it.",
+          "zh": "{line}。当时我也在场，可以作证。"
+        },
+        {"en": "{line}. I remember seeing it quite distinctly.", "zh": "我记得很清楚。{line}。"}
       ],
       "unknown": [
-        {"en": "I've heard it said that {line}, too.", "zh": "这话我也听人讲过，说是{line}。"},
-        {
-          "en": "I couldn't tell you who said it. All I heard was that {line}.",
-          "zh": "也不晓得是谁讲的，说{line}。"
-        }
+        {"en": "I've heard it said that {line}, too.", "zh": "这话我也听过，说是{line}。"},
+        {"en": "I heard {line}. The name escapes me.", "zh": "听说{line}。谁说的，倒记不清了。"}
       ]
     },
     "hedges": {"en": ["I think", "I'd say"], "zh": ["我想", "许是"]},
@@ -3236,8 +3262,8 @@ _VOICES = r"""
       ],
       "caught": [
         {
-          "en": "I believed what you told me. Looking back, I should have asked another question.",
-          "zh": "我先前信了您的话，如今想来，当时就该多问一声。"
+          "en": "I trusted you. I ought to have asked another question.",
+          "zh": "我原是信您的。早知如此，当初就该多问一句。"
         },
         {
           "en": "So you were deceiving me all along. My heart sinks.",
@@ -3327,12 +3353,12 @@ _VOICES = r"""
       ],
       "hard_hc_li_bamboo_rumour": [
         {
-          "en": "The rumour is all over town and you say nothing, Manager. I can't agree to this.",
-          "zh": "闲话满镇都是，总管却一句话不说。这事我不能答应。"
+          "en": "People come to the temple asking about it. Explain it in public before you ask for supplies.",
+          "zh": "进庙的人都拿这桩事来问。我劝您先当众说清，再谈借料。"
         },
         {
-          "en": "The rumour hasn't gone and you won't speak, Manager. I can't agree to it.",
-          "zh": "闲话还没散，总管也不开口。这个我应不下来。"
+          "en": "I can't say yes yet. Plenty of people repeat the story. We need someone to explain it.",
+          "zh": "眼下我不能应。传话的人多，少个能把原委讲明白的。"
         }
       ],
       "hard_other": [
@@ -3382,8 +3408,8 @@ _VOICES = r"""
       ],
       "point_heard": [
         {
-          "en": "I only heard the outline from {name}. If you want the details, you'd best ask in person.",
-          "zh": "我只听{name}说了个大概，您若要问仔细，还得亲自去一趟。"
+          "en": "I only heard the outline. Have you asked {name}?",
+          "zh": "我只听了个大概。您何不问问{name}？"
         },
         {
           "en": "I can't say for sure, but {name} did bring it up. You might ask there.",
@@ -3416,10 +3442,13 @@ _VOICES = r"""
       ],
       "testified": [
         {
-          "en": "I was there for the part you asked about. I can tell you what I saw myself.",
-          "zh": "您问的那段我人在场，能讲的都是亲眼瞧见的。"
+          "en": "I noticed a light in Boatman He's house that night. It was still burning at midnight. I couldn't see who was inside.",
+          "zh": "那晚我留意过老何家的灯，直到半夜还亮着。屋里有谁，我可看不见。"
         },
-        {"en": "I won't speak of what I didn't see.", "zh": "没看见的我不会说。"}
+        {
+          "en": "There was a light in Boatman He's house until midnight. If you're asking whether I saw the boatman, all I saw was the light.",
+          "zh": "我见老何家亮着灯，一直亮到半夜。您若问我见没见着老何，我只能说看见了灯。"
+        }
       ],
       "timeout": [
         {
@@ -3450,7 +3479,10 @@ _VOICES = r"""
         {"en": "I can't agree to that. Please understand.", "zh": "这个我不能答应，您体谅。"}
       ],
       "unknown": [
-        {"en": "I haven't heard anyone speak of that.", "zh": "这个我没听人说起过。"},
+        {
+          "en": "I'm glad you asked, but I know very little about it.",
+          "zh": "承您来问，可惜此事我也不知情。"
+        },
         {
           "en": "None of the people who come to pray have mentioned it.",
           "zh": "来上香的人没提过这个。"
@@ -3482,8 +3514,8 @@ _VOICES = r"""
     "frames": {
       "guess_heard": [
         {
-          "en": "From the bit I heard from {teller}, {hedge} {line}.",
-          "zh": "听{teller}提了个头，{hedge}{line}。"
+          "en": "From the outline {teller} gave me, {hedge} {line}.",
+          "zh": "听{teller}讲了个大概，{hedge}{line}。"
         },
         {
           "en": "I've weighed {teller}'s words. {hedge} {line}.",
@@ -3492,13 +3524,10 @@ _VOICES = r"""
       ],
       "guess_own": [
         {
-          "en": "{hedge} {line}. Keep it in mind for now.",
-          "zh": "{hedge}{line}。先这么听着吧。"
+          "en": "{hedge} {line}. I'd have to take a closer look.",
+          "zh": "{hedge}{line}。得再仔细看看。"
         },
-        {
-          "en": "Take this for what it's worth. {hedge} {line}.",
-          "zh": "这话你听听就好。{hedge}{line}。"
-        }
+        {"en": "I'd need another look. {hedge} {line}.", "zh": "还得细看。{hedge}{line}。"}
       ],
       "guess_unknown": [
         {"en": "No idea who started it. {hedge} {line}.", "zh": "不知谁起的头。{hedge}{line}。"},
@@ -3509,12 +3538,12 @@ _VOICES = r"""
       ],
       "heard": [
         {
-          "en": "I got word from {teller} that {line}.",
-          "zh": "这话是{teller}传给我的，说是{line}。"
+          "en": "I was told by {teller} that {line}. I haven't seen it myself.",
+          "zh": "听{teller}讲，{line}。我没去看过。"
         },
         {
-          "en": "I heard it straight from {teller} that {line}.",
-          "zh": "{teller}亲口讲的，说{line}。"
+          "en": "I heard it from {teller} in person that {line}.",
+          "zh": "{teller}亲口跟我说，{line}。"
         }
       ],
       "known": [
@@ -3523,33 +3552,27 @@ _VOICES = r"""
       ],
       "own": [
         {"en": "Weighing it up, I'd say {line}.", "zh": "我掂量着，{line}。"},
-        {"en": "By my own eye, {line}.", "zh": "凭我这双眼，{line}。"}
+        {"en": "By my reckoning, {line}.", "zh": "照我估量，{line}。"}
       ],
       "rival": [
         {
           "en": "That's odd. I heard {teller} say that {line}.",
           "zh": "这就怪了，我听{teller}说过，{line}。"
         },
-        {
-          "en": "But I heard a different account from {teller}, that {line}.",
-          "zh": "可我还听{teller}讲过另一句，说是{line}。"
-        }
+        {"en": "Mind you, {teller} told me {line}.", "zh": "{teller}倒跟我讲过，{line}。"}
       ],
       "seen": [
         {
-          "en": "{line}. I was close enough to see for myself.",
-          "zh": "{line}，我当时就在跟前，看得清。"
+          "en": "{line}. I saw it myself. I'm certain of it.",
+          "zh": "{line}。这事我亲眼见过，错不了。"
         },
-        {
-          "en": "I was right beside it, and I saw that {line}.",
-          "zh": "我当时就在跟前，看着{line}。"
-        }
+        {"en": "{line}. I was close by and saw it clearly.", "zh": "{line}。我就在跟前，看得分明。"}
       ],
       "unknown": [
-        {"en": "Some in town say {line}.", "zh": "镇上有人这么讲。说{line}。"},
+        {"en": "Someone in town said {line}.", "zh": "镇上有人说，{line}。"},
         {
           "en": "Someone said {line}. I didn't ask who started it.",
-          "zh": "听人讲{line}。我没问是谁先说的。"
+          "zh": "听说{line}。我没问是谁传的。"
         }
       ]
     },
@@ -3659,12 +3682,12 @@ _VOICES = r"""
       ],
       "hard_hc_li_bamboo_rumour": [
         {
-          "en": "The whole town is passing the rumour round and you say nothing, Manager. I won't agree.",
-          "zh": "镇上都在传那些闲话，总管一声不吭。这事我不应。"
+          "en": "I can mend the bridge, but whose bill will it be? That needs settling first.",
+          "zh": "我能接修桥的活，可这笔账算谁家的？话没说清，先缓缓。"
         },
         {
-          "en": "The rumour stands and you keep quiet, Manager. Good timber or not, I won't lend it.",
-          "zh": "闲话还在传，总管又不吭声。木头再好，我也不借。"
+          "en": "Leave the supplies where they are until we settle this quarrel over the railing.",
+          "zh": "断栏的事还在争，料先别动。"
         }
       ],
       "hard_other": [
@@ -3672,7 +3695,10 @@ _VOICES = r"""
         {"en": "That can't be done.", "zh": "这个办不成。"}
       ],
       "keeper_no": [
-        {"en": "We don't know each other yet. Next time.", "zh": "咱们还不熟，下回再说。"},
+        {
+          "en": "I can't let just anyone examine what's in my keeping. Tell me what brings you here.",
+          "zh": "我经手的东西，不能随意交人查看。您先说说来意。"
+        },
         {"en": "This isn't for strangers.", "zh": "这东西不给生人。"}
       ],
       "kept_thanks": [
@@ -3717,8 +3743,8 @@ _VOICES = r"""
       ],
       "point_heard": [
         {
-          "en": "It wasn't my work, but I heard {name} mention it. You'll find out more if you ask.",
-          "zh": "这事我没经手，倒听{name}说起过，你去问问就知道。"
+          "en": "I was working and caught a few words. Try asking {name} about it.",
+          "zh": "我只顾着做活，听见{name}说了几句。问问去吧。"
         },
         {
           "en": "I only heard the gist. Ask {name} if you need the rest.",
@@ -3727,8 +3753,8 @@ _VOICES = r"""
       ],
       "point_hub": [
         {
-          "en": "I can't help you there. If you want to know what's going on in town, your best bet is {name}.",
-          "zh": "这方面我帮不上，你想打听镇上的事，去问{name}稳妥些。"
+          "en": "I'm too busy with this job to hear the news. Ask {name}.",
+          "zh": "我忙着赶工，少听街上的事。你去问{name}。"
         },
         {
           "en": "That's beyond me. Ask {name}. People come and go at that teahouse all day.",
@@ -3747,7 +3773,7 @@ _VOICES = r"""
       ],
       "said_already": [
         {"en": "Once is enough.", "zh": "话说一遍就够了。"},
-        {"en": "I told you just now. Don't make me repeat it.", "zh": "刚才讲过了，别让我重复。"}
+        {"en": "I'll stand by what I said a moment ago.", "zh": "方才说的那几句，就是我的答复。"}
       ],
       "testified": [
         {"en": "What I tell you, I saw myself.", "zh": "我讲的都是亲眼看见的。"},
@@ -3782,7 +3808,10 @@ _VOICES = r"""
         {"en": "That won't work. Don't press me.", "zh": "这事不成，别为难我。"}
       ],
       "unknown": [
-        {"en": "I never had a hand in it, so I don't know.", "zh": "这事我没经手，不清楚。"},
+        {
+          "en": "I had no hand in that. You'll have to ask someone else.",
+          "zh": "这桩事我没经手，您得问旁人。"
+        },
         {"en": "Couldn't tell you. I don't know.", "zh": "甭问我，我不知道。"}
       ],
       "will_ask": [
@@ -3826,7 +3855,7 @@ _VOICES = r"""
       },
       {
         "id": "truth",
-        "lines": [{"en": "Good. It's settled.", "zh": "好。说开就好。"}],
+        "lines": [{"en": "I'm glad that's settled.", "zh": "那晚的事，说清了就好。"}],
         "when": [{"flag": "truth_told", "kind": "flag"}]
       },
       {
@@ -3837,7 +3866,7 @@ _VOICES = r"""
       {
         "id": "plain",
         "lines": [
-          {"en": "Off you go.", "zh": "走吧。"},
+          {"en": "My passengers are waiting. Excuse me.", "zh": "有人等船，失陪了。"},
           {"en": "Boat's leaving.", "zh": "船要开了。"}
         ],
         "when": []
@@ -3847,24 +3876,24 @@ _VOICES = r"""
       {
         "id": "owned",
         "text": {
-          "en": "Boatman He spoke up in the hall and owned that the boat had struck the railing that night. Nobody cursed, and the town only asked Boatman He to pay for the timber.",
-          "zh": "船夫老何在祠堂里开了口，认了那晚船头撞上栏杆的事。镇上没人骂，只请老何赔了木料钱。"
+          "en": "Boatman He admitted in the hall that the bow had broken the railing that night. The neighbours asked only for the cost of the timber.",
+          "zh": "在祠堂，老何认下了那晚船头撞断栏杆的事。街坊听完，只请老何赔了木料钱。"
         },
         "when": [{"is": "boat", "kind": "told_cause"}]
       },
       {
         "id": "flood",
         "text": {
-          "en": "The flood had washed the railing out, and the boat had nothing to do with it. Nobody asked Boatman He again where the boat had been that night.",
-          "zh": "栏杆是秋汛冲垮的，跟那条船没关系。再没人问老何那晚去了哪里。"
+          "en": "Once the town knew the flood had broken the railing, someone still asked about the scratches. Boatman He drew alongside for a closer look.",
+          "zh": "秋汛冲断桥栏的事说清后，渡口还有人问起刮痕。老何把船靠了岸，任人细看。"
         },
         "when": [{"is": "flood", "kind": "told_cause"}]
       },
       {
         "id": "drunk",
         "text": {
-          "en": "Nobody suspected Boatman He's boat any more. At first light the ferry went out as usual, and Boatman He said nothing.",
-          "zh": "没人再疑心老何的船了。老何照旧天一亮就下了水，什么也没说。"
+          "en": "Nobody suspected the ferry any more. At first light, Boatman He cast off as usual.",
+          "zh": "没人再疑心那条船了。天刚亮，老何照旧解缆开船。"
         },
         "when": [{"is": "drunk", "kind": "told_cause"}]
       },
@@ -3898,14 +3927,17 @@ _VOICES = r"""
       ],
       "guess_own": [
         {"en": "Hard to say. {hedge} {line}.", "zh": "说不好。{hedge}{line}。"},
-        {"en": "{hedge} {line}. Leave it there.", "zh": "{hedge}{line}。先这么听。"}
+        {"en": "{hedge} {line}. I couldn't swear to it.", "zh": "{hedge}{line}。没准的事。"}
       ],
       "guess_unknown": [
         {"en": "Who said it, no idea. {hedge} {line}.", "zh": "不知谁讲的。{hedge}{line}。"},
         {"en": "Just heard it. {hedge} {line}.", "zh": "听来的。{hedge}{line}。"}
       ],
       "heard": [
-        {"en": "{teller} once mentioned that {line}.", "zh": "{teller}跟我提过一回，说{line}。"},
+        {
+          "en": "I remember hearing from {teller} that {line}.",
+          "zh": "我听{teller}说起过，{line}。"
+        },
         {"en": "I heard {teller} say {line}.", "zh": "{teller}说，{line}。"}
       ],
       "known": [
@@ -3914,25 +3946,19 @@ _VOICES = r"""
       ],
       "own": [
         {"en": "Way I see it, {line}.", "zh": "我看，{line}。"},
-        {"en": "My take is that {line}.", "zh": "我看就这么回事。{line}。"}
+        {"en": "Here's what I think. I reckon {line}.", "zh": "我想就是这么回事。{line}。"}
       ],
       "rival": [
-        {
-          "en": "What I heard instead, from {teller}, was that {line}.",
-          "zh": "可我听{teller}讲过另一句。{line}。"
-        },
+        {"en": "But the way {teller} told it, {line}.", "zh": "可{teller}告诉我的却是，{line}。"},
         {"en": "But {teller} said {line}.", "zh": "{teller}却说{line}。"}
       ],
       "seen": [
-        {
-          "en": "I saw for myself that {line}. I'm sure about that much.",
-          "zh": "我亲眼看见{line}，这一点错不了。"
-        },
+        {"en": "{line}. I know what I saw.", "zh": "{line}。我亲眼所见，错不了。"},
         {"en": "{line}. That much I saw clearly.", "zh": "{line}，这一点我看清了。"}
       ],
       "unknown": [
-        {"en": "Word is {line}.", "zh": "听说是{line}。"},
-        {"en": "Talk going round says {line}.", "zh": "传的话，说{line}。"}
+        {"en": "Word is {line}.", "zh": "听说，{line}。"},
+        {"en": "So they tell me, {line}.", "zh": "外头都说，{line}。"}
       ]
     },
     "greet": [
@@ -3940,8 +3966,8 @@ _VOICES = r"""
         "id": "new",
         "lines": [
           {
-            "en": "Looking for the ferry? I'm Boatman He. Give me a word if you need to cross.",
-            "zh": "你找摆渡的？我叫老何，要过河就跟我说一声。"
+            "en": "Crossing the river, Manager? If it's news of the water you want, ask before we cast off.",
+            "zh": "总管要过河？若是来问水上的事，趁这会儿船还没开，您问。"
           }
         ],
         "when": [{"is": "new", "kind": "acquainted"}]
@@ -3957,15 +3983,20 @@ _VOICES = r"""
         "id": "festival",
         "lines": [
           {
-            "en": "There's no ferry tonight. If you're looking for me, I'll be out watching the lanterns.",
-            "zh": "今晚不摆渡，你要是找我，我也去看灯了。"
+            "en": "No ferry tonight. I'm off to see the lanterns too.",
+            "zh": "今晚歇渡。我也去看灯。"
           }
         ],
         "when": [{"day": 5, "hour": 15, "kind": "after"}]
       },
       {
         "id": "truth",
-        "lines": [{"en": "The bridge business. It's settled?", "zh": "桥的事，讲清了？"}],
+        "lines": [
+          {
+            "en": "Do the folks on shore understand what happened to the railing now?",
+            "zh": "断栏的事，岸上都听明白了？"
+          }
+        ],
         "when": [{"flag": "truth_told", "kind": "flag"}]
       },
       {
@@ -3990,12 +4021,17 @@ _VOICES = r"""
       },
       {
         "id": "kept",
-        "lines": [{"en": "You said it, and you did it.", "zh": "你说了，也办了。"}],
+        "lines": [{"en": "You kept your word. I'll remember.", "zh": "你守了约。我记着。"}],
         "when": [{"kind": "promised", "state": "kept"}]
       },
       {
         "id": "cleared",
-        "lines": [{"en": "That talk is settled.", "zh": "闲话说清了。"}],
+        "lines": [
+          {
+            "en": "The talk at the landing has changed. Now people ask who saw Li Er that night.",
+            "zh": "等船的人改口了。如今问的是，那晚谁见过李二。"
+          }
+        ],
         "when": [{"kind": "cleared"}]
       },
       {
@@ -4079,7 +4115,10 @@ _VOICES = r"""
         {"en": "Don't believe it.", "zh": "不信。"}
       ],
       "evade": [
-        {"en": "I'd sooner leave that alone. Ask someone else.", "zh": "这事我不想讲，你问旁人去。"},
+        {
+          "en": "You can't see everything from the bank. Why do you ask?",
+          "zh": "河上的事，岸上未必看得清。您问这些做什么？"
+        },
         {
           "en": "If that's what you're asking, I've nothing to tell you.",
           "zh": "你要问这个，我就没什么跟你讲的了。"
@@ -4106,8 +4145,14 @@ _VOICES = r"""
         {"en": "Clear it in public first.", "zh": "先当众说清。"}
       ],
       "hard_hc_li_bamboo_rumour": [
-        {"en": "Everyone's talking. You say nothing. No lending.", "zh": "都在传。你不吭声。不借。"},
-        {"en": "You won't speak, I won't lend.", "zh": "你不开口，我不借。"}
+        {
+          "en": "The passengers are still talking. Come back when you've settled it.",
+          "zh": "等船的还在议论。先把话说清再来。"
+        },
+        {
+          "en": "That story's still going round on shore. I can't lend it.",
+          "zh": "岸上还在传那句话。我不能借。"
+        }
       ],
       "hard_other": [
         {"en": "Won't discuss it.", "zh": "不谈。"},
@@ -4115,10 +4160,13 @@ _VOICES = r"""
       ],
       "keeper_no": [
         {
-          "en": "We've only met a few times. I can't show you yet.",
-          "zh": "你我拢共才见了几回，这会儿还不便给你看。"
+          "en": "That boat is my livelihood, Manager. I'd like to know what you're looking for first.",
+          "zh": "总管，船是我谋生的家当。您要查什么，容我先问明白。"
         },
-        {"en": "Ask me again when we know each other better.", "zh": "等咱们熟了些，你再来问吧。"}
+        {
+          "en": "My living depends on that boat. I have to trust you before I let you inspect it.",
+          "zh": "我靠这条船吃饭，得信得过你，才敢让你查。"
+        }
       ],
       "kept_thanks": [
         {
@@ -4150,8 +4198,8 @@ _VOICES = r"""
       ],
       "point_heard": [
         {
-          "en": "I heard {name} mention it once. I didn't get the whole story, so ask there.",
-          "zh": "这事{name}提过一回，我没听全，你得去问清楚。"
+          "en": "I heard {name} mention it. Ask there. I missed the rest.",
+          "zh": "{name}提过。我没听全，问问去吧。"
         },
         {
           "en": "I heard it from {name}. Ask there for the rest.",
@@ -4163,7 +4211,7 @@ _VOICES = r"""
           "en": "How would I know all that? If you want the town's news, ask {name}.",
           "zh": "我哪晓得这许多？要打听镇上的事，你问{name}。"
         },
-        {"en": "Don't deal in gossip. See {name}.", "zh": "不管闲话。找{name}。"}
+        {"en": "Try {name}. I stick to my ferry.", "zh": "这事问{name}。我只管摆渡。"}
       ],
       "promise_open": [
         {
@@ -4176,8 +4224,8 @@ _VOICES = r"""
         }
       ],
       "said_already": [
-        {"en": "Said it.", "zh": "说了。"},
-        {"en": "Told you.", "zh": "讲过。"}
+        {"en": "I've told you once.", "zh": "方才说过了。"},
+        {"en": "That's all I have to say.", "zh": "我就那几句话。"}
       ],
       "testified": [
         {
@@ -4194,8 +4242,8 @@ _VOICES = r"""
         }
       ],
       "too_late": [
-        {"en": "Late. Morning.", "zh": "晚了。明早。"},
-        {"en": "Dark. Tomorrow.", "zh": "天黑了。明天。"}
+        {"en": "It's late. Come back at first light.", "zh": "天晚了，明早谈。"},
+        {"en": "It's dark. Try again tomorrow.", "zh": "天黑了。明天再来。"}
       ],
       "took_in": [
         {"en": "I'll keep that in mind.", "zh": "这事我记得了。"},
@@ -4217,7 +4265,10 @@ _VOICES = r"""
         {"en": "I'll fetch them.", "zh": "我去叫人。"},
         {"en": "Hall. I'll call them.", "zh": "祠堂。我去喊。"}
       ],
-      "will_do": [{"en": "I'll go.", "zh": "我去。"}, {"en": "On it.", "zh": "办。"}],
+      "will_do": [
+        {"en": "I'll go.", "zh": "我去。"},
+        {"en": "I'll make the trip.", "zh": "这趟我去。"}
+      ],
       "witness_in_public": [
         {"en": "That's all I saw.", "zh": "就看见这些。"},
         {"en": "Saw nothing else.", "zh": "别的没见。"}
@@ -4257,10 +4308,10 @@ _VOICES = r"""
       ],
       "heard": [
         {
-          "en": "It was {teller} who told me that {line}.",
-          "zh": "是{teller}跟我说的呀，说{line}。"
+          "en": "I heard {teller} say {line}. You could ask too.",
+          "zh": "{teller}告诉我，{line}。您可以问问。"
         },
-        {"en": "Well, I heard {teller} say {line}.", "zh": "我就是听{teller}说的，说{line}。"}
+        {"en": "Well, I heard {teller} say {line}.", "zh": "我听{teller}说的，{line}。"}
       ],
       "known": [
         {"en": "{line}. Everybody knows that!", "zh": "{line}，大家都知道！"},
@@ -4271,14 +4322,8 @@ _VOICES = r"""
         {"en": "Well, I think {line}.", "zh": "我觉得嘛，{line}。"}
       ],
       "rival": [
-        {
-          "en": "But I heard it another way. I heard {teller} say {line}.",
-          "zh": "可是{teller}说{line}。"
-        },
-        {
-          "en": "But when I asked {teller}, I heard that {line}.",
-          "zh": "可我问过{teller}呀，那时候听见说{line}。"
-        }
+        {"en": "But {teller} told me {line}.", "zh": "可是{teller}说，{line}。"},
+        {"en": "That's odd. I heard {teller} say {line}.", "zh": "可我听{teller}说，{line}。"}
       ],
       "seen": [
         {"en": "{line}. I saw it clear as anything.", "zh": "{line}，我看得清清楚楚。"},
@@ -4349,7 +4394,10 @@ _VOICES = r"""
         {"en": "All you do is talk. I don't believe it.", "zh": "光会说，我才不信。"}
       ],
       "evade": [
-        {"en": "I'm not telling.", "zh": "我不说。"},
+        {
+          "en": "You're asking too? My friends are waiting for me.",
+          "zh": "您怎么也问这个？我还约了人去玩呢。"
+        },
         {"en": "Won't tell you!", "zh": "不告诉你！"}
       ],
       "gift_dislike": [
@@ -4389,12 +4437,12 @@ _VOICES = r"""
       ],
       "hard_hc_li_bamboo_rumour": [
         {
-          "en": "Everybody says my uncle broke the bridge, and you don't say a thing. Not lending!",
-          "zh": "大家都说我二叔弄坏了桥，你也不说话。不借！"
+          "en": "They all say my uncle broke it. Why won't you speak up for him?",
+          "zh": "大家都说是我二叔弄断的。你怎么不替二叔说句话？"
         },
         {
-          "en": "Uncle Er didn't break the bridge! Why don't you say anything?",
-          "zh": "二叔才没弄坏桥！你为什么不说话？"
+          "en": "They're blaming Uncle Er again. I won't lend it until you find out why!",
+          "zh": "他们又在说二叔了。你不去问清楚，我就不借！"
         }
       ],
       "hard_other": [
@@ -4421,7 +4469,7 @@ _VOICES = r"""
         {"en": "If Dad doesn't nod, I can't say yes.", "zh": "爹不点头，我不能答应。"}
       ],
       "not_said": [
-        {"en": "I never said any such thing!", "zh": "我才没说过！"},
+        {"en": "I never said that! Try to remember.", "zh": "我哪有说这句！您再想想。"},
         {"en": "It wasn't me who said it.", "zh": "不是我说的。"}
       ],
       "not_so": [
@@ -4438,8 +4486,8 @@ _VOICES = r"""
       ],
       "point_heard": [
         {
-          "en": "I only heard {name} mention it once. Go ask there.",
-          "zh": "这我也说不好，我就听{name}提了一回，你自己去问嘛。"
+          "en": "I heard it from {name} too. Why don't you ask?",
+          "zh": "我也是听{name}说的。你怎么不问问？"
         },
         {
           "en": "I heard it from {name}. If you want to know, go ask there.",
@@ -4491,7 +4539,10 @@ _VOICES = r"""
         {"en": "Sorry, that's not allowed.", "zh": "对不起，这个不行。"}
       ],
       "unknown": [
-        {"en": "Dunno.", "zh": "我不知道呀。"},
+        {
+          "en": "I'd like to know too. Nobody tells me these things.",
+          "zh": "我也想知道呢。大人没跟我讲。"
+        },
         {"en": "I really haven't heard.", "zh": "真的没听过。"}
       ],
       "will_ask": [
@@ -4529,10 +4580,7 @@ _VOICES = r"""
         }
       ],
       "guess_own": [
-        {
-          "en": "{hedge} {line}. That still needs checking.",
-          "zh": "{hedge}{line}。还得查过才好说。"
-        },
+        {"en": "This is a conjecture. {hedge} {line}.", "zh": "这只是一种猜测。{hedge}{line}。"},
         {
           "en": "{hedge} {line}. I'll have to look into it.",
           "zh": "{hedge}{line}。回头得查一查。"
@@ -4549,13 +4597,10 @@ _VOICES = r"""
         }
       ],
       "heard": [
-        {
-          "en": "I heard {teller}'s account in person. It was that {line}.",
-          "zh": "此事我听{teller}亲口讲过，说{line}。"
-        },
+        {"en": "According to {teller}, {line}.", "zh": "此事据{teller}所述，{line}。"},
         {
           "en": "I heard from {teller} that {line}. It still needs checking.",
-          "zh": "我听{teller}讲过，说{line}。这还得核一核。"
+          "zh": "我听{teller}说，{line}。此事还得查证。"
         }
       ],
       "known": [
@@ -4566,37 +4611,34 @@ _VOICES = r"""
         {"en": "{line}. It's known to everyone in town.", "zh": "{line}。这是镇上人人都知道的。"}
       ],
       "own": [
-        {"en": "From what I know of the matter, {line}.", "zh": "依我手头知道的情形看，{line}。"},
+        {"en": "To the best of my knowledge, {line}.", "zh": "就我所知，{line}。"},
         {"en": "I've thought it through, and I believe {line}.", "zh": "我前后想过了，{line}。"}
       ],
       "rival": [
         {
-          "en": "I heard a different account from {teller}, namely that {line}.",
-          "zh": "我还听{teller}讲过另一种说法，说是{line}。"
+          "en": "There is one discrepancy. According to {teller}, {line}.",
+          "zh": "{teller}说的有一处不同。据说{line}。"
         },
         {
           "en": "There's another account to check. I heard {teller} say {line}.",
-          "zh": "还有一条得对一对。{teller}说{line}。"
+          "zh": "还有一处须核实。{teller}说，{line}。"
         }
       ],
       "seen": [
         {
-          "en": "I happened to be there and saw for myself that {line}.",
-          "zh": "那时我恰在场，亲眼看见{line}。"
+          "en": "{line}. I happened to be there and witnessed it.",
+          "zh": "{line}。我恰好在场，亲眼所见。"
         },
         {
-          "en": "I was present at the time and saw that {line}.",
-          "zh": "那时我人在场，亲眼见到{line}。"
+          "en": "I can testify from my own observation that {line}.",
+          "zh": "这一节我可以作证。{line}。"
         }
       ],
       "unknown": [
+        {"en": "Word around town has it that {line}.", "zh": "镇上相传，{line}。"},
         {
-          "en": "There's a story going round town that {line}.",
-          "zh": "镇上有这么个说法。说{line}。"
-        },
-        {
-          "en": "I haven't found who said it. The account I heard was that {line}.",
-          "zh": "这话还没查出是谁说的，说{line}。"
+          "en": "I've heard that {line}. I've yet to trace the source.",
+          "zh": "有人说，{line}。出处尚待查证。"
         }
       ]
     },
@@ -4639,8 +4681,8 @@ _VOICES = r"""
       ],
       "caught": [
         {
-          "en": "If I'd printed what you said in the Gazette without checking, wouldn't I have passed the lie on myself?",
-          "zh": "我若信了您刚才的说法，稀里糊涂往报上一登，岂不连我也成了传假话的人？"
+          "en": "If I'd printed that in the Gazette, wouldn't I be spreading a lie too?",
+          "zh": "这话若登上《镇报》，我岂不也传了假话？"
         },
         {
           "en": "You lied to me. From now on I'll check what you say before I believe it.",
@@ -4696,10 +4738,7 @@ _VOICES = r"""
         }
       ],
       "evade": [
-        {
-          "en": "This hasn't been checked yet, so I won't speak loosely about it.",
-          "zh": "这事还没查实，在下不好乱讲。"
-        },
+        {"en": "Let me check the source before I answer.", "zh": "容我先核一核来处，再答复您。"},
         {"en": "I don't repeat what hasn't been looked into.", "zh": "没查清楚的事，我不往外说。"}
       ],
       "gift_dislike": [
@@ -4742,12 +4781,12 @@ _VOICES = r"""
       ],
       "hard_hc_li_bamboo_rumour": [
         {
-          "en": "The rumour has gone all round town and you haven't said a word, Manager. I can't agree to this.",
-          "zh": "谣言传遍了全镇，总管却一句话不说。这事我不能答应。"
+          "en": "Who could answer for it if the Gazette printed a rumour? Please clear the matter up in public first.",
+          "zh": "《镇报》若照街谈登出来，谁能负责？您先当众查明此事。"
         },
         {
-          "en": "The rumour hasn't been cleared and you won't speak, Manager. I won't agree lightly.",
-          "zh": "谣言没说清，总管也不开口。我不敢轻易应下。"
+          "en": "I can't agree on the strength of hearsay. Please give a public account, Manager.",
+          "zh": "我不能凭街谈应下此事。总管，还请您当众说明原委。"
         }
       ],
       "hard_other": [
@@ -4760,8 +4799,8 @@ _VOICES = r"""
       ],
       "kept_thanks": [
         {
-          "en": "Now that you've kept your word, I wanted to thank you the next time we met.",
-          "zh": "您把答应的事办成了，我想着下回遇见您，总该当面道一声谢。"
+          "en": "I've been meaning to thank you in person for keeping your word.",
+          "zh": "我一直想当面向您道谢。您守了约。"
         },
         {"en": "What you promised got done. Thank you.", "zh": "答应的事办到了，多谢。"}
       ],
@@ -4803,18 +4842,18 @@ _VOICES = r"""
       ],
       "point_heard": [
         {
-          "en": "I heard a little from {name}. As I don't know the whole story, you might ask in person.",
-          "zh": "我从{name}那里听见几句，原委尚不清楚，您不妨亲自去问一问。"
+          "en": "I heard a little from {name}. For a full account, ask in person.",
+          "zh": "我从{name}那里听过几句。要究其原委，还须当面请教。"
         },
         {
-          "en": "I only heard {name} mention it. You might ask for the full account there.",
-          "zh": "我也只听{name}提过，您不妨问问原委。"
+          "en": "I'd consult {name}. I only heard it mentioned once.",
+          "zh": "请问问{name}。我也只听说过一回。"
         }
       ],
       "point_hub": [
         {
           "en": "I haven't looked into that. If you want to know how it came about, try asking {name} first.",
-          "zh": "这事我还没细问，您若想弄清来龙去脉，可以先去找{name}。"
+          "zh": "我还没问过这件事。您可以先找{name}打听。"
         },
         {
           "en": "I won't guess. If you want the talk of the street, ask {name}.",
@@ -4833,10 +4872,7 @@ _VOICES = r"""
       ],
       "said_already": [
         {"en": "I said that a moment ago.", "zh": "这个我刚才说过了。"},
-        {
-          "en": "I made that clear before, and I won't repeat it.",
-          "zh": "前面已经讲清楚了，不再重复。"
-        }
+        {"en": "I've nothing to add to my earlier answer.", "zh": "方才那番话，我无可补充。"}
       ],
       "testified": [
         {"en": "Everything I tell you, I saw myself.", "zh": "在下说的都是亲眼看见的。"},
@@ -4868,7 +4904,10 @@ _VOICES = r"""
         {"en": "I'm afraid I must decline.", "zh": "这个请求，恕在下不能从命。"}
       ],
       "unknown": [
-        {"en": "Nobody has spoken to me about this.", "zh": "这件事我没听人说过。"},
+        {
+          "en": "I've no record of this and haven't been able to verify it.",
+          "zh": "这件事尚未查实，我手里也无记载。"
+        },
         {"en": "Nobody's sent this in to the paper.", "zh": "还没人往报上递过这件事。"}
       ],
       "will_ask": [
@@ -4929,11 +4968,11 @@ _VOICES = r"""
         {"en": "I only heard a bit. {hedge} {line}.", "zh": "只听到一点点。{hedge}{line}。"}
       ],
       "heard": [
+        {"en": "I remember {teller} saying {line}.", "zh": "{teller}跟我说过，{line}。"},
         {
-          "en": "{teller} told me about it and said {line}.",
-          "zh": "我听{teller}讲过这事，说{line}。"
-        },
-        {"en": "{line}. I heard that from {teller}.", "zh": "{line}，是我听{teller}说的呀。"}
+          "en": "I heard {teller} say {line}. I remember!",
+          "zh": "我听{teller}说过，{line}。我记得的！"
+        }
       ],
       "known": [
         {"en": "{line}. Everyone knows it.", "zh": "{line}。这个谁都知道。"},
@@ -4951,17 +4990,17 @@ _VOICES = r"""
           "en": "But I heard {teller} tell it this way: {line}.",
           "zh": "可{teller}跟我说过，{line}。"
         },
-        {
-          "en": "But {teller} told it differently and said that {line}.",
-          "zh": "可是{teller}讲的不一样，说{line}。"
-        }
+        {"en": "But I heard {teller} say that {line}.", "zh": "可{teller}告诉我的是，{line}。"}
       ],
       "seen": [
-        {"en": "{line}, and I really did see it myself.", "zh": "{line}，真的是我自己看见的。"},
+        {
+          "en": "{line}. I saw it myself. Nobody had to tell me.",
+          "zh": "{line}。我自己看见的，没听谁说。"
+        },
         {"en": "{line}, and I was close enough to see.", "zh": "{line}，我就在那儿，看得见呀。"}
       ],
       "unknown": [
-        {"en": "I think someone said {line}.", "zh": "好像听谁说过。说{line}。"},
+        {"en": "I think someone told me {line}.", "zh": "有人跟我说过，{line}。"},
         {"en": "I heard somebody say {line}.", "zh": "我听见有人说{line}。"}
       ]
     },
@@ -5065,12 +5104,12 @@ _VOICES = r"""
       ],
       "hard_hc_li_bamboo_rumour": [
         {
-          "en": "Everyone's talking about it. You never say anything. No.",
-          "zh": "大家都在说。你一直不说话。不行。"
+          "en": "I've heard them say it over and over. How can I agree when you haven't told everyone yet?",
+          "zh": "我听他们说了好几遍。你还没告诉大家，怎么能答应呢？"
         },
         {
-          "en": "The rumour's everywhere. You stay quiet. I won't.",
-          "zh": "到处都在说那些话。你不出声。我不答应。"
+          "en": "Come back once you've told everyone what happened.",
+          "zh": "等你跟大伙儿说清楚了再来找我吧。"
         }
       ],
       "hard_other": [
@@ -5117,8 +5156,8 @@ _VOICES = r"""
       ],
       "point_heard": [
         {
-          "en": "I didn't see it. I only heard {name} mention it, so ask there.",
-          "zh": "我没看见这事，只听{name}提过，你还是去那儿问吧。"
+          "en": "I heard a bit from {name}. Will you go and ask?",
+          "zh": "{name}和我说过一点。你去问问，好不好？"
         },
         {
           "en": "I heard it from {name}. Why don't you ask there?",
@@ -5147,8 +5186,14 @@ _VOICES = r"""
         {"en": "You asked already.", "zh": "你问过了。"}
       ],
       "testified": [
-        {"en": "That's what I saw.", "zh": "我看见的就是这样。"},
-        {"en": "I was right there. What do you want to ask?", "zh": "我当时就在旁边，你要问什么呀？"}
+        {
+          "en": "I was fishing by the river that night. I saw a boat strike the railing as it passed under the bridge.",
+          "zh": "那晚我在河边钓鱼。船从桥下过，我瞧见它撞上了栏杆。"
+        },
+        {
+          "en": "I was on the bank. A boat came up to the bridge, and I got a clear look at the moment it hit the railing.",
+          "zh": "我在岸上，看见一条船往桥下驶。船撞上栏杆那一下，我看得很清楚。"
+        }
       ],
       "timeout": [
         {"en": "I'm sleepy. I'm going home to sleep.", "zh": "我困了，要回去睡了。"},
@@ -5167,7 +5212,10 @@ _VOICES = r"""
         {"en": "Sorry, no.", "zh": "对不起，不行。"}
       ],
       "unknown": [
-        {"en": "I didn't see.", "zh": "我没看见。"},
+        {
+          "en": "Let me think... No, I haven't heard anything about that.",
+          "zh": "让我想想……这件事真没听说过。"
+        },
         {"en": "Nobody told me.", "zh": "没人跟我说过。"}
       ],
       "will_ask": [
@@ -5217,51 +5265,39 @@ _VOICES = r"""
           "en": "Nobody can say where it came from. {hedge} {line}.",
           "zh": "说不清是从哪来的。{hedge}{line}。"
         },
-        {
-          "en": "Who said it, I couldn't tell you. {hedge} {line}.",
-          "zh": "听来的话没说是谁讲的，{hedge}{line}。"
-        }
+        {"en": "I never heard a name. {hedge} {line}.", "zh": "没听见有人提姓名。{hedge}{line}。"}
       ],
       "heard": [
         {
           "en": "I heard {teller} mention in passing that {line}.",
-          "zh": "我听{teller}带过一句，说{line}。"
+          "zh": "{teller}顺口提过，{line}。"
         },
-        {
-          "en": "{line}. That's the account I got from {teller}.",
-          "zh": "{line}，这话是{teller}讲给我听的。"
-        }
+        {"en": "I was told by {teller} that {line}.", "zh": "{teller}同我讲的，{line}。"}
       ],
       "known": [
         {"en": "{line}. Anyone could tell you that.", "zh": "{line}，这谁都知道。"},
         {"en": "{line}. The town knows it well.", "zh": "{line}。镇上的人都清楚。"}
       ],
       "own": [
-        {"en": "Here's where I landed: {line}.", "zh": "这是我想出来的，{line}。"},
+        {"en": "The way I see things, {line}.", "zh": "照我的意思，{line}。"},
         {"en": "I've puzzled over it, and I think {line}.", "zh": "我自己琢磨，{line}。"}
       ],
       "rival": [
+        {"en": "Still, {teller} told me {line}.", "zh": "{teller}告诉我的却有些出入。说是{line}。"},
         {
-          "en": "What {teller} told me was a little different: {line}.",
-          "zh": "{teller}跟我说的不大一样，说{line}。"
-        },
-        {
-          "en": "I also heard another version from {teller}, who said that {line}.",
-          "zh": "我还听{teller}讲了个不同的说法。{line}。"
+          "en": "Something doesn't fit. I remember {teller} saying {line}.",
+          "zh": "有一点对不上。我记得{teller}说过，{line}。"
         }
       ],
       "seen": [
-        {
-          "en": "I happened to be standing nearby and saw that {line}.",
-          "zh": "那会儿我刚好在边上，瞧见{line}。"
-        },
+        {"en": "{line}. I got a good look at it.", "zh": "{line}。我当时就在一旁，看得仔细。"},
         {
           "en": "{line}. I was right beside it and saw it clearly.",
           "zh": "{line}。我就在边上，看得清清楚楚。"
         }
       ],
       "unknown": [
-        {"en": "I've heard people say that {line}.", "zh": "外面有人这么讲，说{line}。"},
+        {"en": "I've heard people say that {line}.", "zh": "外头人讲，{line}。"},
         {"en": "I heard someone say in passing that {line}.", "zh": "听见有人闲聊，说是{line}。"}
       ]
     },
@@ -5292,10 +5328,7 @@ _VOICES = r"""
         }
       ],
       "busy": [
-        {
-          "en": "The paste hasn't dried through. I need to stay with the paper a little longer.",
-          "zh": "糨糊还没干透，这灯面离不得人，你等我一会儿。"
-        },
+        {"en": "Give me a moment to secure this bamboo hoop.", "zh": "劳您稍候，等我把这道篾圈扎牢。"},
         {
           "en": "I'm pasting a lantern face. Let me finish this sheet.",
           "zh": "我正糊灯面呢，等我糊完这一张。"
@@ -5349,7 +5382,10 @@ _VOICES = r"""
         }
       ],
       "evade": [
-        {"en": "I'm busy here. The lanterns come first.", "zh": "我这儿忙着呢，灯要紧。"},
+        {
+          "en": "I'm likely to get the story muddled while I'm working. Let's talk another day.",
+          "zh": "手里还扎着灯，怕把话说岔了。改日再谈吧。"
+        },
         {
           "en": "I keep out of the two families' business. Don't ask me.",
           "zh": "两家的事我不掺和，别问我。"
@@ -5401,12 +5437,12 @@ _VOICES = r"""
       ],
       "hard_hc_li_bamboo_rumour": [
         {
-          "en": "The whole town is passing that rumour round and you say nothing. I won't help.",
-          "zh": "镇上都在传那些闲话，你却一声不吭。这忙我不帮。"
+          "en": "Even the people in my workshop ask about that railing. I need an answer before I can agree.",
+          "zh": "断栏的事还没说清。坊里做活的人也要问，我眼下不能应。"
         },
         {
-          "en": "The rumour is still going round and you keep quiet, Manager. I can't agree to this.",
-          "zh": "闲话还在传，总管也不出声。这事我没法答应。"
+          "en": "I'm willing to help once you clear up the story going round the workshop.",
+          "zh": "要我帮忙，可以。先把坊里传的那句话说明白。"
         }
       ],
       "hard_other": [
@@ -5419,8 +5455,8 @@ _VOICES = r"""
       ],
       "kept_thanks": [
         {
-          "en": "I thought the trouble wasn't over yet, and you've already seen it through. I'll remember what you did for me.",
-          "zh": "我原想着这事还得劳你费心，你倒已经办成了，我记着你的好。"
+          "en": "Done already? It was good of you to remember.",
+          "zh": "这么快就办妥了？难为你还惦记着。"
         },
         {
           "en": "You got everything done as promised. I appreciate it.",
@@ -5465,8 +5501,8 @@ _VOICES = r"""
       ],
       "point_heard": [
         {
-          "en": "I heard of it from {name}. We were busy at the workshop and I didn't catch much, so ask there.",
-          "zh": "听{name}讲过这事，不过坊里那会儿忙，我没留心，你还是去问问吧。"
+          "en": "I was making lanterns when {name} mentioned it. Best ask in person.",
+          "zh": "{name}提起时，我正忙着扎灯。你还是去问问吧。"
         },
         {
           "en": "I caught only part of it. You'd better ask {name}.",
@@ -5475,8 +5511,8 @@ _VOICES = r"""
       ],
       "point_hub": [
         {
-          "en": "I know what goes on in the workshop, but I don't hear much of the town's talk. Try asking {name}.",
-          "zh": "坊里的事我倒知道，镇上传些什么我听得少，你可以去问{name}。"
+          "en": "I can tell you about the workshop. For town news, ask {name}.",
+          "zh": "坊里的事我能答。街上的事，你问{name}吧。"
         },
         {
           "en": "I can't answer that. Folk come and go at the teahouse, so ask {name}.",
@@ -5575,18 +5611,15 @@ _VOICES = r"""
           "zh": "{teller}提过这事，{hedge}{line}。"
         },
         {
-          "en": "I worked from what {teller} said. {hedge} {line}.",
-          "zh": "我照{teller}的话算了算。{hedge}{line}。"
+          "en": "I've gone over what {teller} said. {hedge} {line}.",
+          "zh": "我把{teller}的话前后对了对。{hedge}{line}。"
         }
       ],
       "guess_own": [
+        {"en": "I'd need some proof. {hedge} {line}.", "zh": "手头还缺凭据。{hedge}{line}。"},
         {
-          "en": "There's no way to check this. {hedge} {line}.",
-          "zh": "这个查不了。{hedge}{line}。"
-        },
-        {
-          "en": "{hedge} {line}. I'll leave it there until I have something to go on.",
-          "zh": "{hedge}{line}。没凭据的我先不往下说了。"
+          "en": "{hedge} {line}. I'll wait for proof before I write that down.",
+          "zh": "{hedge}{line}。没凭据的事，我先不记。"
         }
       ],
       "guess_unknown": [
@@ -5600,10 +5633,13 @@ _VOICES = r"""
         }
       ],
       "heard": [
-        {"en": "As I recall it, {teller} said {line}.", "zh": "我记得{teller}这样讲过，{line}。"},
         {
-          "en": "{line}. I got that account from {teller}.",
-          "zh": "{line}。我是向{teller}打听来的。"
+          "en": "I noted what {teller} told me about it. Apparently {line}.",
+          "zh": "这一条是{teller}告诉我的，{line}。"
+        },
+        {
+          "en": "I asked {teller} about it and heard that {line}.",
+          "zh": "我向{teller}问过，听说{line}。"
         }
       ],
       "known": [
@@ -5611,34 +5647,34 @@ _VOICES = r"""
           "en": "{line}. No need to look it up. Everyone knows.",
           "zh": "{line}。这个不用查，人人都知道。"
         },
-        {"en": "{line}. The books say so too.", "zh": "{line}，账上也是这么记的。"}
+        {"en": "{line}. Anyone here can tell you that.", "zh": "{line}。镇上人人都能说得清。"}
       ],
       "own": [
         {"en": "My reading is that {line}.", "zh": "照这样看，{line}。"},
-        {"en": "I've checked it end to end, and {line}.", "zh": "我前后对过，{line}。"}
+        {
+          "en": "I've compared the accounts. It looks to me as if {line}.",
+          "zh": "我把前后的事对过了。{line}。"
+        }
       ],
       "rival": [
         {
-          "en": "We need to allow for what {teller} said as well, that {line}.",
-          "zh": "还得把{teller}讲的算上，说是{line}。"
+          "en": "I'd check that. I was told by {teller} that {line}.",
+          "zh": "还得对一对。{teller}跟我说，{line}。"
         },
         {
           "en": "But I heard from {teller} that {line}. The two accounts don't match.",
-          "zh": "可我听{teller}说是{line}。这两句话对不上。"
+          "zh": "可我听{teller}说，{line}。两下对不上。"
         }
       ],
       "seen": [
-        {
-          "en": "This much I can vouch for. I was there and saw that {line}.",
-          "zh": "这一笔我敢作证，当时我瞧见{line}。"
-        },
+        {"en": "{line}. I saw it and can vouch for it.", "zh": "{line}。这件事我亲眼见过，敢作证。"},
         {"en": "{line}. I saw it on the spot.", "zh": "{line}。这是我当场看见的。"}
       ],
       "unknown": [
         {"en": "All I heard was someone saying that {line}.", "zh": "我只听到有人说{line}。"},
         {
-          "en": "I heard it said, though I haven't looked into it, that {line}.",
-          "zh": "听人讲的，没查过。说是{line}。"
+          "en": "All I've heard is that {line}. I haven't checked.",
+          "zh": "道听途说，未曾查过。听说{line}。"
         }
       ]
     },
@@ -5664,8 +5700,8 @@ _VOICES = r"""
       ],
       "busy": [
         {
-          "en": "I'm checking this page. If I stop halfway I'll have to start again, so please give me a moment.",
-          "zh": "我正对着这一页账，现在停笔就要从头算过，劳您等一会儿。"
+          "en": "I'm still checking these figures. Please come back a little later, Manager.",
+          "zh": "这笔数还没核完。总管，劳您稍后再来。"
         },
         {
           "en": "This page isn't added up yet. I can't stop now.",
@@ -5678,8 +5714,8 @@ _VOICES = r"""
       ],
       "caught": [
         {
-          "en": "I thought I could rely on what you said. Once a lie gets around, who can set it straight?",
-          "zh": "我原以为您说的可以当真，可假话传出去，往后谁说得清楚？"
+          "en": "Once that story spreads, how will anyone get the facts straight?",
+          "zh": "您这话一传开，往后谁还对得清这笔账？"
         },
         {"en": "So it was a lie. I won't trust you again.", "zh": "原来您说的是瞎话。往后不信您了。"}
       ],
@@ -5754,12 +5790,12 @@ _VOICES = r"""
       ],
       "hard_hc_li_bamboo_rumour": [
         {
-          "en": "The story's all over town. Until you clear it up, Manager, I'm holding back the money.",
-          "zh": "闲话传遍了，总管还没说清楚。这笔钱我不放。"
+          "en": "People still dispute who should pay. I can't make an entry until you settle that.",
+          "zh": "外头还在争谁该赔。您没讲清楚，这笔账就没法记。"
         },
         {
-          "en": "The rumour stands and you've given no account of it, Manager. I won't do this.",
-          "zh": "谣言还在，总管也没个说法。这事我不办。"
+          "en": "Gossip is poor evidence. Give the town the facts first, Manager.",
+          "zh": "街谈做不得凭据。总管，先把原委讲给大伙儿听。"
         }
       ],
       "hard_other": [
@@ -5768,8 +5804,8 @@ _VOICES = r"""
       ],
       "keeper_no": [
         {
-          "en": "I keep the ledger myself. We've only just met, so I'd rather leave it put away for now.",
-          "zh": "这账本平常由我收着，咱们才认识，您容我先不拿出来。"
+          "en": "Several households appear in these accounts. Let me check the entries before you see them.",
+          "zh": "账上牵涉好几户人家，容我先核过，再请您来看。"
         },
         {
           "en": "We don't know each other yet. It stays put today.",
@@ -5815,8 +5851,8 @@ _VOICES = r"""
       ],
       "point_heard": [
         {
-          "en": "I couldn't say for certain, but {name} did bring it up. You might ask there.",
-          "zh": "我这儿说不准，{name}倒提过这件事，您可以去问问。"
+          "en": "I heard {name} mention it. Ask for the details.",
+          "zh": "我听{name}提过，您去问个确切的答复吧。"
         },
         {
           "en": "I only know that {name} brought it up. You might ask there for the details.",
@@ -5824,10 +5860,7 @@ _VOICES = r"""
         }
       ],
       "point_hub": [
-        {
-          "en": "I can't get to the bottom of it from what I have here. You may want to ask {name}.",
-          "zh": "这事凭我手头的东西查不出来，您不妨去问{name}。"
-        },
+        {"en": "I have no record of it. Try {name}.", "zh": "手头没有这笔记录。您问问{name}吧。"},
         {
           "en": "I can't look that up. For what the street says, ask {name}.",
           "zh": "这个我查不了。街上的说法，去问{name}。"
@@ -5845,7 +5878,7 @@ _VOICES = r"""
       ],
       "said_already": [
         {"en": "I've given you my answer already.", "zh": "这个我回过您了。"},
-        {"en": "I answered once. I won't say it twice.", "zh": "答过一回了，不说第二遍。"}
+        {"en": "We've gone over this entry already.", "zh": "这笔我已经同您对过。"}
       ],
       "testified": [
         {"en": "Everything I say, I've seen myself.", "zh": "我说的，都是亲眼看过的。"},
@@ -5877,7 +5910,10 @@ _VOICES = r"""
         {"en": "No. I won't agree to this.", "zh": "不成。这个我不答应。"}
       ],
       "unknown": [
-        {"en": "There's no entry for that in the books.", "zh": "账上没有这一笔。"},
+        {
+          "en": "I can find no record of it here. A date would help me check again.",
+          "zh": "我这里查不到这件事。您若记得日子，倒好再核一核。"
+        },
         {"en": "I can't say for sure. I have nothing to go on.", "zh": "这事我说不准。手头没凭据。"}
       ],
       "will_ask": [
@@ -5932,8 +5968,8 @@ _VOICES = r"""
         "id": "peace",
         "lines": [
           {
-            "en": "The two families sat down together. Leave it there.",
-            "zh": "两家吃过饭了。别再提了。"
+            "en": "We've eaten at the same table now. Let the quarrel rest.",
+            "zh": "都坐一桌吃过饭了，旧账别再翻了。"
           }
         ],
         "when": [{"flag": "reconcile_seen", "kind": "flag"}]
@@ -5941,7 +5977,7 @@ _VOICES = r"""
       {
         "id": "plain",
         "lines": [
-          {"en": "Move along. You're in the way.", "zh": "走吧，别挡着路。"},
+          {"en": "Back to hauling timber. Let me through.", "zh": "我得回去扛木头了。借过。"},
           {"en": "Done talking?", "zh": "话说完了？"}
         ],
         "when": []
@@ -5951,16 +5987,16 @@ _VOICES = r"""
       {
         "id": "owned",
         "text": {
-          "en": "Zhou Dalang owned up in front of everyone to kicking the railing down when drunk, and paid the cost of the new one.",
-          "zh": "周家大郎当着众人认下了酒后踢断栏杆的事，赔了新栏杆的工钱。"
+          "en": "Zhou Dalang admitted kicking the railing while drunk. When the carpenter came to collect, Dalang paid the bill in person.",
+          "zh": "周家大郎认下了酒后踢断栏杆的事。木匠来结工钱时，大郎自己掏了钱。"
         },
         "when": [{"is": "drunk", "kind": "told_cause"}]
       },
       {
         "id": "cleared",
         "text": {
-          "en": "Zhou Dalang stood by the bridge with a lantern. This time nobody made a point of the smell of wine.",
-          "zh": "周家大郎提着灯站在桥边。这一回，没有人拿酒气说事。"
+          "en": "Zhou Dalang stood at the bridge with a lantern. The neighbours passed without a word about the smell of wine.",
+          "zh": "周家大郎提灯站在桥头。街坊从身旁走过，没再提起酒气的事。"
         },
         "when": [
           {
@@ -6009,7 +6045,7 @@ _VOICES = r"""
       ],
       "guess_own": [
         {"en": "Just saying, but {hedge} {line}.", "zh": "我随口一说，{hedge}{line}。"},
-        {"en": "{hedge} {line}. I won't swear to it.", "zh": "{hedge}{line}。我可没跟你打包票。"}
+        {"en": "{hedge} {line}. Don't hold me to it.", "zh": "{hedge}{line}。我可没说准。"}
       ],
       "guess_unknown": [
         {
@@ -6023,12 +6059,12 @@ _VOICES = r"""
       ],
       "heard": [
         {
-          "en": "{line}. I heard it from {teller}. You can ask if you don't believe me.",
-          "zh": "{line}，是{teller}跟我说的，你要不信就去问。"
+          "en": "{teller} told me {line}. Go and ask if you doubt me.",
+          "zh": "{teller}说的，{line}。不信您就去问。"
         },
         {
-          "en": "You're asking me? I got it from {teller}, who said {line}.",
-          "zh": "你问我？我也是听{teller}说的，说{line}。"
+          "en": "You're asking me? I heard {teller} say {line}.",
+          "zh": "您问我？我听{teller}说，{line}。"
         }
       ],
       "known": [
@@ -6037,27 +6073,21 @@ _VOICES = r"""
       ],
       "own": [
         {"en": "I'm telling you straight, {line}.", "zh": "我告诉你，{line}。"},
-        {"en": "I'm saying {line}.", "zh": "我说是{line}。"}
+        {"en": "If you want my word on it, {line}.", "zh": "要我说，{line}。"}
       ],
       "rival": [
-        {
-          "en": "But {teller} told it differently, saying {line}.",
-          "zh": "可{teller}讲的跟这不一样。{line}。"
-        },
+        {"en": "But {teller} insists that {line}.", "zh": "可{teller}偏说，{line}。"},
         {"en": "But {teller} went and said {line}.", "zh": "可{teller}非说{line}。"}
       ],
       "seen": [
         {
-          "en": "I watched it happen myself, and I can tell you that {line}.",
-          "zh": "这事我从头就看在眼里，{line}。"
+          "en": "{line}. I was right there. How could I have missed it?",
+          "zh": "{line}。我就在跟前，能看错？"
         },
-        {
-          "en": "{line}, and yes, that's the part I actually saw.",
-          "zh": "{line}，你问这段我还真瞧见了。"
-        }
+        {"en": "{line}. As it happens, I saw it.", "zh": "{line}。这件事，还真叫我瞧见了。"}
       ],
       "unknown": [
-        {"en": "People are blabbing that {line}.", "zh": "外头瞎传，说{line}。"},
+        {"en": "People are blabbing that {line}.", "zh": "外头乱传，说是{line}。"},
         {
           "en": "It's all over the street, that {line}. Who started it, I don't care.",
           "zh": "满街乱传，{line}。谁起的头，我才不管。"
@@ -6069,8 +6099,8 @@ _VOICES = r"""
         "id": "new",
         "lines": [
           {
-            "en": "Are you the new Manager? I'm Zhou Dalang. Say what you came for. I've work to get back to.",
-            "zh": "你就是新来的总管？我叫周家大郎，有事你便说，我还得回去干活。"
+            "en": "I'm Zhou Dalang. Ask away, Manager. I've timber to haul.",
+            "zh": "我是周家大郎。总管有事尽管问，木料还等着我去扛。"
           }
         ],
         "when": [{"is": "new", "kind": "acquainted"}]
@@ -6108,8 +6138,8 @@ _VOICES = r"""
         "id": "bridge",
         "lines": [
           {
-            "en": "The bridge is finally mended, and I didn't shirk my share of carrying the timber.",
-            "zh": "桥总算修好了，送到桥边的木头可没少我扛的那一份。"
+            "en": "The railing's mended? I carried my share of that timber.",
+            "zh": "栏杆修好了？桥边那些木头，我可没少扛。"
           }
         ],
         "when": [{"flag": "bridge_fixed", "kind": "flag"}]
@@ -6117,10 +6147,7 @@ _VOICES = r"""
       {
         "id": "kept",
         "lines": [
-          {
-            "en": "You did what you said. Fine, one point to you.",
-            "zh": "你应的办了。行，记你一回。"
-          }
+          {"en": "So you kept your word. I owe you one.", "zh": "你倒真守了约。这份情，我记下了。"}
         ],
         "when": [{"kind": "promised", "state": "kept"}]
       },
@@ -6128,8 +6155,8 @@ _VOICES = r"""
         "id": "cleared",
         "lines": [
           {
-            "en": "They set the story about the Li boy straight in front of everyone. Could've done that sooner.",
-            "zh": "李家老二那事当众说清了。早说清不就完了。"
+            "en": "I heard. Someone saw Li Er by the bridge. How did the Lis end up taking the blame?",
+            "zh": "我听说了。只见李家老二到过桥边，怎么就把断栏的账算到李家头上？"
           }
         ],
         "when": [{"kind": "cleared"}]
@@ -6142,7 +6169,7 @@ _VOICES = r"""
       {
         "id": "plain",
         "lines": [
-          {"en": "Say what you want. Don't dawdle.", "zh": "有事说事，别磨叽。"},
+          {"en": "Go ahead. I've timber to move.", "zh": "你问吧，木料还得赶着送。"},
           {"en": "Ask if you're going to. I've work on.", "zh": "要问就问，我手上有活。"}
         ],
         "when": []
@@ -6208,7 +6235,7 @@ _VOICES = r"""
         {"en": "Show me something real, then talk.", "zh": "拿出东西来再说。"}
       ],
       "evade": [
-        {"en": "You ask too many questions.", "zh": "问那么多干什么。"},
+        {"en": "What business have you with that, Manager?", "zh": "总管，您打听这个做什么？"},
         {"en": "None of your business!", "zh": "关你什么事！"}
       ],
       "gift_dislike": [
@@ -6245,8 +6272,8 @@ _VOICES = r"""
       ],
       "hard_hc_li_bamboo_rumour": [
         {
-          "en": "The whole town's talking and you keep your mouth shut. Nothing to lend. Go.",
-          "zh": "全镇都在传，你一声不吭。没得借，走人。"
+          "en": "You want a loan with all that talk going round? Explain yourself first.",
+          "zh": "外头传成这样，你还来借东西？先把话讲明白。"
         },
         {
           "en": "After all that's been said, you're still keeping quiet? Don't count on me agreeing.",
@@ -6268,10 +6295,7 @@ _VOICES = r"""
         }
       ],
       "kept_thanks": [
-        {
-          "en": "Truth be told, I didn't expect you to keep your word. Since you did, I owe you one.",
-          "zh": "说实话，我原没打算信你，既然事情办成了，我也不赖你这份情。"
-        },
+        {"en": "I thought you were joking. I owe you one.", "zh": "我还当你说着玩呢。这份情我认。"},
         {"en": "You did what you said. Fine, I owe you one.", "zh": "说到做到。行，欠你一回。"}
       ],
       "knew": [
@@ -6300,8 +6324,8 @@ _VOICES = r"""
       ],
       "point_heard": [
         {
-          "en": "I only heard {name} say a word or two. How should I know the rest? Go and ask.",
-          "zh": "我就听{name}说过这么一嘴，旁的我哪晓得？你要问就去问。"
+          "en": "Go and ask {name}. I only caught a few words.",
+          "zh": "问{name}去。我就听了那么一句。"
         },
         {
           "en": "I only caught a bit. If you've got questions, take them to {name}.",
@@ -6310,8 +6334,8 @@ _VOICES = r"""
       ],
       "point_hub": [
         {
-          "en": "I've no time to ask around about that. Try {name} if you want the whole story.",
-          "zh": "我哪有空打听这些，你去问{name}，兴许还能听全了。"
+          "en": "When would I have time to ask around? Try {name}.",
+          "zh": "我哪有空打听？你找{name}去。"
         },
         {
           "en": "I've no time for idle talk. If you want news, ask {name}.",
@@ -6420,13 +6444,10 @@ _VOICES = r"""
       ],
       "heard": [
         {
-          "en": "I first heard it from {teller}, who said {line}.",
-          "zh": "是{teller}先提的，说{line}。"
+          "en": "The first I heard was {teller} telling me {line}.",
+          "zh": "我头一回听{teller}提起，说是{line}。"
         },
-        {
-          "en": "I once heard {teller} talk about this and say {line}.",
-          "zh": "这件事我听{teller}讲过，说{line}。"
-        }
+        {"en": "I recall {teller} telling me {line}.", "zh": "{teller}曾同我说起此事，{line}。"}
       ],
       "known": [
         {"en": "{line}. Everyone knows that much.", "zh": "{line}。这个大家都知道。"},
@@ -6437,21 +6458,15 @@ _VOICES = r"""
         {"en": "I've thought it over, and {line}.", "zh": "我想来想去，{line}。"}
       ],
       "rival": [
+        {"en": "And yet, according to {teller}, {line}.", "zh": "不过据{teller}说，{line}。"},
         {
-          "en": "I heard another account from {teller}, to the effect that {line}.",
-          "zh": "我还从{teller}那儿听过不同的说法，说是{line}。"
-        },
-        {
-          "en": "There's one more thing. I heard {teller} say {line}.",
-          "zh": "还有一件。我听{teller}说{line}。"
+          "en": "There's one thing I'd ask you to consider. I heard {teller} say {line}.",
+          "zh": "有件事还请您留意。{teller}说，{line}。"
         }
       ],
       "seen": [
-        {
-          "en": "I was nearby at the time and can tell you I saw that {line}.",
-          "zh": "我那会儿正在旁边，{line}，确实是我自己看见的。"
-        },
-        {"en": "I remember seeing it myself: {line}.", "zh": "我记得当时看见过，{line}。"}
+        {"en": "{line}. I happened to see it too.", "zh": "{line}。正巧那时我也在场。"},
+        {"en": "{line}. I still remember the sight of it.", "zh": "{line}。当时的情形，我还记得。"}
       ],
       "unknown": [
         {"en": "It's only something I heard, that {line}.", "zh": "我也是听来的，{line}。"},
@@ -6489,8 +6504,8 @@ _VOICES = r"""
       ],
       "busy": [
         {
-          "en": "Forgive me, I've something I can't leave just now. Could we talk when I've finished?",
-          "zh": "对不住，我这会儿实在走不开，等手上的事办完了再跟您细说，好吗？"
+          "en": "I'm sorry, I have a job to finish. Could you come back a little later?",
+          "zh": "对不住，手上的事还没办完。劳您晚些再来，可好？"
         },
         {
           "en": "Please wait a moment, Manager. I have something in hand.",
@@ -6546,8 +6561,8 @@ _VOICES = r"""
       ],
       "evade": [
         {
-          "en": "That... it isn't for me to speak for the family.",
-          "zh": "这个……我不好替家里说话。"
+          "en": "Forgive me for asking, but do you mean to take this back to the Lis?",
+          "zh": "恕我多问一句，这话是要带回李家去的么？"
         },
         {"en": "Please don't ask me that, all right?", "zh": "这个就别问我了，好吗？"}
       ],
@@ -6603,12 +6618,12 @@ _VOICES = r"""
       ],
       "hard_hc_li_bamboo_rumour": [
         {
-          "en": "I'm so sorry. The talk is spreading badly, and you've said nothing, Manager. I can't agree to this.",
-          "zh": "实在对不住。闲话传得厉害，总管又一直没出声。这事我不好答应。"
+          "en": "I can't agree while that story about the Lis is going round. Please speak up for them.",
+          "zh": "李家的事若还照这样传下去，我也不好应您。劳您去说句话。"
         },
         {
-          "en": "Forgive me. The street talk won't stop, and you haven't said a word, Manager. I can't say yes.",
-          "zh": "对不住。街上闲话不断，总管也没说句话。我不好点头。"
+          "en": "Could we talk again once you've asked about the Lis in front of everyone?",
+          "zh": "您若能当面替李家问明白，咱们再谈，好吗？"
         }
       ],
       "hard_other": [
@@ -6624,8 +6639,8 @@ _VOICES = r"""
       ],
       "kept_thanks": [
         {
-          "en": "With all you've got to do, you still remembered your promise to me. Thank you.",
-          "zh": "您事情这样多，还记得答应我的这件，我得谢谢您。"
+          "en": "With all you have to do, you still remembered. Thank you.",
+          "zh": "您这么忙，还记得我的事。多谢您。"
         },
         {"en": "You did as you said. Thank you so much.", "zh": "你说到做到，真谢谢你。"}
       ],
@@ -6670,8 +6685,8 @@ _VOICES = r"""
       ],
       "point_heard": [
         {
-          "en": "I happened to hear {name} mention it. I'm not sure of the details myself, but you might find out more there.",
-          "zh": "我偶然听{name}提起过，自己也弄不明白，您去问问兴许能知道得详细些。"
+          "en": "I heard {name} mention it. Perhaps you could ask in person about the details.",
+          "zh": "{name}提过此事，详情还是请您当面问一问。"
         },
         {
           "en": "Why not ask {name}? That's where I heard about it.",
@@ -6680,8 +6695,8 @@ _VOICES = r"""
       ],
       "point_hub": [
         {
-          "en": "I don't know much about that. If you'd like to know more, you could ask {name}.",
-          "zh": "这件事我不大清楚，您要是还想问，可以找{name}打听一下。"
+          "en": "I'm afraid I don't know. Have you asked {name} about it?",
+          "zh": "这我不大清楚。您可曾向{name}打听过？"
         },
         {
           "en": "I'm so sorry, I can't answer. News travels fast at the teahouse, so perhaps ask {name}.",
@@ -6735,7 +6750,10 @@ _VOICES = r"""
         {"en": "Forgive me, I really can't say yes to it.", "zh": "对不住，这个我真应不了。"}
       ],
       "unknown": [
-        {"en": "I'm afraid I really don't know about that.", "zh": "这件事我真不清楚。"},
+        {
+          "en": "I'm sorry. Nobody at home has mentioned it to me.",
+          "zh": "抱歉，这件事我没有听家里人提过。"
+        },
         {"en": "I haven't heard of it, I'm afraid.", "zh": "我没听说过这事。"}
       ],
       "will_ask": [
@@ -6797,12 +6815,7 @@ _VOICES = r"""
       },
       {
         "id": "cleared",
-        "lines": [
-          {
-            "en": "That was the only thing I said. Please remember it.",
-            "zh": "我只说了那一句，您记着。"
-          }
-        ],
+        "lines": [{"en": "That's all I told the shopkeeper.", "zh": "小的回掌柜的，就那一句。"}],
         "when": [{"kind": "knows", "props": ["pr_set_straight"]}]
       },
       {
@@ -6821,24 +6834,24 @@ _VOICES = r"""
       {
         "id": "word_broken",
         "text": {
-          "en": "The Manager's promise went unkept. After that, Zhou's clerk sent anyone who came asking to the shopkeeper.",
-          "zh": "总管应的话没兑现。后来再来打听，周家伙计只让人去问掌柜的。"
+          "en": "The Manager broke a promise. Whenever anyone asked about that night, Zhou's clerk pointed across the counter to the shopkeeper.",
+          "zh": "总管失了约。后来有人到铺里问起那一夜，伙计便往柜台一指，请人去问掌柜。"
         },
         "when": [{"kind": "promised", "state": "broken"}]
       },
       {
         "id": "told",
         "text": {
-          "en": "Zhou's Clerk went on hauling timber at the shop. Nobody stopped the clerk any more to ask what had been seen that night.",
-          "zh": "周家伙计照旧在铺子里搬木料。再没有人拦住伙计，追问那晚看见了什么。"
+          "en": "Zhou's clerk was unloading timber outside the shop as usual. This time a neighbour stopped to ask the price.",
+          "zh": "周家伙计照常在铺前卸木料。这天街坊拦下伙计，问的是木料价钱。"
         },
         "when": [{"kind": "cleared"}, {"flag": "truth_told", "kind": "flag"}]
       },
       {
         "id": "cleared",
         "text": {
-          "en": "Zhou's Clerk told it plainly at last. That night the clerk had seen only Li Er at the bridge, looking for a lantern.",
-          "zh": "周家伙计总算讲清了，那晚只看见李二在桥边找灯笼。"
+          "en": "Whenever anyone asked, Zhou's clerk took care to repeat the exact words about seeing Li Er by the bridge.",
+          "zh": "有人再问起那晚的事，周家伙计总要添一句「我只说见过李二在桥边」。"
         },
         "when": [{"kind": "cleared"}]
       },
@@ -6854,8 +6867,8 @@ _VOICES = r"""
     "frames": {
       "guess_heard": [
         {
-          "en": "{teller} said a word about it, and {hedge} {line}.",
-          "zh": "{teller}说起过一句，{hedge}{line}。"
+          "en": "From what little {teller} told me, {hedge} {line}.",
+          "zh": "{teller}同小的提过一句，{hedge}{line}。"
         },
         {
           "en": "After what {teller} said, {hedge} {line}.",
@@ -6883,13 +6896,10 @@ _VOICES = r"""
         }
       ],
       "heard": [
+        {"en": "I heard from {teller} that {line}.", "zh": "小的听{teller}说，{line}。"},
         {
-          "en": "That part came from {teller}, who said that {line}.",
-          "zh": "这句是{teller}提的，说是{line}。"
-        },
-        {
-          "en": "As for that part, I heard from {teller} that {line}.",
-          "zh": "至于这句，小的是听{teller}说的，说是{line}。"
+          "en": "I remember {teller} mentioning that {line}.",
+          "zh": "{teller}同小的提过，{line}。"
         }
       ],
       "known": [
@@ -6898,36 +6908,27 @@ _VOICES = r"""
       ],
       "own": [
         {"en": "As I see it, if I may, {line}.", "zh": "依小的看，{line}。"},
-        {"en": "Here's how it looks to me: {line}.", "zh": "小的是这么想的，{line}。"}
+        {"en": "It seems to me, Manager, that {line}.", "zh": "小的琢磨着，{line}。"}
       ],
       "rival": [
         {
-          "en": "I heard a different account from {teller}, who said {line}.",
-          "zh": "小的还听过{teller}另一番话，说{line}。"
+          "en": "I ought to mention that {teller} told me {line}.",
+          "zh": "小的还听{teller}说过，{line}。"
         },
         {
-          "en": "I heard another account from {teller}, who said that {line}.",
-          "zh": "小的还听过另一句，是{teller}说的，说是{line}。"
+          "en": "There's one thing I'm not sure of. I heard {teller} say {line}.",
+          "zh": "有句话小的拿不准。{teller}说，{line}。"
         }
       ],
       "seen": [
-        {
-          "en": "I was right nearby and saw for myself that {line}.",
-          "zh": "小的当时在跟前，亲眼瞧见{line}。"
-        },
-        {
-          "en": "What I saw with my own eyes was that {line}.",
-          "zh": "小的亲眼看的是这件事，{line}。"
-        }
+        {"en": "{line}. That's as much as I can swear to.", "zh": "{line}。旁的小的不敢作证。"},
+        {"en": "{line}. I saw that much with my own eyes.", "zh": "{line}。这是小的亲眼见的。"}
       ],
       "unknown": [
+        {"en": "There's talk going round that {line}.", "zh": "外头有这么个说法，{line}。"},
         {
-          "en": "There's talk going round, if you please, that {line}.",
-          "zh": "外头有这么个说法，{line}。"
-        },
-        {
-          "en": "I only heard it myself, that {line}. Who said it, I couldn't tell you.",
-          "zh": "我也是听来的，说是{line}。是谁说的，记不得了。"
+          "en": "I heard that {line}. I'm afraid I forget who told me.",
+          "zh": "我听人讲过，{line}。哪位说的，小的记不得了。"
         }
       ]
     },
@@ -6936,8 +6937,8 @@ _VOICES = r"""
         "id": "new",
         "lines": [
           {
-            "en": "Are you the new Manager, may I ask? I work for the Zhou shop. Did you want the shopkeeper, or is there something you'd like to ask me?",
-            "zh": "敢问您是新来的总管吗？小的在周家铺子帮忙，您要见掌柜的，还是有事问我？"
+            "en": "Are you here for the shopkeeper, Manager? If it's about the shop, I might be able to help.",
+            "zh": "总管，您找掌柜的？若是问铺里的事，小的也能答上几句。"
           }
         ],
         "when": [{"is": "new", "kind": "acquainted"}]
@@ -6966,8 +6967,8 @@ _VOICES = r"""
         "id": "truth",
         "lines": [
           {
-            "en": "Now that everyone's heard what happened at the bridge, you know I told it as I saw it.",
-            "zh": "如今桥的事当众说清了，您也知道小的当初是照实讲的。"
+            "en": "Now the railing's been explained, do you see what I meant when I spoke to the shopkeeper?",
+            "zh": "断栏的事总算讲清了。小的当初回掌柜的话，您这回也听明白了吧？"
           }
         ],
         "when": [{"flag": "truth_told", "kind": "flag"}]
@@ -6976,8 +6977,8 @@ _VOICES = r"""
         "id": "peace",
         "lines": [
           {
-            "en": "The two houses have made peace, and a weight is off my shoulders.",
-            "zh": "两家和好了，我心里也轻松了。"
+            "en": "Now the families are on speaking terms, I can greet the Lis when they come into the shop.",
+            "zh": "两家肯来往，小的在铺里见着李家人，也好招呼了。"
           }
         ],
         "when": [{"flag": "reconcile_seen", "kind": "flag"}]
@@ -6985,7 +6986,10 @@ _VOICES = r"""
       {
         "id": "kept",
         "lines": [
-          {"en": "You kept your word. I never expected it.", "zh": "您说到做到，我真没想到。"}
+          {
+            "en": "You remembered what you promised me. Thank you, Manager.",
+            "zh": "您还惦记着答应小的那件事，多谢总管。"
+          }
         ],
         "when": [{"kind": "promised", "state": "kept"}]
       },
@@ -6993,8 +6997,8 @@ _VOICES = r"""
         "id": "cleared",
         "lines": [
           {
-            "en": "All I said was that I saw Li Er at the bridge. Now everyone's heard what I actually said.",
-            "zh": "小的当初只说看见李家老二在桥边，如今大伙儿也听清那句了。"
+            "en": "All I told the shopkeeper was that I saw Li Er by the bridge. Thank you for clearing that up, Manager.",
+            "zh": "我回掌柜的原话，是在桥边见过李家老二。多谢总管替小的问清楚。"
           }
         ],
         "when": [{"kind": "knows", "props": ["pr_set_straight"]}]
@@ -7041,8 +7045,8 @@ _VOICES = r"""
       ],
       "busy": [
         {
-          "en": "The shopkeeper gave me work and is waiting to hear from me. May I finish that first? Could you come back a little later?",
-          "zh": "掌柜的交代了事，还等着我回话呢。我先去把活做完，您晚些再来行吗？"
+          "en": "The shopkeeper's waiting for an answer. Could you come back later?",
+          "zh": "掌柜的还等着我回话。劳您晚些再来，成吗？"
         },
         {
           "en": "The master's errand isn't done yet. I daren't dawdle.",
@@ -7055,8 +7059,8 @@ _VOICES = r"""
       ],
       "caught": [
         {
-          "en": "I didn't dare question what you told me. You had me almost taking it for the truth.",
-          "zh": "小的哪敢疑心您说的话，没承想叫您这么一哄，差点还当了真。"
+          "en": "I believed you, Manager. I nearly passed that story on.",
+          "zh": "小的信了您，险些把这话传了出去。"
         },
         {
           "en": "You lied to me. I was ready to believe the whole thing.",
@@ -7075,10 +7079,7 @@ _VOICES = r"""
         {"en": "Very well, very well. It's agreed.", "zh": "好的好的，说定了。"}
       ],
       "doubted": [
-        {
-          "en": "That's new to me. What I was told went differently.",
-          "zh": "您这话小的还没听过，先前听来的可不是这一句。"
-        },
+        {"en": "What I heard was a little different, Manager.", "zh": "小的听来的话，跟您这句有出入。"},
         {"en": "That's not quite what I was told.", "zh": "这和我听的不太一样。"}
       ],
       "elder_no": [
@@ -7095,8 +7096,8 @@ _VOICES = r"""
       ],
       "evade": [
         {
-          "en": "That's not for me to decide. You must ask the master.",
-          "zh": "这个小的做不了主，您得问掌柜的。"
+          "en": "If the shopkeeper heard I'd been talking... Let me think, Manager.",
+          "zh": "总管，掌柜的若知道是我多嘴……您容小的想想。"
         },
         {"en": "Please don't put me on the spot.", "zh": "您就别为难小的了。"}
       ],
@@ -7146,12 +7147,12 @@ _VOICES = r"""
       ],
       "hard_hc_li_bamboo_rumour": [
         {
-          "en": "The whole town is spreading that talk, and you say nothing, Manager. I daren't agree.",
-          "zh": "镇上都在传那些闲话，总管又一声不吭。我不敢答应。"
+          "en": "We've heard it in the shop too, Manager. I need you to settle it before I can agree.",
+          "zh": "铺里也传过这话。总管，您先问个明白，小的才好答应。"
         },
         {
-          "en": "The talk has got this bad and you haven't spoken, Manager. It's not for me to decide.",
-          "zh": "闲话闹成这样，总管也不发话。我哪敢做主。"
+          "en": "I couldn't give the shopkeeper a rumour for an answer.",
+          "zh": "掌柜问起来，小的可不敢拿街上的传言作答。"
         }
       ],
       "hard_other": [
@@ -7181,14 +7182,8 @@ _VOICES = r"""
         {"en": "The master hasn't agreed. I daren't say yes.", "zh": "掌柜的没点头，我不敢应。"}
       ],
       "not_said": [
-        {
-          "en": "If you mean that story, please don't put it down to me.",
-          "zh": "您要问那句话，可别算在小的头上。"
-        },
-        {
-          "en": "Is that what you heard? That's not what I said.",
-          "zh": "您听来的是那句？小的没那么说。"
-        }
+        {"en": "I can't vouch for that, Manager.", "zh": "这话小的可不敢作证。"},
+        {"en": "Let me tell you what I actually saw, Manager.", "zh": "总管，容我把亲眼见的说清楚。"}
       ],
       "not_so": [
         {"en": "No, that's not it. You've misunderstood.", "zh": "不是的，您误会了。"},
@@ -7207,8 +7202,8 @@ _VOICES = r"""
       ],
       "point_heard": [
         {
-          "en": "I just heard {name} mention it once. You might get a clearer account if you ask in person.",
-          "zh": "小的只听见{name}提过一回，具体是怎么回事，您亲自问问兴许就清楚了。"
+          "en": "I heard {name} mention it once. If you can, ask in person, Manager.",
+          "zh": "{name}同小的提过一回。您若方便，还请当面问问。"
         },
         {
           "en": "You might ask {name}. I only heard the gist.",
@@ -7217,8 +7212,8 @@ _VOICES = r"""
       ],
       "point_hub": [
         {
-          "en": "I know too little to risk telling you wrong. Try {name}. More of the town's news gets there.",
-          "zh": "小的知道得少，怕跟您说岔了。您去找{name}问问，那儿听来的消息多。"
+          "en": "I'd hate to mislead you. Try {name} for the latest news.",
+          "zh": "小的不敢乱答。{name}听得多，您去问问吧。"
         },
         {
           "en": "I can't answer, so please don't blame me. For the town's business, {name} is the one to ask.",
@@ -7240,8 +7235,14 @@ _VOICES = r"""
         {"en": "Already told you, truly.", "zh": "已经说过了，真的。"}
       ],
       "testified": [
-        {"en": "What I say, I saw with my own eyes.", "zh": "我说的都是亲眼瞧见的。"},
-        {"en": "I daren't speak of things I didn't see.", "zh": "没看见的事，我不敢乱讲。"}
+        {
+          "en": "I'll testify, Manager. If anyone asks, please read out the whole account.",
+          "zh": "总管，小的愿意作证。若有人来问，烦您把前后几句一并念了。"
+        },
+        {
+          "en": "Have you got it down? I'll stand by my account. Please use my exact words.",
+          "zh": "您记下了？小的愿意作证，只求您照原话说。"
+        }
       ],
       "timeout": [
         {
@@ -7286,12 +7287,12 @@ _VOICES = r"""
       ],
       "witness_in_public": [
         {
-          "en": "I can tell you what I saw for myself. For the rest, you'll have to ask whoever told it.",
-          "zh": "小的说的是亲眼瞧见的，听别人讲的那些，您还得找说话的人问。"
+          "en": "I can tell you what I saw. I can't speak for what anyone thought.",
+          "zh": "您问我瞧见了什么，我照实说。旁人怎么想，小的就不知道了。"
         },
         {
-          "en": "I can vouch for what I saw myself. I can't speak to what others have said.",
-          "zh": "您要问亲眼见的，小的能作证。旁人讲的那些，小的可不敢认。"
+          "en": "Before everyone here, I'll answer only for what I saw.",
+          "zh": "当着诸位的面，小的只认亲眼所见。"
         }
       ]
     }
@@ -7339,19 +7340,19 @@ _VOICES = r"""
       ],
       "heard": [
         {
-          "en": "I got it straight from {teller}, who said {line}.",
-          "zh": "我可是听{teller}亲口说的，说{line}。"
+          "en": "Have you heard? I was told by {teller} that {line}.",
+          "zh": "您还不知道？我听{teller}说，{line}。"
         },
         {
-          "en": "I remember this bit. I heard from {teller} that {line}.",
-          "zh": "这句我记得，是{teller}说的，说是{line}。"
+          "en": "As I remember it, {teller} said {line}.",
+          "zh": "我记得{teller}是这么说的，{line}。"
         }
       ],
       "known": [
         {"en": "{line}. There's nobody who doesn't know that.", "zh": "{line}，这事谁不晓得呀。"},
         {
-          "en": "{line}. I'm telling you, there's nobody in this town who doesn't know.",
-          "zh": "{line}。我跟你讲，这镇上没人不知道。"
+          "en": "{line}. Is there anyone in town who doesn't know?",
+          "zh": "{line}。这镇上还有谁不知道？"
         }
       ],
       "own": [
@@ -7360,8 +7361,8 @@ _VOICES = r"""
       ],
       "rival": [
         {
-          "en": "You might also want to hear what {teller} told me, that {line}.",
-          "zh": "您也听听我从{teller}那儿听来的，说是{line}。"
+          "en": "Now, {teller} tells it this way. I heard that {line}.",
+          "zh": "还有{teller}的说法，您也听听。说是{line}。"
         },
         {
           "en": "But I'm sure I heard {teller} say {line}.",
@@ -7370,16 +7371,22 @@ _VOICES = r"""
       ],
       "seen": [
         {
-          "en": "I was standing right there and saw for myself that {line}.",
-          "zh": "我就站在旁边呢，亲眼瞧见{line}。"
+          "en": "{line}. If you need a witness, you can ask me.",
+          "zh": "{line}。您要问亲眼见过的人，找我就对了。"
         },
-        {"en": "With my own two eyes I saw that {line}.", "zh": "我可是亲眼瞧见的，{line}。"}
+        {
+          "en": "I can tell you from seeing it myself that {line}.",
+          "zh": "这事我亲眼瞧见了。{line}。"
+        }
       ],
       "unknown": [
-        {"en": "All the neighbours are saying {line}.", "zh": "街坊都在传，说{line}。"},
         {
-          "en": "I overheard some gossip, that {line}. Who started it, I wouldn't know.",
-          "zh": "我听人嚼舌头，{line}。谁先说的，我可不知道。"
+          "en": "The neighbours say {line}. I couldn't tell you who first mentioned it.",
+          "zh": "街坊都在议论，说是{line}。最先是谁提的，我可记不得了。"
+        },
+        {
+          "en": "Someone mentioned in passing that {line}. Don't ask me who.",
+          "zh": "有人跟我闲谈时说，{line}。可别问我是哪一位。"
         }
       ]
     },
@@ -7402,8 +7409,8 @@ _VOICES = r"""
       ],
       "busy": [
         {
-          "en": "I've more to do than I can get through just now. Come back a little later and we can talk properly.",
-          "zh": "手里这么多事一时做不完，你晚些来找我，到时候咱们好好说。"
+          "en": "It's all come at once. Come back later and we'll have time to talk.",
+          "zh": "眼下这几件事都赶在一处了。晚些来，咱们好好说。"
         },
         {"en": "I'm talking with someone. Wait a moment.", "zh": "我正跟人说话呢，你等等。"}
       ],
@@ -7413,8 +7420,8 @@ _VOICES = r"""
       ],
       "caught": [
         {
-          "en": "Did you think I was that easy to fool? I believed you just now. Don't count on it next time.",
-          "zh": "你当我真好哄呢？刚才我信了你的话，下回你可别指望还有这么容易。"
+          "en": "You had me fooled. I won't be so quick to believe you again.",
+          "zh": "你倒哄得我好苦。下回可没这么容易。"
         },
         {
           "en": "Why'd you tell me that? I took it for the truth.",
@@ -7507,12 +7514,12 @@ _VOICES = r"""
       ],
       "hard_hc_li_bamboo_rumour": [
         {
-          "en": "Let me tell you, the whole town is talking. And you say not a word, so I won't agree to this.",
-          "zh": "我跟你讲，满镇都在传。你倒一声不吭，这事我不应。"
+          "en": "Listen to what the neighbours are saying about the Lis, Manager. I can't agree just yet.",
+          "zh": "您先听听街坊怎么说李家的。总管，这时候我不能应。"
         },
         {
-          "en": "The talk is flying everywhere and you say nothing. How am I to nod?",
-          "zh": "闲话传得满天飞，你也不吭声。叫我怎么点头？"
+          "en": "The neighbours are waiting to hear from you. I'll need an explanation before I agree.",
+          "zh": "街坊都等着您开口呢。您讲明白，我才好答应。"
         }
       ],
       "hard_other": [
@@ -7528,8 +7535,8 @@ _VOICES = r"""
       ],
       "kept_thanks": [
         {
-          "en": "You've plenty to see to, Manager, and you still kept your promise to me. I won't forget it.",
-          "zh": "总管手里的事那么多，还想着把答应我的给办了，这份情我自然记着。"
+          "en": "You took care of it with all that work on your hands. I owe you a favour, Manager.",
+          "zh": "总管，您手上事多，这份人情我记着。"
         },
         {"en": "You did it. Ask if you ever need anything.", "zh": "你办到了呀，往后有事尽管开口。"}
       ],
@@ -7551,7 +7558,10 @@ _VOICES = r"""
         }
       ],
       "not_said": [
-        {"en": "I never said that, so don't go spreading it.", "zh": "我可没这么说，别瞎传。"},
+        {
+          "en": "Think back. Which household did you hear that from? I never said it.",
+          "zh": "您再想想，跟您说这句话的是哪家人？我可没说过。"
+        },
         {"en": "Those weren't my words, mind.", "zh": "这话可不是我讲的。"}
       ],
       "not_so": [
@@ -7577,8 +7587,8 @@ _VOICES = r"""
       ],
       "point_heard": [
         {
-          "en": "I only caught the start of it. If you want to know, you might as well go straight to {name}.",
-          "zh": "我只听了个开头，你既然想知道，索性找{name}问个明白。"
+          "en": "I missed the end. Ask {name}, and tell me what you find out.",
+          "zh": "再往下我就没听见了。你去问{name}，问完也告诉我一声。"
         },
         {
           "en": "I only heard a few words from {name}. You'll have to ask there to get to the bottom of it.",
@@ -7587,8 +7597,8 @@ _VOICES = r"""
       ],
       "point_hub": [
         {
-          "en": "I haven't heard the whole thing. If you want it straight, you'll do better asking {name}.",
-          "zh": "这话我可没听全，你要问清楚，去找{name}总比问我强。"
+          "en": "Even I miss the odd bit of news. Try {name}.",
+          "zh": "镇上的事，我也有听漏的时候。你再问问{name}。"
         },
         {
           "en": "I wouldn't know. If it's gossip you're after, ask {name}.",
@@ -7642,7 +7652,10 @@ _VOICES = r"""
         {"en": "No, I'm afraid that won't do.", "zh": "这个真不行。"}
       ],
       "unknown": [
-        {"en": "That one hasn't made it to me.", "zh": "这件事倒没人跟我提过。"},
+        {
+          "en": "That's news to me. I've heard nothing of it from the neighbours.",
+          "zh": "这倒新鲜，我还没听哪家提过。"
+        },
         {"en": "Nobody's said a word of it to me.", "zh": "这我哪晓得，没人跟我讲过。"}
       ],
       "will_ask": [
@@ -7722,8 +7735,8 @@ _VOICES = r"""
         "id": "plain",
         "lines": [
           {
-            "en": "Anything more can wait till the shop is quiet.",
-            "zh": "还有话，改天铺子清闲了再说。"
+            "en": "You'll excuse me. I have an account to check at the shop.",
+            "zh": "恕我失陪，铺里还有一笔账等着核。"
           },
           {"en": "Mind the step. The shop must open.", "zh": "好走。铺子要开门了。"}
         ],
@@ -7734,8 +7747,8 @@ _VOICES = r"""
       {
         "id": "word_broken",
         "text": {
-          "en": "Shopkeeper Zhou made one more entry in the ledger, for what the Manager had promised and not done.",
-          "zh": "周掌柜在账上添了一笔，记的是总管答应了却没办的那件事。"
+          "en": "Shopkeeper Zhou turned to the Manager's page in the ledger. The promise still stood, and so did the entry.",
+          "zh": "周掌柜翻到总管那一页。应下的事还没办，那笔账也就没销。"
         },
         "when": [{"kind": "promised", "state": "broken"}]
       },
@@ -7803,8 +7816,8 @@ _VOICES = r"""
     "frames": {
       "guess_heard": [
         {
-          "en": "{teller} told me a little, and {hedge} {line}.",
-          "zh": "{teller}说过一些，{hedge}{line}。"
+          "en": "From the few words I had with {teller}, {hedge} {line}.",
+          "zh": "{teller}略提过几句，{hedge}{line}。"
         },
         {
           "en": "Going by what {teller} says, {hedge} {line}.",
@@ -7812,10 +7825,7 @@ _VOICES = r"""
         }
       ],
       "guess_own": [
-        {
-          "en": "I won't state it as fact, but {hedge} {line}.",
-          "zh": "不敢说是真的，{hedge}{line}。"
-        },
+        {"en": "I can only guess. {hedge} {line}.", "zh": "周某也只敢猜一猜，{hedge}{line}。"},
         {
           "en": "{hedge} {line}. I wouldn't put much stock in it yet.",
           "zh": "{hedge}{line}。光凭这点话可不作数。"
@@ -7832,13 +7842,10 @@ _VOICES = r"""
         }
       ],
       "heard": [
+        {"en": "I recall {teller} saying that {line}.", "zh": "{teller}曾同我讲，{line}。"},
         {
-          "en": "I heard {teller} mention it in these terms: {line}.",
-          "zh": "这件事我听{teller}提过，说是{line}。"
-        },
-        {
-          "en": "It came up with {teller}. The story I heard was that {line}.",
-          "zh": "{teller}跟我说起过，说{line}。"
+          "en": "I was talking to {teller} and heard that {line}.",
+          "zh": "{teller}和我说起此事，提到{line}。"
         }
       ],
       "known": [
@@ -7846,31 +7853,31 @@ _VOICES = r"""
         {"en": "{line}. Every trader in town knows.", "zh": "{line}，镇上做买卖的都清楚。"}
       ],
       "own": [
-        {"en": "As I reckon it, {line}.", "zh": "照我估量，{line}。"},
+        {"en": "In my judgement, {line}.", "zh": "依周某看，{line}。"},
         {"en": "I've weighed it up, and I'd say {line}.", "zh": "我掂量过，{line}。"}
       ],
       "rival": [
         {
-          "en": "I heard what you said, but {teller}'s account was that {line}.",
-          "zh": "您说的我听见了，不过{teller}说{line}。"
+          "en": "There's also what {teller} told me. Apparently {line}.",
+          "zh": "这事还有个说法。我听{teller}说，{line}。"
         },
         {
-          "en": "There's the version from {teller}: {line}. I'm still weighing it up.",
-          "zh": "还有{teller}那头的说法，说{line}。我还在掂量。"
+          "en": "Still, {teller} said {line}. I'm weighing that up.",
+          "zh": "可{teller}说，{line}。这话我还得掂量。"
         }
       ],
       "seen": [
         {
-          "en": "I was close by and saw for myself that {line}.",
-          "zh": "我当时就在跟前，{line}，这是我亲眼看见的。"
+          "en": "{line}. I saw it for myself at close quarters.",
+          "zh": "{line}。当时我就在跟前，亲眼所见。"
         },
-        {"en": "I saw plainly that {line}.", "zh": "我亲眼瞧见，{line}。"}
+        {"en": "{line}. I saw it quite plainly.", "zh": "{line}。我瞧得分明。"}
       ],
       "unknown": [
         {"en": "The word in the market is that {line}.", "zh": "市面上都在说，{line}。"},
         {
-          "en": "It's hearsay that {line}. Where it came from, I couldn't say.",
-          "zh": "听来的，{line}。从谁那儿来的，说不清。"
+          "en": "I've been told {line}. I couldn't put a name to it.",
+          "zh": "听说{line}。来处我说不准。"
         }
       ]
     },
@@ -7879,8 +7886,8 @@ _VOICES = r"""
         "id": "new",
         "lines": [
           {
-            "en": "You must be the new Manager. If you need timber for the bridge, I've some in my storehouse. Tell me how much.",
-            "zh": "想必您就是新来的总管。若是为修桥的木料来的，我库里有，您说个数。"
+            "en": "Here about timber for the bridge, Manager? Tell me how much you need and I'll check my stock.",
+            "zh": "总管亲自登门，想是为修桥的木料？您先说个数，我好查查存货。"
           }
         ],
         "when": [{"is": "new", "kind": "acquainted"}]
@@ -7889,8 +7896,8 @@ _VOICES = r"""
         "id": "broken",
         "lines": [
           {
-            "en": "You didn't do what you said you would. I'll bear that in mind.",
-            "zh": "上回你应下的事没办。这我得记着。"
+            "en": "That promise of yours is still outstanding, Manager. I haven't crossed it off the books.",
+            "zh": "总管，上回应下的事还欠着。周某可没销这笔账。"
           }
         ],
         "when": [{"kind": "promised", "state": "broken"}]
@@ -7909,8 +7916,8 @@ _VOICES = r"""
         "id": "peace",
         "lines": [
           {
-            "en": "The Lis ate at my table. That meal was worth it.",
-            "zh": "李家人跟我同桌吃了饭。这顿饭吃得值。"
+            "en": "That meal was worth it. If the Lis will share our table, we can do business again.",
+            "zh": "这顿饭吃得值。李家人肯同桌，往后就还有生意可谈。"
           }
         ],
         "when": [{"flag": "reconcile_seen", "kind": "flag"}]
@@ -7919,8 +7926,8 @@ _VOICES = r"""
         "id": "truth",
         "lines": [
           {
-            "en": "They cleared it up in front of everyone. Good. That ought to put a stop to the guessing.",
-            "zh": "当着大伙的面把桥的事说清了。好，省得街上再猜。"
+            "en": "Good to have it out in the open. Every customer who came in for timber brought a new story.",
+            "zh": "当众讲清楚也好，省得一个人来买木料，带进铺里一桩新说法。"
           }
         ],
         "when": [{"flag": "truth_told", "kind": "flag"}]
@@ -7929,8 +7936,8 @@ _VOICES = r"""
         "id": "timber",
         "lines": [
           {
-            "en": "I've had the timber delivered and counted. Go by the bridge and see for yourself when you can.",
-            "zh": "木料已经送到桥边，数也点清了，您有空过去看一眼就是。"
+            "en": "The timber's at the bridge. I've counted it. Go and see if it tallies.",
+            "zh": "木料送到桥边了。数目我点过，您也去验一验。"
           }
         ],
         "when": [
@@ -7956,8 +7963,8 @@ _VOICES = r"""
         "id": "stopped",
         "lines": [
           {
-            "en": "I won't speak ill of the Li house in public again. It does the trade no good.",
-            "zh": "李家的不是，我不再当众提了。对生意没好处。"
+            "en": "Is there anything else you'd like to check with me, Manager?",
+            "zh": "总管，还有哪句话要同周某核对？"
           }
         ],
         "when": [{"kind": "stopped"}]
@@ -8027,8 +8034,8 @@ _VOICES = r"""
       ],
       "caught": [
         {
-          "en": "If you can fob me off with that, Manager, I'll have to ask a few questions next time you tell me something.",
-          "zh": "既然这一句都能拿来糊弄我，往后总管再开口，我可得先问明白了。"
+          "en": "Did you think I'd swallow that, Manager? Bring proof next time.",
+          "zh": "总管，这话也能拿来哄我？下回请您带着凭据来。"
         },
         {
           "en": "So you made it up. We're done talking for now.",
@@ -8109,12 +8116,12 @@ _VOICES = r"""
       ],
       "hard_hc_li_bamboo_rumour": [
         {
-          "en": "The street is full of talk and you keep quiet, Manager. I'm not taking this deal.",
-          "zh": "闲话满街都是，总管却不作声。这笔买卖，我不接。"
+          "en": "The bill for the railing keeps changing hands. Let's settle who owes what before we do business.",
+          "zh": "断栏的账还在两家头上转。总管，这笔买卖得等您把话说清了再谈。"
         },
         {
-          "en": "The talk isn't cleared up and you won't speak, Manager. I won't part with the goods.",
-          "zh": "闲话没澄清，总管又不开口。这货我不出手。"
+          "en": "If I agree now, there'll be another story going round by morning. Explain what happened first.",
+          "zh": "这会儿我若点头，街上又要添一桩闲话。您先把原委说清。"
         }
       ],
       "hard_other": [
@@ -8130,8 +8137,8 @@ _VOICES = r"""
       ],
       "kept_thanks": [
         {
-          "en": "It was done just as agreed. I can rest easier dealing with a Manager who keeps their word.",
-          "zh": "果然照说好的办成了，能跟总管这样说话作数的人打交道，我也省心。"
+          "en": "Just as we agreed. It's a pleasure doing business with you, Manager.",
+          "zh": "果然按约办妥了。跟总管做买卖，省心。"
         },
         {
           "en": "You did what you said. I'll remember that kindness.",
@@ -8148,8 +8155,8 @@ _VOICES = r"""
       ],
       "not_said": [
         {
-          "en": "I never said that. Don't put words in my mouth.",
-          "zh": "我没说过这话，你可别乱安在我头上。"
+          "en": "We should check the wording, Manager. I never said that.",
+          "zh": "总管，话得逐句核对。这一句，周某没说过。"
         },
         {"en": "I have never said any such thing.", "zh": "这话我从没讲过。"}
       ],
@@ -8170,8 +8177,8 @@ _VOICES = r"""
       ],
       "point_heard": [
         {
-          "en": "I only heard of it in passing from {name}. You'd better ask there for the particulars.",
-          "zh": "我只听{name}提了提，里头的事我也说不上来，您可以跟那边问清楚。"
+          "en": "I heard {name} mention it. You'll have to ask in person for the particulars.",
+          "zh": "我听{name}说起过。内情如何，劳您亲自去问。"
         },
         {
           "en": "I only heard a little. If you want the full story, ask {name}.",
@@ -8180,8 +8187,8 @@ _VOICES = r"""
       ],
       "point_hub": [
         {
-          "en": "I don't know the matter well, but {name} hears a lot of the town's news. It might be worth asking there.",
-          "zh": "对这事我不大熟，倒是{name}常听人讲镇上的事，您去问一声也好。"
+          "en": "I couldn't tell you. You might have better luck asking {name}.",
+          "zh": "周某不清楚。{name}消息灵通，您去打听打听。"
         },
         {
           "en": "If you want that kind of news, try asking {name}.",
@@ -8273,7 +8280,12 @@ _VOICES = r"""
     "chat": [
       {
         "id": "broken",
-        "lines": [{"en": "I won't speak of a broken word twice.", "zh": "失信的事，我不说第二遍。"}],
+        "lines": [
+          {
+            "en": "Think what you can do before you give your word again.",
+            "zh": "下回应人之前，先想想能否办得到。"
+          }
+        ],
         "when": [{"kind": "promised", "state": "broken"}]
       },
       {
@@ -8299,7 +8311,10 @@ _VOICES = r"""
       {
         "id": "plain",
         "lines": [
-          {"en": "Go on. Don't put off what needs doing.", "zh": "去吧，该办的事别耽搁。"},
+          {
+            "en": "Off you go. If either family raises a difficulty, come and see me.",
+            "zh": "去吧。两家若有难处，回来同老夫商量。"
+          },
           {"en": "I won't see you out.", "zh": "老夫就不送了。"}
         ],
         "when": []
@@ -8391,18 +8406,18 @@ _VOICES = r"""
           "zh": "不知是谁传出来的。{hedge}{line}。"
         },
         {
-          "en": "I couldn't tell you where that came from, but {hedge} {line}.",
-          "zh": "也没人说清是打哪儿听来的，{hedge}{line}。"
+          "en": "The source is uncertain. {hedge} {line}.",
+          "zh": "此话来处不明。{hedge}{line}。"
         }
       ],
       "heard": [
         {
-          "en": "I got word of this from {teller}, who said {line}.",
-          "zh": "老夫是从{teller}那儿听来的，说{line}。"
+          "en": "I recall hearing from {teller} that {line}.",
+          "zh": "老夫听{teller}提过，{line}。"
         },
         {
-          "en": "I heard the story from {teller}: {line}.",
-          "zh": "我听{teller}讲过此事，说是{line}。"
+          "en": "By the account I heard from {teller}, {line}.",
+          "zh": "依{teller}所言，{line}。"
         }
       ],
       "known": [
@@ -8418,26 +8433,26 @@ _VOICES = r"""
       ],
       "rival": [
         {
-          "en": "But I also heard a different account from {teller}: {line}.",
-          "zh": "不过我也听{teller}讲过，另有一种说法，说{line}。"
+          "en": "I should add that {teller} told me {line}.",
+          "zh": "可老夫也曾听{teller}说，{line}。"
         },
         {
-          "en": "There's what I heard from {teller}: {line}. We should ask around.",
-          "zh": "{teller}还跟老夫说过，说{line}。这件事得再问问。"
+          "en": "Yet {teller} tells me {line}. We must inquire further.",
+          "zh": "{teller}却告诉老夫，{line}。此事还须问明。"
         }
       ],
       "seen": [
         {
-          "en": "{line}. I saw it myself and remember it well.",
-          "zh": "{line}，这是老夫亲眼所见，记得很清楚。"
+          "en": "{line}. I saw it myself and will bear witness.",
+          "zh": "{line}。此事老夫亲见，愿为之作证。"
         },
         {"en": "{line}. I saw it myself.", "zh": "{line}。我亲眼看着的。"}
       ],
       "unknown": [
-        {"en": "Some in the clan are saying that {line}.", "zh": "族里有人在传。说{line}。"},
+        {"en": "Someone in the clan said {line}.", "zh": "族里有人说，{line}。"},
         {
-          "en": "I only heard this, and I don't know who said it first. The word is that {line}.",
-          "zh": "这话我是听来的，谁先说的不知道。说{line}。"
+          "en": "I have heard that {line}. It would be hard to trace the first telling.",
+          "zh": "老夫听来的话是，{line}。谁先说的，已难查明。"
         }
       ]
     },
@@ -8446,8 +8461,8 @@ _VOICES = r"""
         "id": "new",
         "lines": [
           {
-            "en": "Are you the Manager we asked to run the festival? Come and sit. We've time to talk.",
-            "zh": "你就是请来办灯会的总管吧？来坐一坐，有什么话咱们慢慢说。"
+            "en": "Sit down, Manager. Which part of the preparations is giving you trouble?",
+            "zh": "总管，坐吧。灯会的事，哪一桩最叫你为难？"
           }
         ],
         "when": [{"is": "new", "kind": "acquainted"}]
@@ -8476,8 +8491,8 @@ _VOICES = r"""
         "id": "peace",
         "lines": [
           {
-            "en": "After all this time, the Li and Zhou families have finally agreed to sit down and share a meal.",
-            "zh": "等了这些日子，总算等到李、周两家肯坐下来，在一张桌上吃这顿饭。"
+            "en": "After all this time, the Lis and the Zhous have finally shared a meal.",
+            "zh": "等了这些日子，李、周两家总算肯坐下来，同吃一桌饭了。"
           }
         ],
         "when": [{"flag": "reconcile_seen", "kind": "flag"}]
@@ -8486,8 +8501,8 @@ _VOICES = r"""
         "id": "truth",
         "lines": [
           {
-            "en": "The bridge business was made plain in front of everyone. I accept it.",
-            "zh": "桥的事当众讲明白了。我认这个理。"
+            "en": "You gave a clear account of the broken railing. Now I can answer the clan's questions.",
+            "zh": "断栏的前因后果，你当众讲得明白。族里也好有个交代。"
           }
         ],
         "when": [{"flag": "truth_told", "kind": "flag"}]
@@ -8516,8 +8531,8 @@ _VOICES = r"""
         "id": "cleared",
         "lines": [
           {
-            "en": "I hear that rumour was cleared up in public.",
-            "zh": "那个谣言当众说清了，我听说了。"
+            "en": "We've established that Li Er was seen by the bridge. What have you found out about the broken railing?",
+            "zh": "有人见过李二在桥边，这句话已问明白了。至于栏杆为何会断，你查得怎样了？"
           }
         ],
         "when": [{"kind": "knows", "props": ["pr_set_straight"]}]
@@ -8567,8 +8582,8 @@ _VOICES = r"""
       ],
       "busy": [
         {
-          "en": "There's business at the hall that still needs settling. Give me a little longer.",
-          "zh": "祠堂还有事没议完，这会儿不好走开，劳你等一等。"
+          "en": "We're still in council at the hall. Please wait a little.",
+          "zh": "祠堂的事还没议完，劳你等一等。"
         },
         {
           "en": "The clan business isn't finished yet. Go on for now.",
@@ -8581,8 +8596,8 @@ _VOICES = r"""
       ],
       "caught": [
         {
-          "en": "I heard you out because I trusted you. Next time you'll find me slower to believe you.",
-          "zh": "我原是信你才听你把话说完，往后你再来开口，老夫总得多想一想了。"
+          "en": "I trusted you. Next time I'll have a few questions before I take your word for it.",
+          "zh": "老夫原是信你的。往后你再开口，老夫得多问一句了。"
         },
         {"en": "So it was a lie. I won't forget it.", "zh": "原来是假话。我记住了。"}
       ],
@@ -8606,8 +8621,8 @@ _VOICES = r"""
       ],
       "elder_no": [
         {
-          "en": "That doesn't explain how it all came about. I'll need to hear more.",
-          "zh": "你这几句话还没把来龙去脉讲清，我得再听听。"
+          "en": "Both families have a stake in this. I need more before I can decide.",
+          "zh": "此事牵涉两家。单凭这几句话，老夫还不敢作主。"
         },
         {
           "en": "There's still something I'm unsure of. We should ask around before we decide.",
@@ -8633,8 +8648,8 @@ _VOICES = r"""
       ],
       "evade": [
         {
-          "en": "I know how to handle it. Go and see to what's urgent. I'll tell you when I can.",
-          "zh": "这事我有分寸，你先去忙要紧的，等能讲的时候我会告诉你。"
+          "en": "Let that rest for now. I'll tell you when I can.",
+          "zh": "此事暂且搁下。到能讲的时候，老夫自会告诉你。"
         },
         {"en": "That's not mine to speak of.", "zh": "这个不该由我来讲。"}
       ],
@@ -8675,12 +8690,12 @@ _VOICES = r"""
       ],
       "hard_hc_li_bamboo_rumour": [
         {
-          "en": "The whole town is repeating this rumour and you say nothing. I can't agree to this.",
-          "zh": "满镇都在传这个谣言，你却一句话不说。这事我不能应。"
+          "en": "The clan is quarrelling over a rumour. As Manager, you ought to question it in public.",
+          "zh": "族人还在为一句传言争执。你身为总管，该当众问个明白。"
         },
         {
-          "en": "The rumour hasn't died down, and you won't speak. I can't agree.",
-          "zh": "谣言还没平，你也不开口。我不能答应。"
+          "en": "The families disagree. I must know where this story came from before I give my assent.",
+          "zh": "两家各执一词。你先把这句话的来历问明白，老夫才好点头。"
         }
       ],
       "hard_other": [
@@ -8733,8 +8748,8 @@ _VOICES = r"""
       ],
       "point_heard": [
         {
-          "en": "I heard {name} bring it up, but I don't know what came before or after. You'll need to ask the one who told it.",
-          "zh": "我听{name}提起过，可也不知道事情的始末，你若要问，得去找说话的人。"
+          "en": "I heard a few words from {name}. Ask for an account from the beginning.",
+          "zh": "老夫只听{name}略提过几句。你去问一问始末。"
         },
         {
           "en": "I only heard a little from {name}. Go and ask.",

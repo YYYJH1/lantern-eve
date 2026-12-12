@@ -1,7 +1,8 @@
 import type { Page } from "@playwright/test";
 import { zh } from "../../src/i18n/zh.ts";
 import { expect, type LanternPage, test } from "../support/fixtures.ts";
-import { appliedActions, clockOf, closeElder, eventsOf, leaveTalk, notebookCount, openRequest, openTopic, untilHeld, untilSettled, waitForClock } from "../support/real.ts";
+import { appliedActions, clockOf, closeElder, eventsOf, leaveTalk, notebookCount, openRequest, openTopic, talkTo, untilHeld, untilSettled, waitForClock } from "../support/real.ts";
+import { steady } from "../support/steady.ts";
 import { openTheNote } from "../support/play.ts";
 
 // A new player's first day, on the real core in the browser host, through what a player may use and nothing else: the opening page, the page of the
@@ -156,7 +157,10 @@ async function theFirstEvening(lantern: LanternPage): Promise<void> {
   await expect(card).toHaveAttribute("data-step", "clerk", { timeout: 90_000 });
   const borrow = page.getByTestId("talk-log").locator('[data-testid="talk-line"]');
   await expect(borrow.first()).toHaveText(zh["talk.you.borrow"]);
-  await expect(borrow.nth(1)).toContainText("我家老二");
+  // Both versions of Granny Li's refusal ask who can testify.
+  await expect(borrow.nth(1)).toHaveText(
+    /^(?:几根竹子，李家出得起。可街坊都说是老二弄断了栏杆。总管，这话可有人作证？|总管，我今日把竹子送过去，明日就有人说李家赔了栏杆。您替我问问，谁见老二动过手？)$/,
+  );
   await page.getByTestId("tutorial-next").click();
   await expect(card).toHaveCount(0);
   await page.getByTestId("request-close").click();
@@ -185,7 +189,7 @@ async function theFirstEvening(lantern: LanternPage): Promise<void> {
   await leave(page);
   for (const next of ["cha_laoban", "zhou_huoji"]) {
     await closeElder(page);
-    await expect(page.getByTestId("task-do")).toContainText("这话是谁说的");
+    await expect(page.getByTestId("task-do")).toContainText("追问出处");
     expect(await followTheSlip(page)).toBe(next);
     await expect(page.getByTestId("picker-askSource")).toBeVisible();
     if (next === "zhou_huoji") {
@@ -208,8 +212,19 @@ async function theFirstEvening(lantern: LanternPage): Promise<void> {
   await expect(page.getByTestId("people-said-entry").first()).toBeVisible();
   await page.getByTestId("workspace-tab-notes").click();
 
+  // Back from the people book, the source trail still requires a witness before the comparison.
+  const trail = page.getByTestId("source-trail");
+  await expect(trail.getByTestId("source-trail-person")).toHaveText(["李老太", "茶馆老板娘", "周家伙计"]);
+  await expect(page.getByTestId("pair-shown")).toHaveCount(0);
+  const witness = trail.getByTestId("witness-question");
+  await expect(witness).toHaveAttribute("data-state", "unanswered");
+  await witness.locator('[data-testid="witness-choice"][data-person="zhou_huoji"]').click();
+  await expect(witness).toHaveAttribute("data-state", "correct");
+  await trail.getByTestId("source-trail-compare").click();
+  await expect(page.getByTestId("tutorial-line")).toHaveText("对照簿中两条记录，再作判断。");
+
   // --- 4. The pair: a claim, a line shown against it, one of three plain answers. The wrong answer says to think again and writes nothing down.
-  await expect(page.getByTestId("pair-shown")).toContainText("李二出事那晚在桥边。");
+  await expect(page.getByTestId("pair-shown")).toContainText("出事那晚李二在桥边。");
   await expect(page.getByTestId("pair-claim")).toContainText("眼红人家出风头");
   await expect(page.getByTestId("ans-unsupported")).toContainText(zh["pairing.ans.unsupported"]);
   await expect(page.getByTestId("ans-contradicts")).toContainText(zh["pairing.ans.contradicts"]);
@@ -250,12 +265,12 @@ async function theFirstEvening(lantern: LanternPage): Promise<void> {
   await expect(page.getByTestId("clarify-evidence")).toBeHidden();
   await page.getByTestId("clarify-follow").click();
   await expect(page.getByTestId("clarify-evidence").locator("strong")).toHaveText("周家伙计");
-  await expect(page.getByTestId("clarify-evidence")).toContainText("出事那晚在桥边");
-  await expect(page.getByTestId("clarify-answer")).toContainText(zh["clarify.exchange.unsupported"]);
+  await expect(page.getByTestId("clarify-evidence")).toContainText(zh["clarify.clerk.here"]);
+  await expect(page.getByTestId("clarify-answer")).toContainText(zh["clarify.clerk.answer"]);
   await expect.poll(() => page.getByTestId("hearer").count(), { timeout: 30_000 }).toBeGreaterThanOrEqual(5);
   await expect(page.getByTestId("clarify-sum")).toBeVisible({ timeout: 30_000 });
   const clarified = (await eventsOf(page, "clarified")).at(-1) as { accepted: number; venue: string };
-  expect(clarified.venue).toBe("p_teahouse");
+  expect(clarified).toMatchObject({ venue: "p_teahouse", claim: pair.b, basis: [pair.a], witnesses: ["zhou_huoji"] });
   expect(clarified.accepted).toBeGreaterThanOrEqual(4);
   expect((await eventsOf(page, "objection_withdrawn")).at(-1)).toMatchObject({ npc: "li_laotai", what: "bamboo" });
   await page.getByTestId("clarify-done").click();
@@ -323,13 +338,35 @@ test.describe("a new player's first day", () => {
     expect(await clockOf(page)).toEqual(held);
     await page.getByTestId("gazette-close").click();
     await expect(end).toBeVisible();
-    await expect(page.getByTestId("end-title")).toHaveText("第一天过完了");
+    await expect(page.getByTestId("end-title")).toHaveText("首批竹料送到了");
     await expect(page.getByTestId("end-reached")).toHaveText(zh["firstday.reached"]);
     await page.getByTestId("end-close").click();
     await expect(end).toHaveCount(0);
     await expect(page.getByTestId("topbar-task-text")).toHaveText("凑齐竹料");
     // Li Da's hearts moved with what he did, and the book of the people says when and where the player met him.
     expect(await peopleBook(page)).toContain("li_da");
+    expect(await page.evaluate(() => window.__lantern.play.state.clerk)).toMatchObject({ heard: 1, way: "present", decision: null });
+    const photo = async (name: string) => {
+      if (!process.env.LANTERN_SHOTS_DIR) return;
+      await steady(page);
+      const size = page.viewportSize()!;
+      await page.screenshot({ path: `${process.env.LANTERN_SHOTS_DIR}/after-clerk-${name}-zh-light-${size.width}x${size.height}.png` });
+    };
+    await talkTo(page, "zhou_huoji", 120_000, 600);
+    const request = page.getByTestId("clerk-request");
+    await expect(request).toHaveAttribute("data-line", "present");
+    await photo("request");
+    await page.getByTestId("clerk-plead").click();
+    await expect(request).toHaveAttribute("data-line", "plead");
+    await leave(page);
+    await talkTo(page, "zhou_zhanggui", 120_000, 600);
+    await page.getByTestId("clerk-ask").click();
+    await expect(request).toHaveAttribute("data-line", /^(stay|refused)$/);
+    await photo("reply");
+    await leave(page);
+    await talkTo(page, "zhou_huoji", 120_000, 600);
+    await expect(request).toHaveAttribute("data-line", /^(stay|refused)$/);
+    await expect(page.getByTestId("clerk-plead")).toHaveCount(0);
     expect(lantern.pageErrors).toEqual([]);
   });
 });

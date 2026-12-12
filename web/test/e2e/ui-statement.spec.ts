@@ -276,13 +276,13 @@ test.describe("choosing", () => {
     await fake.feedFrame(page, {}, [ackOf(await lastId(page), "rejected", "unknown_option")]);
     await expect(page.getByTestId("statement-no")).toHaveAttribute("data-reason", "unknown_option");
     await expect(page.getByTestId("statement-no")).toHaveAttribute("data-type", "statement");
-    await expect(page.getByTestId("statement-no")).toHaveText("That is not one of the options.");
+    await expect(page.getByTestId("statement-no")).toHaveText("This account isn't among the choices.");
     // An option that no note bears on yet is not one to choose.
     await page.locator('[data-id="c_dalang"]').getByTestId("statement-pick").click();
     await fake.feedFrame(page, {}, [ackOf(await lastId(page), "rejected", "not_shown")]);
-    await expect(page.getByTestId("statement-no")).toHaveText("Find a notebook entry that bears on this account before choosing it.");
+    await expect(page.getByTestId("statement-no")).toHaveText("Find a related notebook entry before choosing this account.");
     await lantern.setLang("zh");
-    await expect(page.getByTestId("statement-no")).toHaveText("先找一条与这个说法有关的见闻，才能选它。");
+    await expect(page.getByTestId("statement-no")).toHaveText("请先在见闻簿中找出与这项说法有关的记录。");
     await lantern.setLang("en");
     // The next choice clears it.
     await page.locator('[data-id="c_flood"]').getByTestId("statement-pick").click();
@@ -310,7 +310,7 @@ test.describe("what stands behind an option", () => {
     await expect(option("c_boat")).toHaveAttribute("data-support", "2");
     await lantern.setLang("zh");
     await expect(option("c_boat").getByTestId("statement-marks")).toHaveAttribute("aria-label", "两条支持，零条有出入");
-    await expect(option("c_boat").getByTestId("statement-pick")).toContainText("船夫老何夜里撑船，船头撞断了栏杆");
+    await expect(option("c_boat").getByTestId("statement-pick")).toContainText("老何的渡船撞断了桥栏");
   });
 
   test("keeps the notes behind the counts on demand: a line each, and a click on one opens the notebook at that note", async ({ lantern }) => {
@@ -333,8 +333,9 @@ test.describe("what stands behind an option", () => {
     await expect(note).toBeInViewport();
     // The mark goes after a few seconds.
     await expect(note).toHaveAttribute("data-pointed", "false", { timeout: 6000 });
-    // And the card is a tab away, with its choices as they were.
-    await page.getByTestId("workspace-tab-statement").click();
+    // The margin returns to the cited part, even after the temporary highlight is gone.
+    await note.getByTestId("return-draft").click();
+    await expect(page.locator('[data-testid="statement-part"][data-part="cause"] h4')).toBeInViewport();
     await expect(page.getByTestId("statement-card")).toBeVisible();
     await lantern.setLang("zh");
     await expect(page.locator('[data-testid="statement-option"][data-id="c_boat"]').getByTestId("statement-notes").locator("summary")).toHaveText("看这两条见闻");
@@ -359,7 +360,7 @@ test.describe("what stands behind an option", () => {
     await turnToCard(page);
     const part = (id: string) => page.locator(`[data-testid="statement-part"][data-part="${id}"]`);
     await expect(part("course")).toHaveAttribute("data-gap", "true");
-    await expect(part("course").getByTestId("statement-gap")).toHaveText("There's more to find out about this part. Look for a notebook entry that bears on it.");
+    await expect(part("course").getByTestId("statement-gap")).toHaveText("You still need evidence for this part.");
     // The options are still there to choose from, with nothing behind them.
     await expect(part("course").getByTestId("statement-option")).toHaveCount(3);
     await expect(part("course").getByTestId("statement-notes")).toHaveCount(0);
@@ -370,7 +371,7 @@ test.describe("what stands behind an option", () => {
     await expect(part("rumour").getByTestId("statement-part-title")).toHaveText("Why people got it wrong:");
     await expect(part("rumour").getByTestId("statement-option")).toHaveCount(0);
     await lantern.setLang("zh");
-    await expect(part("course").getByTestId("statement-gap")).toHaveText("这件事还有一处没打听清楚，先找一条和它有关的见闻。");
+    await expect(part("course").getByTestId("statement-gap")).toHaveText("这一项尚缺凭据。");
     await expect(part("rumour").getByTestId("statement-part-title")).toHaveText("大家为什么会误会：");
     expect(lantern.pageErrors).toEqual([]);
   });
@@ -398,12 +399,12 @@ test.describe("making the statement", () => {
     await fake.feedFrame(page, { statement: stmt.readyKey({ can_state: false, used_today: true }) });
     await expect(button).toBeDisabled();
     await expect(button).toHaveAttribute("data-state", "used");
-    await expect(page.getByTestId("statement-why")).toHaveText("You have made your statement today.");
+    await expect(page.getByTestId("statement-why")).toHaveText("You've already given a statement today.");
     await lantern.setLang("zh");
-    await expect(page.getByTestId("statement-why")).toHaveText("今天已经照讲稿说过一回了。");
+    await expect(page.getByTestId("statement-why")).toHaveText("今日已宣读过讲稿。");
     await lantern.setLang("en");
     await fake.feedFrame(page, { statement: stmt.readyKey({ can_state: false, why_not: null, used_today: false }) });
-    await expect(page.getByTestId("statement-why")).toHaveText("You cannot make the statement now.");
+    await expect(page.getByTestId("statement-why")).toHaveText("You can't give a statement yet.");
     expect(await sentOf(page, "speak")).toEqual([]);
   });
 
@@ -413,13 +414,13 @@ test.describe("making the statement", () => {
     await page.getByTestId("statement-state").click();
     const box = page.getByTestId("statement-confirm-box");
     await expect(box).toBeVisible();
-    await expect(box.locator("h4")).toHaveText("Make the statement now?");
+    await expect(box.locator("h4")).toHaveText("Give your statement now?");
     await expect(page.getByTestId("statement-recap").locator("li")).toHaveText([
-      "How the bridge broke: Boatman He's boat struck the railing in the night",
-      "What happened that night: Boatman He poled under the bridge in the night and the bow struck the railing. Afterwards the boatman quietly mended the boat",
-      "Why people got it wrong: Zhou's Clerk saw Li Er at the bridge looking for a lantern. Shopkeeper Zhou heard that and, remembering the old grudge, guessed that Li Er had broken the railing. By the time the neighbours heard, the story had picked up ‘on purpose’ and ‘envy’",
+      "How the bridge broke: Boatman He's ferry struck the railing and broke it",
+      "What happened that night: Boatman He was passing under the bridge when the bow hit the railing. The boatman mended the ferry the next morning",
+      "Why people got it wrong: The clerk only said that Li Er was by the bridge. Remembering the old feud, Shopkeeper Zhou guessed Li Er had broken the railing. As the story spread, people added that Li Er had done it deliberately, out of envy",
     ]);
-    await expect(box).toContainText("You can give the statement once a day. If people who know what happened spot a claim you can't back up, they'll trust you less.");
+    await expect(box).toContainText("You can give one statement a day. If you get part of it wrong, those present will trust you less.");
     await expect(page.getByTestId("statement-state")).toHaveCount(0);
     expect(await sentOf(page, "speak")).toEqual([]);
     // The safe answer has the keyboard.
@@ -430,11 +431,11 @@ test.describe("making the statement", () => {
     expect(await sentOf(page, "speak")).toEqual([]);
     await lantern.setLang("zh");
     await page.getByTestId("statement-state").click();
-    await expect(box.locator("h4")).toHaveText("现在就照讲稿当众说吗？");
-    await expect(page.getByTestId("statement-recap").locator("li").first()).toHaveText("桥是怎么坏的：船夫老何夜里撑船，船头撞断了栏杆");
-    await expect(page.getByTestId("statement-confirm")).toContainText("就这么说");
-    await expect(page.getByTestId("statement-cancel")).toHaveText("再想想");
-    await expect(box).toContainText("一天只有一次照讲稿说的机会。哪一句拿不出凭据，知道底细的人往后就没那么信你了。");
+    await expect(box.locator("h4")).toHaveText("现在宣读讲稿吗？");
+    await expect(page.getByTestId("statement-recap").locator("li").first()).toHaveText("桥是怎么坏的：老何的渡船撞断了桥栏");
+    await expect(page.getByTestId("statement-confirm")).toContainText("当众宣读");
+    await expect(page.getByTestId("statement-cancel")).toHaveText("再核对一遍");
+    await expect(box).toContainText("每日只能宣读一次。若有差错，在场的街坊会对你起疑。");
   });
 
   test("writes no minutes of the speech on the button or on the yes", async ({ lantern }) => {
@@ -484,18 +485,18 @@ test.describe("making the statement", () => {
     const panel = page.getByTestId("clarify");
     await expect(panel).toBeVisible();
     await expect(panel).toHaveAttribute("data-kind", "statement");
-    await expect(panel.locator(".sheet-title")).toHaveText("What the room made of it");
-    await expect(page.getByTestId("stated-result")).toHaveText("Your statement didn't carry this time.");
+    await expect(panel.locator(".sheet-title")).toHaveText("After the statement");
+    await expect(page.getByTestId("stated-result")).toHaveText("The town has yet to agree on what happened.");
     await expect(page.getByTestId("stated-verdict")).toHaveAttribute("data-told", "false");
-    await expect(page.getByTestId("stated-wrong")).toHaveText("Couldn't back up How the bridge broke");
-    await expect(page.getByTestId("stated-why")).toHaveText("Why: The part “How the bridge broke” doesn't match what Boatman He saw with their own eyes.");
+    await expect(page.getByTestId("stated-wrong")).toHaveText("There are problems with “How the bridge broke”");
+    await expect(page.getByTestId("stated-why")).toHaveText("Reason: The part “How the bridge broke” doesn't match what Boatman He saw with their own eyes.");
     await expect(page.getByTestId("stated-line")).toHaveText("Day 4 18:00, Teahouse: 7 there, 6 believed it (86%), the elder believed it");
     // The people, one by one, with where they stood and why: the panel of a clarification, below the verdict.
     await expect(page.getByTestId("hearer")).toHaveCount(4);
     await expect(page.getByTestId("hearer").first()).toHaveAttribute("data-npc", "zhou_huoji");
     await expect(page.getByTestId("hearer").first()).toHaveAttribute("data-changed", "true");
     await expect(page.getByTestId("hearer-reason").first()).toHaveText("I only saw him by the bridge. I did not see him touch it.");
-    await expect(page.getByTestId("clarify-sum")).toHaveText("2 of 4 changed their minds.");
+    await expect(page.getByTestId("clarify-sum")).toHaveText("Of the 4 present, 2 changed their minds.");
     const verdict = await page.getByTestId("stated-verdict").boundingBox();
     const hearers = await page.getByTestId("hearers").boundingBox();
     if (verdict === null || hearers === null) throw new Error("no box");
@@ -508,11 +509,39 @@ test.describe("making the statement", () => {
     await expect(panel).toHaveCount(0);
     await expect(page.getByTestId("statement-last")).toHaveAttribute("data-told", "false");
     await expect(page.getByTestId("statement-last-line")).toHaveText("Day 4 18:00, Teahouse: 7 there, 6 believed it (86%), the elder believed it");
-    await expect(page.getByTestId("statement-wrong")).toHaveText("Couldn't back up How the bridge broke");
-    await expect(page.getByTestId("statement-reason")).toHaveText("Why: The part “How the bridge broke” doesn't match what Boatman He saw with their own eyes.");
+    await expect(page.getByTestId("statement-wrong")).toHaveText("There are problems with “How the bridge broke”");
+    await expect(page.getByTestId("statement-reason")).toHaveText("Reason: The part “How the bridge broke” doesn't match what Boatman He saw with their own eyes.");
     await expect(page.getByTestId("statement-state")).toBeDisabled();
     await expect(page.getByTestId("statement-why")).toHaveText(stmt.WHY_USED.en);
     expect(lantern.pageErrors).toEqual([]);
+  });
+
+  test("day five keeps the first reading alongside the correction", async ({ lantern }) => {
+    const page = await open(lantern, stmt.readyKey());
+    await turnToCard(page);
+    const read = async (last: typeof stmt.LAST_WRONG | typeof stmt.LAST_TOLD, cause: string) => {
+      await page.getByTestId("statement-state").click();
+      await page.getByTestId("statement-confirm").click();
+      const card = stmt.statementKey({ ...stmt.READY, cause }, { can_state: false, used_today: true, last });
+      await fake.feedFrame(page, { statement: card }, [ackOf(await lastId(page)), stmt.spokeEvent(last)]);
+      await page.getByTestId("clarify-done").click();
+    };
+    await read(stmt.LAST_WRONG, "c_boat");
+    await fake.feedFrame(page, { statement: stmt.statementKey({ ...stmt.READY, cause: "c_flood" }, {
+      can_state: true, used_today: false, last: stmt.LAST_WRONG, why_not: null,
+    }) });
+    await read(stmt.LAST_TOLD, "c_flood");
+    const records = page.getByTestId("speech-record");
+    await expect(records).toHaveCount(2);
+    await records.first().locator("summary").click();
+    await expect(records.first()).toContainText("6 believed it");
+    await expect(records.first()).toContainText("ferry struck");
+    await records.last().locator("summary").click();
+    await expect(page.getByTestId("statement-last-line")).toContainText("7 believed it");
+    await expect(records.last()).toContainText("flood water");
+    await records.first().getByTestId("speech-source").first().click();
+    await page.getByTestId("return-draft").click();
+    await expect(page.locator('[data-part="cause"][data-chosen="c_flood"]')).toHaveCount(1);
   });
 
   test("says it in Chinese as well, and shows a statement that told the truth with no part that did not hold", async ({ lantern }) => {
@@ -523,17 +552,17 @@ test.describe("making the statement", () => {
     await page.getByTestId("statement-confirm").click();
     await fake.feedFrame(page, { statement: stmt.readyKey({ can_state: false, why_not: stmt.WHY_USED, used_today: true, last: stmt.LAST_TOLD }) }, [ackOf(await lastId(page)), stmt.spokeEvent(stmt.LAST_TOLD)]);
     const panel = page.getByTestId("clarify");
-    await expect(panel.locator(".sheet-title")).toHaveText("众人听完怎么想");
-    await expect(page.getByTestId("stated-result")).toHaveText("你当众把这件事说清了。");
+    await expect(panel.locator(".sheet-title")).toHaveText("公议结果");
+    await expect(page.getByTestId("stated-result")).toHaveText("断栏的来龙去脉已当众说清。");
     await expect(page.getByTestId("stated-verdict")).toHaveAttribute("data-told", "true");
     await expect(page.getByTestId("stated-wrong")).toHaveCount(0);
     await expect(page.getByTestId("stated-why")).toHaveCount(0);
     await expect(page.getByTestId("stated-line")).toHaveText("第五天 18:00在茶馆，到场八人，七人信了，占88%，族长信了");
     // A statement with parts that did not hold, in Chinese.
     await page.getByTestId("clarify-done").click();
-    await fake.feedFrame(page, { statement: stmt.readyKey({ can_state: false, used_today: true, last: { ...stmt.LAST_WRONG, wrong: ["cause", "rumour"], why: { zh: "传走样了", en: "The sources do not match" } } }) });
-    await expect(page.getByTestId("statement-wrong")).toHaveText("站不住的是「桥是怎么坏的、大家为什么会误会」");
-    await expect(page.getByTestId("statement-reason")).toHaveText("因为传走样了");
+    await fake.feedFrame(page, { statement: stmt.readyKey({ can_state: false, used_today: true, last: { ...stmt.LAST_WRONG, wrong: ["cause", "rumour"], why: { zh: "转述有误", en: "The sources do not match" } } }) });
+    await expect(page.getByTestId("statement-wrong")).toHaveText("「桥是怎么坏的、大家为什么会误会」尚有疑点");
+    await expect(page.getByTestId("statement-reason")).toHaveText("缘由：转述有误");
   });
 
   test("shows the result of a statement when the core does not say who stood where: the verdict and the numbers, no list of people", async ({ lantern }) => {
@@ -542,7 +571,7 @@ test.describe("making the statement", () => {
     await page.getByTestId("statement-state").click();
     await page.getByTestId("statement-confirm").click();
     await fake.feedFrame(page, { statement: stmt.readyKey({ can_state: false, used_today: true, last: stmt.LAST_WRONG }) }, [ackOf(await lastId(page))]);
-    await expect(page.getByTestId("stated-result")).toHaveText("Your statement didn't carry this time.");
+    await expect(page.getByTestId("stated-result")).toHaveText("The town has yet to agree on what happened.");
     await expect(page.getByTestId("stated-line")).toContainText("7 there, 6 believed it (86%)");
     await expect(page.getByTestId("hearers")).toHaveCount(0);
     await expect(page.getByTestId("clarify-empty")).toHaveCount(0);
@@ -553,11 +582,11 @@ test.describe("making the statement", () => {
     const page = await open(lantern, stmt.readyKey());
     await turnToCard(page);
     const reasons: Array<[string, string, string]> = [
-      ["incomplete", "Choose an account for each of the three parts before speaking in public.", "把讲稿的三处都选好，再来当众说。"],
-      ["stated_today", "You have made your statement today already.", "今天已经照讲稿说过一回了。"],
-      ["too_early", "The statement has to wait for the evening of the fourth day.", "要等第四天傍晚，才能照讲稿当众说。"],
-      ["few_present", "There are too few people here to witness it.", "在场的人太少，作不了见证。"],
-      ["talking", "You are still talking with someone. Leave first.", "你还在和人说话，先告辞吧。"],
+      ["incomplete", "Complete all three parts of your statement first.", "先补全讲稿的三处说法。"],
+      ["stated_today", "You've already given a statement today.", "今日已宣读过讲稿。"],
+      ["too_early", "You can give your statement from the evening of the fourth day.", "第四天傍晚起，方可当众宣读讲稿。"],
+      ["few_present", "Too few people are present to act as witnesses.", "在场的人数不足，尚不能作见证。"],
+      ["talking", "Finish this conversation first.", "请先结束眼前的交谈。"],
     ];
     for (const [reason, en, zh] of reasons) {
       await page.getByTestId("statement-state").click();
@@ -597,7 +626,7 @@ test.describe("making the statement", () => {
     await page.getByTestId("statement-confirm").click();
     await fake.feedFrame(page, {}, [ackOf(await lastId(page), "rejected", "no_venue")]);
     await expect(page.getByTestId("statement-no")).toHaveAttribute("data-reason", "no_venue");
-    await expect(page.getByTestId("statement-no")).toHaveText("Speak at the teahouse in the evening. If the elder has already called the clan to the hall, you can speak there too.");
+    await expect(page.getByTestId("statement-no")).toHaveText("Speak at the teahouse in the evening or at the hall once the elder has called a meeting.");
     await expect(page.getByTestId("statement-state")).toBeEnabled();
     await expect(page.getByTestId("clarify")).toHaveCount(0);
     await lantern.setLang("zh");

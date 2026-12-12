@@ -22,10 +22,24 @@ The browser host runs the core in Pyodide inside a module worker. The server hos
 | `host_server/` | `lantern_eve`, the server host: asyncio, model transports, WebSocket frames, batch runs |
 | `web/` | the web client (TypeScript, PixiJS, Preact) and the browser host |
 | `configs/` | `providers.example.toml`, an example provider file for the server host (see [models.md](models.md)) |
-| `content/` | the closed tables of predicates and motives, the sentences the townsfolk say and the words the checker of a model's reply knows, the entities, the scripts, the lines of each person in two languages, the map of the town and its cast, the prompts for the models, and their compiled JSON |
-| `tools/` | `check_content.py`, which validates the content and compiles it, with the `*_content.py` modules beside it; `sprite-kit/`, which bakes the sprites of the town map and the objects in the corner of the page (see [tools/sprite-kit/README.md](../tools/sprite-kit/README.md)); `fonts/`, which cuts the fonts of the page down to the characters of the game (see [tools/fonts/README.md](../tools/fonts/README.md)); `ink_ui/`, which draws the paper edges and the brush marks of the interface (see [tools/ink_ui/README.md](../tools/ink_ui/README.md)); `readme_assets/`, which makes the pictures of the two READMEs (see [tools/readme_assets/README.md](../tools/readme_assets/README.md)); `bots/`, rule-based managers that play whole games headless, and `balance.py` and `follow_report.py`, which run them and tally how the games end |
+| `content/` | Predicate and motive tables, sentence patterns, reply checks, entities, scripts, bilingual lines, maps, cast lists, model prompts and compiled JSON |
+| `tools/` | `check_content.py` and `*_content.py` validate and compile content. The asset guides cover [sprites](../tools/sprite-kit/README.md), [fonts](../tools/fonts/README.md), [paper edges and strokes](../tools/ink_ui/README.md) and [README images](../tools/readme_assets/README.md). The rule-based players in `bots/` play full games for `balance.py` and `follow_report.py` |
 | `tests/` | pytest for the core, the content and the hosts, and the cross-host hash check |
 | `docs/` | the documents, and the pictures they show in `docs/assets/` |
+
+## Editing a conversation
+
+Check `content/scripts/broken_bridge.yaml` for what each person knows at the time. The clerk told Shopkeeper Zhou about seeing Li Er at the bridge. The manager may learn about the lantern by asking a separate question. A public reading of the clerk's first account at the teahouse should preserve that distinction.
+
+Replies live in `content/lines/`. Time, place and motive come from `content/tables/sentences.yaml`. The manager’s question depends on who is listening. See `web/src/page/play.ts` for the choice and `web/src/i18n/en.ts` and `zh.ts` for the lines. Follow the story from Granny Li through the teahouse keeper to Zhou’s clerk. Try the evening scene with the clerk present and absent.
+
+Inspections, notebook entries and retellings share `record_text` in `core/lantern_core/world/bridge/notebook.py`. Record the broken timber and water mark at the pier. Let the player decide whether the flood broke the railing. **Read the exchange** checks the witness and the observation in `web/src/page/case-notes.ts`. Try a secondhand account and check that the exchange disappears.
+
+Follow a citation from a statement to a notebook entry and change one line. Check in `web/src/page/hearing.ts` that the original still has the choices and sources available at the time. An old save with only a result shows that result alone. For the clerk’s dialogue, try a meeting Zhou attends, one Zhou hears of later and one that never reaches the shop. See `web/src/page/clerk.ts`.
+
+All four routes through *The Missing Lantern* share one workshop. See `web/src/page/lantern-days.ts` for timing and actions and `web/src/page/preview-bookmark.ts` for older bookmarks. Run `web/test/unit/lantern-days.spec.ts` and `web/test/e2e/guide-opening.spec.ts`. Try asking about a missed clue, correcting a wrong answer and fitting a search around work on the spare lantern.
+
+Run `uv run python tools/check_content.py` to compile the source files. For new Chinese characters, follow the [font guide](../tools/fonts/README.md). Open an earlier save and check the morning paper, notebook and records at the end of the festival. Queued requests for dialogue also enter the recording, so compare replays tick by tick when the wording changes.
 
 ## Checks
 

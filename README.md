@@ -19,20 +19,24 @@
 <img alt="Animated: the first day, from the opening page to the next morning" src="docs/assets/play-en-light.gif" width="880"></picture><br>
 <sub>On the first day, ask Granny Li for bamboo and hear Zhou's clerk speak at the teahouse that evening. Li Da brings the bamboo to the bridge the next morning.</sub></p>
 
-You're the new festival manager in Chengxi. The elder sends you to the Li family to borrow bamboo. Granny Li asks what you mean to tell the neighbours about her younger son. She heard the story from the teahouse keeper, who tells you to ask Zhou's clerk. The clerk saw Li Er by the bridge that night.
+The elder sends you to borrow bamboo for the repairs. Granny Li hesitates. If the Lis send the poles today, will the neighbours say tomorrow that the family paid for the damage?
 
-Compare the rumour with the clerk's account in your notebook. When people gather at the teahouse that evening, bring up the rumour. If the clerk is there, ask them to tell the room what they saw. Once Granny Li drops her objection, ask Li Da when he can bring the bamboo.
+Choose **Trace the source** in your notebook and follow the names back. Who saw Li Er at the bridge? Use **Compare notes** to put the eyewitness account beside the accusation. To reconsider a step, open **Review the broken bridge case** and go back.
+
+That evening at the teahouse, ask the witness to speak if present. Otherwise, read the original words aloud. Once Granny Li agrees, arrange a quantity and a delivery time with Li Da. Check the bridge the next morning. Did the bamboo arrive?
 
 <p align="center"><picture>
 <source media="(prefers-color-scheme: dark)" srcset="docs/assets/notebook-en-dark.png">
-<img alt="The notebook, a book bound with thread, open at two pages. The left page holds the line set against a claim, the three ways two lines can relate, and the result of the comparison. The right page is the statement card, with none of its blanks filled in." src="docs/assets/notebook-en-light.png" width="880"></picture><br>
+<img alt="The open notebook. Two accounts are compared on the left. The statement card on the right is still blank." src="docs/assets/notebook-en-light.png" width="880"></picture><br>
 <sub>Compare two accounts on the left. On the right, each stroke of 正 marks one note that supports an answer in your statement.</sub></p>
 
-Twenty people live in Chengxi, with errands of their own and stories they've heard. The opening introduces six of them. Once you're in town, the people book keeps track of everyone you've talked to. In a conversation you can ask around, ask a favour, pass on a piece of news or take your leave. Click the hearts to see how you stand with someone. If you'd like to bring a gift, pick one at the market. You can give one a day.
+Check the people book for daily routines and promises. If word of the teahouse meeting reaches Shopkeeper Zhou, see the clerk the next day.
 
-Your notebook also holds a draft statement. Use the accounts you've collected to choose how the bridge broke, what happened that night and how the story went astray. From the fourth evening you can give the full statement in public.
+Are there fresh scratches on the ferry? Examine the hull at the landing and circle any marks. Then find Xiaoman’s account in your notebook. Xiaoman saw the bow. Was there time to recognise the boat?
 
-What you get done over the five days determines which way the parade goes, whether the Li and Zhou families walk together and who lights the main lantern. After the festival, the ending shows who passed the rumour along to whom.
+From day four you can read your statement to the town once a day. Follow a question back to the entry you cited, then return to that line to revise it. On day five you can still check what you said yesterday and how many believed it. After the festival, select a line in the rumour tree to compare two tellings.
+
+Choose **The Missing Lantern (five days)** on the opening page for a second case. A lantern painted with two carp hung here last night. Now the hook is bare. Who did the carpenter see at the gong? What did the watchman see afterwards? Search the riverbank or stay to help make a spare. Each case keeps its own progress.
 
 <p align="center"><picture>
 <source media="(prefers-color-scheme: dark)" srcset="docs/assets/festival-en-dark.png">
@@ -41,12 +45,12 @@ What you get done over the five days determines which way the parade goes, wheth
 
 <p align="center"><picture>
 <source media="(prefers-color-scheme: dark)" srcset="docs/assets/ending-en-dark.png">
-<img alt="The rumour tree of the ending page. A rumour passes from one person to the next, and the tellings in which it changed are marked by numbered circles." src="docs/assets/ending-en-light.png" width="806"></picture><br>
-<sub>Each line is a retelling. A dashed line carries a false account. Follow the numbered circles to see where the story changed.</sub></p>
+<img alt="The rumour tree at the end of the game. Dashed lines carry false accounts. Numbered circles mark changes in the story. The third is between the schoolmaster and the night watchman." src="docs/assets/ending-en-light.png" width="806"></picture><br>
+<sub>Look at ③. Li Da said Li Er was looking for a lantern at the bridge. The schoolmaster told the watchman only that Li Er was there. Select a line in the game to compare the two accounts.</sub></p>
 
 Listen for the river and the voices of the market during the day, or the watchman's clapper at night. The browser makes these sounds as you play. You can turn them off in the menu.
 
-The dialogue comes with the game, which can run offline once its assets have loaded. To try model-written phrasing, connect Alibaba Bailian, DeepSeek or a local Ollama instance from the menu. The game rules still determine the facts in each answer. Requests go straight from your browser to the chosen provider. The browser saves your key only if you choose to remember it on this device. The default budget is 3 yuan per game.
+Once the assets load, you can play offline with the built-in dialogue. For live replies, select Alibaba Bailian, DeepSeek or a local Ollama instance in the menu. Game rules determine what each person knows. Your browser sends requests directly to the chosen provider and stores the key only if you ask it to. The default budget is 3 yuan per game.
 
 ## Try it
 
@@ -68,10 +72,10 @@ uv run lantern-eve play
 
 ## Learn more
 
-- [docs/development.md](docs/development.md): what each folder of the repository holds, how one core runs on two hosts, and the checks.
-- [web/README.md](web/README.md): how the web client runs the core in a worker, and how to build and test it.
-- [docs/models.md](docs/models.md): the models the townsfolk can speak through, and how to connect them in the browser and on the server host.
-- [CONTRIBUTING.md](CONTRIBUTING.md): how to change the documents in two languages, and the checks to run.
+- The [development guide](docs/development.md) covers the project layout, both hosts and the checks to run.
+- See the [web client guide](web/README.md) to build and test the page or learn how the game runs in a browser.
+- [Model settings](docs/models.md) covers dialogue providers in the browser and on the server.
+- [Contributing](CONTRIBUTING.md) explains how to edit dialogue and keep the Chinese and English guides in sync.
 
 ## Credits
 

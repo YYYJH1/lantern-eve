@@ -329,7 +329,7 @@ test.describe("the words of the people", () => {
   });
 
   test("have the six people and the more to meet on the page of the first six", () => {
-    expect(zh["people.opening.more"]).toBe("进了镇，跟谁说过话，往后就在人物谱里找谁。");
+    expect(zh["people.opening.more"]).toBe("交谈过的街坊，日后都能在人物谱中查到。");
     expect(zh["people.opening.title"]).toBe("镇上的人");
     expect(en["people.opening.title"]).toBe("People in town");
   });

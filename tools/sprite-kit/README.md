@@ -8,7 +8,11 @@ This kit renders the people, places and props of the town map at build time. Its
 node tools/sprite-kit/bake.mjs [--jobs 4] [--only char.li_da,place.bridge] [--scales 1,2] [--px 56] [--out out] [--kmax N]
 ```
 
-Use Node 22 and Chromium from the Playwright installation in `web/`. The script looks in `../../web` unless `KIT_PLAYWRIGHT_FROM` points to another directory. Software WebGL works. A GPU can speed up the bake. `--jobs` sets the number of parallel browsers, `--scales` selects atlas resolutions (`1,2`), and `--px` sets pixels per world unit at 1x. Use `--only` to choose sprite IDs or prefixes, or `--kmax N` for the first N frames of each animation. Either leaves the manifest incomplete, so use a full bake for release. The script starts with the largest frames, which take several GB per job at 2x.
+Use Node 22 and the Chromium build from Playwright in `web/`. Set `KIT_PLAYWRIGHT_FROM` to override the default lookup in `../../web`. Both software WebGL and GPU acceleration work.
+
+Limit parallel browsers with `--jobs`. The largest frames render first and can require several GB per job at 2x. Use `--scales` to choose atlas resolutions (`1,2`) and `--px` to set pixels per world unit at 1x.
+
+For a quick check, pass sprite IDs or prefixes to `--only`, or bake the first N frames of each animation with `--kmax N`. Both produce partial manifests. Run a full bake for release.
 
 ## What it writes
 

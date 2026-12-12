@@ -14,6 +14,7 @@ State (``state["world"]["player"]``)::
      "talk": {}               or {"npc", "start", "until", "hold": [x, y], "tier"} in a talk
                               (``until`` is the tick at which their routine takes the person away),
      "busy": {}               or the inspection in progress (see ``evidence``),
+     "boat_check": {...}      only while a paid inspection awaits a finding,
      "line": []               or [npc, until, kind, arg, lead], the words on show (below),
      "notebook": [entry]      what the player knows (see ``notebook``),
      "heard": [claim id]      the claims of the town the player overheard,
@@ -78,6 +79,8 @@ Actions
 ``listen``     outside a conversation: take in what two people just said within ``HEARING``
                cells (see ``overhear``). Rejected: ``talking``, ``busy``, ``nothing_to_hear``.
 ``look``       ``{"at": id}``: inspect a place or a thing for evidence (see ``evidence``).
+               At the ferry, add ``"boat": "view"`` to inspect or reopen the boat, then send
+               ``"side"`` or ``"clear"`` to confirm. Old one-step recordings remain valid.
                Rejected: ``talking``, ``busy``, ``unknown_target``, ``far``, ``nothing_here``,
                ``closed``, ``refused``, ``needs``.
 ``tell``       ``{"entry": id, "how": way}``, in a conversation: tell the person something from the
@@ -160,7 +163,9 @@ routine called them away), ``declined`` (``npc``, ``reason``), ``asked`` (``npc`
 person they send the manager to, only in an answer that points the way: see ``pointers``),
 ``heard`` (``speaker``,
 ``listener``, ``claim``, ``prop``, ``source``, ``entry``, ``new``),
-``look_start`` (``at``, ``until``), ``look_refused`` (``at``, ``npc``) and ``inspected`` (``at``,
+``look_start`` (``at``, ``until``), ``look_refused`` (``at``, ``npc``),
+``boat_view`` (``scratched``)
+and ``inspected`` (``at``,
 ``found``: the items, ``entries``: the ids of the entries written). The dealings with people add
 ``told``, ``lie_caught`` (``npc``, ``prop``, ``trust``), ``entrusted``, ``entrust_done``,
 ``entrust_withdrawn``, ``testified``, ``convened``, ``pledged``, ``pledge_empty``,
@@ -440,6 +445,10 @@ def validate_ask_source(world: BridgeWorld, body: dict[str, Any]) -> dict[str, A
 def validate_look(world: BridgeWorld, body: dict[str, Any]) -> dict[str, Any]:
     out = _plain(body, "look")
     out["at"] = _id_field(body.get("at"), "player action look", "at")
+    if "boat" in body:
+        if out["at"] != evidence.BOAT or body["boat"] not in ("view", "side", "clear"):
+            raise InputError("player action look: expected view, side or clear at the ferry boat")
+        out["boat"] = body["boat"]
     return out
 
 
@@ -605,8 +614,13 @@ def tick(sim: Sim) -> None:
             close_talk(sim, "timeout")
     elif busy:
         if sim.ctx.tick >= busy["until"]:
-            where, found, written = evidence.finish(sim.state, sim.ctx.tick)
-            sim.emit("inspected", at=where, found=found, entries=written)
+            if busy.get("interactive"):
+                busy["where"] = encounters.where_is(section)
+                section["boat_check"], section["busy"] = busy, {}
+                sim.emit("boat_view", scratched=evidence.boat_scratched(sim.state))
+            else:
+                where, found, written = evidence.finish(sim.state)
+                sim.emit("inspected", at=where, found=found, entries=written)
     else:
         _walk(sim, section)
     repute.watch(sim)
@@ -628,12 +642,27 @@ def apply_look(sim: Sim, body: dict[str, Any]) -> None:
         return ack(sim, body, "unknown_target")
     if not evidence.within_reach(world, section, body["at"]):
         return ack(sim, body, "far")
+    choice = body.get("boat")
+    if body["at"] == evidence.BOAT and "boat_check" in section:
+        scratched = evidence.boat_scratched(sim.state)
+        if choice in (None, "view"):
+            sim.emit("boat_view", scratched=scratched)
+        elif (choice == "side") != scratched:
+            return ack(sim, body, "nothing_here")
+        else:
+            where, found, written = evidence.finish(sim.state, pending=True)
+            sim.emit("inspected", at=where, found=found, entries=written)
+        return ack(sim, body)
+    if choice in ("side", "clear"):
+        return ack(sim, body, "nothing_here")
     reason, keeper = evidence.begin(world, section, body["at"], sim.now, now)
     if reason is not None:
         if reason == "refused" and keeper is not None:
             say(section, keeper, now + LINE_TICKS, "text", "keeper_no")
             sim.emit("look_refused", at=body["at"], npc=keeper)
         return ack(sim, body, reason)
+    if choice == "view":
+        section["busy"]["interactive"] = True
     sim.emit("look_start", at=body["at"], until=section["busy"]["until"])
     ack(sim, body)
 

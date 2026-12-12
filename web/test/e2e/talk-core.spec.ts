@@ -169,7 +169,7 @@ test.describe("a request on the real core", () => {
     // The card still holds the old version, and the core turns it down as stale and does nothing.
     await expect(card).toHaveAttribute("data-phase", "preview");
     await page.getByTestId("request-confirm").click();
-    await expect(page.getByTestId("request-stale")).toHaveText("Things have changed since you opened this. Check the terms again before asking.");
+    await expect(page.getByTestId("request-stale")).toHaveText("The terms have changed. Check them again before asking.");
     await expect(card).toHaveAttribute("data-phase", "preview");
     // What went out was the action with the version of the first preview, and the core turned it down and did nothing with it.
     const refused = (await appliedActions(lantern)).filter((a) => a.type === "entrust");
@@ -248,7 +248,7 @@ test.describe("the notebook and the evening on the real core", () => {
     const lit = { a: (await line.getAttribute("data-a")) ?? "", b: (await line.getAttribute("data-b")) ?? "" };
     await expect(page.locator('[data-testid="note"][data-hinted="true"]')).toHaveCount(2);
     await expect(page.getByTestId("hint-relation")).toHaveCount(0);
-    await expect(page.getByTestId("notebook-hint")).toContainText("Do these two accounts fit together?");
+    await expect(page.getByTestId("notebook-hint")).toContainText("Do these entries support each other?");
     await page.getByTestId("notebook-hint").click();
     await expect(page.getByTestId("hint-relation")).toBeVisible();
     // A second ask says the relation of the same pair, and does not light another.
@@ -316,12 +316,12 @@ test.describe("the notebook and the evening on the real core", () => {
     await page.locator('[data-testid="task-other"][data-id="t_clear_rumour"]').getByTestId("task-track").click();
     await expect(page.getByTestId("task-card")).toHaveAttribute("data-id", "t_clear_rumour");
     const elder = await askElder(page);
-    expect(elder[0]).toBe("Here's how I'd go about it. Tell the room what each account says, then explain what the comparison shows.");
+    expect(elder[0]).toBe("Here's my advice. Open the two entries in the notebook and show the neighbours where the story changed.");
     expect(elder[1]).toContain("You checked");
     expect(elder[1]).toContain("Li Er was at the bridge that night");
     // The card has no button before the afternoon (the walk to the teahouse is offered from four, an hour before the evening), so the next step
     // is said in the card's own words.
-    expect(elder[2]).toBe("Your next step: Tell the room what each account says, then explain what the comparison shows.");
+    expect(elder[2]).toBe("Open the two entries in the notebook and show the neighbours where the story changed.");
     // The card has the evening at the teahouse for its window, every day, so the elder says when and where the people are.
     expect(elder[3]).toBe("At Teahouse, Day 1 17:00 to 19:00.");
     expect(elder).toHaveLength(4);
@@ -331,7 +331,7 @@ test.describe("the notebook and the evening on the real core", () => {
     // The occasion is listed now, and the elder says when and where the people are.
     const evening = await askElder(page);
     expect(evening[1]).toContain("You checked");
-    expect(evening[2]).toMatch(/^Your next step: (Go to Teahouse|Tell the room what each account says, then explain what the comparison shows\.)$/);
+    expect(["Go to Teahouse", elder[2]]).toContain(evening[2]);
     expect(evening[3]).toBe("At Teahouse, Day 1 17:00 to 19:00.");
     // The card has the manager speak after six, when everyone who counts is in the room (Li Da, who has the bamboo, comes at a quarter to five,
     // the elder and the Zhou people by half past five): before it, at the teahouse, there is nothing to press.
@@ -380,10 +380,10 @@ test.describe("the notebook and the evening on the real core", () => {
     await expect(page.getByTestId("game-note").filter({ hasText: "Granny Li dropped the objection, so you can go back to arranging bamboo." })).toHaveCount(1);
     // The people come in one after the other, and the picture waits for the last (a note does not stay as long).
     await page.getByTestId("clarify-done").click();
-    // The same pair cannot be said again to the same people, and the page says why where the pair is.
+    // The same pair cannot be used to clarify the claim again, and the page says why where the pair is.
     await row.getByTestId("judgment-clarify").click();
     await expect(page.getByTestId("clarify-no")).toHaveAttribute("data-reason", "said_already");
-    await expect(page.getByTestId("clarify-no")).toHaveText("You said this here already, to the same people.");
+    await expect(page.getByTestId("clarify-no")).toHaveText("You've already said this in public.");
     // The half hour is paid for once the notebook, which holds the world, is shut: the clock went by at the fast rate and held no more.
     await page.getByTestId("notebook-close").click();
     await expect.poll(async () => (await clockOf(page)).minutes - before.minutes, { timeout: 30_000 }).toBeGreaterThanOrEqual(30);

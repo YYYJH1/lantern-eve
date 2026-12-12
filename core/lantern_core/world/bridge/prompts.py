@@ -244,7 +244,7 @@ def lately(world_state: Mapping[str, Any], person: str, tick: int) -> str:
     rows = []
     for belief, prop in recall.lately(world_state, person, tick):
         when = clock.at(belief.tick)
-        text = lore().lines.statement(prop, lore().names, person)
+        text = lore().saved_lines.statement(prop, lore().names, person)
         rows.append(
             f"- {when.hour:02d}:{when.minute:02d}, {recall.known_how(belief)}: "
             f"{text['en']} ({text['zh']})"

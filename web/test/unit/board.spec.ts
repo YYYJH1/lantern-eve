@@ -137,7 +137,7 @@ test.describe("the truth on the board", () => {
     setLang("en");
     expect(truthNeeds("en", null).map((need) => need.text)).toEqual(["At least five people you know are there", "At least six in ten of those present believe the account", "The elder accepts the account too"]);
     setLang("zh");
-    expect(truthNeeds("zh", null).map((need) => need.text)).toEqual(["至少五个认识的街坊在场", "在场的人里，至少有六成相信这个说法", "族长也认这个说法"]);
+    expect(truthNeeds("zh", null).map((need) => need.text)).toEqual(["至少有五位熟面孔在场", "在场者中至少有六成信服", "族长认可这一说法"]);
   });
 
   test("says which of the three the last statement met and which it missed, and none of them before there was one", () => {
@@ -172,11 +172,11 @@ test.describe("the peace on the board", () => {
   test("says whether anybody saw it, and nothing where the frame does not say", () => {
     setLang("en");
     expect(witnessText(true)).toBe("Someone witnessed the families make peace");
-    expect(witnessText(false)).toBe("Nobody has witnessed the families make peace yet");
+    expect(witnessText(false)).toBe("The families still need a witness to their reconciliation");
     expect(witnessText(null)).toBeNull();
     setLang("zh");
     expect(witnessText(true)).toBe("有人见证了两家和好");
-    expect(witnessText(false)).toBe("还缺人为两家和好作见证");
+    expect(witnessText(false)).toBe("两家和好尚缺见证人");
   });
 });
 

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "preact/hooks";
+import { useLayoutEffect, useEffect, useRef, useState } from "preact/hooks";
 import { type Lang, pick, t } from "../../i18n/index.ts";
 import { refusalKey } from "../deals.ts";
 import type { NotebookEntry } from "../notebook.ts";
@@ -58,7 +58,7 @@ function OptionRow({ part, option, entries, lang, play, onUse }: { part: Stateme
           <ul class="stmt-entries">
             {behind.map((entry) => (
               <li key={entry.id}>
-                <button type="button" class="stmt-entry" data-testid="statement-entry" data-id={entry.id} title={t("statement.notes.open")} onClick={() => play.flows.pointAt(entry.id)}>
+                <button type="button" class="stmt-entry" data-testid="statement-entry" data-id={entry.id} title={t("statement.notes.open")} onClick={() => play.flows.pointAt(entry.id, { part: part.part, option: option.id, entry: entry.id })}>
                   {pick(entry.text, lang)}
                 </button>
               </li>
@@ -74,11 +74,19 @@ function OptionRow({ part, option, entries, lang, play, onUse }: { part: Stateme
 function PartView({ part, entries, lang, play, onUse }: { part: StatementPartCard; entries: readonly NotebookEntry[]; lang: Lang; play: Play; onUse: () => void }) {
   const name = partName(part, lang);
   const filled = chosenOption(part);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const returning = play.flows.state.returnPart === part.part;
+  useLayoutEffect(() => {
+    if (!returning || !heading.current) return;
+    heading.current.focus({ preventScroll: true });
+    heading.current.scrollIntoView({ block: "center" });
+    play.flows.state.returnPart = null;
+  }, [returning, play]);
   return (
     <section class="stmt-part" data-testid="statement-part" data-part={part.part} data-chosen={part.chosen ?? ""} data-gap={part.gap} aria-label={name}>
       <header class="stmt-part-head">
         {/* One line of the statement with a blank in it: the question, and what was chosen to fill it. */}
-        <h4 class="stmt-part-title" data-testid="statement-part-title">
+        <h4 ref={heading} tabIndex={-1} class="stmt-part-title" data-testid="statement-part-title">
           <span class="stmt-ask">{name}</span>
           <span class="stmt-colon">{lang === "zh" ? "：" : ": "}</span>
           <span class={`stmt-blank${filled === undefined ? "" : " is-filled"}`} data-testid="statement-blank" data-filled={filled !== undefined}>
@@ -231,6 +239,27 @@ export function StatementCardView({ card, entries, scene, lang, play }: Statemen
       </div>
       <StateBar card={card} lang={lang} play={play} />
       <LastView card={card} scene={scene} lang={lang} />
+      {play.flows.state.speeches.filter(s => s.lines.length || s.result.day !== card.last?.day).map(({ result, lines }) => (
+        <details key={result.day} class="stmt-archive" data-testid="speech-record" data-day={result.day}>
+          <summary>{t(lines.length ? "hearing.speech" : "hearing.result", { day: result.day })}</summary>
+          {result.day !== card.last?.day && <>
+            <p>{truthLastText(result, scene, lang)}</p>
+            {result.why ? <p>{pick(result.why, lang)}</p> : null}
+          </>}
+          {lines.map(({ part, option, notes }) => {
+            const line = card.parts.find(p => p.part === part)?.options.find(o => o.id === option);
+            if (!line) return null;
+            return <div key={part}>
+              <p><b>{partName({ part }, lang)}</b> {pick(line.text, lang)}</p>
+              {notes.map(id => {
+                const note = entries.find(e => e.id === id);
+                return note ? <button type="button" key={id} class="stmt-entry" data-testid="speech-source"
+                  onClick={() => play.flows.pointAt(id, { part, option, entry: id })}>{pick(note.text, lang)}</button> : null;
+              })}
+            </div>;
+          })}
+        </details>
+      ))}
       {legend ? (
         <p class="stmt-legend" data-testid="statement-intro" title={t("statement.intro")}>
           {t("statement.legend")}

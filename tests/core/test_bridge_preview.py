@@ -128,7 +128,7 @@ def test_a_preview_works_outside_a_talk_and_says_that_nobody_is_talking():
     game = slice_game()
     got = look(game, verb="entrust", npc="li_laotai", kind="lend")
     assert set(got) == SHAPE
-    assert any("先和对方说上话" in b["zh"] for b in got["blockers"])
+    assert any("先与对方交谈" in b["zh"] for b in got["blockers"])
     assert got["blockers"][0]["en"] == "Start a conversation with Granny Li first"
 
 
@@ -199,14 +199,10 @@ def test_the_first_request_for_the_bamboo_names_the_obstacle_and_gives_low_odds(
     assert acks(act(game, "entrust", kind="lend")) == [("rejected", "hard")]
     again = look(game, verb="entrust", npc="li_laotai", kind="lend")
     assert [b["en"] for b in again["blockers"]] == [
-        "The Li family won't lend the bamboo. Find out what Granny Li heard, "
-        "then follow the story back from person to person.",
+        "The Li family won't lend the bamboo. Ask Granny Li what she heard and note who told her.",
         "Granny Li has answered this already",
     ]
-    assert (
-        again["blockers"][0]["zh"]
-        == "李家不肯借竹料。弄清李老太听到的是哪句话，再顺着传话的人问回去。"
-    )
+    assert again["blockers"][0]["zh"] == "李家不肯借竹料。问李老太听到了什么，记下传话人的姓名。"
     assert again["odds"] is None
 
 
@@ -264,7 +260,9 @@ def test_telling_it_as_seen_warns_of_the_lie_and_what_the_manager_saw_does_not()
     heard = look(game, verb="tell", npc="li_laotai", entry="n1", how="as_seen")
     assert [r["sign"] for r in heard["reasons"]][:2] == [1, -1]
     assert "撒谎" in heard["reasons"][1]["text"]["zh"]
-    assert "家的不是" in heard["reasons"][2]["text"]["zh"]  # and it is Granny Li's own it blames
+    assert (
+        "指责李老太或其家人" in heard["reasons"][2]["text"]["zh"]
+    )  # and it is Granny Li's own it blames
     me(game)["notebook"][0]["note"] = "assert|95|saw|||0|0|"  # as if the manager had seen it
     seen = look(game, verb="tell", npc="li_laotai", entry="n1", how="as_seen")
     assert [r["sign"] for r in seen["reasons"]][:1] == [1] and len(seen["reasons"]) == 2
@@ -479,7 +477,7 @@ GAPS_EN = {
         "Li Da is waiting for Granny Li's approval. "
         "First set the talk about Li Er straight in public"
     ),
-    "unaware": ("The rumour was cleared up in public, but Li Da hasn't heard. Go and tell Li Da"),
+    "unaware": ("Li Da missed the public clarification. Tell Li Da what the witnesses said"),
     "distrust": "Li Da doesn't trust you enough to agree yet",
 }
 ASKS_EN = "Ask Li Da to bring the bamboo to the bridge"
@@ -529,7 +527,7 @@ def test_a_blocker_the_manager_can_clear_says_what_to_do_in_the_words_of_the_sli
     got = look(game, **LI_DA_MATERIAL)["blockers"]
     # the task that sets the talk straight is worded the same: 把李二的事当众说清
     assert got[0]["zh"] == "把李二的事当众说清，等李老太点了头，李大才能答应"
-    assert got[1]["zh"] == "李大没听说那句闲话已经说清了，先把当时讲的话转告李大"
+    assert got[1]["zh"] == "李大还不知道公议的结果。把当众核实的原话转告李大"
     assert SCRIPT_TASK_TEXT["t_clear_rumour"]["zh"] in got[0]["zh"]
     assert SCRIPT_TASK_TEXT["t_clear_rumour"]["en"].lower() in got[0]["en"].lower()
 

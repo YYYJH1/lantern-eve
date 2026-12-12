@@ -748,3 +748,105 @@
   flex-basis: 100%;
   font-size: 14px;
 }
+
+.case-review h3:focus {
+  outline: none;
+}
+
+.case-talk {
+  font-size: 0.95em;
+  line-height: 1.5;
+}
+
+.case-talk summary {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+  padding: 4px 0;
+}
+
+.case-talk b {
+  margin-inline-end: 0.7em;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.case-talk[open] {
+  border-top: 1px solid var(--structure);
+  margin-top: 4px;
+}
+
+.case-first {
+  padding-block: 4px;
+  border-bottom: 1px solid var(--structure);
+}
+
+.case-candidates {
+  display: grid;
+  gap: 6px;
+}
+
+.case-candidates .deduction-attribution {
+  margin-inline-end: 1em;
+}
+
+.case-review .deduction-answers {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9em), 1fr));
+}
+
+.case-review .deduction-answer {
+  line-height: 1.45;
+}
+
+.case-review .deduction-feedback {
+  line-height: 1.6;
+}
+
+.note-observation p {
+  margin: 4px 0 0;
+  padding-left: 8px;
+  border-inline-start: 2px solid var(--structure);
+}
+
+.case-review .case-seal {
+  display: inline-block;
+  padding: 0 5px;
+  margin-right: 8px;
+  font-size: 0.9em;
+  border: 1px solid;
+  color: var(--ink);
+}
+
+.case-review [data-state="wrong"] .case-seal {
+  border-color: var(--rouge);
+}
+
+@media (max-height: 680px) {
+  .case-review {
+    font-size: 16px;
+    line-height: 1.35;
+    padding-bottom: 2px;
+  }
+
+  .case-review, .case-review .deduction-body {
+    gap: 4px;
+  }
+
+  .case-review .deduction-records > section {
+    padding-block: 4px;
+  }
+
+  .case-review .deduction-feedback {
+    line-height: 1.35;
+  }
+
+  .case-review .deduction-answer {
+    padding-block: 4px;
+    line-height: 1.3;
+  }
+
+  .case-review .case-first {
+    padding-block: 2px;
+  }
+}

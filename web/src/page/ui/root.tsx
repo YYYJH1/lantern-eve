@@ -206,6 +206,7 @@ export function Root({ live, remembered, sampleNotebook, spawnWorker, makeView, 
 
   /** Continue: the newest save takes the place of the game behind the page, whether the player made it or the page did by itself. */
   const pickUp = useCallback(async (): Promise<void> => {
+    if (live.client.state.loadingSave) return;
     const newest = newestSave(live.client.state.saves);
     if (newest === null) return;
     setContinueFailed(null);

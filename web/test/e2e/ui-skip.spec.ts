@@ -127,7 +127,7 @@ test.describe("the incense that skips to the next thing", () => {
     await expect(incense).toHaveAttribute("data-day", "");
     await lantern.setLang("en");
     await expect(incense).toHaveAttribute("aria-label", "Skip to the next thing");
-    await expect(page.getByTestId("task-text")).toHaveText("That's everything for now. The festival begins on the fifth evening, so you can look around town until then.");
+    await expect(page.getByTestId("task-text")).toHaveText("Your work is done for now. There's time to explore before the festival on the fifth evening.");
     expect(lantern.pageErrors).toEqual([]);
   });
 

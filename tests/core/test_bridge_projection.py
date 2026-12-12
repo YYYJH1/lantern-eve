@@ -19,8 +19,8 @@ from pathlib import Path
 import bridge_driver
 import pytest
 from agenda_helpers import frame_now, meet, slice_game
-from bridge_helpers import at, bridge, run_to, state_of
-from player_helpers import act
+from bridge_helpers import CAST, TOWN, at, bridge, run_to, state_of
+from player_helpers import act, events, me, put
 
 import lantern_core.world.bridge as package
 from bots.base import Bot, Obs
@@ -98,6 +98,17 @@ def frames_of_a_judged_notebook():
     return seen
 
 
+def frame_after_inspecting_the_boat():
+    game = slice_game()
+    run_to(game, at(1, 9))
+    x, y, _, _ = TOWN.places["p_ferry"].rect
+    put(game, x, y)
+    me(game)["trust"][CAST.index["old_he"]] = 15
+    (started,) = events(act(game, "look", at="t_he_boat"), "look_start")
+    run_to(game, started["until"] + 1)
+    return frame_now(game)
+
+
 def frames_of_a_festival_that_has_begun():
     """A game in which some households have promised to come, so that there are lanterns."""
     game = bridge(3, dev_actions=1)
@@ -148,6 +159,11 @@ def frames_of_the_town(until: int = 2070):
 
 @pytest.fixture(scope="module")
 def frames():
+    delivery = slice_game(dev_actions=1, goods="at_once")
+    run_to(delivery, at(1, 18, 20))
+    act(delivery, "dev_goal", op="material", npc="li_da")
+    run_to(delivery, at(2, 8))
+    accepted = act(delivery, "dev_goal", op="material", npc="zhou_zhanggui")["frame"]
     return (
         frames_of_the_slice()
         + frames_of_the_town()
@@ -155,6 +171,7 @@ def frames():
         + frames_of_a_watched_festival()
         + frames_of_the_morning_after()
         + frames_of_a_judged_notebook()
+        + [frame_after_inspecting_the_boat(), accepted]
     )
 
 

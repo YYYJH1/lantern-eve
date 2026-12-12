@@ -223,8 +223,8 @@ test.describe("the closing line", () => {
   });
 
   test("says in the storyteller's line the story that spread, between quotation marks, where it is known", () => {
-    expect(translate("zh", "festival.story", { story: "「李家故意毁桥。」" })).toBe("茶馆旁，说书人把这桩事讲了一遍。「李家故意毁桥。」围在跟前的人听了，都信这个说法。");
-    expect(translate("en", "festival.story", { story: "“The Li family wrecked the bridge.”" })).toBe("Beside the teahouse, the storyteller gave an account. “The Li family wrecked the bridge.” The people gathered around believed it.");
+    expect(translate("zh", "festival.story", { story: "「李家故意毁桥。」" })).toBe("茶馆外，说书人讲起了断栏的事。「李家故意毁桥。」听客们信了这番话。");
+    expect(translate("en", "festival.story", { story: "“The Li family wrecked the bridge.”" })).toBe("Outside the teahouse, the storyteller spoke of the broken railing. “The Li family wrecked the bridge.” The crowd believed the story.");
   });
 });
 

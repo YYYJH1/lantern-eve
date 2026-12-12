@@ -83,12 +83,16 @@ function Leads({ play, scene, lang }: { play: Play; scene: Scene | null; lang: L
   );
 }
 
+function taskStateLabel(task: Task): string {
+  return t(task.waiting === undefined ? `task.state.${task.state}` : `task.waiting.${task.waiting}`);
+}
+
 function OtherTask({ task, canTrack, play, lang }: { task: Task; canTrack: boolean; play: Play; lang: Lang }) {
   return (
     <li class="task-other" data-testid="task-other" data-id={task.id} data-state={task.state}>
       <span class="task-other-text">{pick(task.text, lang)}</span>
       <span class="task-other-state" data-testid="task-state" data-state={task.state}>
-        {t(`task.state.${task.state}`)}
+        {taskStateLabel(task)}
       </span>
       {canTrack ? (
         <button type="button" class="phrase" data-testid="task-track" onClick={() => play.flows.track(task.id)}>
@@ -245,7 +249,7 @@ export function TaskCard({ slice, scene, lang, play, verbs, ended = false, today
           {task === null ? null : (
             <>
               <span class="sr-only" data-testid="task-state" data-state={task.state}>
-                {t(`task.state.${task.state}`)}
+                {taskStateLabel(task)}
               </span>
               {task.job === null ? null : (
                 <span class="sr-only" data-testid="task-job" data-job={task.job}>

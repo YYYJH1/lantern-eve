@@ -290,3 +290,24 @@
 .statement-open {
   margin-top: 8px;
 }
+
+.stmt-part-title:focus {
+  outline: 2px solid var(--structure);
+  outline-offset: 2px;
+}
+.stmt-archive, .hearing-line {
+  padding-block: 7px;
+  border-top: 1px solid var(--rule);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.hearing summary, .stmt-archive summary {
+  cursor: pointer;
+  font-weight: 600;
+  line-height: 1.6;
+}
+.hearing-line p, .stmt-archive p { margin: 6px 0; }
+.hearing-line strong, .stmt-archive b { margin-inline-end: 0.6em; }
+.hearing-next, .hearing-when { margin: 6px 0; }
+.hearing-next { border-inline-start: 3px solid var(--structure); padding-inline-start: 8px; }
+.return-draft { margin-top: 5px; text-align: start; }

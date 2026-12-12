@@ -9,7 +9,7 @@ from goals_helpers import Hand
 from player_helpers import doc_scene, plain, seed_of
 
 from lantern_core.cognition.props import Prop
-from lantern_core.world.bridge import notes, repute, reveal
+from lantern_core.world.bridge import goals_ending, notes, repute, reveal
 from lantern_core.world.bridge.lore import PLAYER
 
 LISTENER = "cha_laoban"
@@ -58,8 +58,11 @@ def test_every_entry_of_the_notebook_has_the_whole_chain_the_game_never_showed()
         "pr_liner_at_bridge",
         "pr_liner_at_bridge",
     ]
-    assert data["texts"]["pr_liner_at_bridge"] == {
-        "zh": "李二出事那晚在桥边。",
+    # The checkpoint keeps the words that older replays hash. The page renders by id.
+    shown_reveal = goals_ending._shown_reveal({"player": data})
+    assert data["texts"]["pr_liner_at_bridge"]["zh"] == "李二出事那晚在桥边。"
+    assert shown_reveal["player"]["texts"]["pr_liner_at_bridge"] == {
+        "zh": "出事那晚李二在桥边。",
         "en": "Li Er was at the bridge that night.",
     }
     assert {h["prop"] for h in entry["chain"]} <= set(data["texts"])
@@ -264,3 +267,25 @@ def test_a_game_played_by_the_manager_ends_with_a_reveal_that_is_said_in_both_la
         k: v for k, v in event.items() if k not in ("reveal", "epilogue")
     }
     plain(event)
+
+
+def test_replaying_the_last_night_keeps_the_checkpoint_but_reads_the_current_notes():
+    game = bridge(3, days=1, **CLEAR)
+    run_to(game, 600)
+    know(game, "pr_set_straight")
+    know(game, "pr_he_repaired")
+    hand = Hand(game)
+    hand.run_to(1830)
+    (event,) = [e for e in hand.events if e["kind"] == "ending"]
+    saved = game.snapshot_json()
+    original = state_of(game)["goals"]["ending"]["reveal"]["player"]["texts"]
+    assert "找掉进水里的灯笼" in original["pr_set_straight"]["zh"]
+    assert "this morning" in original["pr_he_repaired"]["en"]
+    restored = type(game).from_snapshot_json(saved)
+    shown = json.loads(restored.ending_json())["reveal"]["player"]["texts"]
+    assert shown == event["reveal"]["player"]["texts"]
+    assert "找" not in shown["pr_set_straight"]["zh"]
+    assert "lantern" not in shown["pr_set_straight"]["en"]
+    assert "次日" in shown["pr_he_repaired"]["zh"]
+    assert "morning after" in shown["pr_he_repaired"]["en"]
+    assert restored.snapshot_json() == saved

@@ -56,7 +56,7 @@ Pyodide 由浏览器宿主管理，主线程只收宿主的帧。`src/shared/` �
 
 | 路径 | 里面是什么 |
 |---|---|
-| `src/page/` | 主线程上的页面。`client.ts` 是页面这一头，给宿主发消息，记着宿主报来的最新状态。`ui/` 是 Preact 界面，`map/` 是 PixiJS 地图，`style/` 是 CSS，`audio/` 是用 Web Audio 合成的声音，`festival/` 是灯会夜的演出。其余的模块把一帧变成界面上显示的东西 |
+| `src/page/` | 主线程。 `client.ts` 发送消息并保存最新状态。`ui/`、`map/`、`style/`、`audio/` 和 `festival/` 分别处理界面、地图、样式、合成音效和灯会演出。断桥案的证言核对见 `case-notes.ts`，失灯试章的书签和问话顺序见 `lost-lantern.ts` |
 | `src/worker/` | 浏览器宿主：`host.worker.ts` 和 `pyodide-game.ts` |
 | `src/shared/` | 浏览器宿主和页面都用的代码：循环（`runtime.ts`），连到提供方的传输（`transport.ts`、`providers.ts`），录像（`replay.ts`、`player.ts`），存档（`idb-saves.ts`），密钥的处理（`secrets.ts`） |
 | `src/i18n/` | 界面上的文字：`zh.ts` 和 `en.ts` 的键一一对应 |
@@ -68,7 +68,7 @@ Pyodide 由浏览器宿主管理，主线程只收宿主的帧。`src/shared/` �
 
 `npm run test:unit` 在 Node 里跑 `unit` 项目。`npm run test:e2e` 构建生产版和带测试钩子的测试版，再跑单元测试和浏览器测试。`chromium` 项目打开 `npm run build:e2e` 构建到 `dist-e2e/` 的页面，测试夹具会自行在空闲端口上启动服务。多数测试用替身宿主发预制帧，另一些通过 Pyodide 跑真实核心，需要更长时间。可以用 `npx playwright test --project=chromium test/e2e/<文件>` 单跑一个文件。部分用例会核对游戏时钟，因此浏览器默认逐个跑用例（`workers: 1`）。
 
-浏览器 spec 分在 `test/groups/` 的两张清单里。`fake.txt` 列的是用替身宿主驱动页面的 spec。`real.txt` 列的是跑真核心的 spec，大部分时间都花在它们身上。`test/e2e/` 里的每个 spec 都在其中一张清单里，而且只在一张里。每张清单又切成几份，每份在 CI 运行机的两个核上用时差不多（`fake-1.txt`、`fake-2.txt`……`real-1.txt`……）。CI 的每个任务跑一份，单元测试跟着 `fake` 的第一份一起跑。`fake` 的每一份一次跑两个 spec，每个核一个。`real` 的每一份一次只跑一个。清单不按个数来切，因为跑整局游戏的 spec 比别的要久好几倍。要跑一张清单或其中一份，就把里面的文件交给 Playwright。
+`test/groups/fake.txt` 列出使用替身宿主的浏览器测试。`real.txt` 列出运行游戏核心的测试。`test/e2e/` 中每个测试文件只属于一组。CI 按运行时长把两组再划分为 `fake-1.txt`、`fake-2.txt`、`real-1.txt` 等清单，每项任务运行一份。每台运行机有两个核，`fake` 同时跑两个文件，第一份还带单元测试。`real` 逐个文件运行。可把整组或单份清单中的文件传给 Playwright。
 
 ```bash
 npx playwright test --project=chromium $(sed 's|^|test/e2e/|' test/groups/real-1.txt)

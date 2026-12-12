@@ -124,7 +124,7 @@ test.describe("the tutorial on a real game", () => {
     await expect(page.getByTestId("tutorial-title")).toHaveText(en["tut.clerk.title"]);
     await expect(card).toContainText(en["tut.clerk.body"]);
     await expect(page.getByTestId("tut-blocker").locator("dd")).toHaveText("The Li family won't lend the bamboo");
-    await expect(page.getByTestId("tut-why").locator("dd")).toHaveText("Granny Li heard the neighbours blame Li Er for the broken railing. She wants to hear what the Manager has to say first.");
+    await expect(page.getByTestId("tut-why").locator("dd")).toHaveText("The neighbours blame Li Er for the damage. Granny Li wants to know who saw him do it.");
     expect(await stands(page)).toBe(true);
     await page.getByTestId("tutorial-next").click();
     await expect(card).toHaveCount(0);
@@ -168,7 +168,8 @@ test.describe("the tutorial on a real game", () => {
     await expect(compare).toHaveClass(/is-signal/);
     await compare.click();
 
-    // Picking the two accounts brings the answers into view on the open page.
+    // With the notebook already open, the reminder should now point to the two entries.
+    await expect(page.getByTestId("tutorial-line")).toHaveText("Compare the two entries in your notebook before you decide.");
     const answers = page.getByTestId("answers");
     await expect(answers).toBeInViewport({ ratio: 0.99 });
     await expect(answers.locator(".answer.is-signal")).toHaveCount(0);
@@ -192,7 +193,7 @@ test.describe("the tutorial on a real game", () => {
     await page.getByTestId("tutorial-next").click();
     await expect(card).toHaveCount(0);
     await expect(page.getByTestId("tutorial-chip")).toHaveCount(0);
-    await expect(page.getByTestId("game-note").last()).toHaveText("There's more to do around town. Come and find me if you get stuck.");
+    await expect(page.getByTestId("game-note").last()).toHaveText("If either family has further objections, come and talk them over with me.");
     expect(await page.evaluate(() => localStorage.getItem("lantern.tutorial"))).toBe("done");
     await expect(page.getByTestId("status")).toHaveText("running");
     expect(lantern.pageErrors).toEqual([]);

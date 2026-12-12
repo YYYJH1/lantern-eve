@@ -109,6 +109,11 @@ one day; and the card of a promise that falls due today has none once the stretc
 the person is up and about is over. A task that is open or blocked and has people expected at the
 place of its window by their routines also has ``expected``, ``[{"id", "from", "to"}]`` with the
 times as minutes of the day (17:30 is 1050), where it shows a window.
+For a delivery in progress and the lighting of the lane, ``agenda_progress`` adjusts the public
+card at each frame. It omits an address while the supplier is still walking there, and gives
+the hours for hanging lanterns without a second walk once the manager has reached the temple.
+An accepted delivery with no agreed hour has ``waiting: "delivery"`` while its carrying job is
+open, or ``waiting: "rain"`` while the supplier takes shelter. Neither has an action or a window.
 ``tracked`` is the id of the task that is followed, or null. ``cards`` is the card of each person
 the player has met or heard of (see ``cards``). ``track`` is in ``hud.verbs`` while there is a task
 that is not the one followed and could be.
@@ -121,6 +126,7 @@ from typing import TYPE_CHECKING, Any
 
 from lantern_core.world.bridge import (
     agenda_facts,
+    agenda_progress,
     agenda_terms,
     board,
     cards,
@@ -158,26 +164,26 @@ SLEEP = "sleep"  # the act of a routine in which nobody is to be found
 REASONS: dict[str, tuple[dict[str, str], dict[str, str]]] = {
     "done": (
         {
-            "zh": "「{old}」办成了，接着办「{new}」",
+            "zh": "「{old}」已办妥。接下来是「{new}」",
             "en": "“{old}” is done. Next is “{new}”",
         },
         {
-            "zh": "「{old}」办成了。暂时没有别的事要办",
+            "zh": "「{old}」已办妥。暂无待办事项",
             "en": "“{old}” is done. No other tasks are open right now",
         },
     ),
     "stale": (
         {
-            "zh": "「{old}」来不及了，先办「{new}」",
+            "zh": "「{old}」已过期。改办「{new}」",
             "en": "Time ran out for “{old}”. Next is “{new}”",
         },
         {
-            "zh": "「{old}」来不及了。眼下没有别的事要办",
+            "zh": "「{old}」已过期。暂无待办事项",
             "en": "Time ran out for “{old}”. No other tasks are open right now",
         },
     ),
-    "new": ({"zh": "新添了一件事「{new}」", "en": "New task: “{new}”"}, {"zh": "", "en": ""}),
-    "chosen": ({"zh": "你先办「{new}」", "en": "You do “{new}” first"}, {"zh": "", "en": ""}),
+    "new": ({"zh": "新增差事「{new}」", "en": "New task: “{new}”"}, {"zh": "", "en": ""}),
+    "chosen": ({"zh": "先办「{new}」", "en": "“{new}” comes first"}, {"zh": "", "en": ""}),
     "waiting": (
         {
             "zh": "「{old}」还得等，先办「{new}」",
@@ -194,8 +200,8 @@ REASONS: dict[str, tuple[dict[str, str], dict[str, str]]] = {
     ),
     "ready": (
         {
-            "zh": "现在可以先办「{new}」",
-            "en": "You can do “{new}” first now",
+            "zh": "现在可以办「{new}」了",
+            "en": "You can start “{new}” now",
         },
         {"zh": "", "en": ""},
     ),
@@ -1013,6 +1019,14 @@ def wire(
         "action": action,
         "window": shown,
     }
+    if live and task["id"] == "t_bamboo_rest":
+        agenda_progress.bamboo(out, facts, tick)
+    elif live and task["id"] in ("t_bamboo_first", "t_timber"):
+        agenda_progress.direct_order(out, facts, tick)
+    elif task.get("pledge") is not None and action is not None and shown is not None:
+        agenda_progress.keep(out, facts, tick, task["pledge"])
+    elif task["id"] == "t_detour" and action is not None and action["verb"] == "move":
+        agenda_progress.lanterns(out, facts, tick)
     # who is expected is told with a time and a place to find them at, and not without
     if live and task["expected"] is not None and window is not None and shown is not None:
         span = task["expected"]

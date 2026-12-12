@@ -54,7 +54,8 @@ BOAT, LI_ER, FLOOD, DALANG = (
     "pr_dalang_damaged",
 )
 PLAIN_ENGLISH = "But Shopkeeper Zhou told me that Li Er broke the bridge railing that night."
-PLAIN_CHINESE = "不过我听周掌柜说，李二出事那晚把栏杆弄坏了。"
+PROMPT_CHINESE = "不过我听周掌柜说，李二出事那晚把栏杆弄坏了。"
+PLAIN_CHINESE = "不过我听周掌柜说，出事那晚李二把栏杆弄坏了。"
 
 
 class Recorder:
@@ -530,7 +531,7 @@ def test_the_plain_words_are_what_a_model_is_given():
     line = world["player"]["line"]
     plain, voiced = converse.words(world, line, plain=True), converse.words(world, line)
     assert plain != voiced
-    assert plain["en"].endswith(PLAIN_ENGLISH) and plain["zh"].endswith(PLAIN_CHINESE)
+    assert plain["en"].endswith(PLAIN_ENGLISH) and plain["zh"].endswith(PROMPT_CHINESE)
 
 
 # ------------------------------------------------------------------------------ the card
@@ -545,10 +546,10 @@ def test_the_card_shows_the_rival_when_the_person_said_it_to_the_player():
     assert card_of(game)["stance"] is None  # held and not said
     act(game, "ask", topic=BOAT)
     stance = card_of(game)["stance"]
-    assert stance["text"]["zh"].startswith("船夫老何")
+    assert stance["text"]["zh"].startswith("出事那晚船夫老何")
     assert stance["rival"] == {
         "text": {
-            "zh": "李二出事那晚把栏杆弄坏了。",
+            "zh": "出事那晚李二把栏杆弄坏了。",
             "en": "Li Er broke the bridge railing that night.",
         },
         "who": {"zh": "周掌柜", "en": "Shopkeeper Zhou", "id": "zhou_zhanggui"},
@@ -576,7 +577,7 @@ def test_the_card_keeps_the_rival_while_a_later_answer_about_the_same_belief_has
     act(game, "ask", topic=BOAT)
     stance = card_of(game)["stance"]
     assert stance["rival"] == first["rival"] and stance["tick"] > first["tick"]
-    assert stance["text"]["zh"].startswith("船夫老何")
+    assert stance["text"]["zh"].startswith("出事那晚船夫老何")
 
 
 def test_the_card_has_no_rival_for_another_belief_that_was_said_without_one():
@@ -593,7 +594,9 @@ def test_the_account_said_after_the_belief_is_not_the_stance():
     game = torn()
     act(game, "ask", topic=BOAT)
     stance = card_of(game)["stance"]
-    assert stance["text"]["zh"].startswith("船夫老何")  # not the rival, though it is the newer note
+    assert stance["text"]["zh"].startswith(
+        "出事那晚船夫老何"
+    )  # not the rival, though it is the newer note
     assert stance["entry"] == "n1"
 
 
@@ -681,7 +684,7 @@ def test_the_model_is_asked_for_both_accounts_and_the_plain_words_say_both():
     out = room.act("ask", topic=BOAT)
     (request,) = out["requests"]
     user = request["messages"][1]["content"]
-    assert PLAIN_ENGLISH in user and PLAIN_CHINESE in user  # the words the rules would have said
+    assert PLAIN_ENGLISH in user and PROMPT_CHINESE in user  # the words the rules would have said
     first = {"path": "belief", "prop": BOAT, "modality": "assert", "source": "gengfu"}
     second = {"path": "belief", "prop": LI_ER, "modality": "assert", "source": "zhou_zhanggui"}
     assert f'"acts": {json.dumps([first, second])}' in user

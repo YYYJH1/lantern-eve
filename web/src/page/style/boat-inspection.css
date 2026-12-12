@@ -1,0 +1,128 @@
+.boat-inspection {
+  width: min(780px, calc(100vw - 36px), calc((100dvh - 126px) * 1.5));
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+}
+
+.boat-inspection::backdrop {
+  background: color-mix(in srgb, var(--wuhei) 55%, transparent);
+}
+
+.boat-inspection h2 {
+  margin: 0 38px 8px 0;
+  font-size: 1.35rem;
+}
+
+.boat-scene {
+  /* The middle of the near hull in the ferry illustration. All three layers use this point. */
+  --scratch-x: 54%;
+  --scratch-y: 57.5%;
+  position: relative;
+  margin: 0;
+}
+
+.boat-scene img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.boat-inspection[data-mode="inspect"] .boat-scene {
+  cursor: crosshair;
+}
+
+.boat-scratches,
+.boat-spot,
+.boat-scene > .boat-mark {
+  position: absolute;
+  top: var(--scratch-y);
+  left: var(--scratch-x);
+  transform: translate(-50%, -50%);
+}
+
+.boat-scratches {
+  width: 10%;
+  height: 6%;
+  pointer-events: none;
+}
+
+.boat-scratches i {
+  position: absolute;
+  inset: 24% 7% auto 12%;
+  height: 13%;
+  transform: rotate(-17deg);
+  clip-path: polygon(0 68%, 17% 44%, 36% 50%, 56% 19%, 80% 23%, 100% 55%, 83% 74%, 66% 62%, 45% 85%, 24% 73%);
+  background: color-mix(in srgb, var(--yase) 72%, var(--wuhei));
+}
+
+.boat-scratches i:nth-child(2) {
+  inset: 47% 15% auto 17%;
+  height: 16%;
+  transform: rotate(-20deg);
+  opacity: 0.86;
+}
+
+.boat-scratches i:nth-child(3) {
+  inset: 70% 10% auto 38%;
+  height: 10%;
+  transform: rotate(-16deg);
+  opacity: 0.8;
+}
+
+.boat-scene .boat-bow {
+  left: 21%;
+  top: 61%;
+}
+
+.boat-scene .boat-rope {
+  left: 79%;
+  top: 52%;
+}
+
+.boat-spot {
+  width: 16%;
+  min-width: 44px;
+  height: 15%;
+  min-height: 44px;
+  border: 0;
+  background: none;
+  cursor: inherit;
+}
+
+.boat-spot:focus-visible {
+  outline: 2px solid var(--yase);
+  outline-offset: -4px;
+}
+
+.boat-scene > .boat-mark {
+  width: 15%;
+  height: 13%;
+  color: color-mix(in srgb, var(--rouge) 65%, var(--yase));
+  pointer-events: none;
+}
+
+.boat-result {
+  display: flex;
+  min-height: 40px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 16px;
+  padding-top: 7px;
+}
+
+.boat-result p {
+  margin: 0;
+  flex: 1 1 15em;
+}
+
+.boat-actions {
+  display: flex;
+  gap: 14px;
+}
+
+.boat-actions [aria-pressed="true"] {
+  color: var(--rouge);
+}

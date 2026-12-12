@@ -76,16 +76,16 @@ TRUTH_TOLD, RECONCILED, RECONCILE_SEEN = "truth_told", "reconciled", "reconcile_
 # why a statement in public fell short, by what assembly.missed says
 SHORT = {
     "named": {
-        "zh": f"在场的熟面孔不到{numerals.zh_count(assembly.MIN_NAMED)}个",
+        "zh": f"在场的熟人不足{numerals.zh_count(assembly.MIN_NAMED)}位",
         "en": f"Fewer than {assembly.MIN_NAMED} familiar faces were there",
     },
     "accepted": {
-        "zh": f"在场的人里信的不到{numerals.zh_share(assembly.ACCEPT_PERCENT)}",
+        "zh": f"在场的街坊中，采信这番话的不足{numerals.zh_share(assembly.ACCEPT_PERCENT)}",
         "en": f"Fewer than {assembly.ACCEPT_PERCENT}% of the audience believed you",
     },
     "elder_absent": {"zh": "族长不在场", "en": "The elder was not there"},
     "elder_refused": {
-        "zh": "族长听了，还是不信",
+        "zh": "族长听过讲稿，仍有疑虑",
         "en": "The elder heard you and still wasn't convinced",
     },
 }
@@ -96,9 +96,9 @@ ACTS = (
         "id": peace.STOP,
         "text": {
             "zh": (
-                f"闲话当众说清后，知道这件事的当家就不再当众指责对方。"
-                f"当场听到或事后得知的当家，积怨各降{peace.STOP_DROP}点。"
-                f"桥的事说清时，相信真相的当家各再降{assembly.GRUDGE_DROP}点"
+                f"街坊当众核实原话后，两位当家一旦得知结果，便会停止公开指责对方。"
+                f"当场听到或事后得知，积怨都降{peace.STOP_DROP}点。"
+                f"断栏的缘由查明后，信服的当家再降{assembly.GRUDGE_DROP}点"
             ),
             "en": (
                 f"Once the rumour is cleared up in public, the heads who hear about it stop "
@@ -112,7 +112,7 @@ ACTS = (
         "id": peace.WORK,
         "text": {
             "zh": (
-                f"两家的帮手同一个早上在桥边干活，两家当家的积怨各降{peace.WORK_DROP}点。"
+                f"两家人同一个早上在桥边帮工，两位当家的积怨各降{peace.WORK_DROP}点。"
                 f"最多算{numerals.zh_count(peace.WORK_MORNINGS)}个早上"
             ),
             "en": (
@@ -125,8 +125,8 @@ ACTS = (
         "id": peace.MEAL,
         "text": {
             "zh": (
-                f"两家当家当着人同桌吃饭，积怨降{assembly.MEAL_DROP}点。"
-                f"桥的事说清以后再吃，降{assembly.MEAL_DROP_AFTER_TRUTH}点"
+                f"李老太与周掌柜当着街坊的面同席，积怨降{assembly.MEAL_DROP}点。"
+                f"若在查明断栏的缘由后同席，则降{assembly.MEAL_DROP_AFTER_TRUTH}点"
             ),
             "en": (
                 f"When the two heads eat together in front of witnesses, the grudge drops by "
@@ -139,11 +139,11 @@ ACTS = (
 
 # why no work was done in a morning
 NO_HANDS = {
-    "zh": "帮手没凑够",
+    "zh": "帮手人数不足",
     "en": "There were not enough helpers",
 }
 NO_BOTH = {
-    "zh": "帮手里少了一家的人",
+    "zh": "李、周两家还缺一方到场",
     "en": "One of the families had nobody among the helpers",
 }
 RAIN = {"zh": "下了大雨", "en": "It rained hard"}

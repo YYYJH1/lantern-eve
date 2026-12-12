@@ -7,6 +7,15 @@ import { ordinal, zhNumeral } from "../../src/page/ui/format.ts";
 const placeholders = (text: string): string[] => [...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1] ?? "").sort();
 
 test.describe("the two message tables", () => {
+  test("each change to a rumour reads as a sentence with the speaker as its subject", () => {
+    const changes = Object.entries(en).filter(([key]) => key.startsWith("ending.op."));
+    expect(changes.length).toBeGreaterThan(0);
+    for (const [, how] of changes) {
+      const line = translate("en", "ending.chain.changedLine", { from: "Granny Li", to: "Li Da", how });
+      expect(line).toMatch(/^Granny Li [a-z][^.]+ when speaking to Li Da\.$/);
+    }
+  });
+
   test("have the same keys", () => {
     expect(Object.keys(zh).sort()).toEqual(Object.keys(en).sort());
   });
@@ -47,6 +56,13 @@ test.describe("the two message tables", () => {
     expect(en["person.details"]).toBe("About {name}");
     // No text says 对方 where it could say who: the page passes the name, and a text with nobody at hand says 人家 or 托人.
     expect((Object.keys(zh) as Array<keyof typeof zh>).filter((key) => zh[key].includes("对方"))).toEqual([]);
+  });
+
+  test("the same action and tally use the same words wherever they appear", () => {
+    for (const table of [zh, en]) {
+      expect(table["ledger.legend"]).toBe(table["statement.legend"]);
+      expect(table["ending.another"]).toBe(table["opening.another"]);
+    }
   });
 
   test("keep the English strings that the host tests read", () => {

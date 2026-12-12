@@ -88,8 +88,8 @@ test.describe("the player on the map", () => {
     await expect(notes(page)).toHaveCount(1);
     // The note goes by itself some seconds after it comes, which a slow machine can take between two calls of a test: its words are read in both languages in one call.
     expect(await lantern.textsInBothLanguages("game-note", ["data-reason", "data-kind"])).toMatchObject({
-      en: "You cannot walk onto that spot.",
-      zh: "走不到那里去。",
+      en: "The way is blocked.",
+      zh: "此处无法通行。",
       attributes: { "data-reason": "blocked", "data-kind": "refused" },
     });
     expect((await canvasData(page)).destination).toBe("");
@@ -135,7 +135,7 @@ test.describe("a talk", () => {
     await expect(page.getByTestId("talk-with")).toHaveText("Talking with Teahouse Keeper");
     // The world stands still, and the page says so: the core's clock is paused at the normal rate, the badge says when the madam has to go (the frame has it as a time of day), a calm lies over the map, and a halo is round the madam.
     expect(await page.evaluate(() => window.__lantern.client.state.rate)).toEqual([1, 1]);
-    await expect(page.getByTestId("talk-still")).toHaveText("Time stands still while you talk");
+    await expect(page.getByTestId("talk-still")).toHaveText("Time pauses during conversations");
     expect(await page.evaluate(() => (window.__lantern.client.state.frame?.player as { talk: { leaves_at: unknown } }).talk.leaves_at)).toEqual({ hour: 12, minute: 5 });
     await expect(page.getByTestId("talk-leaves")).toHaveText("Leaves at 12:05");
     await expect(page.getByTestId("calm")).toHaveAttribute("data-on", "true");
@@ -143,7 +143,7 @@ test.describe("a talk", () => {
     await expect(page.getByTestId("card-talk")).toHaveText("Talking now");
     await expect(page.getByTestId("card-talk")).toBeDisabled();
     // The madam greets the manager as the talk opens, and her greeting is the line of the bar until she answers something (the core chose it by the state of the game: a first meeting).
-    await expect(page.getByTestId("dialogue-line")).toHaveText("Teahouse Keeper: “Are you the new Manager? Come and sit down. I'll pour you a bowl of tea.”");
+    await expect(page.getByTestId("dialogue-line")).toHaveText("Teahouse Keeper: “Come in, Manager. There's a quiet seat by the window. If it's news you're after, sit by me.”");
     await expect(page.getByTestId("talk-area")).toBeVisible();
     // The questions are a list that the act opens, and nothing is listed until it is pressed.
     await expect(page.getByTestId("topic-chips")).toHaveCount(0);
@@ -159,7 +159,7 @@ test.describe("a talk", () => {
 
     // So far the test's own pause held the world. Let go of it, and the talk holds the world by itself: the bar says that the time is held and not that the player paused, and the button still offers a pause.
     await run(page);
-    await expect(page.getByTestId("status")).toHaveText("time stopped");
+    await expect(page.getByTestId("status")).toHaveText("Time paused");
     await expect(page.getByTestId("btn-pause")).toHaveText("Pause");
     expect(await page.evaluate(() => window.__lantern.client.state.stats?.reasons)).toEqual([]);
     expect(await page.evaluate(() => window.__lantern.client.state.paused)).toBe(true);
@@ -173,29 +173,29 @@ test.describe("a talk", () => {
     await expect(page.getByTestId("status")).toHaveText("paused");
     await expect(page.getByTestId("btn-pause")).toHaveText("Resume");
     await page.getByTestId("btn-pause").click();
-    await expect(page.getByTestId("status")).toHaveText("time stopped");
+    await expect(page.getByTestId("status")).toHaveText("Time paused");
     await expect(page.getByTestId("btn-pause")).toHaveText("Pause");
 
     // The notebook holds the world on top of the core's hold. That is the page's pause and not the player's: the bar still says that the time is held.
     await page.getByTestId("btn-notebook").click();
     await expect(page.getByTestId("notebook")).toHaveAttribute("data-open", "true");
     await expect.poll(() => page.evaluate(() => window.__lantern.client.state.stats?.reasons)).toEqual(["page"]);
-    await expect(page.getByTestId("status")).toHaveText("time stopped");
+    await expect(page.getByTestId("status")).toHaveText("Time paused");
     await expect(page.getByTestId("btn-pause")).toHaveText("Pause");
     // The player's pause on top of both is a pause, and its resume goes back to the hold of the page and the core.
     await page.getByTestId("btn-pause").click();
     await expect(page.getByTestId("status")).toHaveText("paused");
     await expect(page.getByTestId("btn-pause")).toHaveText("Resume");
     await page.getByTestId("btn-pause").click();
-    await expect(page.getByTestId("status")).toHaveText("time stopped");
+    await expect(page.getByTestId("status")).toHaveText("Time paused");
     await page.getByTestId("notebook-close").click();
     await expect.poll(() => page.evaluate(() => window.__lantern.client.state.stats?.reasons)).toEqual([]);
-    await expect(page.getByTestId("status")).toHaveText("time stopped");
+    await expect(page.getByTestId("status")).toHaveText("Time paused");
     await expect(page.getByTestId("btn-pause")).toHaveText("Pause");
 
     // A walk is refused in a talk, with the reason of the core. (The strip of the talk lies over the left of the map, where the cell is, so the page is asked for the walk as a click on the map would ask.)
     await page.evaluate(() => window.__lantern.play.goTo({ x: 20, y: 10, place: null }));
-    await expect(notes(page).last()).toHaveText("You are still talking with someone. Leave first.");
+    await expect(notes(page).last()).toHaveText("Finish this conversation first.");
     // The partner stays picked while the talk lasts.
     await expect(page.getByTestId("person-name")).toHaveText("Teahouse Keeper");
 
@@ -219,7 +219,7 @@ test.describe("a talk", () => {
     await expect.poll(async () => minutesOf(await page.getByTestId("hud-clock").textContent())).toBe(asked + 10);
     await expect.poll(() => page.evaluate(() => window.__lantern.client.state.paused)).toBe(true);
     await expect(page.getByTestId("talk-badge")).toBeVisible();
-    await expect(page.getByTestId("status")).toHaveText("time stopped");
+    await expect(page.getByTestId("status")).toHaveText("Time paused");
     await expect(page.getByTestId("btn-pause")).toHaveText("Pause");
     // Her answer is on the map as a bubble and in the bar, twice: as the line on top and as the last line of the talk.
     const answer = (await page.getByTestId("talk-line").last().textContent()) ?? "";
@@ -245,7 +245,7 @@ test.describe("a talk", () => {
     // Ask where it came from, from the notebook itself.
     await note.getByTestId("note-ask-source").click();
     await expect(page.getByTestId("talk-line")).toHaveCount(4);
-    await expect(page.getByTestId("talk-line").nth(2)).toContainText("Who told you “");
+    await expect(page.getByTestId("talk-line").nth(2)).toHaveText("“The boat belongs to Boatman He” Who told you that?");
     await lantern.settled();
     await page.keyboard.press("Escape");
     await expect(page.getByTestId("notebook")).toHaveAttribute("data-open", "false");
@@ -278,7 +278,7 @@ test.describe("a talk", () => {
     // The words of the talk follow the language, like everything else.
     await lantern.setLang("zh");
     await expect(page.getByTestId("talk-with")).toHaveText("在和茶馆老板娘说话");
-    await expect(page.getByTestId("talk-still")).toHaveText("说话时，时间停着");
+    await expect(page.getByTestId("talk-still")).toHaveText("交谈时暂停计时");
     await expect(page.getByTestId("talk-leaves")).toHaveText("12:05 要走");
     await expect(page.getByTestId("talk-line").first()).toHaveText("你问起渡船");
     await expect(page.getByTestId("verb-leave")).toHaveText("告辞");
@@ -302,7 +302,7 @@ test.describe("a talk", () => {
     await expect(page.getByTestId("talk-log")).toHaveCount(0);
     // Leaving again is refused, with a reason.
     await page.evaluate(() => window.__lantern.play.leave());
-    await expect(notes(page).last()).toHaveText("You are not talking to anyone.");
+    await expect(notes(page).last()).toHaveText("There's no conversation to leave.");
     expect((await lantern.snapshot()).error).toBeNull();
     expect(lantern.pageErrors).toEqual([]);
     // The calm, the badge, the lists and the notebook are placed by classes and attributes, which the policy allows.
@@ -353,8 +353,7 @@ test.describe("listening, looking and calling for helpers", () => {
     await expect(page.getByTestId("verb-look")).toBeEnabled();
     await expect(page.getByTestId("notebook-count")).toHaveText("0");
     await page.getByTestId("verb-listen").click();
-    await expect(notes(page).first()).toContainText("You overheard");
-    await expect(notes(page).first()).toContainText("something new, so you wrote it down.");
+    await expect(notes(page).first()).toHaveText("You noted what Madam Zhou told Zhou Erlang.");
     await expect(page.getByTestId("notebook-count")).toHaveText("1");
     await expect(page.getByTestId("notebook-count")).toHaveClass(/is-fresh/);
     await page.getByTestId("btn-notebook").click();
@@ -363,7 +362,7 @@ test.describe("listening, looking and calling for helpers", () => {
     await expect(page.getByTestId("note").first().getByTestId("source-badge")).toHaveText(/ (says they heard it from .+|says they saw it themselves|couldn't say who told them)$/);
     // What was heard is not offered again, and asking for it is refused with a reason.
     await page.evaluate(() => window.__lantern.play.listen());
-    await expect(notes(page).last()).toHaveText(/Nobody nearby is saying anything new\.|something you'd already written down\./);
+    await expect(notes(page).last()).toHaveText("You heard no new clues nearby.");
     expect(lantern.pageErrors).toEqual([]);
   });
 
@@ -377,7 +376,7 @@ test.describe("listening, looking and calling for helpers", () => {
     await expect(page.getByTestId("picker-look").getByTestId("picker-option")).toHaveText(["Stone Bridge Railing"]);
     await page.getByTestId("picker-look").getByTestId("picker-option").first().click();
     await expect(notes(page).last()).toHaveAttribute("data-reason", "closed");
-    expect(await lantern.textsInBothLanguages("game-note")).toMatchObject({ en: "You can't examine it now.", zh: "眼下没法查看。" });
+    expect(await lantern.textsInBothLanguages("game-note")).toMatchObject({ en: "You can't examine it just yet.", zh: "暂时无法查验。" });
 
     // 09:20.
     await lantern.open("scenario=bridge&seed=7&pace=40&until=400", { menu: false });
@@ -388,7 +387,7 @@ test.describe("listening, looking and calling for helpers", () => {
     // The player is busy for the while it takes, and the core does not offer the act meanwhile.
     await expect(page.getByTestId("verb-look")).toHaveAttribute("data-off", "busy");
     await run(page);
-    await expect(notes(page).filter({ hasText: /^A closer look (turned up|revealed)/ })).toHaveCount(1, { timeout: 30_000 });
+    await expect(notes(page).filter({ hasText: /^(New clues in your notebook: \d+|You found no further clues)\.$/ })).toHaveCount(1, { timeout: 30_000 });
     // What the core says it wrote is what the notebook holds.
     const written = await page.evaluate(() => {
       const found = window.__lantern.client.state.events.filter((e) => e.kind === "inspected");
@@ -398,7 +397,7 @@ test.describe("listening, looking and calling for helpers", () => {
     expect(written.entries).toBeGreaterThanOrEqual(0);
     await expect(page.getByTestId("notebook-count")).toHaveText(String(written.entries));
     if (written.entries > 0) {
-      await expect(notes(page).last()).toHaveText(`A closer look turned up ${written.entries} clues, which you added to your notebook.`);
+      await expect(notes(page).last()).toHaveText(`New clues in your notebook: ${written.entries}.`);
       await page.getByTestId("btn-notebook").click();
       await expect(page.getByTestId("note").first().getByTestId("source-badge")).toHaveText("You saw it yourself");
       await lantern.settled();
@@ -520,7 +519,7 @@ test.describe("listening, looking and calling for helpers", () => {
 
     // With nothing written there is nothing to tell. The list says so, and Escape closes it.
     await page.getByTestId("verb-tell").click();
-    await expect(page.getByTestId("picker-tell").getByTestId("picker-empty")).toHaveText("Write down something you saw or heard before passing it on.");
+    await expect(page.getByTestId("picker-tell").getByTestId("picker-empty")).toHaveText("Your notebook is empty. Examine the scene or ask around first.");
     await lantern.settled();
     await page.keyboard.press("Escape");
     await expect(page.getByTestId("picker-tell")).toHaveCount(0);
@@ -639,7 +638,7 @@ test.describe("the ending", () => {
     }
     // Who believed what, and how much was told.
     await expect(page.getByTestId("reveal-believers")).toBeVisible();
-    await expect(page.getByTestId("reveal-told")).toContainText("tellings in all");
+    await expect(page.getByTestId("reveal-told")).toHaveText(/^The story changed \d+ times in \d+ retellings\.$/);
     // The people in the tree have the names of the language of the page.
     const english = await page.getByTestId("tree-node").first().textContent();
     expect(english).not.toMatch(/[一-鿿]/);
@@ -648,7 +647,7 @@ test.describe("the ending", () => {
     await expect(page.getByTestId("ending-title")).toHaveText(label.zh);
     await expect(page.locator('[data-testid="epilogue-line"] .epilogue-text')).toHaveText(epilogue.map((line) => line.text.zh));
     await expect(page.getByTestId("reveal-truth")).toContainText(/[一-鿿]/);
-    await expect(page.getByTestId("reveal-told")).toContainText("一共传了");
+    await expect(page.getByTestId("reveal-told")).toContainText("共转述");
     await expect(page.getByTestId("tree-node").first()).toHaveText(/[一-鿿]/);
     await expect(page.getByTestId("tree-change").first()).toContainText("讲给");
     await expect(page.getByTestId("reveal-truth").locator(".ending-truth")).toHaveText(reveal.truth.label.zh);
@@ -953,12 +952,12 @@ test.describe("the ending", () => {
     await expect(page.locator('[data-input="a_new_input"]')).toContainText("a_new_input");
     await expect(page.locator('[data-input="detour_done"]')).toContainText("The detour was ready");
     // The truth is a text the core gives in Chinese only: the page has its own for the variant.
-    await expect(page.getByTestId("reveal-truth")).toHaveText(/The autumn flood broke the railing\./);
+    await expect(page.getByTestId("reveal-truth")).toHaveText(/That night the autumn flood loosened the old joints and swept the railing away\./);
     // A chain with a label in Chinese only and no text of the page's own is shown as the core gave it.
     await expect(page.getByTestId("reveal-chain").getByRole("heading")).toHaveText("从甲到乙");
     await expect(page.getByTestId("tree-node")).toHaveCount(3);
     await expect(page.getByTestId("tree-flag")).toHaveCount(1);
-    await expect(page.getByTestId("tree-change")).toHaveText(/When .* told .*, they made it sound worse/);
+    await expect(page.getByTestId("tree-change")).toHaveText(/.+ made it sound worse when speaking to .+\./);
     // How far the manager's words went, and what was said of them.
     await expect(page.getByTestId("spoke-tellings")).toHaveText("3, 1 of them untrue");
     await expect(page.getByTestId("spoke-reached")).toHaveText("2");

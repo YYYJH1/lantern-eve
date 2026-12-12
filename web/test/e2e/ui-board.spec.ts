@@ -66,7 +66,7 @@ test.describe("the ledger on the second day, with the first batch of bamboo in",
     await expect(page.getByTestId("peace-grudge")).toHaveText("Grudge 70");
     await expect(page.getByTestId("peace-act")).toHaveCount(3);
     await expect(page.getByTestId("peace-act").first()).toHaveAttribute("data-done", "false");
-    await expect(page.getByTestId("peace-witness")).toHaveText("Nobody has witnessed the families make peace yet");
+    await expect(page.getByTestId("peace-witness")).toHaveText("The families still need a witness to their reconciliation");
     expect(lantern.pageErrors).toEqual([]);
   });
 
@@ -87,10 +87,10 @@ test.describe("the ledger on the second day, with the first batch of bamboo in",
       await expect(page.getByTestId("board-deadline")).toContainText(DEADLINE.zh);
       await turnTo(page, "truth");
       await expect(page.getByTestId("truth-state")).toHaveText("还没当众说清");
-      await expect(page.getByTestId("truth-need")).toHaveText(["至少五个认识的街坊在场", "在场的人里，至少有六成相信这个说法", "族长也认这个说法"]);
+      await expect(page.getByTestId("truth-need")).toHaveText(["至少有五位熟面孔在场", "在场者中至少有六成信服", "族长认可这一说法"]);
       await turnTo(page, "peace");
       await expect(page.getByTestId("peace-grudge")).toHaveText("积怨 70");
-      await expect(page.getByTestId("peace-witness")).toHaveText("还缺人为两家和好作见证");
+      await expect(page.getByTestId("peace-witness")).toHaveText("两家和好尚缺见证人");
       for (const selector of ['[data-testid="peace-witness"]', '[data-testid="peace-grudge"]']) {
         expect(await fake.contrast(page, selector), `${theme} ${selector}`).toBeGreaterThan(4.5);
       }
@@ -125,13 +125,13 @@ test.describe("the ledger on the fourth day, with the work under way and a state
     for (const [i, met] of ["false", "false", "false"].entries()) await expect(page.getByTestId("truth-need").nth(i)).toHaveAttribute("data-met", met);
     await expect(page.getByTestId("truth-last")).toContainText("Day 3 18:00, Teahouse: 4 there, 2 believed it (50%), the elder was not there");
     await expect(page.getByTestId("truth-last")).toHaveAttribute("data-elder", "absent");
-    await expect(page.getByTestId("truth-missed")).toHaveText("Fell short: Fewer than five familiar faces were there, and the elder was not there");
+    await expect(page.getByTestId("truth-missed")).toHaveText("Still unsettled. Fewer than five familiar faces were there, and the elder was not there");
     // Two of the three acts of the peace are done, and nobody has seen it.
     await turnTo(page, "peace");
     await expect(page.getByTestId("peace-act").nth(0)).toHaveAttribute("data-done", "true");
     await expect(page.getByTestId("peace-act").nth(1)).toHaveAttribute("data-done", "true");
     await expect(page.getByTestId("peace-act").nth(2)).toHaveAttribute("data-done", "false");
-    await expect(page.getByTestId("peace-witness")).toHaveText("Nobody has witnessed the families make peace yet");
+    await expect(page.getByTestId("peace-witness")).toHaveText("The families still need a witness to their reconciliation");
     expect(lantern.pageErrors).toEqual([]);
   });
 
@@ -147,7 +147,7 @@ test.describe("the ledger on the fourth day, with the work under way and a state
       await expect(page.getByTestId("board-stop")).toContainText("昨天下大雨，没有人上工");
       await turnTo(page, "truth");
       await expect(page.getByTestId("truth-last")).toContainText("第三天 18:00在茶馆，到场四人，两人信了，占50%，族长没到场");
-      await expect(page.getByTestId("truth-missed")).toHaveText("没成，因为在场的熟面孔不到五个，族长也不在场");
+      await expect(page.getByTestId("truth-missed")).toHaveText("尚无定论。在场的熟面孔不到五个，族长也不在场");
       for (const selector of ['[data-testid="truth-last"] p:nth-child(1)', '[data-testid="truth-missed"]', '[data-testid="truth-need"]']) {
         expect(await fake.contrast(page, selector), `${theme} ${selector}`).toBeGreaterThan(4.5);
       }
@@ -244,13 +244,13 @@ test.describe("the ledger where the frame has less", () => {
     await expect(first.locator(".tally")).toHaveAttribute("data-n", "1");
     await expect(page.getByTestId("statement-column").nth(2)).toContainText("Why people got it wrong");
     // the marks have a line that says what they are, at the foot of the page
-    await expect(page.locator(".ledger-legend")).toHaveText("Each tally stroke stands for one entry that fits. The number beside the crossed-out stroke counts entries that don't.");
+    await expect(page.locator(".ledger-legend")).toHaveText("Each tally stroke counts one supporting entry. The number beside the crossed stroke counts conflicts. One inspection can give you several entries.");
     // under the columns, whether the matter is set straight in public and what that takes
     await expect(page.getByTestId("truth-state")).toHaveAttribute("data-state", "open");
     await expect(page.getByTestId("truth-need")).toHaveCount(3);
     await lantern.setLang("zh");
     await expect(page.getByTestId("statement-column").first()).toContainText("怎么坏的");
-    await expect(page.locator(".ledger-legend")).toHaveText("正字每一笔代表一条对得上的见闻，划掉的那一笔旁边标着对不上的条数。");
+    await expect(page.locator(".ledger-legend")).toHaveText("每有一条记录相符，正字便添一笔。划线旁的数字是相悖的条数。一次查验可留下多条记录。");
   });
 
   test("says the pile against what the bridge takes where the board gives it", async ({ lantern }) => {

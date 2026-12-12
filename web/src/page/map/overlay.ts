@@ -8,7 +8,7 @@ import { type Lang, pick } from "../../i18n/index.ts";
 import type { Bubble } from "../frame.ts";
 import type { Scene } from "../scene.ts";
 import type { Camera } from "./camera.ts";
-import { type Box, slideClear } from "./clear.ts";
+import { type Box, slideClear, speechBelow } from "./clear.ts";
 import { CELL, CELL_DEPTH, clamp } from "./geometry.ts";
 import { LABEL_FONT, onLabelFont, TAG, writeAgain } from "./fonts.ts";
 import { PAL } from "./palette.ts";
@@ -312,15 +312,15 @@ export class Bubbles {
     return sprite;
   }
 
-  update(bubbles: readonly Bubble[], tick: number, lang: Lang, people: People, camera: Camera, viewW: number, viewH: number, avoid: readonly Box[] = []): void {
-    const live: Array<{ bubble: Bubble; sx: number; sy: number; fade: number }> = [];
+  update(bubbles: readonly Bubble[], tick: number, lang: Lang, people: People, camera: Camera, viewW: number, viewH: number, sheets: readonly Box[], avoid: readonly Box[] = []): void {
+    const live: Array<{ bubble: Bubble; sx: number; sy: number; feet: number; fade: number }> = [];
     for (const bubble of bubbles) {
       if (tick >= bubble.until) continue;
       const at = people.positionOf(bubble.npc);
       if (at === null) continue;
       const p = camera.project(at.x, at.y);
       const fade = Number.isFinite(bubble.until) ? clamp((bubble.until - tick) / 8, 0, 1) : 1;
-      live.push({ bubble, sx: p.x, sy: p.y - at.top * camera.zoom, fade });
+      live.push({ bubble, sx: p.x, sy: p.y - at.top * camera.zoom, feet: p.y, fade });
     }
     // The ones lowest on the screen first, so that each bubble can be pushed up off the one below.
     live.sort((a, b) => b.sy - a.sy);
@@ -345,7 +345,7 @@ export class Bubbles {
         sprite.bg.poly([w / 2 - 6, h - 0.5, w / 2 + 6, h - 0.5, w / 2, h + 7]).fill({ color: PAL.paper, alpha: 0.96 });
         sprite.bg.moveTo(w / 2 - 6, h).lineTo(w / 2, h + 7).lineTo(w / 2 + 6, h).stroke({ width: 1, color: PAL.ink, alpha: 0.35 });
       }
-      let x = clamp(item.sx - sprite.w / 2, 6, Math.max(6, viewW - sprite.w - 6));
+      const x = Math.round(clamp(item.sx - sprite.w / 2, 6, Math.max(6, viewW - sprite.w - 6)));
       let y = item.sy - sprite.h - 8;
       let box: Box = { x, y, w: sprite.w, h: sprite.h + 8 };
       let guard = 0;
@@ -353,9 +353,13 @@ export class Bubbles {
         y -= sprite.h + 10;
         box = { x, y, w: sprite.w, h: sprite.h + 8 };
       }
-      y = Math.max(4, y);
-      x = Math.round(x);
-      sprite.node.position.set(x, Math.round(y));
+      box.y = Math.max(4, Math.round(y));
+      const below = speechBelow(box, item.feet, sheets, placed, viewH);
+      if (below) box = below;
+      // Only the paper flips. Keep the words upright and the tail at the speaker.
+      sprite.bg.scale.y = below ? -1 : 1;
+      sprite.bg.y = below ? sprite.h : 0;
+      sprite.node.position.set(x, box.y + (below ? 8 : 0));
       sprite.node.alpha = item.fade;
       sprite.node.visible = item.sx > -40 && item.sx < viewW + 40 && item.sy > -40 && item.sy < viewH + 60;
       placed.push(box);

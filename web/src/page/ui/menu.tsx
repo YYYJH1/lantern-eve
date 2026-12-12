@@ -161,7 +161,9 @@ function Controls({ client, play, s, open, onReplays }: { client: HostClient; pl
   const [name, setName] = useState("");
   const [selected, setSelected] = useState<number | "">("");
   const ready = s.phase === "ready";
-  const said = saidWords(notice);
+  const loading = ready && s.loadingSave;
+  const available = ready && !loading;
+  const said = loading ? { plain: t("notice.loadingSave"), detail: "" } : saidWords(notice);
 
   useEffect(() => {
     if (ready) void client.refreshSaves().catch((err: unknown) => setNotice(hostSaid(err)));
@@ -201,14 +203,14 @@ function Controls({ client, play, s, open, onReplays }: { client: HostClient; pl
       <section class="menu-section">
         <h3 class="menu-heading">{t("menu.game")}</h3>
         <div class="row">
-          <button type="button" class="btn" data-testid="btn-new" disabled={!ready} onClick={() => client.newGame()}>
+          <button type="button" class="btn" data-testid="btn-new" disabled={!available} onClick={() => client.newGame()}>
             {t("menu.newGame")}
           </button>
-          <button type="button" class="btn" data-testid="btn-export" disabled={!ready} onClick={run(exportReplay)}>
+          <button type="button" class="btn" data-testid="btn-export" disabled={!available} onClick={run(exportReplay)}>
             {t("menu.export")}
           </button>
           {onReplays === undefined ? null : (
-            <button type="button" class="btn" data-testid="btn-replays" onClick={onReplays}>
+            <button type="button" class="btn" data-testid="btn-replays" disabled={loading} onClick={onReplays}>
               {t("menu.replays")}
             </button>
           )}
@@ -229,7 +231,7 @@ function Controls({ client, play, s, open, onReplays }: { client: HostClient; pl
             type="button"
             class="btn"
             data-testid="btn-save"
-            disabled={!ready}
+            disabled={!available}
             onClick={run(
               async () => {
                 const meta = await play.saveByHand(name);
@@ -244,7 +246,7 @@ function Controls({ client, play, s, open, onReplays }: { client: HostClient; pl
           </button>
         </div>
         <div class="row">
-          <select data-testid="select-saves" aria-label={t("menu.saves")} value={selected} onChange={(event) => setSelected(Number((event.target as HTMLSelectElement).value))}>
+          <select data-testid="select-saves" aria-label={t("menu.saves")} disabled={loading} value={selected} onChange={(event) => setSelected(Number((event.target as HTMLSelectElement).value))}>
             {s.saves.length === 0 ? <option value="">{t("menu.noSaves")}</option> : null}
             {s.saves.map((save) => (
               <option key={save.id} value={save.id}>
@@ -256,7 +258,7 @@ function Controls({ client, play, s, open, onReplays }: { client: HostClient; pl
             type="button"
             class="btn"
             data-testid="btn-load"
-            disabled={!ready || selected === ""}
+            disabled={!available || selected === ""}
             onClick={run(
               async () => {
                 if (selected === "") return { kind: "none" };
@@ -273,7 +275,7 @@ function Controls({ client, play, s, open, onReplays }: { client: HostClient; pl
             type="button"
             class="btn"
             data-testid="btn-delete"
-            disabled={!ready || selected === ""}
+            disabled={!available || selected === ""}
             onClick={run(async () => {
               if (selected === "") return { kind: "none" };
               await client.deleteSave(selected);
@@ -284,7 +286,7 @@ function Controls({ client, play, s, open, onReplays }: { client: HostClient; pl
             {t("menu.delete")}
           </button>
         </div>
-        <p class="notice" data-testid="notice" role="status" data-kind={notice.kind}>
+        <p class="notice" data-testid="notice" role="status" data-kind={loading ? "loading" : notice.kind}>
           {said.plain}
           {said.detail === "" ? null : <span class="notice-detail">{said.detail}</span>}
         </p>

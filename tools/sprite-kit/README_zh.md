@@ -8,7 +8,11 @@
 node tools/sprite-kit/bake.mjs [--jobs 4] [--only char.li_da,place.bridge] [--scales 1,2] [--px 56] [--out out] [--kmax N]
 ```
 
-使用 Node 22 和 `web/` 下 Playwright 安装的 Chromium。脚本默认从 `../../web` 找 Playwright，可以用 `KIT_PLAYWRIGHT_FROM` 指向另一个目录。软件 WebGL 就能运行，有显卡会更快。`--jobs` 设置并行浏览器数，`--scales` 选图集倍率（`1,2`），`--px` 设 1 倍图里每世界单位的像素数。`--only` 按精灵 ID 或前缀筛选，`--kmax N` 只画各动画的前 N 帧。这两个选项会生成不完整的清单，发布时要完整烘焙。脚本先画最大的帧，2 倍渲染中每加一个任务可能多占几 GB 内存。
+需要 Node 22 和 `web/` 下 Playwright 安装的 Chromium。默认从 `../../web` 读取 Playwright，可用 `KIT_PLAYWRIGHT_FROM` 指定其他目录。支持软件 WebGL 和 GPU 加速。
+
+用 `--jobs` 限制并行浏览器数。脚本先渲染最大的帧，2 倍尺寸下每个任务可能占用数 GB 内存。`--scales` 选择图集倍率（`1,2`），`--px` 指定 1 倍尺寸下每个世界单位的像素数。
+
+检查单个精灵时，可用 `--only` 指定编号或前缀，或用 `--kmax N` 只渲染每段动画的前 N 帧。两者都只生成部分清单。发布时请完整渲染。
 
 ## 它写出什么
 

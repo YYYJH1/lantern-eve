@@ -495,11 +495,11 @@ def test_the_offers_of_the_page_are_the_evidence_held_and_the_table():
     # each piece of evidence is shown by its name, and the table is the same in both languages
     labels = {o["id"]: o["label"] for o in offers["speak"]}
     assert labels["item:e_footprint"] == {
-        "zh": "拿出「断栏边的鞋印，近处能闻到酒气」",
-        "en": "Show: A shoeprint by the broken railing, with a smell of wine nearby",
+        "zh": "拿出「断栏旁的一枚鞋印，近旁还有酒气」",
+        "en": "Show: A shoeprint by the broken railing and a smell of wine nearby",
     }
     assert labels["item:e_gengfu_dalang"]["en"] == (
-        "Show: The watchman says Zhou Dalang staggered onto the bridge drunk"
+        "Show: The watchman saw Zhou Dalang stagger onto the bridge"
     )
     assert labels["meal"] == {"zh": "摆一桌和解饭", "en": "Host a reconciliation meal"}
     assert offers["tell"] == [] and offers["entrust"] == [] and offers["promise"] == []

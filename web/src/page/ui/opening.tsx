@@ -7,6 +7,7 @@ import type { LoadFailure } from "../load-failure.ts";
 import type { ThemeChoice } from "../prefs.ts";
 import { useWindowSize } from "./hooks.ts";
 import { CloseCorner, InkAct } from "./ink.tsx";
+import { FiveDays } from "./lantern-days.tsx";
 import { LanguageSwitch, ThemeSwitch } from "./topbar.tsx";
 import { MIN_WINDOW, tooSmall } from "./window.ts";
 
@@ -38,6 +39,7 @@ const THINGS = ["bridge", "truth", "peace"] as const;
  */
 export function OpeningPage({ s, lang, theme, canContinue, ready, failed, another = false, onStart, onContinue, onAnother, onGallery }: OpeningProps) {
   const [settings, setSettings] = useState(false);
+  const [lost, setLost] = useState(false);
   const [hints, setHints] = useState(readHintsOn);
   const [tutorial, setTutorial] = useState(() => readTutorialPref() === "new");
   // A window smaller than the page is laid out for gets a notice in place of the game, until the player asks for the game anyway.
@@ -48,6 +50,7 @@ export function OpeningPage({ s, lang, theme, canContinue, ready, failed, anothe
   // The day of the player's computer is a Lantern Festival, by the table of the page: one more line says so.
   const festival = lanternFestivalOn(new Date());
   const broken = s.phase === "failed";
+  const loading = ready && s.loadingSave;
   const status = broken ? "failed" : ready ? "ready" : "loading";
   return (
     <div class="opening" data-testid="opening" data-ready={ready} data-lang={lang}>
@@ -67,6 +70,8 @@ export function OpeningPage({ s, lang, theme, canContinue, ready, failed, anothe
             {t("window.anyway")}
           </InkAct>
         </main>
+      ) : lost ? (
+        <FiveDays onClose={() => setLost(false)} />
       ) : (
         <main class="opening-card paper-page">
           <h1 class="opening-title" data-lang={lang} data-testid="opening-title">
@@ -92,23 +97,26 @@ export function OpeningPage({ s, lang, theme, canContinue, ready, failed, anothe
             ))}
           </ul>
           <div class="opening-buttons">
-            <button type="button" class="ink-frame opening-start" data-testid="opening-start" disabled={!ready} onClick={onStart}>
+            <button type="button" class="ink-frame opening-start" data-testid="opening-start" disabled={!ready || loading} onClick={onStart}>
               {t("opening.start")}
             </button>
-            <InkAct seed="continue" data-testid="opening-continue" disabled={!ready || !canContinue || !saved} onClick={onContinue} aria-describedby="opening-continue-note">
+            <InkAct seed="continue" data-testid="opening-continue" disabled={!ready || loading || !canContinue || !saved} onClick={onContinue} aria-describedby="opening-continue-note">
               {t("opening.continue")}
             </InkAct>
             {another && onAnother !== undefined ? (
-              <InkAct seed="another" data-testid="opening-another" disabled={!ready} onClick={onAnother}>
+              <InkAct seed="another" data-testid="opening-another" disabled={!ready || loading} onClick={onAnother}>
                 {t("opening.another")}
               </InkAct>
             ) : null}
           </div>
-          <p class="opening-note" id="opening-continue-note" data-testid="opening-continue-note" data-failed={failed !== null} data-why={failed ?? ""}>
-            {failed !== null ? t(failed === "version" ? "opening.continue.version" : "opening.continue.failed") : !canContinue ? t("opening.continue.server") : saved ? "" : t("opening.continue.none")}
+          <p class="opening-note" id="opening-continue-note" data-testid="opening-continue-note" role="status" data-failed={failed !== null} data-why={failed ?? ""}>
+            {loading ? t("notice.loadingSave") : failed !== null ? t(failed === "version" ? "opening.continue.version" : "opening.continue.failed") : !canContinue ? t("opening.continue.server") : saved ? "" : t("opening.continue.none")}
           </p>
           <div class="opening-more">
-            <InkAct seed="gallery" data-testid="opening-gallery" onClick={onGallery}>
+            <InkAct seed="lost" data-testid="opening-lost" disabled={loading} onClick={() => setLost(true)}>
+              {t("days.open")}
+            </InkAct>
+            <InkAct seed="gallery" data-testid="opening-gallery" disabled={loading} onClick={onGallery}>
               {t("opening.gallery")}
             </InkAct>
             <InkAct seed="settings" data-testid="opening-settings" aria-expanded={settings} onClick={() => setSettings((now) => !now)}>

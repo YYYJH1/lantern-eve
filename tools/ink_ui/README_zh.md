@@ -2,7 +2,7 @@
 
 # 水墨界面
 
-这两个 Python 脚本用标准库生成网页的纸边和笔画记号。纸边是九宫格切片图。勾、圈、正字笔画和印记用 SVG 路径表示。
+要改纸张边缘，运行 `paper.py` 生成九宫格切片图。要改勾、圈、正字笔画或印记，运行 `marks.py` 生成 SVG 路径。两个脚本都只用 Python 标准库。
 
 ```bash
 uv run python tools/ink_ui/paper.py     # 写出 web/public/ui/paper/ 下的纸边图和 index.json

@@ -336,7 +336,7 @@ def test_the_deeds_of_the_peace_are_news_a_head_who_stops_accusing_and_the_helpe
         "zh": "周掌柜当着大家的面，不再说李家的不是了。",
         "en": "Shopkeeper Zhou has stopped speaking ill of the Li family in public.",
     }
-    assert items[1].text["en"] == "People from both families worked together at the bridge."
+    assert items[1].text["en"] == "The Lis and Zhous worked together on the bridge."
     # the peace itself comes before them, and the meal that was seen is no more than the deeds
     state_of(game)["goals"]["flags"]["reconciled"] = at(2, 20)
     assert kinds_of(game, at(2, 7), at(3, 7), journal) == ["reconciled", "stopped", "side_by_side"]
@@ -986,3 +986,13 @@ def test_the_route_has_the_paper_of_two_mornings_and_the_night_of_two_days(under
 def test_the_clock_the_paper_reads_is_the_one_of_the_recap():
     assert gazette.rules().street["fresh"] * clock.CYCLE_TICKS == 2 * 2070
     assert commitments.rules().recap_hour == 7
+
+
+def test_the_morning_paper_reads_the_current_headline_without_rewriting_the_checkpoint():
+    saved = gazette.Item("bridge_mended", gazette.rules().news["bridge_mended"]).saved()
+    assert saved["text"]["en"] == "The Stone Bridge has reopened after repairs."
+    original = json.dumps(saved)
+    shown = gazette._shown(saved)
+    assert shown["text"] == gazette.rules().news["bridge_mended"]
+    assert "栏杆" in shown["text"]["zh"] and "railing" in shown["text"]["en"]
+    assert json.dumps(saved) == original

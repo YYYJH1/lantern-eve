@@ -1,3 +1,4 @@
+import { clerkEnd, type ClerkStory } from "../clerk.ts";
 import { useMemo, useState } from "preact/hooks";
 import { hasMessage, type Lang, type Localized, type MessageKey, pick, t } from "../../i18n/index.ts";
 import { riddleEndingKey } from "../eggs.ts";
@@ -280,6 +281,7 @@ function Epilogue({ lines, scene, lang }: { lines: readonly EpilogueLine[]; scen
 
 export interface EndingPageProps {
   ending: EndingView;
+  clerk?: ClerkStory | null;
   scene: Scene | null;
   lang: Lang;
   onNew(): void;
@@ -293,7 +295,8 @@ export interface EndingPageProps {
 }
 
 /** The ending page, over the map: how the night went, what really happened, and how the rumours travelled. */
-export function EndingPage({ ending, scene, lang, onNew, onBack, newLabel = "ending.new", moments = [], riddles = null }: EndingPageProps) {
+export function EndingPage({ ending, clerk = null, scene, lang, onNew, onBack, newLabel = "ending.new", moments = [], riddles = null }: EndingPageProps) {
+  const after = clerkEnd(clerk);
   const reveal = ending.reveal;
   const title = said(ending.label, lang, `ending.id.${ending.id}`);
   const inputs = Object.entries(ending.inputs);
@@ -360,6 +363,11 @@ export function EndingPage({ ending, scene, lang, onNew, onBack, newLabel = "end
               <p class="ending-truth">{said(truth.label, lang, `ending.truth.${truth.variant}`) || truth.variant}</p>
             </section>
           )}
+
+          {after ? <section class="ending-card ending-wide" data-testid="clerk-end">
+            <h3 class="ending-card-title">{t("clerk.title")}</h3>
+            <p>{t(`clerk.end.${after}`)}</p>
+          </section> : null}
 
           {reveal === null ? (
             <p class="ending-quiet ending-wide" data-testid="reveal-missing">

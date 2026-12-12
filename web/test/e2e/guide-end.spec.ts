@@ -10,27 +10,27 @@ test.use({ map: true });
 
 const WORDS = {
   en: {
-    title: "The first day is done",
-    reached: "The first load of bamboo has reached the bridge. Between now and the fifth evening, there's time to finish the repairs, find out what broke the railing and get the two families talking.",
+    title: "The first load of bamboo has arrived",
+    reached: "Li Da has delivered the first load of bamboo. Check the board for outstanding supplies and the bridge for signs of what happened.",
     keep: "Keep playing",
     idleTop: "Nothing to do right now",
-    idleTask: "That's everything for now. The festival begins on the fifth evening, so you can look around town until then.",
+    idleTask: "Your work is done for now. There's time to explore before the festival on the fifth evening.",
     overTop: "The festival is over",
     overTask: "The festival is over.",
     pick: "Pick something to do",
-    none: "Pick a task below to show it on the red slip.",
+    none: "Select a task to see the next step on the red slip.",
     running: "running",
   },
   zh: {
-    title: "第一天过完了",
-    reached: "头一批竹料已经送到桥边。离第五天晚上的灯会还有几天，趁这阵把桥修好，查清栏杆怎么断的，也劝李、周两家坐下来谈一谈。",
+    title: "首批竹料送到了",
+    reached: "李大把头一批竹料送到了桥边。还缺多少料，筹备板上有数。栏杆为何断裂，得去现场查验。",
     keep: "接着玩",
     idleTop: "眼下没有要办的事",
-    idleTask: "眼下的差事都办完了。灯会在第五天晚上开场，在那之前还可以在镇上走走。",
+    idleTask: "眼下的差事都办妥了。灯会定在第五天晚上，得空可以逛逛小镇。",
     overTop: "灯会已过",
     overTask: "灯会办完了。",
     pick: "挑一件事来办",
-    none: "在下面选一件事，红签上就会记下这件事。",
+    none: "选定一件事，红签上便会记下下一步。",
     running: "进行中",
   },
 } as const;
@@ -173,12 +173,12 @@ test.describe("the card that says the first day is done", () => {
 const ELDER_IDLE = {
   en: [
     "You can look around town now. Come back for the lanterns on the fifth evening.",
-    "If there's an account you're unsure about, open your notebook and find something to check it against.",
+    "If an account seems doubtful, look for another entry to check it against.",
     "You can take a breather now. Come and see the lanterns on the fifth evening.",
   ],
   zh: [
     "这会儿没什么非办不可的。到第五天晚上，记得来看灯。",
-    "手头哪句话还拿不准，就翻开见闻簿找一条来核对。",
+    "哪句话还有疑处，就在簿中找一条旁证，看看两下可相符。",
     "眼下可以歇口气了。到第五天晚上，记得过来看灯。",
   ],
 } as const;

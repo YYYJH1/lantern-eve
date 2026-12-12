@@ -6,7 +6,7 @@ id: lost_lantern
 label: 失灯
 days: 7
 truth_fixed_at: 2820
-summary: 第二夜，扎灯坊里少了为灯会准备的那盏主灯。问起是谁拿走的，坊里的人、孩子和李、周两家各有各的说法。
+summary: 第二夜，扎灯坊的主灯不见了。收工时还有人见过。再问起夜里谁来过，师徒、孩子和李、周两家各执一词。
 
 cast:
   - fam_li
@@ -36,16 +36,16 @@ cast:
 
 variants:
   - id: v_apprentice
-    label: 嫉妒的学徒拿走的
+    label: 学徒心生妒意，夜里抱走了主灯
     holds: [pr_app_took, pr_app_at_workshop, pr_towel_left, pr_shitou_home, pr_huoji_tea, pr_maker_loft]
   - id: v_child
-    label: 孩子拿去玩了
+    label: 石头把主灯提去玩了
     holds: [pr_kid_took, pr_kid_at_workshop, pr_horse_left, pr_app_dorm, pr_huoji_tea, pr_maker_loft]
   - id: v_family
     label: 周家拿走了灯，想让李家出丑
     holds: [pr_huoji_took, pr_zhou_took, pr_huoji_at_workshop, pr_tassel_left, pr_app_dorm, pr_shitou_home, pr_maker_loft]
   - id: v_maker
-    label: 扎灯师傅把灯藏了起来，怕人看见毛病
+    label: 师傅怕人看见灯架上的裂缝，把灯藏了起来
     holds: [pr_maker_hid, pr_maker_at_workshop, pr_lantern_flawed, pr_app_dorm, pr_shitou_home, pr_huoji_tea]
 
 shared:
@@ -170,7 +170,7 @@ evidence:
     supports: [pr_tassel_left, pr_tassel_owner]
     acquire: {from: p_workshop, gatekeeper: null, min_trust: null, daily: [420, 1080], minutes: 20, until: 4320}
   - id: e_gengfu_app
-    label: 更夫说，学徒房的灯一灭，就看见有个人影往扎灯坊去
+    label: 更夫说，学徒房刚熄灯，就有个人影朝扎灯坊走去
     label_en: "The watchman says a figure headed towards the workshop just after the light went out in the apprentices' room"
     supports: [pr_app_at_workshop, pr_gengfu_round]
     refutes: [pr_app_dorm]
@@ -182,7 +182,7 @@ evidence:
     refutes: [pr_shitou_home]
     acquire: {from: gengfu, gatekeeper: null, min_trust: 20, daily: [1140, 1380], minutes: 30}
   - id: e_gengfu_huoji
-    label: 更夫说，看见周家伙计提着灯笼在扎灯坊旁
+    label: 更夫在扎灯坊旁见过提着灯笼的周家伙计
     label_en: "The watchman says Zhou's Clerk was outside the workshop with a lantern"
     supports: [pr_huoji_at_workshop, pr_gengfu_round]
     refutes: [pr_huoji_tea]
@@ -283,7 +283,7 @@ lies:
 
 speculation:
   - id: sr_left_item
-    label: 物件落在灯原先摆的地方，会不会是它的主人拿了灯？
+    label: 东西落在放灯的地方，失主可曾来取过灯？
     vars: {I: thing, P: place, X: person, L: thing}
     premises:
       - {pred: left_at, args: {what: $I, where: $P}}
@@ -304,7 +304,7 @@ speculation:
     hedge: [我猜, 怕是]
     min_suspicion: 45
   - id: sr_rival_spite
-    label: 那晚有人到过灯原先摆的地方，偏又是结怨那家的人，会不会是这个人拿了灯？
+    label: 与自家有旧怨的人那晚来过坊里，主灯会不会是那人拿走的？
     vars: {X: person, P: place, L: thing}
     premises:
       - {pred: at, args: {who: $X, where: $P}}

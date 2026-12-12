@@ -18,7 +18,7 @@ lines:
     - {zh: "我困了，要回去睡了。", en: "I'm sleepy. I'm going home to sleep."}
     - {zh: "鱼快咬钩了。", en: "I'm about to get a bite."}
   unknown:
-    - {zh: "我没看见。", en: "I didn't see."}
+    - {zh: "让我想想……这件事真没听说过。", en: "Let me think... No, I haven't heard anything about that."}
     - {zh: "没人跟我说过。", en: "Nobody told me."}
   evade:
     - {zh: "我困了……", en: "I'm sleepy..."}
@@ -75,8 +75,8 @@ lines:
     - {zh: "我什么也没看到。", en: "I didn't see anything."}
     - {zh: "没有。真的。", en: "Nothing. Really."}
   testified:
-    - {zh: "我看见的就是这样。", en: "That's what I saw."}
-    - {zh: "我当时就在旁边，你要问什么呀？", en: "I was right there. What do you want to ask?"}
+    - {zh: "那晚我在河边钓鱼。船从桥下过，我瞧见它撞上了栏杆。", en: "I was fishing by the river that night. I saw a boat strike the railing as it passed under the bridge."}
+    - {zh: "我在岸上，看见一条船往桥下驶。船撞上栏杆那一下，我看得很清楚。", en: "I was on the bank. A boat came up to the bridge, and I got a clear look at the moment it hit the railing."}
   too_late:
     - {zh: "好晚了。明天再来。", en: "It's really late. Come tomorrow."}
     - {zh: "我要睡了。明天吧。", en: "I'm going to sleep. Tomorrow."}
@@ -90,8 +90,8 @@ lines:
     - {zh: "那些话要先说清楚。不然不行。", en: "The rumour has to be cleared first. Or no."}
     - {zh: "大人说，那些话不说清楚就不行。", en: "The grown-ups say it's no good till the rumour's cleared."}
   hard_hc_li_bamboo_rumour:
-    - {zh: "大家都在说。你一直不说话。不行。", en: "Everyone's talking about it. You never say anything. No."}
-    - {zh: "到处都在说那些话。你不出声。我不答应。", en: "The rumour's everywhere. You stay quiet. I won't."}
+    - {zh: "我听他们说了好几遍。你还没告诉大家，怎么能答应呢？", en: "I've heard them say it over and over. How can I agree when you haven't told everyone yet?"}
+    - {zh: "等你跟大伙儿说清楚了再来找我吧。", en: "Come back once you've told everyone what happened."}
   hard_other:
     - {zh: "不可以。", en: "Not allowed."}
     - {zh: "这个不行。", en: "That's a no."}
@@ -120,7 +120,7 @@ lines:
     - {zh: "桥边{item}好多了。", en: "There's lots of {item} at the bridge."}
     - {zh: "{item}够了吧？河边都堆满了。", en: "That's enough {item}, isn't it? The bank's piled full."}
   point_heard:
-    - {zh: "我没看见这事，只听{name}提过，你还是去那儿问吧。", en: "I didn't see it. I only heard {name} mention it, so ask there."}
+    - {zh: "{name}和我说过一点。你去问问，好不好？", en: "I heard a bit from {name}. Will you go and ask?"}
     - {zh: "我听{name}说过，你要不要去问问？", en: "I heard it from {name}. Why don't you ask there?"}
   point_hub:
     - {zh: "我哪知道这些？你去问问{name}吧。", en: "How would I know? You could ask {name}."}
@@ -136,13 +136,13 @@ lines:
     - {zh: "{item}喝了睡不着……不要了。", en: "Some {item}... tea keeps me awake. No, thanks."}
 frames:
   seen:
-    - {zh: "{line}，真的是我自己看见的。", en: "{line}, and I really did see it myself."}
+    - {zh: "{line}。我自己看见的，没听谁说。", en: "{line}. I saw it myself. Nobody had to tell me."}
     - {zh: "{line}，我就在那儿，看得见呀。", en: "{line}, and I was close enough to see."}
   heard:
-    - {zh: "我听{teller}讲过这事，说{line}。", en: "{teller} told me about it and said {line}."}
-    - {zh: "{line}，是我听{teller}说的呀。", en: "{line}. I heard that from {teller}."}
+    - {zh: "{teller}跟我说过，{line}。", en: "I remember {teller} saying {line}."}
+    - {zh: "我听{teller}说过，{line}。我记得的！", en: "I heard {teller} say {line}. I remember!"}
   unknown:
-    - {zh: "好像听谁说过。说{line}。", en: "I think someone said {line}."}
+    - {zh: "有人跟我说过，{line}。", en: "I think someone told me {line}."}
     - {zh: "我听见有人说{line}。", en: "I heard somebody say {line}."}
   own:
     - {zh: "我想了一会儿，觉得{line}。", en: "I've been thinking about it, and I think {line}."}
@@ -158,7 +158,7 @@ frames:
     - {zh: "只听到一点点。{hedge}{line}。", en: "I only heard a bit. {hedge} {line}."}
   rival:
     - {zh: "可{teller}跟我说过，{line}。", en: "But I heard {teller} tell it this way: {line}."}
-    - {zh: "可是{teller}讲的不一样，说{line}。", en: "But {teller} told it differently and said that {line}."}
+    - {zh: "可{teller}告诉我的是，{line}。", en: "But I heard {teller} say that {line}."}
   known:
     - {zh: "{line}。这个谁都知道。", en: "{line}. Everyone knows it."}
     - {zh: "{line}……这个我也知道。", en: "{line}... I know that too."}

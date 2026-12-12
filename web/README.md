@@ -56,7 +56,7 @@ The browser host owns Pyodide. The main thread receives frames from the host. Th
 
 | Path | What is in it |
 |---|---|
-| `src/page/` | the page on the main thread: `client.ts` (the page's side of a host, which sends it messages and keeps the latest state it reported), `ui/` (the Preact interface), `map/` (the PixiJS map), `style/` (the CSS), `audio/` (the sound, made with Web Audio), `festival/` (the show of the festival night), and the modules that turn a frame into what the interface shows |
+| `src/page/` | Main thread. `client.ts` sends messages and holds the latest state. The `ui/`, `map/`, `style/`, `audio/` and `festival/` directories handle the interface, map, CSS, synthesised sound and festival. See `case-notes.ts` for bridge testimony and `lost-lantern.ts` for the preview bookmark and visit order |
 | `src/worker/` | the browser host: `host.worker.ts` and `pyodide-game.ts` |
 | `src/shared/` | what the browser host and the page share: the loop (`runtime.ts`), the transport to a provider (`transport.ts`, `providers.ts`), replays (`replay.ts`, `player.ts`), saves (`idb-saves.ts`) and the handling of keys (`secrets.ts`) |
 | `src/i18n/` | the words of the interface: `zh.ts` and `en.ts` hold the same keys |
@@ -68,7 +68,7 @@ The browser host owns Pyodide. The main thread receives frames from the host. Th
 
 `npm run test:unit` runs the `unit` project in Node. `npm run test:e2e` builds the production page and the page with test hooks, then runs both test projects. The `chromium` project opens the `dist-e2e/` build produced by `npm run build:e2e`. Fixtures start servers on free ports. Most browser tests use a fake host that sends prepared frames. Tests that run the real core in Pyodide take longer. Run one file with `npx playwright test --project=chromium test/e2e/<file>`. The browser project defaults to one worker (`workers: 1`) because some tests check the game clock.
 
-The browser specs are in two lists in `test/groups/`. `fake.txt` holds the specs that drive the page with a fake host, and `real.txt` those that play the real core, which take most of the time. Every spec of `test/e2e/` is in exactly one of them. Each list is cut into parts that take about the same time on the two cores of a CI runner (`fake-1.txt`, `fake-2.txt`, ..., `real-1.txt`, ...), and CI runs one part in each job, with the unit project in the first part of `fake`. The parts of `fake` run two specs at a time, one to a core of the runner, and the parts of `real` one at a time. The specs are not split by count, because the ones that play whole games take many times as long as the rest. To run a list or a part, pass its files to Playwright:
+Every spec in `test/e2e/` belongs to one list under `test/groups/`. Use `fake.txt` for tests with a stand-in host and `real.txt` for tests that run the game core. CI splits each list by running time into jobs such as `fake-1.txt`, `fake-2.txt` and `real-1.txt`. On a two-core runner, fake jobs run two specs at once. The first also runs unit tests. Real jobs run one spec at a time. Pass Playwright the files from a full list or one job.
 
 ```bash
 npx playwright test --project=chromium $(sed 's|^|test/e2e/|' test/groups/real-1.txt)

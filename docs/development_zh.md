@@ -22,10 +22,24 @@
 | `host_server/` | `lantern_eve`，即服务端宿主：asyncio，模型的传输层，经 WebSocket 推帧，批量跑局 |
 | `web/` | 网页客户端（TypeScript、PixiJS、Preact）和浏览器宿主 |
 | `configs/` | `providers.example.toml`，服务端宿主的提供方文件示例（见 [models_zh.md](models_zh.md)） |
-| `content/` | 谓词和动机两张封闭的表，镇上的人说话用的句子，检查模型回话时认的词，实体，剧本，每个人中英两种语言的台词，小镇的地图和人物表，给模型的提示词，以及它们编译出的 JSON |
-| `tools/` | `check_content.py` 校验内容并编译，旁边的几个 `*_content.py` 模块是它的帮手。`sprite-kit/` 烘焙小镇地图上的精灵和页面角落里的物件（见 [tools/sprite-kit/README_zh.md](../tools/sprite-kit/README_zh.md)）。`fonts/` 把页面的字体裁到只剩游戏用得到的字（见 [tools/fonts/README_zh.md](../tools/fonts/README_zh.md)）。`ink_ui/` 画界面的纸边和笔画记号（见 [tools/ink_ui/README_zh.md](../tools/ink_ui/README_zh.md)）。`readme_assets/` 做两份 README 里的配图（见 [tools/readme_assets/README_zh.md](../tools/readme_assets/README_zh.md)）。`bots/` 是照规则办事的总管，能无头跑完整局，`balance.py` 和 `follow_report.py` 让它们去跑，再统计各局怎么收场 |
+| `content/` | 谓词和动机表、句式、回答校验词表、实体、剧本、双语台词、地图、人物表、模型提示词和编译后的 JSON |
+| `tools/` | `check_content.py` 和 `*_content.py` 校验并编译内容。[精灵](../tools/sprite-kit/README_zh.md)、[字库](../tools/fonts/README_zh.md)、[纸边和笔画](../tools/ink_ui/README_zh.md)、[README 配图](../tools/readme_assets/README_zh.md)各有生成脚本。`bots/` 里的自动玩家按规则行动，`balance.py` 和 `follow_report.py` 运行并统计整局结果 |
 | `tests/` | 核心、内容和两种宿主的 pytest，以及跨宿主的哈希比对 |
 | `docs/` | 文档，以及文档里的配图（在 `docs/assets/`） |
+
+## 改一段对白
+
+先在 `content/scripts/broken_bridge.yaml` 查清人物在什么时辰知道哪件事。问到断栏时，周家伙计向掌柜说过在桥边见到李二。总管另行追问，才可能听到找灯的细节。茶馆里核对原话时，应当保留这个先后。
+
+人物的答话在 `content/lines/`。时间、地点和动机由 `content/tables/sentences.yaml` 提供。总管开口时，`web/src/page/play.ts` 根据谈话对象选择问句。中英文见 `web/src/i18n/zh.ts` 和 `en.ts`。先顺着李老太、茶馆老板娘、周家伙计问一遍，再分别听伙计在场和缺席时的澄清。
+
+查验、见闻簿和转述预览共用 `core/lantern_core/world/bridge/notebook.py` 的 `record_text`。桥墩上的断木和水痕可以写入记录。栏杆是否毁于秋汛，要留给玩家判断。见闻簿的「回看问话」在 `web/src/page/case-notes.ts` 核对目击者和所见之事。换成听来的转述，问话就不该出现。
+
+宣读后从原稿翻到见闻，再改动一栏。用 `web/src/page/hearing.ts` 核对原稿写的是当时的选择与出处。读入只有结果的旧档，只显示结果。改过伙计的台词，要试周掌柜在场、后来才得知和始终没听说三种情形。见 `web/src/page/clerk.ts`。
+
+《失灯》的四种经过共用一间扎灯坊。时钟和行动在 `web/src/page/lantern-days.ts`，旧书签由 `web/src/page/preview-bookmark.ts` 读取。改动后检查 `web/test/unit/lantern-days.spec.ts` 和 `web/test/e2e/guide-opening.spec.ts`，试漏看后补问、指错后改选，以及找灯和帮工赶在同一天的情形。
+
+改完源文件，运行 `uv run python tools/check_content.py` 重新生成游戏数据。若新增汉字，按[字库说明](../tools/fonts/README_zh.md)更新字体。用旧档核对早报、见闻簿与灯会后的记录。排队中的对话请求也会写进录像，改动措辞后要逐拍比较回放。
 
 ## 检查
 

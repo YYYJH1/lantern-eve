@@ -14,7 +14,7 @@ lines:
     - {zh: "扎灯师傅睡着了。", en: "The lantern maker is asleep."}
     - {zh: "叫不醒，还睡着。", en: "Still asleep when you call."}
   busy:
-    - {zh: "糨糊还没干透，这灯面离不得人，你等我一会儿。", en: "The paste hasn't dried through. I need to stay with the paper a little longer."}
+    - {zh: "劳您稍候，等我把这道篾圈扎牢。", en: "Give me a moment to secure this bamboo hoop."}
     - {zh: "我正糊灯面呢，等我糊完这一张。", en: "I'm pasting a lantern face. Let me finish this sheet."}
   timeout:
     - {zh: "灯还等着收尾，我得回去了。", en: "A lantern is waiting for its finishing touches. I have to get back."}
@@ -23,7 +23,7 @@ lines:
     - {zh: "这个我还真不知道。", en: "That one I really don't know."}
     - {zh: "我没留意这事。", en: "I haven't been keeping up with that."}
   evade:
-    - {zh: "我这儿忙着呢，灯要紧。", en: "I'm busy here. The lanterns come first."}
+    - {zh: "手里还扎着灯，怕把话说岔了。改日再谈吧。", en: "I'm likely to get the story muddled while I'm working. Let's talk another day."}
     - {zh: "两家的事我不掺和，别问我。", en: "I keep out of the two families' business. Don't ask me."}
   not_said:
     - {zh: "这话我可从没讲过。", en: "I never said anything of the sort."}
@@ -53,7 +53,7 @@ lines:
     - {zh: "光说不扎，灯是不会亮的。", en: "Talk without binding a lantern gives no light."}
     - {zh: "手里什么都没有，光说我不信。", en: "You've nothing in hand. I won't believe mere talk."}
   kept_thanks:
-    - {zh: "我原想着这事还得劳你费心，你倒已经办成了，我记着你的好。", en: "I thought the trouble wasn't over yet, and you've already seen it through. I'll remember what you did for me."}
+    - {zh: "这么快就办妥了？难为你还惦记着。", en: "Done already? It was good of you to remember."}
     - {zh: "答应我的事都办妥了。劳你费心。", en: "You got everything done as promised. I appreciate it."}
   will_do:
     - {zh: "好，这活我来扎。", en: "Good, I'll make this one."}
@@ -92,8 +92,8 @@ lines:
     - {zh: "那些闲话没当众说清楚，这事我不帮。", en: "Until the rumour is cleared up in public, I won't help with this."}
     - {zh: "闲话不先说清楚，灯都扎不安心。", en: "Until the rumour is cleared, I can't even make lanterns in peace."}
   hard_hc_li_bamboo_rumour:
-    - {zh: "镇上都在传那些闲话，你却一声不吭。这忙我不帮。", en: "The whole town is passing that rumour round and you say nothing. I won't help."}
-    - {zh: "闲话还在传，总管也不出声。这事我没法答应。", en: "The rumour is still going round and you keep quiet, Manager. I can't agree to this."}
+    - {zh: "断栏的事还没说清。坊里做活的人也要问，我眼下不能应。", en: "Even the people in my workshop ask about that railing. I need an answer before I can agree."}
+    - {zh: "要我帮忙，可以。先把坊里传的那句话说明白。", en: "I'm willing to help once you clear up the story going round the workshop."}
   hard_other:
     - {zh: "这事就别想了。", en: "Put that out of your head."}
     - {zh: "不行，我主意已定。", en: "No. My mind's made up."}
@@ -122,10 +122,10 @@ lines:
     - {zh: "桥边的{item}够了，别再添了。", en: "There's enough {item} at the bridge. Don't add more."}
     - {zh: "{item}够用了，剩下的留着扎灯。", en: "The {item} is enough, so keep the rest for lanterns."}
   point_heard:
-    - {zh: "听{name}讲过这事，不过坊里那会儿忙，我没留心，你还是去问问吧。", en: "I heard of it from {name}. We were busy at the workshop and I didn't catch much, so ask there."}
+    - {zh: "{name}提起时，我正忙着扎灯。你还是去问问吧。", en: "I was making lanterns when {name} mentioned it. Best ask in person."}
     - {zh: "我只听了半截，你到{name}那儿问问吧。", en: "I caught only part of it. You'd better ask {name}."}
   point_hub:
-    - {zh: "坊里的事我倒知道，镇上传些什么我听得少，你可以去问{name}。", en: "I know what goes on in the workshop, but I don't hear much of the town's talk. Try asking {name}."}
+    - {zh: "坊里的事我能答。街上的事，你问{name}吧。", en: "I can tell you about the workshop. For town news, ask {name}."}
     - {zh: "这个我答不上来。茶馆里人来人往，你去问问{name}。", en: "I can't answer that. Folk come and go at the teahouse, so ask {name}."}
   gift_like:
     - {zh: "{item}啊，这个好。正用得着。", en: "Oh, {item}. Just what I can use."}
@@ -138,16 +138,16 @@ lines:
     - {zh: "{item}我不沾，扎灯得手稳。心意我领了。", en: "I don't touch {item}. Lantern work needs a steady hand. Thank you all the same."}
 frames:
   seen:
-    - {zh: "那会儿我刚好在边上，瞧见{line}。", en: "I happened to be standing nearby and saw that {line}."}
+    - {zh: "{line}。我当时就在一旁，看得仔细。", en: "{line}. I got a good look at it."}
     - {zh: "{line}。我就在边上，看得清清楚楚。", en: "{line}. I was right beside it and saw it clearly."}
   heard:
-    - {zh: "我听{teller}带过一句，说{line}。", en: "I heard {teller} mention in passing that {line}."}
-    - {zh: "{line}，这话是{teller}讲给我听的。", en: "{line}. That's the account I got from {teller}."}
+    - {zh: "{teller}顺口提过，{line}。", en: "I heard {teller} mention in passing that {line}."}
+    - {zh: "{teller}同我讲的，{line}。", en: "I was told by {teller} that {line}."}
   unknown:
-    - {zh: "外面有人这么讲，说{line}。", en: "I've heard people say that {line}."}
+    - {zh: "外头人讲，{line}。", en: "I've heard people say that {line}."}
     - {zh: "听见有人闲聊，说是{line}。", en: "I heard someone say in passing that {line}."}
   own:
-    - {zh: "这是我想出来的，{line}。", en: "Here's where I landed: {line}."}
+    - {zh: "照我的意思，{line}。", en: "The way I see things, {line}."}
     - {zh: "我自己琢磨，{line}。", en: "I've puzzled over it, and I think {line}."}
   guess_own:
     - {zh: "我也说不准。{hedge}{line}。", en: "I can't be certain. {hedge} {line}."}
@@ -157,10 +157,10 @@ frames:
     - {zh: "听{teller}这么讲，{hedge}{line}。", en: "After hearing {teller} talk about it, {hedge} {line}."}
   guess_unknown:
     - {zh: "说不清是从哪来的。{hedge}{line}。", en: "Nobody can say where it came from. {hedge} {line}."}
-    - {zh: "听来的话没说是谁讲的，{hedge}{line}。", en: "Who said it, I couldn't tell you. {hedge} {line}."}
+    - {zh: "没听见有人提姓名。{hedge}{line}。", en: "I never heard a name. {hedge} {line}."}
   rival:
-    - {zh: "{teller}跟我说的不大一样，说{line}。", en: "What {teller} told me was a little different: {line}."}
-    - {zh: "我还听{teller}讲了个不同的说法。{line}。", en: "I also heard another version from {teller}, who said that {line}."}
+    - {zh: "{teller}告诉我的却有些出入。说是{line}。", en: "Still, {teller} told me {line}."}
+    - {zh: "有一点对不上。我记得{teller}说过，{line}。", en: "Something doesn't fit. I remember {teller} saying {line}."}
   known:
     - {zh: "{line}，这谁都知道。", en: "{line}. Anyone could tell you that."}
     - {zh: "{line}。镇上的人都清楚。", en: "{line}. The town knows it well."}

@@ -11,6 +11,7 @@ from lantern_core.api import Game
 from lantern_core.cognition import paths, provenance
 from lantern_core.cognition.beliefs import Belief, Claim
 from lantern_core.cognition.props import Prop
+from lantern_core.inputs import InputError
 from lantern_core.world.bridge import answers, clock, evidence, notebook, notes, social, voices
 from lantern_core.world.bridge.lore import lore
 
@@ -150,7 +151,7 @@ def test_the_shopkeepers_rumour_shows_only_the_tutorials_mark_until_the_manager_
     (entry,) = out["frame"]["notebook"]
     assert entry["id"] == "n1"
     assert entry["text"] == {
-        "zh": "李二出事那晚把栏杆弄坏了。",
+        "zh": "出事那晚李二把栏杆弄坏了。",
         "en": "Li Er broke the bridge railing that night.",
     }
     assert entry["source"] == {
@@ -176,8 +177,8 @@ def test_the_shopkeepers_rumour_shows_only_the_tutorials_mark_until_the_manager_
     assert second["marks"] == [] and second["chain"] == [clerk]
     claimed(out, game, "zhou_huoji", "pr_liner_at_bridge", "self_seen", lead="not_said")
     (said,) = [b for b in out["frame"]["bubbles"] if b["npc"] == "zhou_huoji"]
-    assert voices.called("zhou_huoji", "li_er")["zh"] + "出事那晚在桥边" in said["text"]["zh"]
-    assert "Li Er was at the bridge that night" in said["text"]["en"]
+    assert "那晚小的在桥边见过" + voices.called("zhou_huoji", "li_er")["zh"] in said["text"]["zh"]
+    assert "I saw Li Er by the bridge that night" in said["text"]["en"]
     (asked,) = events(out, "asked")
     assert (asked["npc"], asked["answer"], asked["path"], asked["prop"], asked["source"]) == (
         "zhou_huoji",
@@ -405,6 +406,96 @@ def test_a_gatekeeper_who_does_not_trust_the_player_refuses_and_a_little_chat_op
     assert entry["prop"] == "pr_boat_scratched" and notebook.belief_of(entry).source == "saw"
 
 
+@pytest.mark.parametrize("variant", VARIANTS)
+def test_only_boat_scratches_found_by_inspection_have_an_illustration(variant):
+    game = bridge(2, **CLEAR, variant=variant)
+    run_to(game, at(1, 9))
+    put(game, 30, 29)
+    me(game)["trust"][CAST.index["old_he"]] = 15
+    out = act(game, "look", at="t_he_boat")
+    assert ack(out) == ("applied", None) and out["frame"]["notebook"] == []
+    done, ticks = run_the_look(game)
+    assert ticks == 60 and done["at"] == "t_he_boat"
+    restored = Game.from_snapshot_json(game.snapshot_json())
+    entries = step(restored)["frame"]["notebook"]
+    if variant == "v_drunk":
+        assert done["found"] == done["entries"] == entries == []
+    else:
+        (entry,) = entries
+        assert done["found"] == ["e_boat_scratches"] and done["entries"] == [entry["id"]]
+        assert entry["source"] == {"kind": "seen"} and entry["illustration"] == "boat_scratches"
+
+
+@pytest.mark.parametrize("variant", VARIANTS)
+def test_ferry_confirmation_is_one_search_even_across_closing_time_and_a_save(variant):
+    game = bridge(2, **CLEAR, variant=variant)
+    run_to(game, at(1, 16, 40))
+    put(game, 30, 29)
+    boat = "t_he_boat"
+    assert ack(act(game, "look", at=boat, boat="side")) == ("rejected", "nothing_here")
+    refused = act(game, "look", at=boat, boat="view")
+    assert ack(refused) == ("rejected", "refused") and not events(refused, "boat_view")
+    me(game)["trust"][CAST.index["old_he"]] = 15
+    start = game.tick
+    out = act(game, "look", at=boat, boat="view")
+    assert events(out, "look_start")[0]["until"] == start + 60
+    assert ack(act(game, "look", at=boat, boat="side")) == ("rejected", "busy")
+    game = Game.from_snapshot_json(game.snapshot_json())
+    run_to(game, start + 60)
+    scene = step(game)
+    scratched = variant != "v_drunk"
+    assert events(scene, "boat_view")[0]["scratched"] is scratched
+    assert not events(scene, "inspected") and not scene["frame"]["notebook"]
+    assert boat in scene["frame"]["player"]["look"]
+    game = Game.from_snapshot_json(game.snapshot_json())
+    put(game, 0, 0)
+    assert ack(act(game, "look", at=boat, boat="view")) == ("rejected", "far")
+    put(game, 30, 29)
+    for fields in ({}, {"boat": "view"}):
+        again = act(game, "look", at=boat, **fields)
+        assert events(again, "boat_view")[0]["scratched"] is scratched
+        assert not events(again, "look_start") and not me(game)["busy"]
+    right, wrong = ("side", "clear") if scratched else ("clear", "side")
+    assert ack(act(game, "look", at=boat, boat=wrong)) == ("rejected", "nothing_here")
+    assert me(game)["notebook"] == me(game)["evidence"] == me(game)["looked"] == []
+    result = act(game, "look", at=boat, boat=right)
+    assert ack(result) == ("applied", None)
+    assert me(game)["looked"] == ["e_boat_scratches"] and "boat_check" not in me(game)
+    assert boat not in result["frame"]["player"]["look"]
+    (inspection,) = events(result, "inspected")
+    if scratched:
+        (note,) = result["frame"]["notebook"]
+        assert note["observations"] == [
+            {"kind": "scratches", "text": note["text"], "source": {"kind": "seen"}}
+        ]
+        assert note["at"]["tick"] == start + 60
+        assert inspection["entries"] == [note["id"]]
+    else:
+        assert inspection["entries"] == inspection["found"] == result["frame"]["notebook"] == []
+    assert ack(act(game, "look", at=boat, boat=right)) == ("rejected", "nothing_here")
+
+
+@pytest.mark.parametrize("target,choice", [("t_rail", "view"), ("t_he_boat", "guess")])
+def test_a_boat_finding_has_a_single_target_and_a_fixed_vocabulary(target, choice):
+    with pytest.raises(InputError):
+        act(bridge(2, **CLEAR), "look", at=target, boat=choice)
+
+
+def test_an_illustration_requires_both_the_firsthand_note_and_the_held_item():
+    game = bridge(2, **CLEAR, variant="v_boat")
+    section = me(game)
+    scratch = "pr_boat_scratched"
+    heard = Belief("player", scratch, "assert", 60, "heard", "old_he", "self_seen", 1, 0, None)
+    notebook.add_heard(section, heard)
+    section["evidence"].append("e_boat_scratches")
+    assert "illustration" not in step(game)["frame"]["notebook"][0]
+    section["evidence"].clear()
+    notebook.add_seen(section, scratch, game.tick)
+    assert "illustration" not in step(game)["frame"]["notebook"][0]
+    section["evidence"].append("e_boat_scratches")
+    assert step(game)["frame"]["notebook"][0]["illustration"] == "boat_scratches"
+
+
 def test_an_item_needs_what_it_needs_before_it_can_be_got():
     world = bridge(1)._kernel.world
     item = next(e for e in evidence.SCRIPT["evidence"] if e["id"] == "e_huoji_testimony")
@@ -484,10 +575,12 @@ def test_a_person_answers_a_question_about_a_prop_with_what_they_hold_and_how_th
     claimed(out, game, "zhou_huoji", "pr_liner_looking", "self_seen")
     (said,) = [b for b in out["frame"]["bubbles"] if b["npc"] == "zhou_huoji"]
     assert (
-        voices.called("zhou_huoji", "li_er")["zh"] + "出事那晚在桥边找掉进水里的灯笼"
+        "那晚小的瞧见" + voices.called("zhou_huoji", "li_er")["zh"] + "在桥边找那盏落水的灯笼"
         in said["text"]["zh"]
     )
-    assert "Li Er was looking for the lost lantern at the bridge that night" in (said["text"]["en"])
+    assert (
+        "I saw Li Er by the bridge that night, looking for the lost lantern" in (said["text"]["en"])
+    )
     assert said["until"] == me(game)["talk"]["until"]  # it stays up as long as they talk
     (entry,) = out["frame"]["notebook"]
     assert entry["source"]["who"]["id"] == "zhou_huoji" and entry["source"]["how"] == "saw"

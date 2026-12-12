@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
+import { steady } from "../support/steady.ts";
 import { MIN_WINDOW } from "../../src/page/ui/window.ts";
-import type { Replay } from "../../src/shared/protocol.ts";
+import type { CallOp, Replay } from "../../src/shared/protocol.ts";
 import { validateReplay } from "../../src/shared/replay.ts";
 import { expect, test } from "../support/fixtures.ts";
 import { contrast } from "../support/slice.ts";
@@ -39,7 +40,7 @@ test.describe("the opening page", () => {
       en: {
         title: "Lantern Eve",
         chapter: "The Broken Bridge, Five Days",
-        goal: "Part of Chengxi's stone bridge railing broke last night. The festival is five days away, and the elder has asked you to see that the Li and Zhou families can still carry their lanterns across.",
+        goal: "Five days until the festival. Part of the bridge railing gave way last night, and the Lis and Zhous are already quarrelling. Your first task as Chengxi's new festival manager is to find a way across the river for the lantern parade.",
         things: ["Repairs", "Truth", "Peace"],
         start: "Start",
         cont: "Continue",
@@ -50,7 +51,7 @@ test.describe("the opening page", () => {
       zh: {
         title: "灯会前夕",
         chapter: "断桥篇，五日",
-        goal: "昨夜澄溪镇的石桥断了一截栏杆。离灯会只剩五天，族长请你来张罗，今年李、周两家还要提着灯从这儿过河。",
+        goal: "离灯会只剩五天。昨夜，澄溪镇的石桥断了一截栏杆。今早，李、周两家已为此争了起来。你刚接下灯会总管的差事，得先替游灯的队伍备好一条过河的路。",
         things: ["修桥", "说清", "说和"],
         start: "开始",
         cont: "继续",
@@ -211,7 +212,23 @@ test.describe("the opening page", () => {
       await lantern.waitReady();
       const button = page.getByTestId("opening-continue");
       await expect(button).toBeEnabled({ timeout: 30_000 });
+      await page.evaluate(() => {
+        const client = window.__lantern.client;
+        const call = client.call.bind(client);
+        client.call = <T>(op: CallOp): Promise<T> => {
+          if (op.op !== "load") return call<T>(op);
+          return new Promise<T>((resolve, reject) => {
+            document.addEventListener("test-read-save", () => void call<T>(op).then(resolve, reject), { once: true });
+          });
+        };
+      });
       await button.click();
+      await expect(page.getByTestId("opening-continue-note")).toHaveText("Reading the save…");
+      expect(await lantern.textsInBothLanguages("opening-continue-note")).toMatchObject({ en: "Reading the save…", zh: "正在读档……" });
+      await expect(button).toBeDisabled();
+      await expect(page.getByTestId("opening-start")).toBeDisabled();
+      await expect(page.getByTestId("opening-gallery")).toBeDisabled();
+      await page.evaluate(() => document.dispatchEvent(new Event("test-read-save")));
       await expect(page.getByTestId("opening")).toHaveCount(0);
       await expect.poll(() => page.evaluate(() => window.__lantern.client.state.loaded)).toMatchObject({
         id,
@@ -272,7 +289,7 @@ test.describe("the opening page", () => {
     await expect(page.getByTestId("opening")).toBeVisible();
     await expect(page.getByTestId("opening-start")).toBeEnabled();
     await page.getByTestId("opening").getByTestId("lang-zh").click();
-    await expect(note).toHaveText("这一版读不了这份存档。点「开始」开新的一局。");
+    await expect(note).toHaveText("当前版本无法读取这份存档。点「开始」可另开一局。");
     expect(await page.evaluate(() => window.__lantern.client.state.loaded)).toBeNull();
     expect(lantern.pageErrors).toEqual([]);
   });
@@ -301,8 +318,8 @@ test.describe("the opening page", () => {
 test.describe("a window that is smaller than the page is laid out for", () => {
   const { width, height } = MIN_WINDOW;
   const WORDS = {
-    en: { text: `The game needs a window at least ${width}×${height}. Enlarge yours or open the game on a computer.`, anyway: "Open anyway" },
-    zh: { text: `游戏窗口至少要 ${width}×${height}。把窗口拉大，或换台电脑打开。`, anyway: "仍然打开" },
+    en: { text: `Below ${width}×${height}, some controls may be out of view. Enlarge the window if you can.`, anyway: "Open anyway" },
+    zh: { text: `窗口小于 ${width}×${height}，部分内容可能显示不全。建议放大窗口。`, anyway: "仍然打开" },
   } as const;
 
   async function openSmall(lantern: import("../support/fixtures.ts").LanternPage, size: { width: number; height: number }): Promise<void> {
@@ -374,3 +391,135 @@ test.describe("a window that is smaller than the page is laid out for", () => {
 
 /** Whether the page has no sideways scroll. */
 const fitsWidthOf = (page: import("@playwright/test").Page): Promise<boolean> => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
+
+test.describe("Five days in the workshop", () => {
+  test.use({ locale: "zh-CN", colorScheme: "light", viewport: { width: 1280, height: 760 } });
+
+  test("the single entry resumes the former preview, including an incorrect answer", async ({ lantern }) => {
+    await openPage(lantern);
+    const page = lantern.page;
+    await page.evaluate(() => localStorage.setItem("lantern.lost-trial-1", JSON.stringify({
+      stage: "accounts", lamp: true, night: "child", seen: ["horse"], selected: "cloth", asked: ["cloth"],
+      quote: "cloth", firstVisit: "granny", granny: true, carpenter: true, alibi: "both",
+    })));
+    await page.getByTestId("opening-lost").click();
+    await expect(page.getByTestId("days-doubt")).toBeVisible();
+    await page.getByTestId("days-back").click();
+    await page.getByTestId("days-afu").click();
+    await expect(page.getByTestId("days-clear")).toContainText("木匠");
+    await expect(page.getByTestId("days-clear")).not.toContainText("亲手");
+    await page.getByTestId("days-close").click();
+    await openPage(lantern);
+    await page.getByTestId("opening-lost").click();
+    await expect(page.getByTestId("five-days")).toHaveAttribute("data-stage", "challenge");
+    expect(lantern.pageErrors).toEqual([]);
+  });
+
+  test("four searches, a spare and a missed deadline leave the bridge clock untouched", async ({ lantern }) => {
+    test.setTimeout(300_000);
+    const page = lantern.page;
+    const find = (name: string) => page.getByTestId(name);
+    const go = async (...ids: string[]) => {
+      for (const id of ids) await find(`days-${id}`).click();
+    };
+    const panel = find("five-days");
+    const picture = async (name: string, tag = "zh-light-1280x760") => {
+      expect(await fitsWidthOf(page)).toBe(true);
+      expect(await panel.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+      if (!process.env.LANTERN_SHOTS_DIR) return;
+      await steady(page);
+      await page.screenshot({ path: `${process.env.LANTERN_SHOTS_DIR}/after-days-${name}-${tag}.png` });
+    };
+    const resume = async (stage: string, reload = false) => {
+      await go("close");
+      if (reload) await openPage(lantern);
+      await find("opening-lost").click();
+      await expect(panel).toHaveAttribute("data-stage", stage);
+    };
+    await openPage(lantern);
+    await page.evaluate(() => localStorage.setItem("lantern.lost-five-1", JSON.stringify({ route: "apprentice", moves: [] })));
+    const start = await page.evaluate(() => window.__lantern.client.state.simTick);
+    await find("opening-lost").click();
+    const paths = ["room", "bank", "store", "loft", null, null];
+    for (const [i, where] of paths.entries()) {
+      const both = i === 0;
+      const spare = i === 4;
+      const en = i === 5;
+      if (i) await go("again");
+      if (en) {
+        await go("close");
+        await page.setViewportSize({ width: 1200, height: 600 });
+        await find("opening").getByTestId("lang-en").click();
+        await page.evaluate(() => document.documentElement.setAttribute("data-theme", "dark"));
+        await find("opening-lost").click();
+      }
+      await go("wood", "bamboo");
+      if (both) await go("reserve");
+      await go("delivery", "light");
+      const fringe = find("lost-fringe");
+      const position = () => fringe.evaluate(n => n.getBoundingClientRect().top - n.closest("svg")!.getBoundingClientRect().top);
+      const long = await position();
+      await find("lost-lamp").press("Enter");
+      await go("closing");
+      expect(await position()).toBeLessThan(long);
+      await expect(find("lost-hit-horse")).toBeVisible();
+      await find("lost-hit-horse").click();
+      if (both) await picture("bench");
+      if (both) await resume("closing", true);
+      await go("lock");
+      await expect(find("days-watch")).toHaveCount(0);
+      if (both) await resume("locked");
+      await go("gong");
+      await expect(find("days-clock")).toHaveText("23:00");
+      await expect(find("days-discovery")).toHaveCount(0);
+      if (both) {
+        await resume("bell", true);
+        await picture("bell");
+      }
+      await go("dawn");
+      if (both) await resume("empty");
+      await go("inspect", "cloth", "ask", "quote-lamp");
+      await expect(find("days-doubt")).toBeVisible();
+      await go("back");
+      await expect(find("days-quote-cloth")).toContainText(en ? /carpenter/i : "木匠");
+      await go("quote-cloth", "visit");
+      await go(...(i % 2 ? ["carpenter", "granny"] : ["granny", "carpenter"]));
+      if (both) await picture("alibis");
+      const right = ["shitou", "afu", "both", "both"][i % 4]!;
+      await go(right === "both" ? "shitou" : "both");
+      await expect(find("days-doubt")).toBeVisible();
+      await go("back", right, spare ? "defer" : "clear", i === 1 ? "decline" : "promise");
+      if (both || spare) await go("stock", "order");
+      if (both) await go("hands");
+      if (i === 2) await go("tea");
+      await go("watch");
+      if (both) {
+        await picture("watch");
+        await go("bank");
+        await expect(find("days-clock")).toHaveText("17:30");
+        await resume("work");
+      }
+      if (where) {
+        await go(where);
+        await expect(panel.getByTestId("days-discovery").first()).toContainText(i === 3 ? "23:20" : "23:40");
+      }
+      await go("answer");
+      if (where) await picture(where);
+      if (en) await picture("reply", "en-dark-1200x600");
+      await go("identify");
+      await expect(find("days-report")).toHaveCount(0);
+      await go("back", "report");
+      if (both || spare) await go("finish");
+      if (both) await go("honour");
+      if (spare) await expect(find("days-honour")).toBeDisabled();
+      await go("parade");
+      await expect(find("days-outcome")).toContainText(both ? "两对" : where ? "顺着河岸" : spare ? "新灯" : "small lights");
+      if (both) await picture("pair");
+      if (spare) await picture("spare");
+      if (en) await picture("empty", "en-dark-1200x600");
+    }
+    await go("close");
+    expect(await page.evaluate(() => window.__lantern.client.state.simTick)).toBe(start);
+    expect(lantern.pageErrors).toEqual([]);
+  });
+});

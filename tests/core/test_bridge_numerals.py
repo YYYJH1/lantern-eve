@@ -187,8 +187,8 @@ def test_the_offers_to_promise_say_the_coins_and_the_place_in_characters():
 
 
 def test_the_words_of_the_board_say_the_town_in_characters_and_the_scores_in_digits():
-    assert board.SHORT["named"]["zh"] == "在场的熟面孔不到五个"
-    assert board.SHORT["accepted"]["zh"] == "在场的人里信的不到六成"
+    assert board.SHORT["named"]["zh"] == "在场的熟人不足五位"
+    assert board.SHORT["accepted"]["zh"] == "在场的街坊中，采信这番话的不足六成"
     assert board.SHORT["named"]["en"] == (
         f"Fewer than {assembly.MIN_NAMED} familiar faces were there"
     )
@@ -196,7 +196,7 @@ def test_the_words_of_the_board_say_the_town_in_characters_and_the_scores_in_dig
     by_id = {act["id"]: act["text"] for act in board.ACTS}
     assert by_id[peace.WORK]["zh"].endswith("最多算两个早上")  # a count of mornings
     assert f"积怨各降{peace.WORK_DROP}点" in by_id[peace.WORK]["zh"]  # a score
-    assert f"积怨各降{peace.STOP_DROP}点" in by_id[peace.STOP]["zh"]
+    assert f"积怨都降{peace.STOP_DROP}点" in by_id[peace.STOP]["zh"]
     assert f"积怨降{assembly.MEAL_DROP}点" in by_id[peace.MEAL]["zh"]
 
 

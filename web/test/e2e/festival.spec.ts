@@ -87,7 +87,7 @@ test.describe("each way the night can go", () => {
       if (c.hidden) {
         const story = tl.story as [number, number];
         await go(story[0] + 2);
-        await expect.poll(() => words(page)).toBe(`Beside the teahouse, the storyteller gave an account. “${FALSE_STORY_EN}” The people gathered around believed it.`);
+        await expect.poll(() => words(page)).toBe(`Outside the teahouse, the storyteller spoke of the broken railing. “${FALSE_STORY_EN}” The crowd believed the story.`);
       }
       await go(tl.closing + 3);
       await expect.poll(() => words(page)).toBe(c.closing);
@@ -181,7 +181,7 @@ test.describe("the same night by every road to the ending", () => {
       expect(states[other]?.plan).toEqual(states[0]?.plan);
       expect(states[other]?.timeline).toEqual(states[0]?.timeline);
     }
-    expect(spoken[0]).toEqual(["第五天夜里，灯会开始了。", `茶馆旁，说书人把这桩事讲了一遍。「${FALSE_STORY_ZH}」围在跟前的人听了，都信这个说法。`, "提灯的队伍先从修好的石桥过河，到了点主灯的时候，李、周两家的当家一道上前把灯点亮。"]);
+    expect(spoken[0]).toEqual(["第五天夜里，灯会开始了。", `茶馆外，说书人讲起了断栏的事。「${FALSE_STORY_ZH}」听客们信了这番话。`, "游灯的队伍过了石桥。李老太和周掌柜凑在一处，一同点亮了主灯。"]);
     expect(spoken[1]).toEqual(spoken[0]);
     expect(spoken[2]).toEqual(spoken[0]);
     expect(spoken[3]).toEqual(spoken[0]);

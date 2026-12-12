@@ -147,8 +147,8 @@ def test_a_want_is_on_the_card_only_once_the_player_has_learned_it():
     assert want == {
         "id": "w_li_laotai_public",
         "text": {
-            "zh": "有人出来把「李二毁桥」这话当众说清",
-            "en": "Someone to stand up and set the record straight about Li Er",
+            "zh": "有人当着街坊的面，问清是谁说李二弄断了栏杆",
+            "en": "For someone to ask in public who first blamed Li Er for the broken railing",
         },
     }
     assert state_of(game)["agenda"]["wants"]["w_li_laotai_public"] == out["tick"]
@@ -163,7 +163,7 @@ def test_what_the_elder_wants_is_known_from_the_start_and_shows_once_he_has_a_ca
     run_on(game, at(1, 9, 0))  # he is up
     out = meet(game, "zuzhang")
     (want,) = by_id(out["frame"])["zuzhang"]["wants"]
-    assert want["id"] == "w_elder_lantern" and want["text"]["zh"].startswith("五天后")
+    assert want["id"] == "w_elder_lantern" and want["text"]["zh"].startswith("第五天夜里")
 
 
 # ------------------------------------------------------------------------------ the favours
@@ -191,7 +191,7 @@ def test_the_stance_is_the_latest_thing_they_said_to_the_player_about_the_confli
     out = act(game, "ask", topic="li_er")
     stance = by_id(out["frame"])["li_laotai"]["stance"]
     assert stance["text"] == {
-        "zh": "李二出事那晚把栏杆弄坏了，是眼红人家出风头。",
+        "zh": "出事那晚李二把栏杆弄坏了，是眼红人家出风头。",
         "en": "Li Er broke the bridge railing that night, out of envy.",
     }
     assert (stance["kind"], stance["entry"], stance["tick"]) == ("told", "n1", out["tick"])

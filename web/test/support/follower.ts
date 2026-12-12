@@ -17,11 +17,14 @@ export interface Recording {
 }
 
 /** Plays the follower to the time under CPython (uv run) and returns its recording: the moment, the tick it reached and the hash there. */
-export function recordFollower(day: number, hour: number, minute: number): Recording {
+export function recordFollower(day: number, hour: number, minute: number, defaultSeed?: number | "v_boat" | "v_flood" | "v_drunk"): Recording {
   const dir = path.join(OUT_DIR, "recordings");
   mkdirSync(dir, { recursive: true });
-  const file = path.join(dir, `follower-d${day}-${String(hour).padStart(2, "0")}${String(minute).padStart(2, "0")}.json`);
-  const run = spawnSync("uv", ["run", "--project", REPO_DIR, "--directory", REPO_DIR, "python", path.join(WEB_DIR, "test/support/follower_recording.py"), file, String(day), String(hour), String(minute)], {
+  const game = defaultSeed === undefined ? "follower" : `follower-default-${defaultSeed}`;
+  const file = path.join(dir, `${game}-d${day}-${String(hour).padStart(2, "0")}${String(minute).padStart(2, "0")}.json`);
+  const args = [file, String(day), String(hour), String(minute)];
+  if (defaultSeed !== undefined) args.push(String(defaultSeed));
+  const run = spawnSync("uv", ["run", "--project", REPO_DIR, "--directory", REPO_DIR, "python", path.join(WEB_DIR, "test/support/follower_recording.py"), ...args], {
     encoding: "utf8",
     timeout: 240_000,
   });

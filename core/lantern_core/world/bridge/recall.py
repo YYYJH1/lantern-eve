@@ -124,7 +124,11 @@ def facts(
             RELEVANCE * near + gossip.importance(lo, prop) + gossip.freshness(tick - belief.tick)
         )
         fact = Fact(
-            prop.id, notebook.sentence(prop), known_how(belief), act_of(belief, prop), score
+            prop.id,
+            notebook.sentence(prop, saved=True),
+            known_how(belief),
+            act_of(belief, prop),
+            score,
         )
         ranked.append((score, prop.id, fact))
     ranked.sort(key=lambda row: (-row[0], row[1]))

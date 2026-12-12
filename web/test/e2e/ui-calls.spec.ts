@@ -52,7 +52,7 @@ test.describe("the model call log", () => {
       Object.defineProperty(document, "hidden", { configurable: true, get: () => true });
     });
     await lantern.open("pace=20&seed=4&until=600");
-    await expect(page.getByTestId("calls-empty")).toHaveText("No model has been called yet.");
+    await expect(page.getByTestId("calls-empty")).toHaveText("No model calls this game.");
     await lantern.configure({ provider: "bailian", key, baseUrl: servers.mock.baseUrl("ok") });
     await lantern.setVisibility("visible");
     await lantern.waitForTick(600);
@@ -65,7 +65,7 @@ test.describe("the model call log", () => {
     const ok = page.locator('[data-testid="call"][data-status="ok"]').first();
     await expect(ok).toBeVisible();
     await expect(ok).toContainText("chatter");
-    await expect(ok).toContainText("cheap");
+    await expect(ok).toContainText("economy");
     await expect(ok).toContainText("qwen-flash");
     await expect(ok).toContainText(/\d+ ms/);
     await expect(ok).toContainText("11 in, 5 out");
@@ -79,7 +79,7 @@ test.describe("the model call log", () => {
 
     await lantern.setLang("zh");
     await expect(ok).toContainText("闲聊");
-    await expect(ok).toContainText("便宜档");
+    await expect(ok).toContainText("经济档");
     await expect(ok).toContainText("毫秒");
     await expect(ok).toContainText("输入 11，输出 5");
     await expect(page.locator('[data-testid="call"][data-status="ok"] .call-status').first()).toHaveText("成功");
@@ -100,7 +100,7 @@ test.describe("the model call log", () => {
     const row = (id: string) => page.locator(`[data-testid="call"][data-id="${id}"]`);
     // Asked on the strong tier, went out on the cheap one because of the budget, and never came back.
     await expect(row("r20-0").locator(".call-asked")).toHaveText("strong");
-    await expect(row("r20-0").locator(".call-given")).toHaveText("cheap");
+    await expect(row("r20-0").locator(".call-given")).toHaveText("economy");
     await expect(row("r20-0")).toContainText("director");
     await expect(row("r20-0")).toContainText("timed out");
     await expect(row("r20-0")).toContainText("8000 ms");
@@ -110,7 +110,7 @@ test.describe("the model call log", () => {
     // A request the gate turned into a script line never went out.
     await expect(row("r30-0").locator(".call-given")).toHaveText("script line");
     await expect(row("r30-0")).toContainText("not sent");
-    await expect(row("r30-0")).toContainText("Switched because the cloud could not be reached.");
+    await expect(row("r30-0")).toContainText("Couldn't reach the cloud. Switched to another source.");
     await expect(row("r30-0")).toContainText("no model");
     await expect(row("r30-0")).toContainText("Town Gazette");
     // An error shows its code. A call in flight shows what is held for it and nothing charged.
@@ -119,8 +119,8 @@ test.describe("the model call log", () => {
     await expect(row("r60-0")).toContainText("held ¥0.00098");
     await expect(row("r60-0")).not.toContainText("charged");
     // An answer the game dropped, and one that came late.
-    await expect(row("r50-0")).toContainText("The game had cancelled the call, so the answer was not used.");
-    await expect(row("r70-0")).toContainText("The answer came late. It was not charged again.");
+    await expect(row("r50-0")).toContainText("The call was cancelled. Its reply was discarded.");
+    await expect(row("r70-0")).toContainText("The reply arrived late. No second charge.");
     await expect(row("r10-0")).toContainText("50 in, 20 out");
     await expect(row("r10-0")).toContainText("charged ¥0.00007");
     await expect(row("r10-0")).toHaveAttribute("data-status", "ok");
@@ -140,21 +140,21 @@ test.describe("the model call log", () => {
 
     await lantern.setLang("zh");
     await expect(page.getByTestId("calls").locator("summary")).toContainText("模型调用记录");
-    await expect(row("r20-0").locator(".call-asked")).toHaveText("强档");
-    await expect(row("r20-0").locator(".call-given")).toHaveText("便宜档");
+    await expect(row("r20-0").locator(".call-asked")).toHaveText("高阶档");
+    await expect(row("r20-0").locator(".call-given")).toHaveText("经济档");
     await expect(row("r20-0")).toContainText("导演");
     await expect(row("r20-0")).toContainText("超时");
-    await expect(row("r20-0")).toContainText("费用已到切换档位的上限。");
+    await expect(row("r20-0")).toContainText("费用已达切换档位的上限。");
     await expect(row("r20-0")).toContainText("预留 ¥0.000196");
     await expect(row("r20-0")).toContainText("扣费 ¥0.000196");
     await expect(row("r30-0")).toContainText("台词库");
     await expect(row("r30-0")).toContainText("未发出");
-    await expect(row("r30-0")).toContainText("连不上云端，已改用其他方式。");
+    await expect(row("r30-0")).toContainText("无法连接云端，已切换来源。");
     await expect(row("r30-0")).toContainText("无模型");
     await expect(row("r40-0")).toContainText("预取");
     await expect(row("r50-0")).toContainText("反思");
-    await expect(row("r50-0")).toContainText("游戏已经取消了这次调用，答复没用上。");
-    await expect(row("r70-0")).toContainText("答复来得太晚，没有再扣一次钱。");
+    await expect(row("r50-0")).toContainText("调用已取消，未采用答复。");
+    await expect(row("r70-0")).toContainText("答复迟到，未重复计费。");
     await expect(row("r60-0")).toContainText("第 60 拍");
     await expect(page.getByTestId("calls-moved").locator("..")).toContainText("已降档");
     expect(lantern.pageErrors).toEqual([]);
@@ -170,7 +170,7 @@ test.describe("the model call log", () => {
     await expect(page.getByTestId("calls-total")).toHaveText("230");
     await expect(page.getByTestId("call").first()).toHaveAttribute("data-id", "c229");
     await expect(page.getByTestId("call").last()).toHaveAttribute("data-id", "c30");
-    await expect(page.getByTestId("calls-cap")).toHaveText("Only the latest 200 calls are listed. The totals cover the whole game.");
+    await expect(page.getByTestId("calls-cap")).toHaveText("Showing the latest 200 calls. The totals above cover the entire game.");
     await expect(page.getByTestId("calls-booked")).toHaveText("¥0.00023");
     // A call that was heard of before changes where it stands.
     await feed(page, { type: "model-calls", replace: false, calls: [{ ...many[229], status: "timeout", late: true }] });

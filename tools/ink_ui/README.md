@@ -2,7 +2,7 @@
 
 # Ink UI
 
-These Python scripts use the standard library to generate the paper borders and brush marks for the web client. Paper borders are nine-slice images. Ticks, circles, tallies and seals are SVG paths.
+Run `paper.py` to regenerate nine-slice paper borders. For ticks, circles, tally strokes and seals, run `marks.py` to generate SVG paths. Both scripts use the Python standard library.
 
 ```bash
 uv run python tools/ink_ui/paper.py     # web/public/ui/paper/: the edges and index.json

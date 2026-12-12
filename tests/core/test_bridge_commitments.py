@@ -32,6 +32,7 @@ from lantern_core.world.bridge import (
     converse,
     entrust,
     objection,
+    projection,
     voices,
 )
 from lantern_core.world.bridge.sim import Sim
@@ -312,8 +313,8 @@ PROMISED_WHY = {
     "en": "Li Da has promised to bring 4 poles of bamboo to the bridge.",
 }
 PROMISED_NEXT = {
-    "zh": "到约好的时间，去桥边看看竹料到了没有。",
-    "en": "Check for the bamboo at the bridge when it's due.",
+    "zh": "按约去桥边查收竹料。",
+    "en": "Check the bamboo at the bridge when it's due.",
 }
 AT_THE_BRIDGE = {"day": 2, "from": 6, "to": 7, "place": "p_bridge"}  # the evening promise's window
 
@@ -333,6 +334,40 @@ def granny_li_lets_go(monkeypatch, tick: int = at(1, 18, 5)) -> None:
 
 def the_bamboo(frame: dict) -> dict:
     return tasks_of(frame)[BAMBOO]
+
+
+def test_an_immediate_delivery_waits_without_another_request_or_a_due_hour(monkeypatch):
+    granny_li_lets_go(monkeypatch)
+    game, log = start(goods="at_once")
+    play_to(game, log, at(1, 18, 20))
+    ask(game, log)
+    bamboo = the_bamboo(frame_now(game))
+    assert projection.problems(frame_now(game)) == []
+    assert bamboo["action"] is None and bamboo["window"] is None
+    assert bamboo["waiting"] == "delivery"
+    assert "十根竹料" in bamboo["why"]["zh"] and "取来" in bamboo["next"]["zh"]
+    play_to(game, log, at(2, 8))
+    assert the_bamboo(frame_now(game))["state"] == "done"
+    assert "waiting" not in the_bamboo(frame_now(game))
+    ask(game, log, person="zhou_zhanggui")
+    play_to(game, log, game.tick + 10)
+    timber = tasks_of(frame_now(game))["t_timber"]
+    assert timber["action"] is None and timber["window"] is None
+    assert timber["waiting"] == "delivery"
+    assert "八根木料" in timber["why"]["zh"] and "正往桥边送木料" in timber["next"]["zh"]
+    assert "Shopkeeper Zhou" in timber["next"]["en"]
+    wet = Game.from_snapshot_json(game.snapshot_json())
+    state_of(wet)["weather"]["kind"] = "heavy_rain"
+    run_to(wet, wet.tick + 2)
+    shelter = tasks_of(frame_now(wet))["t_timber"]
+    assert shelter["waiting"] == "rain" and shelter["window"] is None
+    assert "等雨停" in shelter["next"]["zh"] and "rain" in shelter["next"]["en"]
+    assert frame_now(wet)["site"]["timber"] == 0
+    state_of(wet)["weather"]["kind"] = "clear"
+    run_to(wet, wet.tick + 2)
+    assert tasks_of(frame_now(wet))["t_timber"]["waiting"] == "delivery"
+    play_to(game, log, at(2, 10))
+    assert tasks_of(frame_now(game))["t_timber"]["state"] == "done"
 
 
 def test_the_task_of_the_bamboo_says_what_li_da_promised_and_has_nobody_to_ask_until_it_comes(
@@ -407,7 +442,7 @@ def test_the_task_of_the_bamboo_asks_for_li_da_again_when_he_takes_the_promise_b
     play_to(game, log, at(1, 19, 5))  # the next hour: the tasks look again
     task = the_bamboo(frame_now(game))
     assert task["state"] == "open" and task["action"] == ASK_LI_DA
-    assert task["why"]["zh"] == "李老太点了头，接下来得问李大什么时候能把竹料送到桥边。"
+    assert task["why"]["zh"] == "李老太肯借竹料了。送多少，几时送，得和李大商量。"
 
 
 def test_the_bamboo_arrives_with_a_word_over_the_head_of_whoever_brought_it_for_a_little_while():

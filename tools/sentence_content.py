@@ -176,6 +176,11 @@ def check(raw: Any, tables: Any, ents: Any, errors: list[str]) -> SentenceFile |
             continue
         slots = {s.name for s in pred.slots}
         required = {s.name for s in pred.slots if s.required}
+        # The case identifies the lost object in state. The clerk only reported a sighting.
+        # Reject a public correction that tells the town what Li Er went there to find.
+        if pred_id == "set_straight":
+            slots.discard("what")
+            required.discard("what")
         pairs = [("line", line, slots, required), ("denial", line.neg, slots, required)]
         if line.home is not None:
             # the place is not written in a line about the home: only the person and the time are

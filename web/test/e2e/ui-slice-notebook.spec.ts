@@ -89,9 +89,9 @@ test.describe("the notebook as a workspace", () => {
     await expect(button).toContainText("拿去当众说清");
     // Not at the venue, or in a talk: the same button waits, and in a talk it says what to do.
     await fake.feedFrame(page, { hud: { verbs: ["move", "judge", "hint"] } });
-    await expect(page.getByTestId("judgment-where").first()).toHaveText("17:00 到 21:00 可以在茶馆当众说。族长要是把人召到了祠堂，就能去祠堂说。");
+    await expect(page.getByTestId("judgment-where").first()).toHaveText("茶馆公议在 17:00 至 21:00。若族长已召齐族人，也可前往祠堂。");
     await fake.startTalk(page, "li_laotai");
-    await expect(page.getByTestId("judgment-where").first()).toHaveText("你还在和人说话，先告辞吧。");
+    await expect(page.getByTestId("judgment-where").first()).toHaveText("请先结束眼前的交谈。");
   });
 
   test("says in words why a speech in public was turned down, next to the pair it was about, for each reason the core gives", async ({ lantern }) => {
@@ -102,14 +102,14 @@ test.describe("the notebook as a workspace", () => {
     const button = page.getByTestId("judgment-clarify");
     const words: Record<string, { en: string; zh: string }> = {
       no_entry: { en: "That note is not in your notebook.", zh: "见闻簿里没有这一条。" },
-      not_shown: { en: "Comparing these two entries doesn't establish that conclusion.", zh: "拿这两条来核对，还得不出这个结论。" },
-      overclaim: { en: "You told the room more than your evidence could prove. People who know what happened will remember.", zh: "你当众说的超出了凭据能证明的事，知道底细的人会记住。" },
-      no_witness: { en: "No one has come forward as an eyewitness, so there's nobody to testify yet.", zh: "还没有谁说亲眼见过，眼下找不到人作证。" },
-      said_already: { en: "You said this here already, to the same people.", zh: "这些话你已经当着这些人说过了。" },
-      no_venue: { en: "Speak at the teahouse in the evening. If the elder has already called the clan to the hall, you can speak there too.", zh: "到傍晚去茶馆说。要是族长已在祠堂召集族人，也可以去祠堂。" },
-      not_evening: { en: "The teahouse only fills up after 17:00.", zh: "茶馆要到 17:00 以后才有人。" },
+      not_shown: { en: "Comparing these two entries doesn't establish that conclusion.", zh: "所选凭据无法支持这一结论。" },
+      overclaim: { en: "Your evidence falls short of the claim. Neighbours who know what happened now doubt your word.", zh: "这些凭据不足以支持你的说法。知情的街坊已对你起疑。" },
+      no_witness: { en: "Use a record of your own inspection or an account you heard directly from an eyewitness.", zh: "还缺一份凭据。可出示亲自查验的记录，或引用目击者当面所说的话。" },
+      said_already: { en: "You've already said this in public.", zh: "这番话你已经当众说过了。" },
+      no_venue: { en: "Speak at the teahouse in the evening or at the hall once the elder has called a meeting.", zh: "傍晚可在茶馆当众说明。若族长召齐了族人，也可到祠堂说明。" },
+      not_evening: { en: "You can speak at the teahouse from 17:00 to 21:00.", zh: "茶馆公议从 17:00 到 21:00。" },
       no_meeting: { en: "The elder has not called the clan to the hall.", zh: "族长还没把族人召到祠堂。" },
-      empty_room: { en: "Nobody is here to hear you. Wait until you have an audience.", zh: "这儿没人能听见，等有人在场再开口。" },
+      empty_room: { en: "Wait for someone to arrive before speaking.", zh: "尚无人到场，请稍候。" },
     };
     let tick = 20;
     for (const [reason, w] of Object.entries(words)) {
@@ -118,6 +118,7 @@ test.describe("the notebook as a workspace", () => {
       const no = page.getByTestId("clarify-no");
       await expect(no).toHaveAttribute("data-reason", reason);
       await expect(no).toHaveText(w.en);
+      expect(await lantern.textsInBothLanguages("clarify-no")).toMatchObject(w);
       // In no note over the map, and the button is there to say it again.
       await expect(page.getByTestId("game-note")).toHaveCount(0);
       await expect(button).toBeEnabled();
@@ -181,8 +182,8 @@ test.describe("what a clarification did", () => {
     await expect(view).toBeVisible();
     await expect(page.getByTestId("hearer")).toHaveCount(4);
     const words = {
-      en: { claim: "You told the room that “Li Er broke the bridge railing last night.” went further than the evidence.", sum: "3 of 4 changed their minds.", names: ["Zhou's Clerk", "Granny Li", "Teahouse Keeper", "Shopkeeper Zhou"], change: ["blames, now believes", "unsure, now believes", "unsure, now believes", "still blames"], reason: "I only saw him by the bridge. I did not see him touch it.", title: "What they made of it" },
-      zh: { claim: "你当众说，「李二昨晚把栏杆弄坏了。」这话传过了头。", sum: "四个人里，三个改了主意。", names: ["周家伙计", "李老太", "茶馆老板娘", "周掌柜"], change: ["从怪罪变成相信", "从拿不准变成相信", "从拿不准变成相信", "还是怪罪"], reason: "我只看见他在桥边，没看见他碰桥。", title: "在场的人怎么想" },
+      en: { claim: "You told the room that “Li Er broke the bridge railing last night.” went further than the evidence.", sum: "Of the 4 present, 3 changed their minds.", names: ["Zhou's Clerk", "Granny Li", "Teahouse Keeper", "Shopkeeper Zhou"], change: ["blames, now believes", "unsure, now believes", "unsure, now believes", "still blames"], reason: "I only saw him by the bridge. I did not see him touch it.", title: "What they made of it" },
+      zh: { claim: "你当众说，「李二昨晚把栏杆弄坏了。」这话传过了头。", sum: "在场四人，三人改了主意。", names: ["周家伙计", "李老太", "茶馆老板娘", "周掌柜"], change: ["从怪罪变成相信", "从拿不准变成相信", "从拿不准变成相信", "还是怪罪"], reason: "我只看见他在桥边，没看见他碰桥。", title: "在场的人怎么想" },
     } as const;
     for (const theme of ["light", "dark"] as const) {
       await lantern.setTheme(theme);
@@ -242,8 +243,25 @@ test.describe("what a clarification did", () => {
     await page.getByTestId("clarify-follow").click();
     const evidence = page.getByTestId("clarify-evidence");
     await expect(evidence.locator("strong")).toHaveText("Manager");
-    await expect(evidence).toContainText("Zhou's Clerk said they saw it.");
+    await expect(evidence).toContainText("I asked Zhou's Clerk in person.");
     await expect(evidence).toContainText("Li Er was at the bridge last night");
+  });
+
+  test("the absent clerk is quoted from the notebook without answering for the manager", async ({ lantern }) => {
+    const page = lantern.page;
+    const notebook = fake.notebook().map((row) => ({
+      ...row,
+      case_role: row.id === "n_clerk" ? "account" : row.id === "n_broke" ? "claim" : undefined,
+    }));
+    await fake.openFirstDay(lantern, { notebook });
+    await lantern.setLang("zh");
+    await fake.feedFrame(page, { notebook }, [{ ...fake.clarified(), judgment: "unsupported", witnesses: [], audience: [] }]);
+    await page.getByTestId("clarify-follow").click();
+    const evidence = page.getByTestId("clarify-evidence");
+    await expect(evidence.locator("strong")).toHaveText("总管");
+    await expect(evidence).toContainText("我当面问过周家伙计，记的是「李二昨晚在桥边」。");
+    await expect(evidence).not.toContainText("小的");
+    await expect(page.getByTestId("clarify-answer")).toContainText("就成了李二弄断了栏杆");
   });
 
   test("is put away with its button or the Escape key, and says when nobody was there", async ({ lantern }) => {

@@ -48,6 +48,7 @@ export interface PageState {
   calls: CallLog;
   stats: HostStats | null;
   loaded: LoadInfo | null;
+  loadingSave: boolean;
   /** Where a host that plays a recording has got to. Null for a host that plays a game. */
   replay: ReplayStatus | null;
   lastSaved: SaveMeta | null;
@@ -102,6 +103,7 @@ export class HostClient {
     calls: emptyLog(),
     stats: null,
     loaded: null,
+    loadingSave: false,
     replay: null,
     lastSaved: null,
     saves: [],
@@ -316,7 +318,15 @@ export class HostClient {
   }
 
   async load(id: number): Promise<LoadInfo> {
-    return this.call<LoadInfo>({ op: "load", id });
+    if (this.state.loadingSave) throw new HostCallError("busy", "a save is already loading");
+    this.state.loadingSave = true;
+    this.changed();
+    try {
+      return await this.call<LoadInfo>({ op: "load", id });
+    } finally {
+      this.state.loadingSave = false;
+      this.changed();
+    }
   }
 
   async deleteSave(id: number): Promise<void> {

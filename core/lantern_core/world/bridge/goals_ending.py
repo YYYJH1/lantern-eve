@@ -65,6 +65,38 @@ def label_of(ending_id: str) -> dict[str, str]:
     return {"zh": row.label, "en": LABELS_EN[ending_id]}
 
 
+# Past replays include the words of the manager's notes in the final checkpoint. Only
+# the archived text is fixed. Both new and restored games read the current lines by prop id.
+def _shown_reveal(record: dict[str, Any]) -> dict[str, Any]:
+    player = record.get("player", {})
+    texts = player.get("texts", {})
+    lo = lore()
+
+    def shown(rows: dict[str, Any]) -> dict[str, Any]:
+        return {
+            pid: notebook.sentence(lo.book.props[pid])
+            if pid in lo.book.props
+            else lo.shown_words(words)
+            for pid, words in rows.items()
+        }
+
+    out = dict(record)
+    if texts:
+        out["player"] = {**player, "texts": shown(texts)}
+    if truth := record.get("truth"):
+        out["truth"] = {**truth, "label": truth_label(truth["variant"])}
+    if chains := record.get("chains"):
+        out["chains"] = [
+            {
+                **chain,
+                "label": chain_label([hop[0] for hop in chain["planted"]]),
+                "texts": shown(chain["texts"]),
+            }
+            for chain in chains
+        ]
+    return out
+
+
 def wire(done: dict[str, Any], *, compact: bool = False) -> dict[str, Any]:
     """The ending as the event and the frames carry it, from what the state keeps.
 
@@ -92,7 +124,7 @@ def wire(done: dict[str, Any], *, compact: bool = False) -> dict[str, Any]:
     if "festival" in done:  # an ending that a core from before it made has none
         out["festival"] = done["festival"]
     if not compact:
-        out["reveal"] = done["reveal"]
+        out["reveal"] = _shown_reveal(done["reveal"])
         out["epilogue"] = roles.epilogue_wire(done.get("epilogue", []))
     return out
 
@@ -186,20 +218,20 @@ def false_belief_share(world_state: dict[str, Any]) -> int:
 # ---------------------------------------------------------------------------- the reveal
 
 
-def _clause(prop: Prop) -> dict[str, str]:
+def _clause(prop: Prop, saved: bool) -> dict[str, str]:
     """A prop said in both languages as a clause: the English capitalised, with no full stop."""
     lo = lore()
-    said = lo.lines.statement(prop, lo.names)
+    said = (lo.saved_lines if saved else lo.lines).statement(prop, lo.names)
     return {lang: capitalise(said[lang]) if lang == "en" else said[lang] for lang in LANGUAGES}
 
 
-def truth_label(variant_id: str) -> dict[str, str]:
+def truth_label(variant_id: str, *, saved: bool = False) -> dict[str, str]:
     """What the variant makes true about the conflict, as sentences in both languages.
 
     A variant that makes nothing of the conflict true has no sentence to say, and gets the
     script's own words, with no English.
     """
-    sentences = [notebook.sentence(prop) for prop in true_conflict_props(variant_id)]
+    sentences = [notebook.sentence(prop, saved=saved) for prop in true_conflict_props(variant_id)]
     if not sentences:
         return {"zh": lore().variants[variant_id].label, "en": ""}
     label = sentences[0]
@@ -208,10 +240,10 @@ def truth_label(variant_id: str) -> dict[str, str]:
     return label
 
 
-def chain_label(props: list[str]) -> dict[str, str]:
+def chain_label(props: list[str], *, saved: bool = False) -> dict[str, str]:
     """The label of a chain, from the props of its hops: the first version against the last."""
     book = lore().book.props
-    first, last = _clause(book[props[0]]), _clause(book[props[-1]])
+    first, last = _clause(book[props[0]], saved), _clause(book[props[-1]], saved)
     if props[0] == props[-1]:
         return first
     return {
@@ -249,8 +281,8 @@ def _chain(
     book = lore().book.props
     return {
         "id": chain["id"],
-        "label": chain_label(props),
-        "texts": {pid: notebook.sentence(book[pid]) for pid in props},
+        "label": chain_label(props, saved=True),
+        "texts": {pid: notebook.sentence(book[pid], saved=True) for pid in props},
         "planted": [[hop["prop"], hop["speaker"], hop["listener"]] for hop in chain["hops"]],
         "true": [pid for pid in props if lore().book.holds(variant, pid)],
         "told": told,
@@ -272,7 +304,7 @@ def reveal(world: BridgeWorld, world_state: dict[str, Any]) -> dict[str, Any]:
         chains = [_chain(c, world_state, variant) for c in SCRIPT["chains"]]
         out["truth"] = {
             "variant": variant,
-            "label": truth_label(variant),
+            "label": truth_label(variant, saved=True),
             "props": [p.id for p in true_conflict_props(variant)],
         }
         out["chains"] = [c for c in chains if c is not None]

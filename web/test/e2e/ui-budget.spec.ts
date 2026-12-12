@@ -25,17 +25,17 @@ test.describe("the budget in the side column", () => {
     // The core sends the budget from the first frame: nothing spent, every model on.
     await expect(page.getByTestId("budget")).toHaveAttribute("data-stage", "0");
     await expect(page.getByTestId("budget-gauge")).toHaveAttribute("data-used", "0");
-    await expect(page.getByTestId("budget-notes")).toHaveText("Every model is on.");
+    await expect(page.getByTestId("budget-notes")).toHaveText("All models are available.");
 
     await budget(page, { spent: 750_000, held: 150_000, cap: CAP, stage: 0, cloud: true, local: false });
     await expect(page.getByTestId("budget")).toHaveAttribute("data-stage", "0");
     await expect(page.getByTestId("budget-gauge")).toHaveAttribute("data-used", "30");
-    await expect(page.getByTestId("budget-gauge")).toHaveAttribute("aria-label", "30% of the budget is spent or held");
+    await expect(page.getByTestId("budget-gauge")).toHaveAttribute("aria-label", "30% of budget used or reserved");
     expect(await share(page, ".budget-spent")).toBeCloseTo(25, 0);
     expect(await share(page, ".budget-held")).toBeCloseTo(5, 0);
     await expect(page.locator(".budget-scale")).toContainText("70%");
     await expect(page.locator(".budget-scale")).toContainText("90%");
-    await expect(page.getByTestId("budget-notes")).toHaveText("Every model is on.");
+    await expect(page.getByTestId("budget-notes")).toHaveText("All models are available.");
     await expect(page.getByTestId("stat-cost")).toContainText("¥0.75");
     await expect(page.getByTestId("stat-cost")).toContainText("of ¥3.00");
     expect(lantern.consoleLines.filter((line) => /content security policy/i.test(line))).toEqual([]);
@@ -48,25 +48,25 @@ test.describe("the budget in the side column", () => {
 
     await budget(page, { spent: 2_200_000, held: 0, cap: CAP, stage: 1, cloud: true, local: false });
     await expect(page.getByTestId("budget")).toHaveAttribute("data-stage", "1");
-    await expect(page.getByTestId("budget-notes")).toHaveText("Spending and reservations have reached 70% of the budget. Replies now use cheaper cloud models. All cloud models stop at 90%.");
+    await expect(page.getByTestId("budget-notes")).toHaveText("Spending and reservations reached 70% of the budget. Cloud replies now use the economy tier. All cloud models switch off at 90%.");
     await expect(page.getByTestId("stat-cost")).toContainText("of ¥3.00, strong model off");
 
     await budget(page, { spent: 2_800_000, held: 0, cap: CAP, stage: 2, cloud: true, local: false });
     await expect(page.getByTestId("budget")).toHaveAttribute("data-stage", "2");
-    await expect(page.getByTestId("budget-notes")).toHaveText("Spending and reservations have reached 90% of your budget. Cloud models are off.Using scripted lines instead.");
+    await expect(page.getByTestId("budget-notes")).toHaveText("Spending and reservations reached 90% of the budget. All cloud models are off.Using scripted lines instead.");
     await expect(page.getByTestId("stat-cost")).toContainText("cloud models off");
 
     // With a local model, it is the local model that answers.
     await budget(page, { spent: 2_800_000, held: 0, cap: CAP, stage: 2, cloud: true, local: true });
-    await expect(page.getByTestId("budget-notes")).toHaveText("Spending and reservations have reached 90% of your budget. Cloud models are off.A local model answers instead.");
+    await expect(page.getByTestId("budget-notes")).toHaveText("Spending and reservations reached 90% of the budget. All cloud models are off.A local model answers instead.");
     await expect(page.getByTestId("budget")).toHaveAttribute("data-local", "true");
 
     // The cloud can be off with the budget untouched: the host said it cannot be reached.
     await budget(page, { spent: 300_000, held: 0, cap: CAP, stage: 0, cloud: false, local: false });
     await expect(page.getByTestId("budget")).toHaveAttribute("data-cloud", "false");
-    await expect(page.getByTestId("budget-notes")).toHaveText("The cloud cannot be reached.Using scripted lines instead.");
+    await expect(page.getByTestId("budget-notes")).toHaveText("Can't connect to the cloud.Using scripted lines instead.");
     await budget(page, { spent: 300_000, held: 0, cap: CAP, stage: 0, cloud: false, local: true });
-    await expect(page.getByTestId("budget-notes")).toHaveText("The cloud cannot be reached.A local model answers instead.");
+    await expect(page.getByTestId("budget-notes")).toHaveText("Can't connect to the cloud.A local model answers instead.");
   });
 
   test("counts the calls that the gate moved down, from the list of calls, and says so in both languages", async ({ lantern }) => {
@@ -90,7 +90,7 @@ test.describe("the budget in the side column", () => {
     }, call);
     await expect(page.getByTestId("budget-moved")).toHaveText("2 calls switched to another source. Of those, 1 used scripted lines.");
     await lantern.setLang("zh");
-    await expect(page.getByTestId("budget-moved")).toHaveText("有 2 次调用换了回答方式，其中 1 次改用台词库。");
+    await expect(page.getByTestId("budget-moved")).toHaveText("共 2 次调用改用其他来源，其中 1 次使用台词库。");
   });
 
   test("says the same in Chinese", async ({ lantern }) => {
@@ -99,14 +99,14 @@ test.describe("the budget in the side column", () => {
     await lantern.waitForTick(300);
     await lantern.setLang("zh");
     await budget(page, { spent: 750_000, held: 0, cap: CAP, stage: 0 });
-    await expect(page.getByTestId("budget-notes")).toHaveText("所有模型都开着。");
+    await expect(page.getByTestId("budget-notes")).toHaveText("所有模型均可用。");
     await budget(page, { spent: 2_200_000, held: 0, cap: CAP, stage: 1 });
-    await expect(page.getByTestId("budget-notes")).toHaveText("已用和预留的费用合计达到预算的 70%。现在使用便宜档，到 90% 时停用所有云端模型。");
+    await expect(page.getByTestId("budget-notes")).toHaveText("已用及预留费用达到预算的 70%，云端改用经济档。达到 90% 时，所有云端模型停用。");
     await budget(page, { spent: 2_800_000, held: 0, cap: CAP, stage: 2, local: true });
-    await expect(page.getByTestId("budget-notes")).toHaveText("已用和预留的费用合计到了预算的 90%。云端模型已停用。改由本机模型回答。");
+    await expect(page.getByTestId("budget-notes")).toHaveText("已用及预留费用达到预算的 90%，已停用所有云端模型。改由本机模型回答。");
     await budget(page, { spent: 2_800_000, held: 0, cap: CAP, stage: 0, cloud: false });
-    await expect(page.getByTestId("budget-notes")).toHaveText("连不上云端。改用台词库里的话。");
-    await expect(page.getByTestId("budget-gauge")).toHaveAttribute("aria-label", "预算已用或已预留 93%");
+    await expect(page.getByTestId("budget-notes")).toHaveText("无法连接云端。改用台词库。");
+    await expect(page.getByTestId("budget-gauge")).toHaveAttribute("aria-label", "已用及预留费用占预算的 93%");
   });
 
   test("tells the player when a limit is crossed and when the cloud goes, in a note over the map", async ({ lantern }) => {
@@ -125,12 +125,12 @@ test.describe("the budget in the side column", () => {
     await feedFrame([], { cap: CAP, spent: 100, stage: 0, cloud: true });
     await feedFrame([{ kind: "budget_stage", tick: 301, stage: 1, previous: 0, spent: 2_200_000, held: 0, cap: CAP }], { cap: CAP, spent: 2_200_000, stage: 1, cloud: true });
     const notes = page.getByTestId("game-note");
-    await expect(notes.last()).toContainText("70% of the budget is spent or held, so the strong model is off.");
+    await expect(notes.last()).toContainText("Spending and reservations reached 70% of the budget. The strong tier is off.");
     await expect(notes.last()).toHaveAttribute("data-kind", "bad");
     await feedFrame([], { cap: CAP, spent: 2_200_000, stage: 1, cloud: false });
-    await expect(notes.last()).toContainText("The cloud cannot be reached.");
+    await expect(notes.last()).toContainText("Can't connect to the cloud.");
     await lantern.switchLang("zh");
-    await expect(notes.last()).toContainText("连不上云端。");
+    await expect(notes.last()).toContainText("无法连接云端。");
   });
 
   test("has no budget to show in the demo world, and looks right in both themes", async ({ lantern }) => {

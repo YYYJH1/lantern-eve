@@ -46,9 +46,9 @@ test.describe("what kind of failure a save is", () => {
     // Four kinds, two languages, eight different sentences.
     expect(words.size).toBe(8);
     setLang("en");
-    expect(failureText("storage")).toBe("The browser blocked the save. Try again under Saves in the menu.");
+    expect(failureText("storage")).toBe("The browser blocked the save. Check storage permissions, then try again under Saves in the menu.");
     setLang("zh");
-    expect(failureText("storage")).toBe("浏览器不让游戏写存档。到菜单的「存档」里再试一次。");
+    expect(failureText("storage")).toBe("浏览器未允许写入存档。请检查存储权限，再从菜单中选择「存档」。");
     setLang("en");
   });
 

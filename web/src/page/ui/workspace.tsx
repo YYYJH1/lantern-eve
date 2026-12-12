@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import { type Lang, pick, t } from "../../i18n/index.ts";
 import { refusalKey } from "../deals.ts";
-import type { MarkId, NotebookEntry } from "../notebook.ts";
+import { questionFor } from "../case-notes.ts";
+import { CaseReview } from "./case-review.tsx";
+import type { Detail, MarkId, NotebookEntry, Observation } from "../notebook.ts";
 import type { Play } from "../play.ts";
 import type { Relation } from "../relations.ts";
 import type { Scene } from "../scene.ts";
@@ -15,6 +17,7 @@ import { PeopleBook } from "./people-book.tsx";
 import { stampWords } from "./people-text.ts";
 import { sourceWords } from "./source-text.ts";
 import { SourceTrail } from "./source-trail.tsx";
+import { partName } from "./statement-text.ts";
 import { StatementCardView } from "./statement.tsx";
 import { pick as markPick, RULES, VERTICAL_RULES } from "./marks.ts";
 import { Brush, CloseCorner, InkAct } from "./ink.tsx";
@@ -58,6 +61,7 @@ function Badge({ entry, scene, lang }: { entry: NotebookEntry; scene: Scene | nu
 }
 
 interface NoteProps {
+  onExamine(note: Observation): void;
   entry: NotebookEntry;
   marks: readonly MarkId[];
   scene: Scene | null;
@@ -75,8 +79,9 @@ interface NoteProps {
 }
 
 /** One line of the notebook: the words as they were said on the left, where they came from on the right. */
-function Note({ entry, marks, scene, lang, fresh, play, talking, slot, hinted, canPair, pointed }: NoteProps) {
+function Note({ onExamine, entry, marks, scene, lang, fresh, play, talking, slot, hinted, canPair, pointed }: NoteProps) {
   const article = useRef<HTMLElement>(null);
+  const citation = play.flows.state.citation;
   // A new entry is brought into view when the sheet shows it.
   useEffect(() => {
     if (fresh) article.current?.scrollIntoView?.({ block: "nearest" });
@@ -119,6 +124,19 @@ function Note({ entry, marks, scene, lang, fresh, play, talking, slot, hinted, c
               </ol>
             </details>
           )}
+          {entry.illustration === "boat_scratches" ? (
+            <InkAct seed="boat-revisit" data-testid="note-boat-revisit" onClick={() => play.reviewBoat(entry.id)}>{t("boat.revisit")}</InkAct>
+          ) : null}
+          {play.playing ? entry.observations?.map((note) => (
+            <div key={note.kind} class="note-observation">
+              {note.source.kind === "heard" && (entry.source.kind !== "heard" || entry.source.whoId !== note.source.whoId || entry.source.how !== "saw") ? (
+                <p><strong>{sourceWords(note.source, lang)}</strong> {pick(note.text, lang)}</p>
+              ) : null}
+              <InkAct seed={note.kind} data-testid={`case-open-${note.kind}`} onClick={() => onExamine(note)}>
+                {t(`case.open.${questionFor(note.kind)}`)}
+              </InkAct>
+            </div>
+          )) : null}
         </div>
         {canPair ? (
           <div class="note-meta">
@@ -126,6 +144,11 @@ function Note({ entry, marks, scene, lang, fresh, play, talking, slot, hinted, c
           </div>
         ) : null}
       </div>
+      {citation?.entry === entry.id ? (
+        <InkAct class="return-draft" data-testid="return-draft" onClick={() => play.flows.returnToDraft(citation.part)}>
+          {t("hearing.return", { part: partName(citation, lang) })}
+        </InkAct>
+      ) : null}
       {talking ? (
         <div class="note-ask">
           <InkAct seed={`ask-${entry.id}`} data-testid="note-ask" disabled={play.owing} onClick={() => play.ask(entry.id, entry.text)}>
@@ -221,6 +244,8 @@ export interface WorkspaceProps {
   open: boolean;
   /** Which page is turned to. The statement card is shown only where the frame has one. */
   part?: WorkspacePart;
+  /** An illustration sent the player to the notebook to read the observation on its own. */
+  evidenceFocused?: boolean;
   /** The people of the frame, for the book of the people. */
   people?: readonly Relation[] | null;
   /** Whether the page has the sprites to cut the portraits of the people from. */
@@ -247,23 +272,32 @@ export interface WorkspaceProps {
  * The notebook as a workspace on a sheet of paper: each line with its words and its source side by side, two
  * lines to pair and a relation to judge, a way to ask for help, and what was judged right, to use in public.
  */
-export function NotebookWorkspace({ open, part = "notes", people = null, sprites = false, onPart, scene = null, entries, sample, lang, fresh, play, slice, verbs, talking, onClose }: WorkspaceProps) {
+export function NotebookWorkspace({ open, part = "notes", evidenceFocused = false, people = null, sprites = false, onPart, scene = null, entries, sample, lang, fresh, play, slice, verbs, talking, onClose }: WorkspaceProps) {
   const sheet = useRef<HTMLElement>(null);
   const [reviewOpen, setReviewOpen] = useState(false);
+  const [examining, setExamining] = useState<Detail | null>(null);
+  const observations = entries.flatMap((entry) => entry.observations ?? []);
+  const anchor = open && part === "notes" && play.playing ? observations.find((note) => note.kind === examining) : undefined;
+  const examine = (note: Observation) => setExamining(note.kind);
   useEffect(() => {
     // A closed sheet takes no focus and is not read out.
     if (sheet.current !== null) sheet.current.inert = !open;
   }, [open]);
   useEffect(() => {
-    if (!open || part !== "notes") setReviewOpen(false);
-  }, [open, part]);
+    if (!open || part !== "notes") {
+      setExamining(null);
+      play.flows.state.citation = null;
+      if (!open) play.flows.state.returnPart = null;
+    }
+    if (!open || part !== "notes" || evidenceFocused) setReviewOpen(false);
+  }, [open, part, evidenceFocused]);
   const { pair } = play.flows.state;
   const hint = slice.hint;
   const canJudge = verbs.has("judge");
   const canHint = verbs.has("hint");
   const canSpeak = verbs.has("speak") || verbs.has("speak_publicly");
   const trail = play.playing && !sample ? firstDayTrail(entries, slice.tasks) : null;
-  const review = open && part === "notes" && !sample && play.playing ? firstDayReview(entries, slice.judgments, trail) : null;
+  const review = open && part === "notes" && !sample && !evidenceFocused && play.playing ? firstDayReview(entries, slice.judgments, trail) : null;
   const reviewing = reviewOpen && review !== null;
   const judgedUnsupported = new Set((slice.judgments ?? []).filter((j) => j.relation === "unsupported").map((j) => j.b));
   // The first-day exercise asks the player to judge the claim before the book stamps it.
@@ -272,19 +306,19 @@ export function NotebookWorkspace({ open, part = "notes", people = null, sprites
   const card = slice.statement;
   const showing: WorkspacePart = part === "people" ? "people" : part === "statement" && card !== null ? "statement" : "notes";
   const pointed = play.flows.state.pointed;
-  // While tracing the opening rumour or reviewing the case, keep the notes in view. The statement has its own tab.
-  const spread = card !== null && showing !== "people" && (showing === "statement" || (trail === null && !reviewing));
+  // While tracing the opening rumour or reading an observation, keep the notes in view. The statement has its own tab.
+  const spread = card !== null && showing !== "people" && !anchor && (showing === "statement" || (trail === null && !evidenceFocused && !reviewing));
   const notesLeaf = showing !== "people" && (spread || showing === "notes");
   const cardLeaf = showing !== "people" && card !== null && (spread || showing === "statement");
   const peopleLeaf = showing === "people";
   const peopleKnown = (people ?? []).filter((row) => row.known).length;
   // Where a page of the book runs past its foot, a phrase there turns it.
-  const notesTurn = useMoreBelow<HTMLElement>(`${showing}-${spread}-${reviewing}`);
+  const notesTurn = useMoreBelow<HTMLElement>(`${showing}-${spread}-${reviewing}-${examining}`);
   const cardTurn = useMoreBelow<HTMLElement>(`${showing}-${spread}-${card !== null}`);
   const peopleTurn = useMoreBelow<HTMLElement>(`${showing}-${peopleKnown}`);
   const notes = (
     <section ref={notesTurn.leaf} class="leaf leaf-notes" data-testid="notes-leaf" aria-label={t("notebook.title")}>
-      {showing === "statement" && !spread ? null : (
+      {anchor || (showing === "statement" && !spread) ? null : (
         <p class="leaf-count" data-testid="notebook-entries">
           {t(entries.length === 1 ? "notebook.count.one" : "notebook.count", { n: count(lang, entries.length) })}
         </p>
@@ -298,6 +332,15 @@ export function NotebookWorkspace({ open, part = "notes", people = null, sprites
         <p class="paper-empty" data-testid="notebook-empty">
           {t("notebook.empty")}
         </p>
+      ) : anchor ? (
+        <CaseReview anchor={anchor} notes={observations} play={play} lang={lang} onStart={examine}
+          onClose={() => { setExamining(null); play.flows.pointAt(anchor.entry, play.flows.state.citation ?? undefined); }}
+          onStatement={card ? () => {
+            setExamining(null);
+            const from = play.flows.state.citation;
+            if (from) play.flows.returnToDraft(from.part);
+            else onPart("statement");
+          } : undefined} />
       ) : reviewing ? (
         <DeductionReview key={`${review.claim.id}:${review.account?.id ?? ""}`} review={review} play={play} lang={lang} scene={scene} sprites={sprites}
           canJudge={canJudge} onClose={() => setReviewOpen(false)} />
@@ -322,7 +365,7 @@ export function NotebookWorkspace({ open, part = "notes", people = null, sprites
             </div>
           ) : null}
           {entries.map((entry) => (
-            <Note key={entry.id} entry={entry} marks={shownMarks(entry)} scene={scene} lang={lang} fresh={fresh.includes(entry.id)} play={play} talking={talking} slot={pair.a === entry.id ? 1 : pair.b === entry.id ? 2 : 0} hinted={hint !== null && (hint.a === entry.id || hint.b === entry.id)} canPair={canJudge && entries.length > 1} pointed={pointed === entry.id} />
+            <Note key={entry.id} entry={entry} onExamine={examine} marks={shownMarks(entry)} scene={scene} lang={lang} fresh={fresh.includes(entry.id)} play={play} talking={talking} slot={pair.a === entry.id ? 1 : pair.b === entry.id ? 2 : 0} hinted={hint !== null && (hint.a === entry.id || hint.b === entry.id)} canPair={canJudge && entries.length > 1} pointed={pointed === entry.id} />
           ))}
         </div>
       )}

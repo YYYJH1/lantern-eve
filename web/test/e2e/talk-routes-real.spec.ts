@@ -73,7 +73,7 @@ test.describe("what a person asks in return, on the real core", () => {
     await page.getByTestId("answer-yes").click();
     await expect(card).toHaveAttribute("data-verb", "promise");
     await expect(card).toHaveAttribute("data-phase", "result", { timeout: 90_000 });
-    await expect(page.getByTestId("request-result")).toHaveText("You've given Clan Elder your word. Remember to keep it by the agreed time.");
+    await expect(page.getByTestId("request-result")).toHaveText("You've given Clan Elder your word. Keep an eye on the due date.");
     await untilSettled(page);
     expect((await promisesOf(lantern)).map((a) => [a.what, a.item])).toEqual([["role", "lead_lanterns"]]);
     await expect(page.getByTestId("answer-line")).toHaveCount(0);
@@ -110,7 +110,7 @@ test.describe("what a person asks in return, on the real core", () => {
     expect(await promisesOf(lantern)).toEqual([]);
     await expect(page.getByTestId("answer-line")).toHaveCount(0);
     await expect(page.getByTestId("talk-context")).toHaveAttribute("data-kind", "give");
-    await expect(page.getByTestId("verb-context")).toHaveText("Promise Temple Keeper something");
+    await expect(page.getByTestId("verb-context")).toHaveText("Make Temple Keeper a promise");
 
     // The request is turned down today: it is in the list with where it stands.
     await page.getByTestId("verb-entrust").click();
@@ -124,7 +124,7 @@ test.describe("what a person asks in return, on the real core", () => {
     await give.locator('[data-id="stall:back"]').click();
     await expect(card(page)).toHaveAttribute("data-verb", "promise");
     expect(await confirmed(page)).toBe(true);
-    await expect(page.getByTestId("request-result")).toHaveText("You've given Temple Keeper your word. Remember to keep it by the agreed time.");
+    await expect(page.getByTestId("request-result")).toHaveText("You've given Temple Keeper your word. Keep an eye on the due date.");
     expect((await promisesOf(lantern)).map((a) => [a.what, a.item])).toEqual([["stall", "back"]]);
     await putAway(page);
 
@@ -138,7 +138,7 @@ test.describe("what a person asks in return, on the real core", () => {
     await expect(page.getByTestId("context-more")).toHaveText("2 more");
     await page.getByTestId("context-more").click();
     await expect(page.getByTestId("picker-rest").getByTestId("picker-option").first()).toContainText("ahead of time:");
-    await expect(page.getByTestId("picker-rest").getByTestId("picker-option").last()).toHaveText("Promise Temple Keeper something");
+    await expect(page.getByTestId("picker-rest").getByTestId("picker-option").last()).toHaveText("Make Temple Keeper a promise");
     expect(lantern.pageErrors).toEqual([]);
   });
 
@@ -359,12 +359,13 @@ test.describe("the boatman's boat, on the real core", () => {
   test("a look that was turned down: the first talk of the day is not enough and puts nothing forward, the second puts the promise forward with no question, and the look is let through after it", async ({ lantern }) => {
     test.setTimeout(360_000);
     const page = lantern.page;
-    const refused = /don't know you well enough to let you see it yet/;
+    const refused = /^The owner doesn't know you well enough to let you examine it yet\.$/;
     await startGame(lantern, GAME);
     await waitForClock(page, 9, 0);
     // The boatman does not know the manager yet: the look is turned down, and the page says so.
     await toTheFerry(page);
     await lookAtTheBoat(page, refused);
+    await expect(page.getByTestId("boat-inspection")).toHaveCount(0);
     await expect(page.getByTestId("game-note").filter({ hasText: refused })).toHaveCount(0, { timeout: 30_000 });
     // The first talk of the day earns a little trust and is not enough. The core puts no promise forward yet, so there is no button for one, though the list of the
     // others has what can be promised.
@@ -380,7 +381,7 @@ test.describe("the boatman's boat, on the real core", () => {
     await untilHeld(page);
     await expect(page.getByTestId("answer-line")).toHaveCount(0);
     await expect(page.getByTestId("talk-context")).toHaveAttribute("data-kind", "give");
-    await expect(page.getByTestId("verb-context")).toHaveText("Promise Boatman He something");
+    await expect(page.getByTestId("verb-context")).toHaveText("Make Boatman He a promise");
     await page.getByTestId("verb-context").click();
     await page.getByTestId("picker-promise").getByTestId("picker-option").first().click();
     await expect(page.getByTestId("request-card")).toHaveAttribute("data-verb", "promise");
@@ -391,10 +392,57 @@ test.describe("the boatman's boat, on the real core", () => {
     await leaveTalk(page);
     // After the promise the look is let through: the page says that it has begun and no refusal comes.
     await toTheFerry(page);
+    await page.setViewportSize({ width: 1200, height: 600 });
     const before = await notebookCount(page);
     await lookAtTheBoat(page, /Looking at/);
     await expect(page.getByTestId("game-note").filter({ hasText: refused })).toHaveCount(0);
-    await expect.poll(() => notebookCount(page), { timeout: 90_000, intervals: [300] }).toBeGreaterThan(before);
+    const inspection = page.getByTestId("boat-inspection");
+    await expect(inspection).toHaveAttribute("data-mode", "inspect", { timeout: 90_000 });
+    await expect(inspection).toHaveAttribute("data-state", "looking");
+    expect(await notebookCount(page)).toBe(before);
+    await expect(page.getByTestId("boat-scene")).toBeInViewport({ ratio: 0.99 });
+    await page.getByTestId("boat-scene").click({ position: { x: 12, y: 12 } });
+    await expect(page.getByTestId("boat-confirm")).toBeDisabled();
+    await page.getByTestId("boat-bow").click();
+    await page.getByTestId("boat-confirm").click();
+    await expect(inspection).toHaveAttribute("data-state", "looking");
+    await expect(page.getByTestId("boat-inspection-note")).toHaveCount(0);
+    const scratch = page.getByTestId("boat-side");
+    await scratch.press("Enter");
+    await expect(inspection).toHaveAttribute("data-state", "selected");
+    expect(await notebookCount(page)).toBe(before);
+    await page.getByTestId("boat-confirm").press("Enter");
+    await expect(inspection).toHaveAttribute("data-state", "marked");
+    expect(await notebookCount(page)).toBe(before + 1);
+    const beforeMark = (await appliedActions(lantern)).filter((action) => action.type === "look");
+    expect(beforeMark.slice(-2).map((a) => a.boat)).toEqual(["view", "side"]);
+    await expect(page.getByTestId("boat-inspection-status")).toHaveText("There are fresh scratches on one side of the hull. Their exact age is unclear.");
+    await page.getByTestId("boat-inspection-note").click();
+    await expect(inspection).toHaveCount(0);
+    const book = page.getByTestId("notebook");
+    await expect(book).toHaveAttribute("data-open", "true");
+    await expect(book).toHaveAttribute("data-spread", "false");
+    await expect(book.getByTestId("workspace-tab-statement")).toBeVisible();
+    const note = book.getByTestId("note").filter({ hasText: "The boat has fresh scratches." });
+    await expect(note.getByTestId("source-badge")).toHaveAttribute("data-source", "seen");
+    const revisit = note.getByTestId("note-boat-revisit");
+    await revisit.click();
+    await expect(inspection).toHaveAttribute("data-mode", "review");
+    await expect(inspection).toHaveAttribute("data-state", "marked");
+    await page.keyboard.press("Escape");
+    await expect(inspection).toHaveCount(0);
+    await expect(book).toHaveAttribute("data-open", "true");
+    expect((await appliedActions(lantern)).filter((action) => action.type === "look")).toEqual(beforeMark);
+
+    // The view can be reopened from the note when the save has no inspection event to replay on the page.
+    const save = await page.evaluate(() => window.__lantern.client.save("the boat inspection"));
+    const loaded = await page.evaluate((id) => window.__lantern.client.load(id), save.id);
+    expect(loaded.match).toBe(true);
+    await expect(inspection).toHaveCount(0);
+    if ((await book.getAttribute("data-open")) !== "true") await page.getByTestId("btn-notebook").click();
+    await revisit.click();
+    await expect(inspection).toHaveAttribute("data-mode", "review");
+    await expect(inspection).toHaveAttribute("data-state", "marked");
     expect(lantern.pageErrors).toEqual([]);
   });
 });
@@ -419,13 +467,13 @@ test.describe("a gift, on the real core", () => {
     // The town gives one gift a day: the word is greyed, says why when it is pressed, and nothing is sent.
     await expect(open).toHaveAttribute("aria-disabled", "true");
     await open.click({ force: true });
-    await expect(page.getByTestId("talk-off")).toHaveText("A gift has been given today already. Try again tomorrow.");
+    await expect(page.getByTestId("talk-off")).toHaveText("You've given a gift today. Try again tomorrow.");
     await expect(page.getByTestId("gift-panel")).toHaveCount(0);
     // What the gift taught is on the card of the hearts, whose own word for a gift is greyed in the same way.
     await page.getByTestId("talk-head").getByTestId("hearts").click();
     await expect(page.getByTestId("hearts-likes")).toHaveText("Does not mind: tea leaves");
     await expect(page.getByTestId("hearts-gift")).toHaveAttribute("aria-disabled", "true");
-    await expect(page.getByTestId("hearts-gift-off")).toHaveText("A gift has been given today already. Try again tomorrow.");
+    await expect(page.getByTestId("hearts-gift-off")).toHaveText("You've given a gift today. Try again tomorrow.");
     await page.getByTestId("hearts-close").click();
     expect((await appliedActions(lantern)).filter((a) => a.type === "gift")).toHaveLength(1);
     expect(lantern.pageErrors).toEqual([]);

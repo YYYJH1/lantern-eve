@@ -45,6 +45,10 @@ def claim_wordings(
     voice = VOICES[speaker]
     key = frame_key(modality, source, speaker, lo.lines.is_known(prop))
     out = []
+    if key == "seen" and (direct := voices.firsthand_words(prop, speaker)):
+        if lead:
+            return [phrases.joined(opener, direct) for opener in voices.variants(speaker, lead)]
+        return [direct]
     for variant in voice["frames"][key]:
         said = lo.lines.say(
             prop,

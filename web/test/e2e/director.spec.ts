@@ -55,7 +55,7 @@ test.describe("a moment of the festival", () => {
     expect(await reasons(page)).not.toContain("show");
     await moment(page, ECHO);
     await expect(director(page)).toHaveAttribute("data-show", "echo");
-    await expect(page.getByTestId("director-caption")).toHaveText("You heard your own words come back to you from Shopkeeper Zhou.");
+    await expect(page.getByTestId("director-caption")).toHaveText("You heard Shopkeeper Zhou repeat your own words.");
     await expect(page.getByTestId("director-skip")).toHaveCount(0);
     // the world is held with a reason of its own, and the pause the test host keeps is not touched
     await expect.poll(() => reasons(page)).toContain("show");

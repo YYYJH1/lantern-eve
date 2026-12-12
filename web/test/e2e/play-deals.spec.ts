@@ -101,7 +101,7 @@ test.describe("the topic tags of a talk", () => {
     await page.getByTestId("ask-more").click();
     await page.locator('[data-testid="topic-chip"][data-id="li_er"]').click();
     await expect(page.getByTestId("talk-line")).toHaveCount(4);
-    await expect(page.getByTestId("talk-line").nth(2)).toHaveText("Could you tell me about Li Er?");
+    await expect(page.getByTestId("talk-line").nth(2)).toHaveText("How did Li Er's name come up when your customers were talking about the railing?");
     const asked = (await lantern.exportReplay()).records.filter((r) => r[2] === "player").map((r) => r[3]);
     expect(asked.at(-1)).toMatchObject({ type: "ask", topic: "li_er" });
     expect(lantern.pageErrors).toEqual([]);
@@ -136,7 +136,7 @@ test.describe("the topic tags of a talk", () => {
 
     // With nothing listed there is nothing to ask, and the list says so. Without the verb the act is not on offer, and has no list.
     await feed(page, [], { player: { ...(await player()), topics: [] } });
-    await expect(page.getByTestId("chips-empty")).toHaveText("手里还没什么线索，先在镇上看看，或听听街坊在说什么。");
+    await expect(page.getByTestId("chips-empty")).toHaveText("还没有可打听的线索。可到现场查验，或听听街坊的谈话。");
     await expect(chips.getByTestId("topic-chip")).toHaveCount(0);
     await feed(page, [], { hud: { verbs: ["leave"], verbs_off: {} } });
     await expect(chips).toHaveCount(0);
@@ -231,13 +231,13 @@ test.describe("the acts of the player", () => {
     await page.evaluate(() => window.__lantern.play.other("speak", { kind: "meal" }));
     await expect(notes(page).last()).toHaveAttribute("data-reason", "no_venue");
     expect(await lantern.textsInBothLanguages("game-note")).toMatchObject({
-      en: "Speak at the teahouse in the evening. If the elder has already called the clan to the hall, you can speak there too.",
-      zh: "到傍晚去茶馆说。要是族长已在祠堂召集族人，也可以去祠堂。",
+      en: "Speak at the teahouse in the evening or at the hall once the elder has called a meeting.",
+      zh: "傍晚可在茶馆当众说明。若族长召齐了族人，也可到祠堂说明。",
     });
     await atTheTeahouse(lantern);
     await page.evaluate(() => window.__lantern.play.other("speak", { kind: "meal" }));
     await expect(notes(page).last()).toHaveAttribute("data-reason", "not_evening");
-    expect(await lantern.textsInBothLanguages("game-note")).toMatchObject({ en: "The teahouse only fills up after 17:00.", zh: "茶馆要到 17:00 以后才有人。" });
+    expect(await lantern.textsInBothLanguages("game-note")).toMatchObject({ en: "You can speak at the teahouse from 17:00 to 21:00.", zh: "茶馆公议从 17:00 到 21:00。" });
     expect(lantern.pageErrors).toEqual([]);
   });
 
@@ -284,19 +284,19 @@ test.describe("what the town says back to the dealings of the manager", () => {
       [{ kind: "told", speaker: "player", listener: "cha_laoban", outcome: "doubted" }, `${cha.en} doubts it.`, `${cha.zh}不大信这话。`],
       [{ kind: "lie_caught", npc: "cha_laoban", prop: "p", trust: 2 }, `${cha.en} caught you in a lie.`, `${cha.zh}拆穿了你的谎话。`],
       [{ kind: "entrusted", npc: "cha_laoban", request: "lane", result: "agreed", pending: false }, `${cha.en} agrees.`, `${cha.zh}答应了。`],
-      [{ kind: "entrusted", npc: "cha_laoban", request: "join", result: "agreed", pending: true }, `${cha.en} agreed to help. You'll have to wait to hear how it goes.`, `${cha.zh}答应帮忙，办得怎么样还得等消息。`],
-      [{ kind: "entrust_done", npc: "cha_laoban", request: "join", result: "done" }, `${cha.en} has done what you asked.`, `${cha.zh}把你托的事办了。`],
-      [{ kind: "entrust_withdrawn", npc: "cha_laoban", request: "join" }, `${cha.en} has gone back on their word.`, `${cha.zh}说不办了。`],
-      [{ kind: "testified", npc: "cha_laoban", items: ["e1"], entries: ["n1", "n2"] }, `You wrote down what ${cha.en} saw. There are 2 new entries in your notebook.`, `你把${cha.zh}亲眼见到的事记进见闻簿，一共两条。`],
+      [{ kind: "entrusted", npc: "cha_laoban", request: "join", result: "agreed", pending: true }, `${cha.en} agreed to help. The work is still pending.`, `${cha.zh}应下了这件事，尚未办妥。`],
+      [{ kind: "entrust_done", npc: "cha_laoban", request: "join", result: "done" }, `${cha.en} has done what you asked.`, `${cha.zh}已办妥你所托的事。`],
+      [{ kind: "entrust_withdrawn", npc: "cha_laoban", request: "join" }, `${cha.en} withdrew the offer to help.`, `${cha.zh}改了主意，收回了承诺。`],
+      [{ kind: "testified", npc: "cha_laoban", items: ["e1"], entries: ["n1", "n2"] }, `You added 2 entries to the notebook about what ${cha.en} saw.`, `簿中添了两条记录，都是${cha.zh}亲眼所见。`],
       [{ kind: "convened", invited: ["zuzhang"] }, "The elder is calling the clan to the hall.", "族长在叫族人去祠堂。"],
-      [{ kind: "pledged", npc: "cha_laoban", pledge: "k1", what: "role", item: "lead_lanterns", amount: 0, due: 3 }, `You promised ${cha.en} leading the lantern parade, by day 3.`, `你答应最晚第三天给${cha.zh}领游灯的体面差事。`],
-      [{ kind: "pledge_kept", npc: "cha_laoban", pledge: "k1", what: "role" }, `You've kept your promise to ${cha.en}.`, `你对${cha.zh}作出的许诺，已经兑现了。`],
-      [{ kind: "pledge_broken", npc: "cha_laoban", pledge: "k1", what: "role" }, `You missed the date you promised ${cha.en}, so ${cha.en} trusts you less now.`, `你没在约好的日子兑现给${cha.zh}的许诺，${cha.zh}没先前那么信你了。`],
-      [{ kind: "spoke", venue: "p_teahouse", named: 6, accepted: 4, percent: 66, elder: 0, complete: false, cleared: false }, "At the teahouse, you gave your account to the people there and showed them your evidence.", "你在茶馆拿出凭据，把自己的说法讲给在场的人听。"],
-      [{ kind: "spoke", venue: "p_clan_hall", named: 9, accepted: 8, percent: 88, elder: 2, complete: true, cleared: true }, "At the ancestral hall, you set the record straight in front of everyone there.", "你在祠堂当众讲明了事情经过。"],
+      [{ kind: "pledged", npc: "cha_laoban", pledge: "k1", what: "role", item: "lead_lanterns", amount: 0, due: 3 }, `You promised ${cha.en} the chance to lead the lantern parade by day 3.`, `你答应给${cha.zh}带队游灯的差事，最迟在第三天兑现。`],
+      [{ kind: "pledge_kept", npc: "cha_laoban", pledge: "k1", what: "role" }, `You've kept your promise to ${cha.en}.`, `你兑现了对${cha.zh}的许诺。`],
+      [{ kind: "pledge_broken", npc: "cha_laoban", pledge: "k1", what: "role" }, `You missed the agreed date. ${cha.en} now trusts you less.`, `你未能如期兑现许诺，${cha.zh}不如从前那样信任你了。`],
+      [{ kind: "spoke", venue: "p_teahouse", named: 6, accepted: 4, percent: 66, elder: 0, complete: false, cleared: false }, "You presented your evidence at the teahouse.", "你在茶馆当众出示了凭据。"],
+      [{ kind: "spoke", venue: "p_clan_hall", named: 9, accepted: 8, percent: 88, elder: 2, complete: true, cleared: true }, "You set the record straight at the ancestral hall.", "你在祠堂当众澄清了此事。"],
       [{ kind: "feast", venue: "p_clan_hall", named: 6 }, "At the ancestral hall, you brought the Li and Zhou families together for a reconciliation meal.", "你在祠堂摆下和解饭，请李、周两家坐到了一张桌上。"],
       // A wage has its coins in the event itself.
-      [{ kind: "pledged", npc: "cha_laoban", pledge: "k2", what: "wage", item: "", amount: 20, due: 3 }, `You promised ${cha.en} 20 coins in wages, by day 3.`, `你答应最晚第三天给${cha.zh}二十文工钱。`],
+      [{ kind: "pledged", npc: "cha_laoban", pledge: "k2", what: "wage", item: "", amount: 20, due: 3 }, `You promised ${cha.en} 20 coins in wages by day 3.`, `你答应给${cha.zh}二十文工钱，最迟在第三天兑现。`],
     ];
     for (const lang of ["en", "zh"] as const) {
       await lantern.setLang(lang);
@@ -362,7 +362,7 @@ test.describe("the promises in the side column", () => {
     await expect(page.getByTestId("pledge-none")).toHaveCount(0);
     await expect(page.getByTestId("left-stallFront")).toContainText("1");
     await expect(page.getByTestId("left-roles")).toContainText("2");
-    await expect(page.getByTestId("left-role-names")).toHaveText("leading the lantern parade, speaking the blessings on stage");
+    await expect(page.getByTestId("left-role-names")).toHaveText("the chance to lead the lantern parade, the chance to give the blessings on stage");
     await expect(page.getByTestId("left-slots")).toContainText("2, 3");
     await expect(page.getByTestId("left-purse")).toContainText("40 coins");
     // What is gone is dim.
@@ -375,7 +375,7 @@ test.describe("the promises in the side column", () => {
     await lantern.setLang("zh");
     await expect(page.getByTestId("pledge").nth(0)).toHaveText("茶馆老板娘一个前排摊位最晚第三天");
     await expect(page.getByTestId("pledge").nth(1)).toHaveText("老何二十文工钱最晚第四天");
-    await expect(page.getByTestId("pledge").nth(2)).toHaveText("李二点主灯的体面差事最晚第三天");
+    await expect(page.getByTestId("pledge").nth(2)).toHaveText("李二点主灯的差事最晚第三天");
     await expect(page.getByTestId("left-purse")).toContainText("四十文");
     await expect(page.getByTestId("hud-pledges").locator(".lrow-left .lrow-label")).toHaveText("还能许什么");
     // The reputation stars are as they were.
@@ -413,7 +413,7 @@ test.describe("the promises in the side column", () => {
     await expect(page.getByTestId("pledge")).toHaveCount(0);
     await page.getByTestId("request-confirm").click();
     // The note says what was promised, by which day: the one the town offered.
-    await expect(notes(page).filter({ hasText: "You promised" }).last()).toHaveText(`You promised Teahouse Keeper the honour of lighting the main lantern, by day ${due}.`);
+    await expect(notes(page).filter({ hasText: "You promised" }).last()).toHaveText(`You promised Teahouse Keeper the honour of lighting the main lantern by day ${due}.`);
     // The promises are in the ledger, which is open for the look and shut again, since it lies over the talk.
     await page.getByTestId("board-toggle").click();
     await expect(page.getByTestId("pledge")).toHaveCount(1);
@@ -429,10 +429,10 @@ test.describe("the promises in the side column", () => {
     await page.keyboard.press("Escape");
     await page.evaluate((day) => window.__lantern.play.other("promise", { op: "make", what: "role", item: "t_honor_light", due: day }), due);
     await expect(notes(page).last()).toHaveAttribute("data-reason", "empty");
-    expect(await lantern.textsInBothLanguages("game-note")).toMatchObject({ en: "You don't have that to give. Pick something else to promise.", zh: "手头没有这样东西，换一样再许吧。" });
+    expect(await lantern.textsInBothLanguages("game-note")).toMatchObject({ en: "You have none left. Choose another offer.", zh: "手头已无此物，请另选一项。" });
     await lantern.setLang("zh");
     await page.getByTestId("board-toggle").click();
-    await expect(page.getByTestId("pledge")).toHaveText(`茶馆老板娘点主灯的体面差事最晚第${zhNumeral(due)}天`);
+    await expect(page.getByTestId("pledge")).toHaveText(`茶馆老板娘点主灯的差事最晚第${zhNumeral(due)}天`);
     await page.getByTestId("board-toggle").click();
     await lantern.setLang("en");
 
@@ -468,11 +468,11 @@ test.describe("the promises in the side column", () => {
       await expect(notes(page).last()).toHaveAttribute("data-reason", reason);
       expect(await lantern.textsInBothLanguages("game-note")).toMatchObject({ en: english, zh: chinese });
     };
-    await sendAndExpect("tell", { how: "fabricate", pred: "no_such_predicate", subject: "li_er" }, "bad_claim", "That cannot be said in those words.", "这话没法这样说。");
+    await sendAndExpect("tell", { how: "fabricate", pred: "no_such_predicate", subject: "li_er" }, "bad_claim", "You can't use this entry to invent a claim.", "无法用这条记录编造口供。");
     await sendAndExpect("tell", { entry: "n99" }, "no_entry", "That note is not in your notebook.", "见闻簿里没有这一条。");
-    await sendAndExpect("entrust", { kind: "lane" }, "cannot", "Teahouse Keeper cannot help with that.", "这个忙茶馆老板娘帮不上。");
+    await sendAndExpect("entrust", { kind: "lane" }, "cannot", "Teahouse Keeper cannot help with that.", "茶馆老板娘帮不上这个忙。");
     await sendAndExpect("entrust", { kind: "no_such_kind" }, "no_request", "No one can take on that task right now.", "眼下没有人能接这件差事。");
-    await sendAndExpect("promise", { op: "keep", id: "k9" }, "no_pledge", "You made no such promise.", "你没有许过这样的诺。");
+    await sendAndExpect("promise", { op: "keep", id: "k9" }, "no_pledge", "There's no record of that promise.", "未曾许下这桩诺言。");
     // A person in a talk speaks over their head too, and the note says the same thing in the words of the page.
     await expect(page.getByTestId("dialogue-line")).toContainText("Teahouse Keeper");
     expect(lantern.pageErrors).toEqual([]);

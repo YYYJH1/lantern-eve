@@ -277,8 +277,8 @@ test.describe("the steps of the pairing", () => {
     }
     expect(zh["pairing.ans.unsupported"]).toBe("不足以证明");
     expect(zh["pairing.ans.contradicts"]).toBe("和这句话相反");
-    expect(zh["pairing.ans.mismatch"]).toBe("传走样了");
-    expect(zh["pairing.wrong"]).toBe("先念清这两句各说了什么。若怀疑话传错了，也看看两句各是谁说的。");
+    expect(zh["pairing.ans.mismatch"]).toBe("转述有误");
+    expect(zh["pairing.wrong"]).toBe("再读一遍，两句话能否同时属实？若意思有变，查一查是谁转述的。");
     // Nothing the player reads in the pairing speaks of hands, chains of sources, propositions or grasp.
     for (const key of Object.keys(zh).filter((k) => /^(pairing|tut\.(granny|clerk|pair)|teach|cue|act|crew|blank)\./.test(k))) {
       expect(zh[key as keyof typeof zh], key).not.toMatch(/见闻(?!簿)|命题|第几手|[一二三四]手|来源链|把握/);

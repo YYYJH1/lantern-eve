@@ -976,7 +976,7 @@ def test_the_tasks_of_the_script_pass_are_counted_and_compile_to_lists_of_option
     promise = data["tasks"][5]
     assert promise["again"] is True and data["tasks"][0].get("again") is None
     assert promise["why"] == [
-        {"when": [], "zh": "李大答应按约好的时间送到桥边。", "en": promise["why"][0]["en"]}
+        {"when": [], "zh": "李大已应下这批竹料，桥边还没收到。", "en": promise["why"][0]["en"]}
     ]
     assert promise["window"] is None  # its window is that of the promise (see agenda)
     assert promise["action"] == []  # nothing to do but be there when it comes: the window says when

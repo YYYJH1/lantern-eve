@@ -13,6 +13,7 @@ import { readSlice } from "../slice.ts";
 import { writeFinished } from "../truths.ts";
 import { stoppedBy, worldWord } from "../world-state.ts";
 import { AroundYou } from "./around.tsx";
+import { BoatInspectionSheet } from "./boat-inspection.tsx";
 import { type LedgerPage, PrepBoard } from "./board.tsx";
 import { Corner } from "./corner.tsx";
 import { DialogueBar } from "./dialogue.tsx";
@@ -67,8 +68,8 @@ function initialSpeed(): SpeedChoice {
   return SPEEDS.find((s) => s === stored) ?? "normal";
 }
 
-/** The notebook is open at its notes, at its statement card or at the book of the people; while it is shut there is no page. */
-type BookPage = "notebook" | "statement" | "people";
+/** An evidence link opens the notes on their own so the observation can be read before the statement. */
+type BookPage = "notebook" | "statement" | "people" | "evidence";
 
 export function App({ client, view, play, remembered, sampleNotebook: sample, replay = null, onGallery, covered = false }: AppProps) {
   const s = useClientState(client);
@@ -103,10 +104,12 @@ export function App({ client, view, play, remembered, sampleNotebook: sample, re
   // The notebook has two pages, the notes and the statement card, which the frame has where the core sends one.
   const cardInFrame = slice.statement !== null;
   const workspaceOpen = book !== null;
-  const notebookOpen = book === "notebook";
+  const evidenceFocused = book === "evidence";
+  const notebookOpen = book === "notebook" || evidenceFocused;
   const statementOpen = book === "statement" && cardInFrame;
   const peopleOpen = book === "people";
   const peopleRows = useMemo(() => (frame === null ? null : relationRows(frame.relations)), [frame]);
+  const boatInspection = replay === null ? play.state.boatInspection : null;
 
   const stated = play.flows.state.stated;
   // What the people said of a full statement is the panel of a clarification, so a clarification does not lie under it.
@@ -119,7 +122,7 @@ export function App({ client, view, play, remembered, sampleNotebook: sample, re
   const recap = play.flows.state.recap !== null && sheetsFree ? play.flows.state.recap : null;
   const night = play.flows.state.night !== null && sheetsFree && recap === null ? play.flows.state.night.night : null;
   const sheetOpen = recap !== null || night !== null || clarified !== null || stated !== null || elderOpen || endUp || play.guide.showUp;
-  lanternFree.current = replay === null && !sheetOpen && !endingOpen && !menuOpen && ledger === null && !workspaceOpen && !play.director.busy && play.state.heartsOpen === null;
+  lanternFree.current = replay === null && boatInspection === null && !sheetOpen && !endingOpen && !menuOpen && ledger === null && !workspaceOpen && !play.director.busy && play.state.heartsOpen === null;
 
   // The map is drawn by PixiJS into the stage. It reports what is under the pointer, what is picked and where the ground was clicked.
   useEffect(() => {
@@ -193,7 +196,7 @@ export function App({ client, view, play, remembered, sampleNotebook: sample, re
   }, [scene, selected]);
 
   useEffect(() => {
-    if (covered) return;
+    if (covered || boatInspection !== null) return;
     const onKey = (event: KeyboardEvent): void => {
       if (event.key !== "Escape" || sheetOpen) return;
       if (book !== null) setBook(null);
@@ -203,7 +206,7 @@ export function App({ client, view, play, remembered, sampleNotebook: sample, re
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [play, book, ledger, menuOpen, endingOpen, covered, sheetOpen]);
+  }, [play, book, ledger, menuOpen, endingOpen, covered, sheetOpen, boatInspection]);
 
   // The ledger and the notebook take the same place on the page: the one that is opened puts the other away.
   useEffect(() => {
@@ -222,6 +225,11 @@ export function App({ client, view, play, remembered, sampleNotebook: sample, re
     if (replay !== null) return;
     play.hold.set("notebook", workspaceOpen);
   }, [play, workspaceOpen, replay === null]);
+  const boatOpen = boatInspection !== null;
+  useEffect(() => {
+    if (replay !== null) return;
+    play.hold.set("boat-inspection", boatOpen);
+  }, [play, boatOpen, replay === null]);
   // The tutorial opens the notebook for the step that is about it, and a line of the statement card or a task opens it at the page it names.
   useEffect(() => {
     if (replay !== null) return;
@@ -273,6 +281,7 @@ export function App({ client, view, play, remembered, sampleNotebook: sample, re
     <NotebookWorkspace
       open={workspaceOpen}
       part={peopleOpen ? "people" : statementOpen ? "statement" : "notes"}
+      evidenceFocused={evidenceFocused}
       people={peopleRows}
       sprites={view.drawn}
       onPart={(page) => setBook(page === "statement" ? "statement" : page === "people" ? "people" : "notebook")}
@@ -324,7 +333,7 @@ export function App({ client, view, play, remembered, sampleNotebook: sample, re
         }}
         talking={talkingWith !== null}
         held={play.guide.cardUp}
-        yielded={ledger !== null || workspaceOpen || talkingWith !== null || replay !== null}
+        yielded={ledger !== null || workspaceOpen || boatOpen || talkingWith !== null || replay !== null}
         replay={replay}
       />
 
@@ -343,7 +352,7 @@ export function App({ client, view, play, remembered, sampleNotebook: sample, re
             {talk}
           </TalkStrip>
           {replay === null ? workspace : null}
-          <Toasts s={s} play={play} lang={lang} waits={sheetOpen || endingOpen || menuOpen || ledger !== null || workspaceOpen} />
+          <Toasts s={s} play={play} lang={lang} waits={sheetOpen || boatOpen || endingOpen || menuOpen || ledger !== null || workspaceOpen} />
           {replay === null ? <GuideDock play={play} scene={scene} lang={lang} slice={slice} verbs={verbs} /> : null}
           {replay === null ? <ElderSheet play={play} scene={scene} lang={lang} slice={slice} entries={entries.list} /> : null}
           {replay === null ? <EndCard play={play} /> : null}
@@ -357,7 +366,7 @@ export function App({ client, view, play, remembered, sampleNotebook: sample, re
           )}
           {night === null ? null : <NightCard night={night} scene={scene} lang={lang} onClose={() => play.flows.dismissNight()} />}
           {clarified === null ? null : <ClarifyView clarified={clarified} entries={entries.list} scene={scene} lang={lang} onClose={() => play.flows.dismissClarified()} />}
-          {stated === null ? null : <ClarifyView clarified={stated.heard} statement={{ card: slice.statement, last: stated.last }} entries={entries.list} scene={scene} lang={lang} onClose={() => play.flows.dismissStated()} />}
+          {stated === null ? null : <ClarifyView clarified={stated.heard} statement={{ play, card: slice.statement, last: stated.last }} entries={entries.list} scene={scene} lang={lang} onClose={() => play.flows.dismissStated()} />}
           {replay === null ? <RiddleSheet play={play} scene={scene} lang={lang} /> : null}
           {replay === null ? (
             <HeartsSheet
@@ -402,10 +411,18 @@ export function App({ client, view, play, remembered, sampleNotebook: sample, re
       {replay !== null ? null : <DialogueBar lang={lang} scene={scene} frame={frame} play={play} tick={s.frameTick ?? 0} selectedId={selected} />}
 
       {replay !== null ? null : <Corner play={play} lang={lang} skip={play.skip.state} onSkip={() => play.skip.press()} drawn={view.drawn} onNotebook={toggleNotebook} notebookOpen={workspaceOpen} entries={entries.list.length} fresh={fresh.length} />}
+      {boatInspection === null ? null : <BoatInspectionSheet inspection={boatInspection} day={frame?.time.day ?? 1}
+        knowsRail={entries.list.some((e) => e.observations?.some((o) => o.kind === "print" || o.kind === "crossing"))}
+        onConfirm={(where) => play.confirmBoat(where)} onClose={() => play.closeBoat()} onNote={(entry) => {
+        play.flows.pointAt(entry);
+        setBook("evidence");
+        play.closeBoat();
+      }} />}
 
       {endingOpen && ending !== null ? (
         <EndingPage
           ending={ending}
+          clerk={play.state.clerk}
           scene={scene}
           lang={lang}
           onNew={replay === null ? newGame : replay.onClose}

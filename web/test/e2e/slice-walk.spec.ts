@@ -5,6 +5,7 @@ import { zh } from "../../src/i18n/zh.ts";
 import { expect, test } from "../support/fixtures.ts";
 import { appliedActions, clockOf, closeElder, eventsOf, leaveTalk, notebookCount, openRequest, openTopic, untilHeld, untilSettled, waitForClock } from "../support/real.ts";
 import { clearTheMap, openTheNote } from "../support/play.ts";
+import { steady } from "../support/steady.ts";
 import { pressStart } from "../support/start.ts";
 
 // The game the opening page starts, from the opening page to the morning of the second day, played in Chinese through the page the way a player plays it, on
@@ -35,6 +36,7 @@ async function snap(page: Page, name: string, settleMs = 400, size?: { width: nu
   const before = page.viewportSize();
   if (size !== undefined) await page.setViewportSize(size);
   await page.waitForTimeout(settleMs);
+  await steady(page);
   await page.screenshot({ path: path.join(dir, `slice-walk-${String(shots).padStart(2, "0")}-${name}-zh-light.png`) });
   if (size !== undefined && before !== null) await page.setViewportSize(before);
 }
@@ -263,13 +265,13 @@ test.describe("the game the opening page starts", () => {
     await expect(page.getByTestId("judgment")).toHaveCount(0);
     await snap(page, "witness-confirmed");
     await compare.click();
-    await expect(page.getByTestId("pair-shown")).toContainText("李二出事那晚在桥边。");
+    await expect(page.getByTestId("pair-shown")).toContainText("出事那晚李二在桥边。");
     await expect(page.getByTestId("pair-claim")).toContainText("眼红人家出风头");
     await expect(page.getByTestId("ans-unsupported")).not.toHaveClass(/is-signal/);
     // A wrong answer first: the page says to think again, and nothing is written down.
     await page.getByTestId("ans-contradicts").click();
     await expect(page.getByTestId("pair-outcome")).toHaveAttribute("data-ok", "false");
-    await expect(page.getByTestId("pair-outcome")).toHaveText("先念清这两句各说了什么。若怀疑话传错了，也看看两句各是谁说的。");
+    await expect(page.getByTestId("pair-outcome")).toHaveText("再读一遍，两句话能否同时属实？若意思有变，查一查是谁转述的。");
     await expect(page.getByTestId("judgment")).toHaveCount(0);
     await snap(page, "pairing-think-again");
 
@@ -310,8 +312,8 @@ test.describe("the game the opening page starts", () => {
     await expect(page.getByTestId("pair-outcome")).toHaveAttribute("data-ok", "true");
     await expect(page.getByTestId("pair-outcome")).toHaveText(
       zh["pairing.ok.unsupported"]
-        .replace("{a}", "李二出事那晚在桥边")
-        .replace("{b}", "李二出事那晚把栏杆弄坏了，是眼红人家出风头"),
+        .replace("{a}", "出事那晚李二在桥边")
+        .replace("{b}", "出事那晚李二把栏杆弄坏了，是眼红人家出风头"),
     );
     await expect(page.getByTestId("judgment")).toHaveCount(1);
     await expect(page.getByTestId("judgment")).toHaveAttribute("data-relation", "unsupported");
@@ -330,13 +332,13 @@ test.describe("the game the opening page starts", () => {
     await expect(page.getByTestId("tut-when")).toContainText("茶馆，第一天 酉时 17:00 到 19:00");
     await snap(page, "tutorial-evening");
     await page.getByTestId("tutorial-next").click();
-    await expect(page.getByTestId("game-note").last()).toHaveText("后面的事还得你多跑几趟。碰上难办的，就来跟老夫说。");
+    await expect(page.getByTestId("game-note").last()).toHaveText("往后两家若还有什么为难之处，你尽管来找老夫商量。");
     // The judgement is done, and the core follows the task that asks for the rumour to be set straight, with the evening at the teahouse for
     // its window. Nothing has to be picked: the bar tells the player what is next. The button that goes to the teahouse comes at four.
     await expect(page.getByTestId("task-card")).toHaveAttribute("data-id", "t_clear_rumour");
     await expect(page.getByTestId("topbar-task-text")).toHaveText("把李二的事当众说清");
-    await expect(page.getByTestId("task-changed")).toContainText("接着办");
-    await expect(page.getByTestId("task-next")).toContainText("把比过的两句话说给街坊听，再把你比出来的结果说明白。");
+    await expect(page.getByTestId("task-changed")).toContainText("已办妥。接下来是「把李二的事当众说清」");
+    await expect(page.getByTestId("task-next")).toContainText("翻到见闻簿里比过的两条记录，当众说明哪一句有出入。");
     await expect(page.getByTestId("task-window")).toHaveText("茶馆，酉时 17:00 到 19:00");
     await expect(page.getByTestId("task-do")).toHaveCount(0);
     await waitForClock(page, 16, 5, 1, 240_000);
@@ -376,14 +378,28 @@ test.describe("the game the opening page starts", () => {
     expect(clarified.accepted).toBeGreaterThanOrEqual(4);
     // The people come in one after the other, and the picture waits for the last.
     await expect(page.getByTestId("clarify-sum")).toBeVisible({ timeout: 30_000 });
+    // Their replies answer different parts of the accusation. Li Da has not promised any bamboo yet.
+    const answerOf = (id: string) => sheet.locator(`[data-testid="hearer"][data-npc="${id}"]`).getByTestId("hearer-reason");
+    await expect(answerOf("li_laotai")).toContainText("我家老二去过桥边");
+    await expect(answerOf("li_da")).toContainText("若借竹子");
+    if (clarified.audience.some((row) => row.npc === "zhou_niangzi" && row.after === "for")) {
+      await expect(answerOf("zhou_niangzi")).toContainText("「眼红」两个字是谁添上去的");
+    }
     await snap(page, "the-people-there-answer", 1500);
+    await sheet.getByTestId("clarify-follow").click();
+    const evidence = sheet.getByTestId("clarify-evidence");
+    await expect(evidence.locator("strong")).toHaveText("周家伙计");
+    await expect(evidence).toContainText(zh["clarify.clerk.here"]);
+    await expect(sheet.getByTestId("clarify-answer")).toContainText(zh["clarify.clerk.answer"]);
+    await expect(sheet.getByTestId("clarify-exchange")).not.toContainText("找灯笼");
+    await snap(page, "clerk-at-the-teahouse");
 
     // --- 6. Granny Li withdraws her objection: the core says so, and the page says it in words
     expect((await eventsOf(page, "objection_withdrawn")).at(-1)).toMatchObject({ npc: "li_laotai", what: "bamboo" });
     await expect(page.getByTestId("game-note").filter({ hasText: "李老太松了口，可以接着张罗竹料了。" })).toHaveCount(1);
     await page.getByTestId("clarify-done").click();
     await page.getByTestId("deduction-open").click();
-    await review.getByRole("button", { name: "证据判断" }).click();
+    await review.getByRole("button", { name: "核对说法" }).click();
     await expect(verdict).toHaveAttribute("data-state", "correct");
     await expect(review.getByTestId("deduction-answer-insufficient")).toBeDisabled();
     await review.getByTestId("deduction-close").click();
@@ -412,6 +428,8 @@ test.describe("the game the opening page starts", () => {
     await expect(request).toHaveAttribute("data-phase", "result");
     await expect(page.getByTestId("request-result")).toHaveAttribute("data-ok", "true");
     await expect(page.getByTestId("request-result")).toHaveText("李大答应了。");
+    await expect(page.getByTestId("request-facts")).toHaveCount(0);
+    await expect(page.getByTestId("game-note").filter({ hasText: /^李大答应了。$/ })).toHaveCount(0);
     await expect(page.getByTestId("request-spent")).toHaveText("花了二十分钟。");
     // What he agreed is a line in the ledger, which is opened for the look and shut again, since it lies over the talk.
     await page.getByTestId("board-toggle").click();
@@ -428,7 +446,7 @@ test.describe("the game the opening page starts", () => {
     await expect(task).toHaveAttribute("data-id", "t_bamboo_first");
     await expect(task).toHaveAttribute("data-state", "open");
     await expect(page.getByTestId("task-why")).toHaveText("李大答应把四根竹料送到桥边。");
-    await expect(page.getByTestId("task-next")).toHaveText("到约好的时间，去桥边看看竹料到了没有。");
+    await expect(page.getByTestId("task-next")).toHaveText("按约去桥边查收竹料。");
     // The time is the promise's own: from the hour he sets out to the hour it is due, at the bridge.
     await expect(page.getByTestId("task-window")).toHaveText("石桥，第二天 卯时 06:00 到 07:00");
     await expect(page.getByTestId("task-do")).toHaveCount(0);
@@ -461,7 +479,7 @@ test.describe("the game the opening page starts", () => {
     await clockReaches(page, 5, 50, 2);
     await expect(page.getByTestId("elder")).toHaveCount(0);
     await expect(page.getByTestId("task-card")).toHaveAttribute("data-id", "t_bamboo_first");
-    await expect(page.getByTestId("task-next")).toHaveText("到约好的时间，去桥边看看竹料到了没有。");
+    await expect(page.getByTestId("task-next")).toHaveText("按约去桥边查收竹料。");
     // It is the second day now, so the slip leaves the day out.
     await expect(page.getByTestId("task-window")).toHaveText("石桥，卯时 06:00 到 07:00");
     await snap(page, "the-next-dawn");
@@ -523,8 +541,8 @@ test.describe("the game the opening page starts", () => {
 
     // --- 12. The paper is away, and the card says the first day is done: what was done, what is left, and the elder who stays home. The world waits for it.
     await expect(end).toBeVisible();
-    await expect(page.getByTestId("end-title")).toHaveText("第一天过完了");
-    await expect(page.getByTestId("end-reached")).toHaveText("头一批竹料已经送到桥边。离第五天晚上的灯会还有几天，趁这阵把桥修好，查清栏杆怎么断的，也劝李、周两家坐下来谈一谈。");
+    await expect(page.getByTestId("end-title")).toHaveText("首批竹料送到了");
+    await expect(page.getByTestId("end-reached")).toHaveText("李大把头一批竹料送到了桥边。还缺多少料，筹备板上有数。栏杆为何断裂，得去现场查验。");
     await expect(page.getByTestId("end-more")).toHaveCount(0);
     await expect(page.getByTestId("end-close")).toHaveText("接着玩");
     await expect(page.getByTestId("status")).toHaveText("已暂停");
@@ -544,9 +562,9 @@ test.describe("the game the opening page starts", () => {
     const next = page.getByTestId("task-card");
     await expect(next).toHaveAttribute("data-id", "t_bamboo_rest");
     await expect(next).toHaveAttribute("data-state", "open");
-    await expect(page.getByTestId("task-changed")).toHaveText("「借到李家的第一批竹料」办成了，接着办「凑齐竹料」");
-    await expect(page.getByTestId("task-why")).toHaveText("修桥要十根竹料。桥边只有四根。");
-    await expect(page.getByTestId("task-next")).toHaveText("再请李大送一批。");
+    await expect(page.getByTestId("task-changed")).toHaveText("「借到李家的第一批竹料」已办妥。接下来是「凑齐竹料」");
+    await expect(page.getByTestId("task-why")).toHaveText("修桥要十根竹料，桥边已有四根，还差六根。");
+    await expect(page.getByTestId("task-next")).toHaveText("竹料还差六根。请李大再送一批。");
     await expect(page.getByTestId("task-do")).toHaveText("请李大帮忙");
     expect(await page.getByTestId("task-other").evaluateAll((els) => els.map((el) => el.getAttribute("data-id")))).toEqual(["t_timber"]);
     await snap(page, "the-next-task");
@@ -574,10 +592,10 @@ test.describe("the game the opening page starts", () => {
     await expect(page.getByTestId("board-deadline")).toContainText("第四天 18:00");
     await page.getByTestId("board-tab-truth").click();
     await expect(page.getByTestId("truth-state")).toHaveAttribute("data-state", "open");
-    await expect(page.getByTestId("truth-need")).toHaveText(["至少五个认识的街坊在场", "在场的人里，至少有六成相信这个说法", "族长也认这个说法"]);
+    await expect(page.getByTestId("truth-need")).toHaveText(["至少有五位熟面孔在场", "在场者中至少有六成信服", "族长认可这一说法"]);
     await page.getByTestId("board-tab-peace").click();
     await expect(page.getByTestId("peace-act")).toHaveCount(3);
-    await expect(page.getByTestId("peace-witness")).toHaveText("还缺人为两家和好作见证");
+    await expect(page.getByTestId("peace-witness")).toHaveText("两家和好尚缺见证人");
     await snap(page, "the-board-of-the-second-day", 400, { width: 1280, height: 1100 });
     await page.getByTestId("board-tab-peace").click();
 
@@ -587,7 +605,7 @@ test.describe("the game the opening page starts", () => {
     await expect(recap).toHaveCount(0);
     await expect(end).toHaveCount(0);
     await expect(page.getByTestId("elder-lead")).toHaveText("族长来问你事情办得怎么样。");
-    await expect(page.getByTestId("elder-text")).toHaveText("老夫看，这事可以这样办。再请李大送一批。");
+    await expect(page.getByTestId("elder-text")).toHaveText("总管，竹料还差六根。请李大再送一批。");
     await snap(page, "the-elder-comes-by");
     await page.getByTestId("elder-close").click();
     await expect(page.getByTestId("topbar-task-text")).toHaveText("凑齐竹料");

@@ -93,7 +93,7 @@ def test_the_generated_module_is_the_one_the_bridge_world_reads():
         speaker="zhou_zhanggui",
     )
     assert said == {
-        "zh": "我听周家伙计说过，李二出事那晚在桥边。",
+        "zh": "我听周家伙计说过，出事那晚李二在桥边。",
         "en": "I heard Zhou's Clerk say that Li Er was at the bridge that night.",
     }
 
@@ -140,6 +140,13 @@ def test_a_template_may_only_name_the_slots_of_its_predicate_and_the_time():
         s["predicates"]["at"]["en"] = "{who} was at {where"
 
     assert has(check(stray_brace), "stray brace")
+
+
+def test_a_public_correction_does_not_supply_the_reason_for_the_visit():
+    def leaked(s: dict[str, Any]) -> None:
+        s["predicates"]["set_straight"]["zh"] = "{who}在{where}见过{whom}找{what}"
+
+    assert has(check(leaked), "set_straight line (zh)", "{what} is not a slot")
 
 
 def test_required_slots_are_written_in_the_open_and_optional_ones_in_brackets():

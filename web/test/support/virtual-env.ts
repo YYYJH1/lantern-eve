@@ -107,6 +107,8 @@ export class VirtualHost {
   readonly saves = new MemorySaveStore();
   readonly logs: string[] = [];
   readonly runtime: HostRuntime;
+  /** What a replay can do at a worker message boundary. */
+  onYield: (() => Promise<void>) | null = null;
   gameOptions: FakeOptions;
 
   constructor(gameOptions: FakeOptions = {}, pace = 1, gameConfig?: Record<string, number>) {
@@ -122,7 +124,7 @@ export class VirtualHost {
       clearTimeout: (handle) => {
         this.timers = this.timers.filter((t) => t.id !== handle);
       },
-      yieldNow: async () => undefined,
+      yieldNow: () => this.onYield?.() ?? Promise.resolve(),
       post: (message) => this.posted.push(message),
       newGame: (spec) => {
         this.specs.push(spec);

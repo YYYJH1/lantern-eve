@@ -386,7 +386,7 @@ def test_stopping_the_accusation_is_once_for_each_head_and_only_for_the_heads_th
 
 def test_a_head_who_was_not_there_and_comes_to_know_of_the_clarification_stops_accusing_too():
     """The Zhou head is not at the teahouse when the talk is set straight, and the town carries it
-    to him: once he holds what was cleared (the clerk only saw Li Er looking for his lantern) he
+    to him: once he holds what was cleared (the clerk only reported seeing Li Er by the bridge) he
     stops accusing in public as the Li head did, once, a few ticks later."""
     game = bridge(1, **CLEAR)
     run_to(game, at(1, 18, 30))

@@ -125,8 +125,8 @@ def test_nothing_held_bears_on_anything_at_the_start_and_every_part_is_a_gap():
         ("rumour", [], None, True),
     ]
     assert (card["can_state"], card["used_today"], card["last"]) == (False, False, None)
-    assert card["why_not"]["en"] == "The statement has to wait for the evening of the fourth day"
-    assert card["why_not"]["zh"] == "要等第四天傍晚，才能照讲稿当众说"
+    assert card["why_not"]["en"] == "You can give your statement from the evening of the fourth day"
+    assert card["why_not"]["zh"] == "第四天傍晚起，可当众宣读讲稿"
 
 
 def test_an_option_is_shown_once_a_note_bears_on_it_and_the_counts_are_the_notes_for_and_against():
@@ -556,14 +556,12 @@ def test_a_part_fails_as_contradicted_unseen_or_unsourced_from_the_notebook_alon
     assert statement.failure(section, "cause", boat)[1] == "contradicted"
     words = statement.failure_words(world_of(game), ["cause", "contradicted", "xiao_man"])
     assert words == {  # the part, then what was wrong with it
-        "zh": "「桥是怎么坏的」这一条，和小满亲眼看见的不一样",
-        "en": "The part “How the bridge broke” doesn't match what Xiaoman saw with their own eyes",
+        "zh": "「桥是怎么坏的」这一条，与小满亲历的情形不符",
+        "en": "The part “How the bridge broke” conflicts with what Xiaoman witnessed",
     }
     own = statement.failure_words(world_of(game), ["cause", "contradicted", PLAYER])
-    assert own["en"] == (
-        "The part “How the bridge broke” doesn't match what you saw with your own eyes"
-    )
-    assert own["zh"] == "「桥是怎么坏的」这一条，和你亲眼看见的不一样"
+    assert own["en"] == ("The part “How the bridge broke” conflicts with what you witnessed")
+    assert own["zh"] == "「桥是怎么坏的」这一条，与你亲历的情形不符"
 
 
 # ------------------------------------------------------------------------------ the frame

@@ -19,7 +19,7 @@ lines:
     - {zh: "伙计睡得沉。", en: "The clerk is sound asleep."}
     - {zh: "没能叫醒伙计。", en: "Your call doesn't wake the clerk."}
   busy:
-    - {zh: "掌柜的交代了事，还等着我回话呢。我先去把活做完，您晚些再来行吗？", en: "The shopkeeper gave me work and is waiting to hear from me. May I finish that first? Could you come back a little later?"}
+    - {zh: "掌柜的还等着我回话。劳您晚些再来，成吗？", en: "The shopkeeper's waiting for an answer. Could you come back later?"}
     - {zh: "掌柜的吩咐的活还没干完，不敢耽搁。", en: "The master's errand isn't done yet. I daren't dawdle."}
   timeout:
     - {zh: "得回去干活了，不然掌柜的要骂。", en: "I must get back to work, or the master will scold me."}
@@ -28,11 +28,11 @@ lines:
     - {zh: "这个……真不知道。", en: "I wouldn't know about that."}
     - {zh: "没听说过，不敢乱猜。", en: "I've not heard of it, and I daren't guess."}
   evade:
-    - {zh: "这个小的做不了主，您得问掌柜的。", en: "That's not for me to decide. You must ask the master."}
+    - {zh: "总管，掌柜的若知道是我多嘴……您容小的想想。", en: "If the shopkeeper heard I'd been talking... Let me think, Manager."}
     - {zh: "您就别为难小的了。", en: "Please don't put me on the spot."}
   not_said:
-    - {zh: "您要问那句话，可别算在小的头上。", en: "If you mean that story, please don't put it down to me."}
-    - {zh: "您听来的是那句？小的没那么说。", en: "Is that what you heard? That's not what I said."}
+    - {zh: "这话小的可不敢作证。", en: "I can't vouch for that, Manager."}
+    - {zh: "总管，容我把亲眼见的说清楚。", en: "Let me tell you what I actually saw, Manager."}
   not_so:
     - {zh: "不是的，您误会了。", en: "No, that's not it. You've misunderstood."}
     - {zh: "事情不是这样的，您听我说。", en: "It wasn't like that. Let me tell you."}
@@ -46,10 +46,10 @@ lines:
     - {zh: "这个早听说了。", en: "I'd heard about that already."}
     - {zh: "您说的这事，我知道。", en: "That matter you mention, I know of it."}
   doubted:
-    - {zh: "您这话小的还没听过，先前听来的可不是这一句。", en: "That's new to me. What I was told went differently."}
+    - {zh: "小的听来的话，跟您这句有出入。", en: "What I heard was a little different, Manager."}
     - {zh: "这和我听的不太一样。", en: "That's not quite what I was told."}
   caught:
-    - {zh: "小的哪敢疑心您说的话，没承想叫您这么一哄，差点还当了真。", en: "I didn't dare question what you told me. You had me almost taking it for the truth."}
+    - {zh: "小的信了您，险些把这话传了出去。", en: "I believed you, Manager. I nearly passed that story on."}
     - {zh: "您骗了我，我差点就信到底了。", en: "You lied to me. I was ready to believe the whole thing."}
   deal:
     - {zh: "是，就这么办。", en: "Yes, so it shall be."}
@@ -82,8 +82,8 @@ lines:
     - {zh: "这事我没什么好说的。", en: "I've nothing to say."}
     - {zh: "这事不该我多嘴。", en: "It isn't for me to say more."}
   testified:
-    - {zh: "我说的都是亲眼瞧见的。", en: "What I say, I saw with my own eyes."}
-    - {zh: "没看见的事，我不敢乱讲。", en: "I daren't speak of things I didn't see."}
+    - {zh: "总管，小的愿意作证。若有人来问，烦您把前后几句一并念了。", en: "I'll testify, Manager. If anyone asks, please read out the whole account."}
+    - {zh: "您记下了？小的愿意作证，只求您照原话说。", en: "Have you got it down? I'll stand by my account. Please use my exact words."}
   too_late:
     - {zh: "天晚了，您明早再来吧。", en: "It's late. Please come in the morning."}
     - {zh: "铺子该关门了，您明天再来。", en: "The shop is closing. Please come tomorrow."}
@@ -97,8 +97,8 @@ lines:
     - {zh: "那些话没当众说清，小的不敢做主。", en: "That talk hasn't been cleared up in public. It isn't mine to decide."}
     - {zh: "掌柜的说了。话不说清楚，什么都免谈。", en: "The master said so. Until it's cleared up, nothing else can be talked about."}
   hard_hc_li_bamboo_rumour:
-    - {zh: "镇上都在传那些闲话，总管又一声不吭。我不敢答应。", en: "The whole town is spreading that talk, and you say nothing, Manager. I daren't agree."}
-    - {zh: "闲话闹成这样，总管也不发话。我哪敢做主。", en: "The talk has got this bad and you haven't spoken, Manager. It's not for me to decide."}
+    - {zh: "铺里也传过这话。总管，您先问个明白，小的才好答应。", en: "We've heard it in the shop too, Manager. I need you to settle it before I can agree."}
+    - {zh: "掌柜问起来，小的可不敢拿街上的传言作答。", en: "I couldn't give the shopkeeper a rumour for an answer."}
   hard_other:
     - {zh: "这个万万不行。", en: "That is quite out of the question."}
     - {zh: "这个我不敢答应。", en: "I daren't agree to that."}
@@ -112,8 +112,8 @@ lines:
     - {zh: "大伙儿既然把话听明白了，小的就不拦您了。", en: "Now that everyone understands what was said, I won't stand in your way."}
     - {zh: "掌柜的点了头，我这就让开。", en: "The master has agreed. I'll get out of the way."}
   witness_in_public:
-    - {zh: "小的说的是亲眼瞧见的，听别人讲的那些，您还得找说话的人问。", en: "I can tell you what I saw for myself. For the rest, you'll have to ask whoever told it."}
-    - {zh: "您要问亲眼见的，小的能作证。旁人讲的那些，小的可不敢认。", en: "I can vouch for what I saw myself. I can't speak to what others have said."}
+    - {zh: "您问我瞧见了什么，我照实说。旁人怎么想，小的就不知道了。", en: "I can tell you what I saw. I can't speak for what anyone thought."}
+    - {zh: "当着诸位的面，小的只认亲眼所见。", en: "Before everyone here, I'll answer only for what I saw."}
   batch_promised:
     - {zh: "是，明早就送到桥边。", en: "Yes, I'll have it at the bridge tomorrow morning."}
     - {zh: "您放心，明早一准送到。", en: "Don't worry. It will be there in the morning without fail."}
@@ -127,10 +127,10 @@ lines:
     - {zh: "回您的话，桥边的{item}够了。", en: "To answer you, the {item} at the bridge is enough."}
     - {zh: "我看过了。{item}够数，不敢再多送。", en: "I checked. The {item} is all there, and I daren't send more."}
   point_heard:
-    - {zh: "小的只听见{name}提过一回，具体是怎么回事，您亲自问问兴许就清楚了。", en: "I just heard {name} mention it once. You might get a clearer account if you ask in person."}
+    - {zh: "{name}同小的提过一回。您若方便，还请当面问问。", en: "I heard {name} mention it once. If you can, ask in person, Manager."}
     - {zh: "您找{name}问问看。我只听了个大概。", en: "You might ask {name}. I only heard the gist."}
   point_hub:
-    - {zh: "小的知道得少，怕跟您说岔了。您去找{name}问问，那儿听来的消息多。", en: "I know too little to risk telling you wrong. Try {name}. More of the town's news gets there."}
+    - {zh: "小的不敢乱答。{name}听得多，您去问问吧。", en: "I'd hate to mislead you. Try {name} for the latest news."}
     - {zh: "我答不上来，您别怪。镇上的事，找{name}准没错。", en: "I can't answer, so please don't blame me. For the town's business, {name} is the one to ask."}
   gift_like:
     - {zh: "给小的？{item}……这怎么好意思。多谢您。", en: "For me? Some {item}... you shouldn't have. Thank you."}
@@ -143,29 +143,29 @@ lines:
     - {zh: "{item}啊……铺子里用不着这个。谢谢您想着。", en: "Ah, {item}... the shop has no use for that. Thank you for thinking of me."}
 frames:
   seen:
-    - {zh: "小的当时在跟前，亲眼瞧见{line}。", en: "I was right nearby and saw for myself that {line}."}
-    - {zh: "小的亲眼看的是这件事，{line}。", en: "What I saw with my own eyes was that {line}."}
+    - {zh: "{line}。旁的小的不敢作证。", en: "{line}. That's as much as I can swear to."}
+    - {zh: "{line}。这是小的亲眼见的。", en: "{line}. I saw that much with my own eyes."}
   heard:
-    - {zh: "这句是{teller}提的，说是{line}。", en: "That part came from {teller}, who said that {line}."}
-    - {zh: "至于这句，小的是听{teller}说的，说是{line}。", en: "As for that part, I heard from {teller} that {line}."}
+    - {zh: "小的听{teller}说，{line}。", en: "I heard from {teller} that {line}."}
+    - {zh: "{teller}同小的提过，{line}。", en: "I remember {teller} mentioning that {line}."}
   unknown:
-    - {zh: "外头有这么个说法，{line}。", en: "There's talk going round, if you please, that {line}."}
-    - {zh: "我也是听来的，说是{line}。是谁说的，记不得了。", en: "I only heard it myself, that {line}. Who said it, I couldn't tell you."}
+    - {zh: "外头有这么个说法，{line}。", en: "There's talk going round that {line}."}
+    - {zh: "我听人讲过，{line}。哪位说的，小的记不得了。", en: "I heard that {line}. I'm afraid I forget who told me."}
   own:
     - {zh: "依小的看，{line}。", en: "As I see it, if I may, {line}."}
-    - {zh: "小的是这么想的，{line}。", en: "Here's how it looks to me: {line}."}
+    - {zh: "小的琢磨着，{line}。", en: "It seems to me, Manager, that {line}."}
   guess_own:
     - {zh: "我不敢肯定，{hedge}{line}。", en: "I can't be sure of it, but {hedge} {line}."}
     - {zh: "{hedge}{line}。也不好一口咬定。", en: "{hedge} {line}. Best wait until we're sure."}
   guess_heard:
-    - {zh: "{teller}说起过一句，{hedge}{line}。", en: "{teller} said a word about it, and {hedge} {line}."}
+    - {zh: "{teller}同小的提过一句，{hedge}{line}。", en: "From what little {teller} told me, {hedge} {line}."}
     - {zh: "照{teller}那番话，{hedge}{line}。", en: "After what {teller} said, {hedge} {line}."}
   guess_unknown:
     - {zh: "不知道是哪位说的，{hedge}{line}。", en: "I couldn't say who said it, but {hedge} {line}."}
     - {zh: "我只是听来的，{hedge}{line}。", en: "I only heard it in passing, but {hedge} {line}."}
   rival:
-    - {zh: "小的还听过{teller}另一番话，说{line}。", en: "I heard a different account from {teller}, who said {line}."}
-    - {zh: "小的还听过另一句，是{teller}说的，说是{line}。", en: "I heard another account from {teller}, who said that {line}."}
+    - {zh: "小的还听{teller}说过，{line}。", en: "I ought to mention that {teller} told me {line}."}
+    - {zh: "有句话小的拿不准。{teller}说，{line}。", en: "There's one thing I'm not sure of. I heard {teller} say {line}."}
   known:
     - {zh: "{line}，这个镇上都知道。", en: "{line}. The whole town knows that much."}
     - {zh: "{line}。这个小的也知道。", en: "{line}. Even I know that."}
@@ -180,7 +180,7 @@ greet:
   - id: new
     when: [{kind: acquainted, is: new}]
     lines:
-      - {zh: "敢问您是新来的总管吗？小的在周家铺子帮忙，您要见掌柜的，还是有事问我？", en: "Are you the new Manager, may I ask? I work for the Zhou shop. Did you want the shopkeeper, or is there something you'd like to ask me?"}
+      - {zh: "总管，您找掌柜的？若是问铺里的事，小的也能答上几句。", en: "Are you here for the shopkeeper, Manager? If it's about the shop, I might be able to help."}
   - id: broken
     when: [{kind: promised, state: broken}]
     lines:
@@ -192,19 +192,19 @@ greet:
   - id: truth
     when: [{kind: flag, flag: truth_told}]
     lines:
-      - {zh: "如今桥的事当众说清了，您也知道小的当初是照实讲的。", en: "Now that everyone's heard what happened at the bridge, you know I told it as I saw it."}
+      - {zh: "断栏的事总算讲清了。小的当初回掌柜的话，您这回也听明白了吧？", en: "Now the railing's been explained, do you see what I meant when I spoke to the shopkeeper?"}
   - id: peace
     when: [{kind: flag, flag: reconcile_seen}]
     lines:
-      - {zh: "两家和好了，我心里也轻松了。", en: "The two houses have made peace, and a weight is off my shoulders."}
+      - {zh: "两家肯来往，小的在铺里见着李家人，也好招呼了。", en: "Now the families are on speaking terms, I can greet the Lis when they come into the shop."}
   - id: kept
     when: [{kind: promised, state: kept}]
     lines:
-      - {zh: "您说到做到，我真没想到。", en: "You kept your word. I never expected it."}
+      - {zh: "您还惦记着答应小的那件事，多谢总管。", en: "You remembered what you promised me. Thank you, Manager."}
   - id: cleared
     when: [{kind: knows, props: [pr_set_straight]}]
     lines:
-      - {zh: "小的当初只说看见李家老二在桥边，如今大伙儿也听清那句了。", en: "All I said was that I saw Li Er at the bridge. Now everyone's heard what I actually said."}
+      - {zh: "我回掌柜的原话，是在桥边见过李家老二。多谢总管替小的问清楚。", en: "All I told the shopkeeper was that I saw Li Er by the bridge. Thank you for clearing that up, Manager."}
   - id: again
     when: [{kind: acquainted, is: today}]
     lines:
@@ -230,7 +230,7 @@ chat:
   - id: cleared
     when: [{kind: knows, props: [pr_set_straight]}]
     lines:
-      - {zh: "我只说了那一句，您记着。", en: "That was the only thing I said. Please remember it."}
+      - {zh: "小的回掌柜的，就那一句。", en: "That's all I told the shopkeeper."}
   - id: plain
     lines:
       - {zh: "您慢走，小的先回去干活了。", en: "Take care on your way. I'd better get back to work."}
@@ -238,12 +238,12 @@ chat:
 epilogue:
   - id: word_broken
     when: [{kind: promised, state: broken}]
-    text: {zh: "总管应的话没兑现。后来再来打听，周家伙计只让人去问掌柜的。", en: "The Manager's promise went unkept. After that, Zhou's clerk sent anyone who came asking to the shopkeeper."}
+    text: {zh: "总管失了约。后来有人到铺里问起那一夜，伙计便往柜台一指，请人去问掌柜。", en: "The Manager broke a promise. Whenever anyone asked about that night, Zhou's clerk pointed across the counter to the shopkeeper."}
   - id: told
     when: [{kind: cleared}, {kind: flag, flag: truth_told}]
-    text: {zh: "周家伙计照旧在铺子里搬木料。再没有人拦住伙计，追问那晚看见了什么。", en: "Zhou's Clerk went on hauling timber at the shop. Nobody stopped the clerk any more to ask what had been seen that night."}
+    text: {zh: "周家伙计照常在铺前卸木料。这天街坊拦下伙计，问的是木料价钱。", en: "Zhou's clerk was unloading timber outside the shop as usual. This time a neighbour stopped to ask the price."}
   - id: cleared
     when: [{kind: cleared}]
-    text: {zh: "周家伙计总算讲清了，那晚只看见李二在桥边找灯笼。", en: "Zhou's Clerk told it plainly at last. That night the clerk had seen only Li Er at the bridge, looking for a lantern."}
+    text: {zh: "有人再问起那晚的事，周家伙计总要添一句「我只说见过李二在桥边」。", en: "Whenever anyone asked, Zhou's clerk took care to repeat the exact words about seeing Li Er by the bridge."}
   - id: hiding
     text: {zh: "周家伙计仍躲在铺子后头，听见有人提到桥，就低下头去。", en: "Zhou's clerk still kept to the back of the shop and looked down at the floor whenever anyone brought up the bridge."}

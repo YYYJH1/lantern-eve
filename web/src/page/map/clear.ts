@@ -45,6 +45,19 @@ export function stampOf(boxes: readonly Box[]): string {
 
 const covers = (a: Box, b: Box): boolean => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 
+/** Keep a speaker's line on its usual side unless a sheet cuts it in two.
+ * The box includes the tail. Under the speaker it points upwards. */
+export function speechBelow(above: Box, feet: number, sheets: readonly Box[], placed: readonly Box[], viewH: number): Box | null {
+  if (!sheets.some((sheet) => covers(above, sheet))) return null;
+  const box = { ...above, y: Math.ceil(feet) + AIR };
+  for (;;) {
+    if (box.y + box.h > viewH - AIR) return null;
+    const obstacle = sheets.find((sheet) => covers(box, sheet)) ?? placed.find((line) => covers(box, line));
+    if (!obstacle) return box;
+    box.y = Math.ceil(obstacle.y + obstacle.h) + AIR;
+  }
+}
+
 /**
  * Where a name goes that has none of `avoid` over it. A name that is clear stays where it is. One that is not slides along its line to the edge
  * of the box on either side, the nearer edge first, as long as the point it hangs from (`anchorX`) is still over the name and the name stays in

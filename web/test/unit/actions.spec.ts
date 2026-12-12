@@ -104,7 +104,7 @@ test.describe("the button of a task that keeps a promise", () => {
     const keep = act("promise", { npc: "li_da", item: "k1", kind: "keep" });
     expect(label(keep, "zh")).toBe("兑现对李大的许诺");
     expect(label(keep, "en")).toBe("Keep your promise to Li Da");
-    expect(label(act("promise", { npc: "li_da" }), "en")).toBe("Promise Li Da something");
+    expect(label(act("promise", { npc: "li_da" }), "en")).toBe("Make Li Da a promise");
   });
 });
 
@@ -114,7 +114,7 @@ test.describe("the button of the other tasks", () => {
     expect(label(act("move", { place: "p_teahouse" }), "zh")).toBe("去茶馆");
     expect(label(act("move", { place: "p_teahouse" }), "en")).toBe("Go to Teahouse");
     expect(label(act("look", { item: "bamboo" }), "en")).toBe("Look at Bamboo");
-    expect(label(act("ask_source", { npc: "li_laotai" }), "zh")).toBe("问李老太这话是谁说的");
+    expect(label(act("ask_source", { npc: "li_laotai" }), "zh")).toBe("向李老太追问出处");
     expect(label(act("judge"), "zh")).toBe("去见闻簿核对说法");
     expect(label(act("judge"), "en")).toBe("Check the account in the notebook");
     expect(label(act("dance"), "en")).toBe("Do it");

@@ -185,7 +185,7 @@ test.describe("the town on the map", () => {
     await expect(page.getByTestId("stat-turnout")).toContainText("1,800人");
     await expect(page.getByTestId("stat-passage")).toContainText("还没有路可走");
     await expect(page.getByTestId("hud-festival")).not.toContainText("缺竹料");
-    await expect(page.getByTestId("stat-cost")).toContainText("上限 ¥3.00，强档已停");
+    await expect(page.getByTestId("stat-cost")).toContainText("上限 ¥3.00，高阶档停用");
     await expect.poll(() => page.evaluate(() => window.__lantern.view.texts().bubbles)).toEqual(expect.arrayContaining(["这事我可没说过。"]));
 
     // A line that has run out is taken down.
@@ -438,7 +438,7 @@ test.describe("the town on the map", () => {
       const lantern = new LanternPage(await (await browser.newContext()).newPage(), servers);
       await lantern.open("scenario=bridge&seed=7&pace=40&until=400", { menu: false });
       await lantern.waitForTick(400);
-      await expect(lantern.page.getByTestId("veil")).toContainText("This browser doesn't support WebGL, so it can't display the map.");
+      await expect(lantern.page.getByTestId("veil")).toContainText("This browser can't display the map without WebGL.");
       expect(await lantern.page.evaluate(() => window.__lantern.view.ready)).toBe(false);
       // The numbers, the clock and the controls are DOM, and they work without the map.
       await expect(lantern.page.getByTestId("hud-clock")).not.toHaveText("–");

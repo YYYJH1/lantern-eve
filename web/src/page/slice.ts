@@ -78,6 +78,8 @@ export interface Task {
   blocker: Name | null;
   action: TaskAction | null;
   window: TaskWindow | null;
+  /** Goods ordered for immediate dispatch have no agreed hour. */
+  waiting?: "delivery" | "rain";
   /** The people expected at the window, for a task of an occasion that is open or blocked. Null where the task has none. */
   expected: Expected[] | null;
 }
@@ -133,6 +135,7 @@ export function readTasks(frame: Record<string, unknown>): Tasks | null {
       blocker: nameOrNull(raw.blocker),
       action: readAction(raw.action),
       window: readWindow(raw.window),
+      ...((raw.waiting === "delivery" || raw.waiting === "rain") && raw.state === "open" && raw.action == null && raw.window == null ? { waiting: raw.waiting } : {}),
       expected: readExpected(raw.expected),
     });
   }
@@ -377,6 +380,8 @@ const ELDER_STANDS: readonly ElderStand[] = ["absent", "refused", "accepted"];
 
 /** The last public statement of the manager: when and where, how many named people were there, how many of them accepted, and the condition it missed. */
 export interface TruthLast {
+  /** The original hour-only results are still valid. */
+  minute?: number;
   day: number;
   hour: number;
   venue: string | null;
@@ -423,6 +428,7 @@ function readTruthLast(value: unknown): TruthLast | null {
   return {
     day,
     hour,
+    ...(typeof value.minute === "number" && Number.isInteger(value.minute) && value.minute >= 0 && value.minute < 60 ? { minute: value.minute } : {}),
     venue: typeof value.venue === "string" && value.venue !== "" ? value.venue : null,
     named: Math.max(0, whole(value.named) ?? 0),
     accepted: Math.max(0, whole(value.accepted) ?? 0),
@@ -558,7 +564,7 @@ function readPartCard(value: unknown): StatementPartCard | null {
   };
 }
 
-function readStatementLast(value: unknown): StatementLast | null {
+export function readStatementLast(value: unknown): StatementLast | null {
   const base = readTruthLast(value);
   if (base === null || !isRecord(value)) return null;
   const wrong = STATEMENT_PARTS.filter((p) => Array.isArray(value.wrong) && value.wrong.includes(p));

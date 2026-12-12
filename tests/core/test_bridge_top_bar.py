@@ -129,12 +129,12 @@ def test_li_da_who_has_not_heard_that_the_talk_was_set_straight_is_told_by_the_c
     blocked = card(game, BAMBOO)
     assert blocked["state"] == "blocked"
     assert blocked["blocker"] == {
-        "zh": "李大还不知道那句闲话已经说清了",
-        "en": "Li Da has not heard that the talk was set straight",
+        "zh": "李大还没听到消息",
+        "en": "Word hasn't reached Li Da",
     }
     assert blocked["next"] == {
-        "zh": "跟李大说说当时澄清了什么，再请他把竹料送到桥边。",
-        "en": ("Tell Li Da what you set straight, then ask him to bring the bamboo to the bridge."),
+        "zh": "把当众核实的那句话转告李大，再谈送料。",
+        "en": ("Tell Li Da what the neighbours heard, then discuss the delivery."),
     }
     # the card names the note by its entry in the notebook, which the script names by its prop
     assert blocked["action"] == {"verb": "tell", "npc": LI_DA, "item": entry["id"]}
@@ -175,7 +175,10 @@ def test_li_da_who_weighed_the_request_and_said_no_is_given_a_promise_and_asked_
         "zh": "李大这回不肯送竹料",
         "en": "Li Da will not send the bamboo yet",
     }
-    assert blocked["next"]["en"] == "Promise Li Da something, then ask again."
+    assert (
+        blocked["next"]["en"]
+        == "Offer Li Da a favour you can honour and ask again about the delivery."
+    )
     assert blocked["action"] == {"verb": "promise", "npc": LI_DA}
     assert acks(act(game, "entrust", kind="material")) == [("rejected", "said_already")]
     made = act(game, "promise", op="make", what="stall", item="front", due=3)
@@ -223,7 +226,7 @@ def test_a_look_that_was_turned_away_is_asked_again_after_a_talk_or_a_promise_an
     assert holds(game, kind="turned_down", npc=OLD_HE, request="look")
     shut = card(game, BROKE)
     assert shut["action"] == {"verb": "talk", "npc": OLD_HE}
-    assert shut["next"]["zh"] == "船主还没答应让你看船，先去打声招呼再说。"
+    assert shut["next"]["zh"] == "船主靠这条船谋生。查验渡船前，先到渡口征得船主同意。"
     # the first talk of the day earns a little trust: the look is a new question
     meet(game, OLD_HE)
     act(game, "leave")
@@ -239,8 +242,7 @@ def test_a_look_that_was_turned_away_is_asked_again_after_a_talk_or_a_promise_an
     promise = card(game, BROKE)
     assert promise["action"] == {"verb": "promise", "npc": OLD_HE}
     assert promise["next"]["en"] == (
-        "The owner won't let you look at the boat yet. Try making a promise you can keep "
-        "before you ask again."
+        "The owner won't let you inspect the ferry yet. Offer a favour and ask again."
     )
     meet(game, OLD_HE)
     assert acks(act(game, "promise", op="make", what="stall", item="front", due=3)) == [

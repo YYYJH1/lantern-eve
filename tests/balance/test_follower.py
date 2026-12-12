@@ -136,6 +136,7 @@ class Stage:
         frame = {
             "npcs": [{"id": n, "x": x, "y": y} for n, (x, y) in self.npcs.items()],
             "time": self.clock(),
+            "weather": getattr(self, "weather", "clear"),
             "player": player,
             "hud": {"verbs": self.verbs(), "bridge": {"state": "broken", "percent": 0}},
             "notebook": self.notebook,
@@ -365,6 +366,24 @@ def test_a_card_that_says_speak_waits_for_the_hour_the_core_allows_it():
 
 def entries_of(*ids: str) -> list[dict[str, Any]]:
     return [{"id": i, "text": words(i), "chain": [None]} for i in ids]
+
+
+@pytest.mark.parametrize(
+    "waiting, weather, stalls",
+    [
+        ("delivery", "clear", ["no_next_step"]),
+        ("rain", "clear", ["no_next_step"]),
+        ("delivery", "heavy_rain", ["no_next_step"]),
+        ("rain", "heavy_rain", []),
+    ],
+)
+def test_an_accepted_delivery_waits_but_only_taking_shelter_excuses_a_long_delay(
+    waiting, weather, stalls
+):
+    delivery = {**card("t_supply"), "waiting": waiting}
+    played, bot = alone(delivery, notebook=entries_of("n1", "n2"), weather=weather)
+    assert drive(played, bot, calls=121, minutes=1) == []
+    assert [s["kind"] for s in bot.stalls] == stalls
 
 
 def test_a_card_with_no_action_and_no_time_gets_the_hint_button_and_the_pair_is_judged():
@@ -739,7 +758,7 @@ def test_the_follower_plays_the_game_of_the_opening_page_to_the_end_and_gets_the
     assert bot.timeline[0]["kind"] == "appeared"
     assert {"t_bamboo_first", "t_who_said", "t_what_proves", "t_clear_rumour"} <= set(bot.tasks)
     assert "t_see_for_yourself" not in bot.tasks  # that is for a game with no opening
-    assert not [s for s in bot.stalls if s["reason"] == "bot_error"]
+    assert not [s for s in bot.stalls if s["reason"] in ("bot_error", "not_at_window")]
     # the same game and the same timeline every time
     again_row, again, _ = play_the_page_game()
     assert again_row["hash"] == row["hash"]
@@ -766,16 +785,12 @@ def test_the_follower_plays_the_game_of_the_opening_page_to_the_end_and_gets_the
 
 
 def a_wait_that_is_no_fault_of_the_cards(stall: dict[str, Any]) -> bool:
-    """A stall that is the game's own and not the card's: the person a card names is away on an
-    errand (Li Da carrying the second batch of bamboo, or a helper at the bridge in the morning of
-    work when the bot comes to keep a promise to them at the hour their routine has them at home),
-    or the lead on how the bridge broke waits for the hour of the person it names. A head asked to
-    keep a promise on the day it falls due can be at work at the bridge (a refusal of the place)."""
-    waits = {("cannot_carry_out", "t_bamboo_rest"), ("no_effect", "t_how_broke")}
-    keep = stall["task"].startswith("t_keep_")
-    errand = stall["kind"] == "cannot_carry_out" and keep
-    at_work = keep and stall["reason"] == "not_at_window"
-    return (stall["kind"], stall["task"]) in waits or errand or at_work
+    """The lead may wait for the watchman. A helper may still be busy on an errand."""
+    if stall["reason"] == "not_at_window":
+        return False
+    return (stall["kind"], stall["task"]) == ("no_effect", "t_how_broke") or (
+        stall["kind"] == "cannot_carry_out" and stall["task"].startswith("t_keep_")
+    )
 
 
 def test_the_follower_gets_the_other_seeds_of_the_slice_config_through_to_a_full_night():
@@ -791,14 +806,10 @@ def test_the_follower_gets_the_other_seeds_of_the_slice_config_through_to_a_full
             if s["kind"] == "rejected" and not (s["explained"] or s.get("transient"))
         ]
         assert not unexplained, (result["label"], [s["reason"] for s in unexplained])
-        # and nothing but a refusal, but that the person the card names is away on an errand (Li Da
-        # carrying the second batch of bamboo when the bot comes to ask), and that the lead on how
-        # the bridge broke says to wait for the hour of the person it names (the night watchman,
-        # after dark on the fourth day) and has no button yet: the bot presses the hint button,
-        # which changes nothing
+        # A helper may be busy. A card must not put that person at the wrong address.
         other = [s for s in result["stalls"] if s["kind"] != "rejected"]
         assert all(a_wait_that_is_no_fault_of_the_cards(s) for s in other), (result["label"], other)
-        assert all(s["reason"] in ("not_at_window", "unchanged") for s in other), other
+        assert all(s["reason"] == "unchanged" for s in other), other
         # it promised people things, as the cards sent it to, and kept every one by its day
         promises = result["row"]["promises"], result["row"]["promises_broken"]
         assert promises[0] > 0 and promises[1] == 0, result["label"]
@@ -868,15 +879,10 @@ def test_the_follower_gets_the_first_bamboo_in_a_game_with_no_opening():
         assert card["state"] == "done" and card["ended"] <= first["tick"], result["label"]
         assert result["flags"]["truth_told"] <= at_hour(4, 21), result["label"]
         assert result["flags"]["reconciled"] <= at_hour(4, 21), result["label"]
-        # the card is never blocked, and there is always a card to follow: nothing says that the bot
-        # waited with nothing to do, or that the card of the bamboo (which asks a question that gets
-        # no answer here) held the top bar. The one wait there is, on the card of the lane behind
-        # the temple, is for the hours the helpers hang the lamps in.
-        assert not [s for s in result["stalls"] if s["kind"] in ("blocked_long", "no_live_task")], (
-            result["label"]
-        )
-        waits = [s for s in result["stalls"] if s["kind"] == "no_next_step"]
-        assert all("t_detour" in s["detail"] for s in waits), result["label"]
+        # A delivery already under way needs no second request. At the temple the hours
+        # and the number of people who have finished tell the player what to wait for.
+        stuck = [s for s in result["stalls"] if s["kind"] != "rejected"]
+        assert not stuck, (result["label"], stuck)
         asks = [
             e
             for e in result["timeline"]

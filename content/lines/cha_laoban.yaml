@@ -16,7 +16,7 @@ lines:
     - {zh: "喊了一声，没应。", en: "You call out. No answer."}
     - {zh: "老板娘睡着了。", en: "The teahouse keeper is asleep."}
   busy:
-    - {zh: "劳您等一等，满屋子客人都等着续水，我这会儿实在腾不出手。", en: "Please give me a moment. I've a room full of people waiting for their tea and can't get away just now."}
+    - {zh: "这一屋子人都等着续水。总管，劳您稍候。", en: "Every cup in the room needs filling. Give me a moment, Manager."}
     - {zh: "后头的水还没烧开，前头又坐下一桌。您先忙您的。", en: "The water in the back isn't boiling yet and another table just sat down out front. You go on with your day."}
   timeout:
     - {zh: "水开了，我得去灌壶。您回头再来坐。", en: "The water's boiling and the pots need filling. Come and sit again later."}
@@ -25,10 +25,10 @@ lines:
     - {zh: "这个还真没人在我这儿说起过。", en: "Nobody has ever brought that up in here."}
     - {zh: "我这儿还没人说起过。", en: "Nobody's mentioned it in here."}
   evade:
-    - {zh: "这个呀，我可不能讲。不过……算了，您别问了。", en: "Oh, that one I can't tell. Though... no, don't ask me."}
+    - {zh: "客人私下说给我听的，您就别追问了。", en: "A customer told me that in private. I won't say more."}
     - {zh: "这事我答应过人家，不往外说的。", en: "I promised I wouldn't pass that one on."}
   not_said:
-    - {zh: "这句话不是我传出去的，您是在哪儿听见的？", en: "I didn't pass that around. Where did you hear it?"}
+    - {zh: "我这儿一天来多少客人，您再想想，是哪一位说的？", en: "I hear a hundred voices a day. Can you recall which guest said it?"}
     - {zh: "这话不是从我嘴里出去的。", en: "Those words never left my mouth."}
   not_so:
     - {zh: "不对，没这回事。", en: "No, that's not how it went."}
@@ -94,8 +94,8 @@ lines:
     - {zh: "那些闲话不当着大家说清楚，这事没法谈。", en: "Until that rumour is cleared up in front of everyone, there's nothing to talk about."}
     - {zh: "先把那些闲话当众说清楚，别的再说。", en: "Clear that rumour up in public first. Then we'll talk about the rest."}
   hard_hc_li_bamboo_rumour:
-    - {zh: "满镇都在传那些闲话，您一句话也不说。这事我不能点头。", en: "The whole town is passing that rumour round and you haven't said a word. I can't say yes to this."}
-    - {zh: "茶桌上天天在讲那些闲话，您倒一声不吭。这个我不应。", en: "That rumour comes up at my tables every day and you keep quiet about it. I won't agree to this."}
+    - {zh: "一壶茶的工夫，李二的事就传过了好几桌。总管，您先跟茶客讲明白，我才好应。", en: "Li Er's name has gone round the room in the time it takes to brew a pot. Clear that up for my customers first, Manager."}
+    - {zh: "茶客问我凭什么答应，我怎么回话？总管，您还欠他们一句解释。", en: "What do I tell my customers if I agree? They still need to hear from you, Manager."}
   hard_other:
     - {zh: "这事您就别提了。", en: "Don't even bring that up."}
     - {zh: "这个不行，说什么也不行。", en: "No. Whatever you say, no."}
@@ -124,8 +124,8 @@ lines:
     - {zh: "桥边的{item}已经够了，再送就堆不下了。", en: "There's enough {item} at the bridge. Any more and there'll be nowhere to stack it."}
     - {zh: "{item}够用了，不用再往桥边送。", en: "There's plenty of {item} now. No need to send more to the bridge."}
   point_heard:
-    - {zh: "这事我也说不上来，倒听{name}讲过几句。您真想问清楚，不妨去找找。", en: "I couldn't tell you much myself, but I heard {name} say something about it. If you want the full story, try asking there."}
-    - {zh: "我那半句是从{name}那里听来的，您要听全了，还是去问问吧。", en: "The bit I heard came from {name}. You'd better ask there for the whole of it."}
+    - {zh: "有一回{name}说起这件事，我正忙着添茶。您去问问吧。", en: "I was pouring tea when {name} mentioned it. Try asking there."}
+    - {zh: "我只听了半截。您问问{name}，好把后半截补上。", en: "I only heard half of it. Ask {name} for the rest."}
   point_hub:
     - {zh: "这事我也说不准。您去问问{name}，兴许知道得多些。", en: "I can't say for sure. Ask {name}, who may know more."}
     - {zh: "我这儿没听到。{name}那边消息多，您去问问。", en: "Nothing's reached me. Ask {name}, who hears plenty."}
@@ -140,17 +140,17 @@ lines:
     - {zh: "{item}啊，您拿去扎灯坊吧。那儿用得着。", en: "Some {item}. Take it to the lantern workshop. They can use it there."}
 frames:
   seen:
-    - {zh: "我那时就在跟前，亲眼瞧见{line}。", en: "I was there at the time and witnessed that {line}."}
-    - {zh: "我就在那儿看着呢，{line}。", en: "I was right there when I saw that {line}."}
+    - {zh: "{line}。总管，这回我就在旁边看着。", en: "{line}. I was there to see it this time, Manager."}
+    - {zh: "当时我就在跟前，瞧得清楚。{line}。", en: "{line}. I had a good view from where I stood."}
   heard:
-    - {zh: "说到这事，{teller}倒跟我提过，说{line}。", en: "Come to think of it, {teller} told me {line}."}
-    - {zh: "这话是{teller}告诉我的，说是{line}。", en: "I got this from {teller}, who told me that {line}."}
+    - {zh: "{teller}头一个跟我提起这事，说是{line}。", en: "I first heard from {teller} that {line}."}
+    - {zh: "我听{teller}说，{line}。怎么，您也听说了？", en: "I heard from {teller} that {line}. Has the story reached you too?"}
   unknown:
-    - {zh: "我听人讲过，说是{line}。", en: "Someone told me that {line}."}
+    - {zh: "客人多，我记不清是哪位说的了。只听说{line}。", en: "So many people come in here. I can't remember who told me {line}."}
     - {zh: "是谁跟我说的来着？说是{line}。", en: "Who was it that told me? What I heard was that {line}."}
   own:
     - {zh: "这话是我自己琢磨的，{line}。", en: "Here's how I see it: {line}."}
-    - {zh: "要我说呀，{line}。", en: "If you want my opinion, {line}."}
+    - {zh: "依我的意思，{line}。", en: "To my mind, {line}."}
   guess_own:
     - {zh: "{hedge}{line}。您可别往外传。", en: "{hedge} {line}. Please keep it to yourself."}
     - {zh: "{hedge}{line}。您先听听就好。", en: "{hedge} {line}. Just between us for now."}
@@ -161,8 +161,8 @@ frames:
     - {zh: "也不知是谁先讲起的。{hedge}{line}。", en: "Who started it, I couldn't say. {hedge} {line}."}
     - {zh: "风声是有，谁传的就不知道了。{hedge}{line}。", en: "There's talk about, but who began it I don't know. {hedge} {line}."}
   rival:
-    - {zh: "可我又听{teller}说起过这事，说{line}。", en: "But I've also heard from {teller}, who says that {line}."}
-    - {zh: "还有{teller}那边的说法。{line}。", en: "Then there's the account I heard from {teller}, that {line}."}
+    - {zh: "可我又听{teller}说，{line}。", en: "But I also heard {teller} say that {line}."}
+    - {zh: "说来也巧，{teller}告诉我的却是另一回事。听说{line}。", en: "Curiously, I heard from {teller} that {line}."}
   known:
     - {zh: "{line}。这镇上谁不知道？", en: "{line}. Who in this town doesn't know?"}
     - {zh: "{line}，来喝茶的人都知道。", en: "{line}. Everyone who comes for tea knows that."}
@@ -177,11 +177,11 @@ greet:
   - id: new
     when: [{kind: acquainted, is: new}]
     lines:
-      - {zh: "您就是新来的总管吧？别站着，过来坐，我给您倒碗茶。", en: "Are you the new Manager? Come and sit down. I'll pour you a bowl of tea."}
+      - {zh: "总管，里头请。要歇脚就坐窗下，想听街上的消息，坐我这儿。", en: "Come in, Manager. There's a quiet seat by the window. If it's news you're after, sit by me."}
   - id: broken
     when: [{kind: promised, state: broken}]
     lines:
-      - {zh: "总管，您答应人家的事没办。茶桌上都在讲了。", en: "Manager, you didn't do what you promised. It's being talked about at every table."}
+      - {zh: "总管，您那件事还没办妥？这几桌客人可都问过我了。", en: "Still haven't kept that promise, Manager? I've had questions from every table."}
   - id: festival
     when: [{kind: after, day: 5, hour: 15}]
     lines:
@@ -189,19 +189,19 @@ greet:
   - id: peace
     when: [{kind: flag, flag: reconcile_seen}]
     lines:
-      - {zh: "我在这儿给两家倒了这么多年的茶，今儿可算见着李家老太太跟周掌柜坐一张桌了。", en: "I've poured tea for those two families for years, and at last I've seen Granny Li and Shopkeeper Zhou at the same table."}
+      - {zh: "给这两家沏了这么多年的茶，今儿总算能用一把壶了。李老太和周掌柜坐到了一桌！", en: "After all these years I can finally serve both families from one pot. Granny Li and Shopkeeper Zhou are sharing a table!"}
   - id: truth
     when: [{kind: flag, flag: truth_told}]
     lines:
-      - {zh: "您可把桥的事讲明白了，我先前只觉着不对劲，可真说不出哪儿不对。", en: "You finally cleared up what happened at the bridge. I felt something was off, but I couldn't put my finger on it."}
+      - {zh: "总管，听您讲完我才明白，那天茶馆里少问了好几句。", en: "After hearing you out, Manager, I can think of a few questions I should have asked that day."}
   - id: kept
     when: [{kind: promised, state: kept}]
     lines:
-      - {zh: "客人问您答应的事办了没有，我这下也好告诉人家，您把事办成了。", en: "When the customers ask after that promise of yours, I can tell them you kept it."}
+      - {zh: "客人又来问您那桩事了。这回我敢说，您没失信。", en: "My regulars asked about you again. This time I could tell them you'd kept your word."}
   - id: cleared
     when: [{kind: cleared}]
     lines:
-      - {zh: "李家老二的事当着一屋子人说清了，我就在边上听着。", en: "Li Er's business was put straight in front of a full room. I was standing right there."}
+      - {zh: "您走后，有位老客还追着我问，伙计起初究竟怎么说的。", en: "After you left, one of my regulars wanted to know exactly what the clerk had said to begin with."}
   - id: again
     when: [{kind: acquainted, is: today}]
     lines:
@@ -215,7 +215,7 @@ chat:
   - id: broken
     when: [{kind: promised, state: broken}]
     lines:
-      - {zh: "您应下那件事，茶桌上已经有人问起来了。", en: "People are starting to ask about that thing you promised."}
+      - {zh: "再有人问您那桩事，我可怎么答？", en: "What am I to tell the next customer who asks about that promise?"}
   - id: festival
     when: [{kind: after, day: 5, hour: 15}]
     lines:
@@ -223,14 +223,14 @@ chat:
   - id: truth
     when: [{kind: flag, flag: truth_told}]
     lines:
-      - {zh: "再有人问桥是怎么坏的，我就照当众说的那一回讲。", en: "Next time someone asks what happened to the bridge, I'll tell them what came out in public."}
+      - {zh: "往后茶客问起断栏的事，我就照您那天讲的说。", en: "Next time a customer asks about the railing, I'll tell it the way you did."}
   - id: peace
     when: [{kind: flag, flag: reconcile_seen}]
     lines:
-      - {zh: "这一壶茶两家同桌喝完了，今儿总算坐得住。", en: "Both families sat at the same table and finished the pot today. They stayed till the end."}
+      - {zh: "李、周两家同桌喝完了这一壶茶，难得。", en: "The Lis and the Zhous sat through a whole pot of tea together. That's a rare sight."}
   - id: plain
     lines:
-      - {zh: "您路上慢些，要是又打听到什么，得空来讲给我听。", en: "Take care out there. If you hear anything else, come and tell me when you have time."}
+      - {zh: "您慢走。再来时，我给您留个清静座儿。", en: "Mind how you go. I'll save you a quiet seat next time."}
       - {zh: "回头再来喝茶。", en: "Come back for tea sometime."}
 epilogue:
   - id: full
@@ -244,6 +244,6 @@ epilogue:
     text: {zh: "两家人坐在一张桌上喝茶。茶馆老板娘端着茶盘，笑得合不拢嘴。", en: "The two families sat at one table over tea. The teahouse keeper carried the tray round and could not stop smiling."}
   - id: bridge
     when: [{kind: flag, flag: bridge_fixed}]
-    text: {zh: "茶馆老板娘在桥边摆了摊子，来客一坐下喝茶，各家的猜法又从头讲了一遍。", en: "The teahouse keeper set up a stall by the bridge. As people sat down for tea, they went over the families' guesses about how it broke all over again."}
+    text: {zh: "茶馆老板娘在桥头摆了茶摊。头一壶还没喝完，断栏的事就有了好几种说法。", en: "The teahouse keeper set up a stall by the bridge. Before the first pot was empty, several stories about the railing were going round."}
   - id: apart
     text: {zh: "茶馆老板娘关了半扇门，嘴里还念叨着那座没修好的桥。", en: "The teahouse keeper half shut the door, still going on about the bridge that never got mended."}

@@ -23,13 +23,13 @@ lines:
     - {zh: "坊里还有灯面没糊。纸也没裁呢，我得走了。", en: "I've still got lanterns to paste at the workshop. And the paper to cut. I have to go."}
     - {zh: "不能再聊了，坊里有人等我呢。", en: "I can't stay. They're waiting for me at the workshop."}
   unknown:
-    - {zh: "这个……没人跟我说起过。", en: "That... nobody's told me about it."}
+    - {zh: "这我就不知道了。您让我再想想。", en: "I don't know about that. Give me a moment to think."}
     - {zh: "我没听说过呢。", en: "I haven't heard anything about it."}
   evade:
     - {zh: "我……我也说不好。", en: "I... I can't really say."}
     - {zh: "这个……你问别人吧。", en: "That... you'd better ask someone else."}
   not_said:
-    - {zh: "我没说过这话。", en: "I didn't say that, honestly."}
+    - {zh: "等等，我几时说过这句？", en: "Wait, when did I ever say that?"}
     - {zh: "我不是这个意思。", en: "That's not what I meant."}
   not_so:
     - {zh: "不是的，不是那样的。", en: "No, it wasn't that way at all."}
@@ -41,7 +41,7 @@ lines:
     - {zh: "听你从头这么一说，我就懂了。", en: "Now that you've told it from the beginning, I understand."}
     - {zh: "我听明白啦，往后有人问我，我也知道怎么答。", en: "I understand now. If anyone asks me, I'll know what to say."}
   knew:
-    - {zh: "这个我早知道啦。坊里都传遍了……算了，不说了。", en: "I knew that ages ago. The whole workshop is talking... never mind, I'll stop."}
+    - {zh: "坊里早就传开了，我也听说了。", en: "Word went round the workshop ages ago."}
     - {zh: "我听说过的。", en: "I'd heard about it."}
   doubted:
     - {zh: "跟我听说的不一样。", en: "That's not what I was told."}
@@ -57,7 +57,7 @@ lines:
     - {zh: "没有凭据，我不信。", en: "Without anything to show, I don't believe it."}
   kept_thanks:
     - {zh: "你真的说话算数，谢谢你。", en: "You really kept your word. Thank you."}
-    - {zh: "这事我原先还发愁，不知道怎么办才好，你倒替我办妥了。", en: "I was worrying over what to do. You went and took care of it for me."}
+    - {zh: "我还发愁该怎么办呢。谢谢你替我办妥。", en: "I was still wondering what to do. Thank you for sorting it out."}
   will_do:
     - {zh: "好，这事我来。", en: "Sure, I'll take care of it."}
     - {zh: "行，我这就去办。", en: "All right, I'll do it right away."}
@@ -95,8 +95,8 @@ lines:
     - {zh: "那些话不当众说清楚，竹子一根也不能借。", en: "Unless that talk is cleared up in front of everyone, we can't lend a single pole."}
     - {zh: "奶奶说了，要先把话说清楚。", en: "Granny says it has to be cleared up first."}
   hard_hc_li_bamboo_rumour:
-    - {zh: "镇上都在说我二叔弄坏了桥。总管一声不吭，奶奶才不肯借竹子呢。", en: "The whole town says my uncle broke the bridge. You haven't said a word, Manager, so Granny won't lend the bamboo."}
-    - {zh: "闲话传得到处都是，总管一直不吭声。我不敢点头。", en: "The talk is everywhere, and you keep quiet, Manager. I don't dare say yes."}
+    - {zh: "外头都在怪我二叔。奶奶说，闲话不说清，竹子就不借。", en: "People are blaming my uncle. Granny says there'll be no bamboo until that's cleared up."}
+    - {zh: "二叔的事还没人出来说明白。我不能答应。", en: "Nobody's cleared up that story about my uncle yet. I can't agree."}
   hard_other:
     - {zh: "这个可不行。", en: "That isn't possible."}
     - {zh: "没办法商量呢。", en: "There's no talking it over."}
@@ -125,11 +125,11 @@ lines:
     - {zh: "桥边的{item}够啦。", en: "There's enough {item} at the bridge, really."}
     - {zh: "已经够了，{item}都堆起来了。", en: "It's enough already. The {item} is piled up."}
   point_heard:
-    - {zh: "我自己是真不知道，倒是听{name}提起过，你去问问好不好？", en: "I really don't know myself, but {name} did mention it. Could you ask there?"}
+    - {zh: "我没听全。你再问问{name}，兴许能问明白。", en: "I missed part of it. Try asking {name} for the whole story."}
     - {zh: "我只听{name}提起过一点，要不你去问问？", en: "I only heard {name} mention it in passing. Why not ask?"}
   point_hub:
     - {zh: "我不大清楚，你去找{name}问问，兴许能问出来。", en: "I'm not sure. Try asking {name}. You might find out that way."}
-    - {zh: "我不知道呢。去找{name}吧，镇上的事那儿最清楚。", en: "I don't know. Go and find {name}, who knows all the town's business."}
+    - {zh: "我也想知道呢。找{name}打听打听吧。", en: "I'd like to know too. Try {name} for news."}
   gift_like:
     - {zh: "{item}！谢谢你，我正想要呢。", en: "Some {item}! Thank you, I was just wishing for some."}
     - {zh: "给我的？{item}我收下啦。回头我扎盏灯谢你。", en: "For me? I'll take the {item}. I'll make you a lantern to say thanks."}
@@ -141,11 +141,11 @@ lines:
     - {zh: "{item}啊，这个我真用不上。还是谢谢你。", en: "Oh, {item}. I really can't use it. Thank you anyway."}
 frames:
   seen:
-    - {zh: "{line}，这个我敢说，当时我就在旁边。", en: "{line}, that much I can say. I was standing right there."}
+    - {zh: "{line}。我当时离得很近，看清了。", en: "{line}. I was close enough to see quite clearly."}
     - {zh: "{line}，我自己看见的。", en: "{line}, and I saw it myself."}
   heard:
-    - {zh: "我记得{teller}提过一回，说是{line}。", en: "I remember {teller} bringing it up once and saying that {line}."}
-    - {zh: "{line}。这是{teller}告诉我的。", en: "{line}. That's what {teller} told me."}
+    - {zh: "听{teller}说，{line}。我记得是这么讲的。", en: "If I remember right, it was {teller} who said {line}."}
+    - {zh: "{teller}说给我听的，{line}。", en: "I remember {teller} telling me {line}."}
   unknown:
     - {zh: "我听人说，{line}。", en: "I heard people saying {line}."}
     - {zh: "好像大家都在传，{line}。谁先说的，我也不知道。", en: "It seems everyone's passing it round, that {line}. Who said it first, I don't know."}
@@ -153,7 +153,7 @@ frames:
     - {zh: "我是这么想的，{line}。", en: "I think that {line}."}
     - {zh: "我想来想去，还是觉得{line}。", en: "I've turned it over and I still think {line}."}
   guess_own:
-    - {zh: "{hedge}{line}。我也说不好。", en: "{hedge} {line}. Hard to say, though."}
+    - {zh: "我也拿不准。{hedge}{line}。", en: "I'm not certain. {hedge} {line}."}
     - {zh: "这我可拿不准，{hedge}{line}。", en: "I can't be certain of it, but {hedge} {line}."}
   guess_heard:
     - {zh: "{teller}好像提过，{hedge}{line}。", en: "{teller} seemed to hint at it, and {hedge} {line}."}
@@ -162,7 +162,7 @@ frames:
     - {zh: "不记得谁说的了，{hedge}{line}。", en: "I don't remember who said it, but {hedge} {line}."}
     - {zh: "只是听见有人讲，{hedge}{line}。", en: "I only overheard it, but {hedge} {line}."}
   rival:
-    - {zh: "还有个地方不一样，我听{teller}说{line}。", en: "There's one part that's different. I heard from {teller} that {line}."}
+    - {zh: "我还记得{teller}跟我说过，{line}。", en: "There's one part that's different. I heard from {teller} that {line}."}
     - {zh: "不过我记得{teller}还说过，{line}。", en: "But I'd heard {teller} say that {line}."}
   known:
     - {zh: "{line}，大家都知道的呀。", en: "{line}. Everybody knows that, you know."}

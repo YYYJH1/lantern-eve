@@ -13,7 +13,7 @@ lines:
     - {zh: "族长睡得正熟。", en: "The elder is fast asleep."}
     - {zh: "族长没有醒。", en: "The elder stays asleep."}
   busy:
-    - {zh: "祠堂还有事没议完，这会儿不好走开，劳你等一等。", en: "There's business at the hall that still needs settling. Give me a little longer."}
+    - {zh: "祠堂的事还没议完，劳你等一等。", en: "We're still in council at the hall. Please wait a little."}
     - {zh: "族里的事还没议完，你先回吧。", en: "The clan business isn't finished yet. Go on for now."}
   timeout:
     - {zh: "时辰到了，我得回祠堂。", en: "It's time. I must get back to the hall."}
@@ -22,7 +22,7 @@ lines:
     - {zh: "这事我没听说过。", en: "I haven't heard of this."}
     - {zh: "没人跟我提过这个。", en: "Nobody has mentioned it to me."}
   evade:
-    - {zh: "这事我有分寸，你先去忙要紧的，等能讲的时候我会告诉你。", en: "I know how to handle it. Go and see to what's urgent. I'll tell you when I can."}
+    - {zh: "此事暂且搁下。到能讲的时候，老夫自会告诉你。", en: "Let that rest for now. I'll tell you when I can."}
     - {zh: "这个不该由我来讲。", en: "That's not mine to speak of."}
   not_said:
     - {zh: "老夫没说过这话。", en: "I said no such thing."}
@@ -43,7 +43,7 @@ lines:
     - {zh: "我听到的可不一样。", en: "What I heard was otherwise."}
     - {zh: "这和我知道的对不上。", en: "That doesn't agree with what I know."}
   caught:
-    - {zh: "我原是信你才听你把话说完，往后你再来开口，老夫总得多想一想了。", en: "I heard you out because I trusted you. Next time you'll find me slower to believe you."}
+    - {zh: "老夫原是信你的。往后你再开口，老夫得多问一句了。", en: "I trusted you. Next time I'll have a few questions before I take your word for it."}
     - {zh: "原来是假话。我记住了。", en: "So it was a lie. I won't forget it."}
   deal:
     - {zh: "好，我应了。", en: "Very well. I agree."}
@@ -91,8 +91,8 @@ lines:
     - {zh: "那个谣言没当众说清楚，这事不谈。", en: "Until that rumour is cleared up in public, this is not up for discussion."}
     - {zh: "先当着众人把话说清楚，再来议这个。", en: "First clear it up in front of everyone. Then we can discuss this."}
   hard_hc_li_bamboo_rumour:
-    - {zh: "满镇都在传这个谣言，你却一句话不说。这事我不能应。", en: "The whole town is repeating this rumour and you say nothing. I can't agree to this."}
-    - {zh: "谣言还没平，你也不开口。我不能答应。", en: "The rumour hasn't died down, and you won't speak. I can't agree."}
+    - {zh: "族人还在为一句传言争执。你身为总管，该当众问个明白。", en: "The clan is quarrelling over a rumour. As Manager, you ought to question it in public."}
+    - {zh: "两家各执一词。你先把这句话的来历问明白，老夫才好点头。", en: "The families disagree. I must know where this story came from before I give my assent."}
   hard_other:
     - {zh: "这事不必再提。", en: "There's no need to raise this again."}
     - {zh: "这事老夫不能准。", en: "I can't allow that."}
@@ -100,7 +100,7 @@ lines:
     - {zh: "前后都听明白了，这件事就照你说的办。", en: "I've heard it through. We'll go ahead as you say."}
     - {zh: "你刚才说的前后对得上，这件事我准了。", en: "What you've just said holds together. I'll allow it."}
   elder_no:
-    - {zh: "你这几句话还没把来龙去脉讲清，我得再听听。", en: "That doesn't explain how it all came about. I'll need to hear more."}
+    - {zh: "此事牵涉两家。单凭这几句话，老夫还不敢作主。", en: "Both families have a stake in this. I need more before I can decide."}
     - {zh: "我还有一处拿不准，事情得再问清楚才好定。", en: "There's still something I'm unsure of. We should ask around before we decide."}
   objection_withdrawn:
     - {zh: "事情说清楚了，我不再拦着。", en: "It's been made clear. I won't stand in the way any longer."}
@@ -121,7 +121,7 @@ lines:
     - {zh: "桥边的{item}已经够了，别再往那儿送。", en: "There's enough {item} at the bridge. Send no more there."}
     - {zh: "{item}已经够数了。", en: "The {item} is enough already."}
   point_heard:
-    - {zh: "我听{name}提起过，可也不知道事情的始末，你若要问，得去找说话的人。", en: "I heard {name} bring it up, but I don't know what came before or after. You'll need to ask the one who told it."}
+    - {zh: "老夫只听{name}略提过几句。你去问一问始末。", en: "I heard a few words from {name}. Ask for an account from the beginning."}
     - {zh: "我只听{name}说了几句。去问问吧。", en: "I only heard a little from {name}. Go and ask."}
   point_hub:
     - {zh: "这件事我说不上来，你要打听街上的事，可以去问{name}。", en: "I couldn't tell you about that. For word from the streets, you can ask {name}."}
@@ -137,14 +137,14 @@ lines:
     - {zh: "{item}就不必了。拿去给用得上的人吧。", en: "No need for {item}. Give it to someone who can use it."}
 frames:
   seen:
-    - {zh: "{line}，这是老夫亲眼所见，记得很清楚。", en: "{line}. I saw it myself and remember it well."}
+    - {zh: "{line}。此事老夫亲见，愿为之作证。", en: "{line}. I saw it myself and will bear witness."}
     - {zh: "{line}。我亲眼看着的。", en: "{line}. I saw it myself."}
   heard:
-    - {zh: "老夫是从{teller}那儿听来的，说{line}。", en: "I got word of this from {teller}, who said {line}."}
-    - {zh: "我听{teller}讲过此事，说是{line}。", en: "I heard the story from {teller}: {line}."}
+    - {zh: "老夫听{teller}提过，{line}。", en: "I recall hearing from {teller} that {line}."}
+    - {zh: "依{teller}所言，{line}。", en: "By the account I heard from {teller}, {line}."}
   unknown:
-    - {zh: "族里有人在传。说{line}。", en: "Some in the clan are saying that {line}."}
-    - {zh: "这话我是听来的，谁先说的不知道。说{line}。", en: "I only heard this, and I don't know who said it first. The word is that {line}."}
+    - {zh: "族里有人说，{line}。", en: "Someone in the clan said {line}."}
+    - {zh: "老夫听来的话是，{line}。谁先说的，已难查明。", en: "I have heard that {line}. It would be hard to trace the first telling."}
   own:
     - {zh: "依老夫看，{line}。", en: "As I judge it, {line}."}
     - {zh: "想来想去，{line}。", en: "I've turned it over, and I think {line}."}
@@ -156,10 +156,10 @@ frames:
     - {zh: "{teller}提起这事，{hedge}{line}。", en: "After hearing about it from {teller}, {hedge} {line}."}
   guess_unknown:
     - {zh: "不知是谁传出来的。{hedge}{line}。", en: "Who started this I don't know. {hedge} {line}."}
-    - {zh: "也没人说清是打哪儿听来的，{hedge}{line}。", en: "I couldn't tell you where that came from, but {hedge} {line}."}
+    - {zh: "此话来处不明。{hedge}{line}。", en: "The source is uncertain. {hedge} {line}."}
   rival:
-    - {zh: "不过我也听{teller}讲过，另有一种说法，说{line}。", en: "But I also heard a different account from {teller}: {line}."}
-    - {zh: "{teller}还跟老夫说过，说{line}。这件事得再问问。", en: "There's what I heard from {teller}: {line}. We should ask around."}
+    - {zh: "可老夫也曾听{teller}说，{line}。", en: "I should add that {teller} told me {line}."}
+    - {zh: "{teller}却告诉老夫，{line}。此事还须问明。", en: "Yet {teller} tells me {line}. We must inquire further."}
   known:
     - {zh: "{line}。镇上无人不晓。", en: "{line}. There is no one in town who does not know it."}
     - {zh: "{line}，这是人人都知道的。", en: "{line}. That is known to everyone."}
@@ -174,7 +174,7 @@ greet:
   - id: new
     when: [{kind: acquainted, is: new}]
     lines:
-      - {zh: "你就是请来办灯会的总管吧？来坐一坐，有什么话咱们慢慢说。", en: "Are you the Manager we asked to run the festival? Come and sit. We've time to talk."}
+      - {zh: "总管，坐吧。灯会的事，哪一桩最叫你为难？", en: "Sit down, Manager. Which part of the preparations is giving you trouble?"}
   - id: broken
     when: [{kind: promised, state: broken}]
     lines:
@@ -186,11 +186,11 @@ greet:
   - id: peace
     when: [{kind: flag, flag: reconcile_seen}]
     lines:
-      - {zh: "等了这些日子，总算等到李、周两家肯坐下来，在一张桌上吃这顿饭。", en: "After all this time, the Li and Zhou families have finally agreed to sit down and share a meal."}
+      - {zh: "等了这些日子，李、周两家总算肯坐下来，同吃一桌饭了。", en: "After all this time, the Lis and the Zhous have finally shared a meal."}
   - id: truth
     when: [{kind: flag, flag: truth_told}]
     lines:
-      - {zh: "桥的事当众讲明白了。我认这个理。", en: "The bridge business was made plain in front of everyone. I accept it."}
+      - {zh: "断栏的前因后果，你当众讲得明白。族里也好有个交代。", en: "You gave a clear account of the broken railing. Now I can answer the clan's questions."}
   - id: called
     when: [{kind: called}]
     lines:
@@ -202,7 +202,7 @@ greet:
   - id: cleared
     when: [{kind: knows, props: [pr_set_straight]}]
     lines:
-      - {zh: "那个谣言当众说清了，我听说了。", en: "I hear that rumour was cleared up in public."}
+      - {zh: "有人见过李二在桥边，这句话已问明白了。至于栏杆为何会断，你查得怎样了？", en: "We've established that Li Er was seen by the bridge. What have you found out about the broken railing?"}
   - id: again
     when: [{kind: acquainted, is: today}]
     lines:
@@ -216,7 +216,7 @@ chat:
   - id: broken
     when: [{kind: promised, state: broken}]
     lines:
-      - {zh: "失信的事，我不说第二遍。", en: "I won't speak of a broken word twice."}
+      - {zh: "下回应人之前，先想想能否办得到。", en: "Think what you can do before you give your word again."}
   - id: festival
     when: [{kind: after, day: 5, hour: 15}]
     lines:
@@ -227,7 +227,7 @@ chat:
       - {zh: "讲明白的事，族里会记着。", en: "What has been made plain, the clan will remember."}
   - id: plain
     lines:
-      - {zh: "去吧，该办的事别耽搁。", en: "Go on. Don't put off what needs doing."}
+      - {zh: "去吧。两家若有难处，回来同老夫商量。", en: "Off you go. If either family raises a difficulty, come and see me."}
       - {zh: "老夫就不送了。", en: "I won't see you out."}
 epilogue:
   - id: full_kept

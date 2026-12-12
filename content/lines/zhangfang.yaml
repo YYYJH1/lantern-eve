@@ -11,13 +11,13 @@ lines:
     - {zh: "账房睡了，没应声。", en: "The accountant is asleep and doesn't answer."}
     - {zh: "没叫动账房。", en: "The accountant sleeps through your call."}
   busy:
-    - {zh: "我正对着这一页账，现在停笔就要从头算过，劳您等一会儿。", en: "I'm checking this page. If I stop halfway I'll have to start again, so please give me a moment."}
+    - {zh: "这笔数还没核完。总管，劳您稍后再来。", en: "I'm still checking these figures. Please come back a little later, Manager."}
     - {zh: "这页账还没算完，现在不能停。", en: "This page isn't added up yet. I can't stop now."}
   timeout:
     - {zh: "时辰到了，账还没核完。", en: "Time's up, and the accounts aren't checked yet."}
     - {zh: "今天的账还没结，我先走了。", en: "Today's accounts aren't closed. I'll be going."}
   unknown:
-    - {zh: "账上没有这一笔。", en: "There's no entry for that in the books."}
+    - {zh: "我这里查不到这件事。您若记得日子，倒好再核一核。", en: "I can find no record of it here. A date would help me check again."}
     - {zh: "这事我说不准。手头没凭据。", en: "I can't say for sure. I have nothing to go on."}
   evade:
     - {zh: "账上的事，我不往外讲。", en: "What's in the books stays in the books."}
@@ -29,7 +29,7 @@ lines:
     - {zh: "不对，数对不上。", en: "No. The figures don't match."}
     - {zh: "不是这样，得改过来。", en: "That's wrong. It needs correcting."}
   keeper_no:
-    - {zh: "这账本平常由我收着，咱们才认识，您容我先不拿出来。", en: "I keep the ledger myself. We've only just met, so I'd rather leave it put away for now."}
+    - {zh: "账上牵涉好几户人家，容我先核过，再请您来看。", en: "Several households appear in these accounts. Let me check the entries before you see them."}
     - {zh: "我们还不熟，今天不拿出来。", en: "We don't know each other yet. It stays put today."}
   took_in:
     - {zh: "好，我记一笔。", en: "Right, I'll make a note of it."}
@@ -41,7 +41,7 @@ lines:
     - {zh: "跟我记的对不上。", en: "That doesn't match my records."}
     - {zh: "这处和我听来的不一样，您还问过谁？", en: "That differs from the account I got. Who else have you spoken to?"}
   caught:
-    - {zh: "我原以为您说的可以当真，可假话传出去，往后谁说得清楚？", en: "I thought I could rely on what you said. Once a lie gets around, who can set it straight?"}
+    - {zh: "您这话一传开，往后谁还对得清这笔账？", en: "Once that story spreads, how will anyone get the facts straight?"}
     - {zh: "原来您说的是瞎话。往后不信您了。", en: "So it was a lie. I won't trust you again."}
   deal:
     - {zh: "可以，我记上了。", en: "Agreed. It's on the books."}
@@ -63,7 +63,7 @@ lines:
     - {zh: "不成。这个我不答应。", en: "No. I won't agree to this."}
   said_already:
     - {zh: "这个我回过您了。", en: "I've given you my answer already."}
-    - {zh: "答过一回了，不说第二遍。", en: "I answered once. I won't say it twice."}
+    - {zh: "这笔我已经同您对过。", en: "We've gone over this entry already."}
   closed:
     - {zh: "现在不办这个，换个时辰再来。", en: "I'm not doing that now. Come at another hour."}
     - {zh: "这会儿不见客，晚些再来。", en: "I'm not seeing anyone just now. Come back later."}
@@ -89,8 +89,8 @@ lines:
     - {zh: "谣言没当众说清，竹料不能动。", en: "Until the rumour is cleared up in public, the bamboo stays where it is."}
     - {zh: "先当众说清，再谈别的。先后不能乱。", en: "Clear it up in public first, then the rest. That's the order."}
   hard_hc_li_bamboo_rumour:
-    - {zh: "闲话传遍了，总管还没说清楚。这笔钱我不放。", en: "The story's all over town. Until you clear it up, Manager, I'm holding back the money."}
-    - {zh: "谣言还在，总管也没个说法。这事我不办。", en: "The rumour stands and you've given no account of it, Manager. I won't do this."}
+    - {zh: "外头还在争谁该赔。您没讲清楚，这笔账就没法记。", en: "People still dispute who should pay. I can't make an entry until you settle that."}
+    - {zh: "街谈做不得凭据。总管，先把原委讲给大伙儿听。", en: "Gossip is poor evidence. Give the town the facts first, Manager."}
   hard_other:
     - {zh: "这个没法办。", en: "This can't be done."}
     - {zh: "这一项没得商量。", en: "This item isn't negotiable."}
@@ -119,10 +119,10 @@ lines:
     - {zh: "账上{item}已经够数，不用再加。", en: "The books show enough {item}. No need for more."}
     - {zh: "{item}满数了，再送就多了。", en: "The {item} is at the full count. Any more would be too much."}
   point_heard:
-    - {zh: "我这儿说不准，{name}倒提过这件事，您可以去问问。", en: "I couldn't say for certain, but {name} did bring it up. You might ask there."}
+    - {zh: "我听{name}提过，您去问个确切的答复吧。", en: "I heard {name} mention it. Ask for the details."}
     - {zh: "我只知道{name}说过此事，您可以去问得详细些。", en: "I only know that {name} brought it up. You might ask there for the details."}
   point_hub:
-    - {zh: "这事凭我手头的东西查不出来，您不妨去问{name}。", en: "I can't get to the bottom of it from what I have here. You may want to ask {name}."}
+    - {zh: "手头没有这笔记录。您问问{name}吧。", en: "I have no record of it. Try {name}."}
     - {zh: "这个我查不了。街上的说法，去问{name}。", en: "I can't look that up. For what the street says, ask {name}."}
   gift_like:
     - {zh: "{item}，正用得上。多谢。", en: "Now, {item} I can use. Thank you."}
@@ -135,32 +135,32 @@ lines:
     - {zh: "{item}就不必了。还是谢谢您。", en: "No need for {item}. Thank you all the same."}
 frames:
   seen:
-    - {zh: "这一笔我敢作证，当时我瞧见{line}。", en: "This much I can vouch for. I was there and saw that {line}."}
+    - {zh: "{line}。这件事我亲眼见过，敢作证。", en: "{line}. I saw it and can vouch for it."}
     - {zh: "{line}。这是我当场看见的。", en: "{line}. I saw it on the spot."}
   heard:
-    - {zh: "我记得{teller}这样讲过，{line}。", en: "As I recall it, {teller} said {line}."}
-    - {zh: "{line}。我是向{teller}打听来的。", en: "{line}. I got that account from {teller}."}
+    - {zh: "这一条是{teller}告诉我的，{line}。", en: "I noted what {teller} told me about it. Apparently {line}."}
+    - {zh: "我向{teller}问过，听说{line}。", en: "I asked {teller} about it and heard that {line}."}
   unknown:
     - {zh: "我只听到有人说{line}。", en: "All I heard was someone saying that {line}."}
-    - {zh: "听人讲的，没查过。说是{line}。", en: "I heard it said, though I haven't looked into it, that {line}."}
+    - {zh: "道听途说，未曾查过。听说{line}。", en: "All I've heard is that {line}. I haven't checked."}
   own:
     - {zh: "照这样看，{line}。", en: "My reading is that {line}."}
-    - {zh: "我前后对过，{line}。", en: "I've checked it end to end, and {line}."}
+    - {zh: "我把前后的事对过了。{line}。", en: "I've compared the accounts. It looks to me as if {line}."}
   guess_own:
-    - {zh: "这个查不了。{hedge}{line}。", en: "There's no way to check this. {hedge} {line}."}
-    - {zh: "{hedge}{line}。没凭据的我先不往下说了。", en: "{hedge} {line}. I'll leave it there until I have something to go on."}
+    - {zh: "手头还缺凭据。{hedge}{line}。", en: "I'd need some proof. {hedge} {line}."}
+    - {zh: "{hedge}{line}。没凭据的事，我先不记。", en: "{hedge} {line}. I'll wait for proof before I write that down."}
   guess_heard:
     - {zh: "{teller}提过这事，{hedge}{line}。", en: "After that word from {teller}, {hedge} {line}."}
-    - {zh: "我照{teller}的话算了算。{hedge}{line}。", en: "I worked from what {teller} said. {hedge} {line}."}
+    - {zh: "我把{teller}的话前后对了对。{hedge}{line}。", en: "I've gone over what {teller} said. {hedge} {line}."}
   guess_unknown:
     - {zh: "谁先说的，查不到。{hedge}{line}。", en: "Who said it first, I can't trace. {hedge} {line}."}
     - {zh: "这话没处查。{hedge}{line}。", en: "There's nowhere to check it. {hedge} {line}."}
   rival:
-    - {zh: "还得把{teller}讲的算上，说是{line}。", en: "We need to allow for what {teller} said as well, that {line}."}
-    - {zh: "可我听{teller}说是{line}。这两句话对不上。", en: "But I heard from {teller} that {line}. The two accounts don't match."}
+    - {zh: "还得对一对。{teller}跟我说，{line}。", en: "I'd check that. I was told by {teller} that {line}."}
+    - {zh: "可我听{teller}说，{line}。两下对不上。", en: "But I heard from {teller} that {line}. The two accounts don't match."}
   known:
     - {zh: "{line}。这个不用查，人人都知道。", en: "{line}. No need to look it up. Everyone knows."}
-    - {zh: "{line}，账上也是这么记的。", en: "{line}. The books say so too."}
+    - {zh: "{line}。镇上人人都能说得清。", en: "{line}. Anyone here can tell you that."}
 hedges:
   - {zh: 我估计, en: I think}
   - {zh: 大概, en: "I'd say"}

@@ -303,7 +303,7 @@ def test_a_refusal_blocks_the_card_and_it_says_to_talk_first_then_to_promise_the
     assert card["state"] == "blocked"
     assert card["blocker"]["en"] == "The elder will not call the clan yet"
     assert card["action"] == {"verb": "talk", "npc": ELDER}
-    assert card["next"]["en"].startswith("Talk with the elder first")
+    assert card["next"]["en"].startswith("Talk to the elder before asking again")
     # the talk earns trust, which moves a number: the question is a new one and the card is open
     # again
     me(game)["talked"][LO.index[ELDER]] = 5

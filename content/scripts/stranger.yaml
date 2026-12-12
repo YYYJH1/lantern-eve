@@ -5,7 +5,7 @@ id: stranger
 label: 外乡人
 days: 7
 truth_fixed_at: 0
-summary: 镇上来了一位外乡人，自称是扎灯的名家，周掌柜便付了定金。可是再问起来历，这人前后几次说的不一样。
+summary: 外乡人带着一盏样灯进镇，自称师出云锦灯坊。周掌柜付过定金，才发觉此人几次说起师承，前后说法不一。
 
 cast:
   - fam_zhou
@@ -26,7 +26,7 @@ cast:
 
 variants:
   - id: v_swindler
-    label: 骗子，收了定金第六天夜里要跑
+    label: 外乡人骗取定金，打算第六夜乘船离镇
     holds: [pr_from_port, pr_flees]
   - id: v_master
     label: 外乡人确是扎灯名家，礼数尽到了才请得动
@@ -75,7 +75,7 @@ exclusive:
 observations:
   - id: obs_cloud_claim
     kind: cover_story
-    label: 外乡人说他师从云锦灯坊，样灯随身带着
+    label: 外乡人随身带着样灯，自称在云锦灯坊学过手艺
     holder: stranger
     shows: [pr_sample_owned]
     toward: [pr_from_cloud]
@@ -110,12 +110,12 @@ evidence:
     supports: [pr_not_made, pr_pedlar_in_town]
     acquire: {from: huolang, gatekeeper: null, min_trust: 20, daily: [840, 1140], minutes: 30, until: 6480}
   - id: e_ticket
-    label: 老何接了外乡人的船约，约在第六天夜里
+    label: 外乡人向老何订了第六夜的船
     label_en: "Boatman He took a booking from the Stranger for the sixth night"
     supports: [pr_flees]
     acquire: {from: old_he, gatekeeper: null, min_trust: 40, daily: [480, 1020], minutes: 30, until: 8000}
   - id: e_craft
-    label: 扎灯师傅验过样灯，说是用手扎出来的
+    label: 扎灯师傅验过样灯，认定是手工扎的
     label_en: "After looking over the sample lantern, the Lantern Maker says it was made by hand"
     supports: [pr_made_sample, pr_sample_owned]
     acquire: {from: t_sample_lantern, gatekeeper: zhadeng_shifu, min_trust: 25, daily: [480, 1020], minutes: 40}
@@ -135,7 +135,7 @@ evidence:
     supports: [pr_wanted, pr_pedlar_in_town]
     acquire: {from: huolang, gatekeeper: null, min_trust: 20, daily: [840, 1140], minutes: 30, until: 6480}
   - id: e_slip
-    label: 外乡人喝过酒一开口，听着有些像邻镇的口音
+    label: 外乡人酒后开了口，听着有几分邻镇的口音
     label_en: "When the Stranger spoke after drinking, the accent sounded a little like the next town's"
     supports: [pr_from_next, pr_stranger_at_inn]
     acquire: {from: stranger, gatekeeper: null, min_trust: 40, daily: [1080, 1320], minutes: 45}
@@ -172,7 +172,7 @@ speculation:
     hedge: [我猜, 怕是]
     min_suspicion: 50
   - id: sr_wanted_runaway
-    label: 有人在找外乡人，会不会是从邻镇跑出来的？
+    label: 邻镇有人四处打听，外乡人会不会是逃来的？
     vars: {X: person}
     premises:
       - {pred: wanted, args: {who: $X}}

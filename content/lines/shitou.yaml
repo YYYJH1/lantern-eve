@@ -22,13 +22,13 @@ lines:
     - {zh: "我要回家吃饭了。", en: "I have to go home for dinner."}
     - {zh: "先生等着我背书呢，我走啦。", en: "Teacher's waiting for me to recite. I'm off."}
   unknown:
-    - {zh: "我不知道呀。", en: "Dunno."}
+    - {zh: "我也想知道呢。大人没跟我讲。", en: "I'd like to know too. Nobody tells me these things."}
     - {zh: "真的没听过。", en: "I really haven't heard."}
   evade:
-    - {zh: "我不说。", en: "I'm not telling."}
+    - {zh: "您怎么也问这个？我还约了人去玩呢。", en: "You're asking too? My friends are waiting for me."}
     - {zh: "不告诉你！", en: "Won't tell you!"}
   not_said:
-    - {zh: "我才没说过！", en: "I never said any such thing!"}
+    - {zh: "我哪有说这句！您再想想。", en: "I never said that! Try to remember."}
     - {zh: "不是我说的。", en: "It wasn't me who said it."}
   not_so:
     - {zh: "不对不对，不是这样。", en: "No, no. It's not like that."}
@@ -94,8 +94,8 @@ lines:
     - {zh: "奶奶说了。那些话不说清楚，竹子一根都不借。", en: "Granny said so. Until that talk is cleared up, no bamboo at all."}
     - {zh: "要当着大家说清楚，不然没有竹子。", en: "It has to be cleared up in front of everybody, or no bamboo."}
   hard_hc_li_bamboo_rumour:
-    - {zh: "大家都说我二叔弄坏了桥，你也不说话。不借！", en: "Everybody says my uncle broke the bridge, and you don't say a thing. Not lending!"}
-    - {zh: "二叔才没弄坏桥！你为什么不说话？", en: "Uncle Er didn't break the bridge! Why don't you say anything?"}
+    - {zh: "大家都说是我二叔弄断的。你怎么不替二叔说句话？", en: "They all say my uncle broke it. Why won't you speak up for him?"}
+    - {zh: "他们又在说二叔了。你不去问清楚，我就不借！", en: "They're blaming Uncle Er again. I won't lend it until you find out why!"}
   hard_other:
     - {zh: "不行就是不行。", en: "No means no."}
     - {zh: "说了不行啦！", en: "I said no!"}
@@ -124,7 +124,7 @@ lines:
     - {zh: "桥边的{item}好多啦，够啦。", en: "There's so much {item} at the bridge. Enough."}
     - {zh: "不要了，{item}够啦。", en: "No more. That's enough {item}."}
   point_heard:
-    - {zh: "这我也说不好，我就听{name}提了一回，你自己去问嘛。", en: "I only heard {name} mention it once. Go ask there."}
+    - {zh: "我也是听{name}说的。你怎么不问问？", en: "I heard it from {name} too. Why don't you ask?"}
     - {zh: "是{name}跟我讲的，你要问去问那边嘛。", en: "I heard it from {name}. If you want to know, go ask there."}
   point_hub:
     - {zh: "你问我没用呀，镇上有什么事，你去问{name}。", en: "Don't ask me. If you want to know what's happening in town, ask {name}."}
@@ -143,8 +143,8 @@ frames:
     - {zh: "{line}，我看得清清楚楚。", en: "{line}. I saw it clear as anything."}
     - {zh: "{line}，真的，我都瞧见啦！", en: "{line}. I really saw it!"}
   heard:
-    - {zh: "是{teller}跟我说的呀，说{line}。", en: "It was {teller} who told me that {line}."}
-    - {zh: "我就是听{teller}说的，说{line}。", en: "Well, I heard {teller} say {line}."}
+    - {zh: "{teller}告诉我，{line}。您可以问问。", en: "I heard {teller} say {line}. You could ask too."}
+    - {zh: "我听{teller}说的，{line}。", en: "Well, I heard {teller} say {line}."}
   unknown:
     - {zh: "我听过一句，说{line}。", en: "I heard someone say {line} once."}
     - {zh: "有人讲{line}。我没问谁先说的。", en: "I heard that {line}. I didn't ask who said it first."}
@@ -161,8 +161,8 @@ frames:
     - {zh: "有人这么说过，{hedge}{line}。", en: "Somebody said so. {hedge} {line}."}
     - {zh: "我忘了谁说的，{hedge}{line}。", en: "I forgot who said it. {hedge} {line}."}
   rival:
-    - {zh: "可是{teller}说{line}。", en: "But I heard it another way. I heard {teller} say {line}."}
-    - {zh: "可我问过{teller}呀，那时候听见说{line}。", en: "But when I asked {teller}, I heard that {line}."}
+    - {zh: "可是{teller}说，{line}。", en: "But {teller} told me {line}."}
+    - {zh: "可我听{teller}说，{line}。", en: "That's odd. I heard {teller} say {line}."}
   known:
     - {zh: "{line}，大家都知道！", en: "{line}. Everybody knows that!"}
     - {zh: "{line}。这个我早就知道了。", en: "{line}. I knew that ages ago."}

@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { type Box, boxesOver, slideClear, stampOf } from "../../src/page/map/clear.ts";
+import { type Box, boxesOver, slideClear, speechBelow, stampOf } from "../../src/page/map/clear.ts";
 import { placeTags, type Spot } from "../../src/page/map/tag-layout.ts";
 
 // The names on the map keep clear of the boxes of paper the page lays over it: the placard of the day, the key to the lights, the red slip. At 1280 by 760
@@ -7,6 +7,25 @@ import { placeTags, type Spot } from "../../src/page/map/tag-layout.ts";
 
 const PLACARD: Box = { x: 28, y: 23, w: 118, h: 122 };
 const KEY: Box = { x: 28, y: 336, w: 142, h: 92 };
+
+test.describe("Li Da walking home past the open task card", () => {
+  const slip = { x: 294, y: 23, w: 430, h: 244 };
+  const line = { x: 230, y: 221, w: 196, h: 54 };
+
+  test("keeps the line by Li Da's feet in either language, then above him once the slip folds", () => {
+    expect(speechBelow(line, 318, [slip], [], 760)).toEqual({ ...line, y: 321 });
+    const en = { ...line, y: 204, h: 71 };
+    expect(speechBelow(en, 318, [{ ...slip, h: 269 }], [], 760)).toEqual({ ...en, y: 321 });
+    expect(speechBelow(line, 318, [{ ...slip, h: 56 }], [], 760)).toBeNull();
+  });
+
+  test("clears the edge of a tall slip and another line without running past the map", () => {
+    const tall = { ...slip, h: 344 };
+    const other = { ...line, y: 396 };
+    expect(speechBelow(line, 318, [tall], [other], 760)).toEqual({ ...line, y: 453 });
+    expect(speechBelow(line, 318, [tall], [other], 480)).toBeNull();
+  });
+});
 
 test.describe("the boxes over the map", () => {
   test("are read as boxes of the canvas, and what has no size or lies outside it is left out", () => {

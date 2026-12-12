@@ -27,6 +27,7 @@ a lie of their own contradicts, any act they may pretend not to know of, and wha
 from __future__ import annotations
 
 import functools
+import re
 from typing import Any
 
 from lantern_core.cognition.lines import Lines
@@ -47,6 +48,48 @@ FIRST_HAND_CONFIDENCE = 90
 SEEN_BY_ALL_CONFIDENCE = 85
 
 
+def _saved_lines() -> Lines:
+    """The sentence forms in the published replay format.
+
+    A replay hashes the exact text and token budget of queued requests, even when no
+    provider is connected. The final checkpoint also records the manager's notes. Keep
+    these forms on that boundary while allowing each screen to use the current copy.
+    """
+    correction = {
+        "zh": "{who}只看见{whom}在{where}找{what}。这事当众说清了",
+        "en": (
+            "{who} only saw {whom} looking for {what} at {where}. That was cleared up in public"
+        ),
+        "neg": {
+            "zh": "{who}只看见{whom}在{where}找{what}。这事还没人当众说清",
+            "en": (
+                "{who} only saw {whom} looking for {what} at {where}. "
+                "Nobody has cleared that up in public yet"
+            ),
+        },
+    }
+    morning = {"zh": "今早", "en": "this morning"}
+
+    # The old requests put the person's name before the date. Rebuild those templates
+    # only for the wire format, including denials and references to someone's home.
+    def saved_order(form: dict[str, Any]) -> dict[str, Any]:
+        old = dict(form)
+        old["zh"] = form["zh"].replace("[{when}]{who}", "{who}[{when}]")
+        for key in ("neg", "home"):
+            if key in form:
+                old[key] = saved_order(form[key])
+        return old
+
+    predicates = {key: saved_order(form) for key, form in SENTENCES["predicates"].items()}
+    return Lines(
+        {
+            **SENTENCES,
+            "predicates": {**predicates, "set_straight": correction},
+            "when": {**SENTENCES["when"], "this_morning": morning},
+        }
+    )
+
+
 class Lore:
     """The static knowledge of the bridge town. Build it with ``lore()``."""
 
@@ -58,12 +101,20 @@ class Lore:
         people = CAST["people"]
         self.people: tuple[str, ...] = tuple(p["id"] for p in people)
         self.lines.homes = {p["id"]: p["home"] for p in people}
+        self.saved_lines = _saved_lines()
+        self.saved_lines.homes = self.lines.homes
         self.index: dict[str, int] = {pid: i for i, pid in enumerate(self.people)}
         # a person the script does not cast (Shitou) still has a name to be told by
         for p in people:
             self.names.setdefault(p["id"], {"zh": p["zh"], "en": p["en"]})
         # the festival manager is no one of the cast, and the town can name them in what it says
         self.names.setdefault(PLAYER, {"zh": "总管", "en": "the Festival Manager"})
+        # The paper and improvised rumours keep the full sentence without a proposition id.
+        # Limit the old word order to a named subject immediately followed by a date.
+        names = sorted({value["zh"] for value in self.names.values()}, key=len, reverse=True)
+        self.old_subject = re.compile(
+            "(" + "|".join(map(re.escape, names)) + ")(出事那晚|这几天|今早|在出事次日清晨)"
+        )
         self.traits: dict[str, dict[str, int]] = {p["id"]: dict(p["traits"]) for p in people}
         self.ops: dict[str, dict[str, int]] = {p["id"]: dict(p["ops"]) for p in people}
         self.tags: dict[str, frozenset[str]] = {p["id"]: frozenset(p["tags"]) for p in people}
@@ -107,6 +158,15 @@ class Lore:
         }
 
     # -- what is public ----------------------------------------------------------------------
+
+    def shown_words(self, words: dict[str, str]) -> dict[str, str]:
+        def current(match: re.Match[str]) -> str:
+            when = match[2]
+            if when in ("今早", "在出事次日清晨"):
+                when = SENTENCES["when"]["this_morning"]["zh"]
+            return when + match[1]
+
+        return {**words, "zh": self.old_subject.sub(current, words["zh"])}
 
     def _public(self) -> tuple[str, ...]:
         out = []

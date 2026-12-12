@@ -165,16 +165,16 @@ test.describe("the row at the foot of the ending page", () => {
   const WORDS = {
     en: {
       title: "Scenes from this game",
-      words: ["You heard your own words come back to you from Shopkeeper Zhou.", "Lanterns hang on both banks.", "For the first time, the Lis and the Zhous carried supplies together."],
+      words: ["You heard Shopkeeper Zhou repeat your own words.", "Lanterns hang on both banks.", "For the first time, the Lis and the Zhous carried supplies together."],
       // tick 812 is 12:46 of the first day, 3200 is 15:25 of the second, 4490 is 08:55 of the third
       where: ["Zhou Family House, Day 1 12:46", "Stone Bridge, Day 2 15:25", "Stone Bridge, Day 3 08:55"],
-      alt: "Scene showing You heard your own words come back to you from Shopkeeper Zhou.",
+      alt: "Scene showing You heard Shopkeeper Zhou repeat your own words.",
     },
     zh: {
       title: "这几天的事",
-      words: ["你从周掌柜嘴里又听到了自己原先说的话。", "两岸都挂起了灯。", "李家和周家头一回一起搬料。"],
+      words: ["周掌柜提起的这句话，最初出自你口。", "两岸都挂起了灯。", "李家和周家头一回一起搬料。"],
       where: ["周家宅，第一天 12:46", "石桥，第二天 15:25", "石桥，第三天 08:55"],
-      alt: "场景图：你从周掌柜嘴里又听到了自己原先说的话。",
+      alt: "场景图：周掌柜提起的这句话，最初出自你口。",
     },
   } as const;
 

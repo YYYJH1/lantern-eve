@@ -188,6 +188,41 @@ def other_family(person: str) -> dict[str, str]:
     return dict(agenda_facts.FAMILY_WORDS[other])
 
 
+# A morning edition is part of the snapshot, including the text of each headline.
+# Keep fixed headlines byte-for-byte in replays. The reader sees the current edition in
+# _shown. Items with names, numbers or places already contain their event-specific words.
+_SAVED_HEADLINES = {
+    "bridge_mended": {
+        "zh": "石桥已经修好，两岸居民可以照常过桥。",
+        "en": "The Stone Bridge has reopened after repairs.",
+    },
+    "truth_told": {
+        "zh": "石桥的栏杆是怎么断的，会上已经拿出凭据讲明。",
+        "en": (
+            "The evidence presented at a public meeting established how "
+            "the Stone Bridge railing broke."
+        ),
+    },
+    "reconciled": {
+        "zh": "李、周两家的当家一道坐过席，两家如今已经和好。",
+        "en": (
+            "The heads of the Li and Zhou families have sat down "
+            "together, and the families have made peace."
+        ),
+    },
+    "meal": {
+        "zh": "李、周两家的当家同桌吃饭，街坊也在场。",
+        "en": (
+            "The heads of the Li and Zhou families shared a table, with neighbours there to see it."
+        ),
+    },
+    "side_by_side": {
+        "zh": "李、周两家都有人在桥边一起干活。",
+        "en": "People from both families worked together at the bridge.",
+    },
+}
+
+
 @dataclass(frozen=True, slots=True)
 class Item:
     """One thing that happened, as the paper tells it."""
@@ -196,9 +231,18 @@ class Item:
     text: dict[str, str]
     events: tuple[int, ...] = ()
     order: int = 0  # the newer the larger: a tick, or the number of the event
+    archived: dict[str, str] | None = None
+
+    def saved(self) -> dict[str, Any]:
+        row = self.wire()
+        if self.kind in _SAVED_HEADLINES:
+            row["text"] = dict(_SAVED_HEADLINES[self.kind])
+        elif self.archived is not None:
+            row["text"] = dict(self.archived)
+        return row
 
     def wire(self) -> dict[str, Any]:
-        """The item as the record of the recap keeps it."""
+        """The item as it reads on the day it was collected."""
         return {"kind": self.kind, "text": dict(self.text), "events": list(self.events)}
 
 
@@ -259,7 +303,9 @@ def _accounts(world_state: dict[str, Any], until: int) -> list[Item]:
     lo, view = lore(), notebook.view(world_state["social"])
     first, second = (lo.lines.statement(view[row[2]], lo.names) for row in rows)
     words = commitments.fill(rules().news["two_accounts"], first=first, second=second)
-    return [Item("two_accounts", words, order=until)]
+    first, second = (lo.saved_lines.statement(view[row[2]], lo.names) for row in rows)
+    archived = commitments.fill(rules().news["two_accounts"], first=first, second=second)
+    return [Item("two_accounts", words, order=until, archived=archived)]
 
 
 # ---------------------------------------------------------------------------- the items
@@ -481,7 +527,7 @@ def print_morning(sim: Sim, last: dict[str, Any], journal: list[list[Any]]) -> d
     items = collect(world, world_state, journal, last["tick"], tick, MORNING)
     before = last.get("street")
     kept = {
-        "news": [item.wire() for item in front(items)],
+        "news": [item.saved() for item in front(items)],
         "street": street_now(world_state),
         "talk": _room_for_the_walkers(
             street_talk(world_state, before, tick),
@@ -496,7 +542,11 @@ def print_morning(sim: Sim, last: dict[str, Any], journal: list[list[Any]]) -> d
 
 def _shown(row: dict[str, Any]) -> dict[str, Any]:
     """An item of the record as the frame has it: its kind and its words."""
-    return {"kind": row["kind"], "text": dict(row["text"])}
+    kind = row["kind"]
+    text = rules().news[kind] if kind in _SAVED_HEADLINES else row["text"]
+    if kind == "two_accounts":
+        text = lore().shown_words(text)
+    return {"kind": kind, "text": dict(text)}
 
 
 def _task(row: dict[str, Any]) -> dict[str, Any]:

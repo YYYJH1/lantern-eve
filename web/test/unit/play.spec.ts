@@ -237,6 +237,24 @@ test.describe("talking", () => {
     expect(play.state.talk?.lines[1]).toEqual({ who: "them", text: both });
   });
 
+  test("asking Li Er about the bridge sounds different from asking his neighbours about him", () => {
+    for (const [npc, first] of [
+      ["li_laotai", "askSon"],
+      ["cha_laoban", "askTea"],
+      ["zhou_huoji", "askClerk"],
+      ["li_er", "askHim"],
+      ["li_da", "askLiEr"],
+    ] as const) {
+      const me = { x: 31, y: 10, activity: "chat", talk: { npc, leaves_at: { hour: 9, minute: 30 } } };
+      const { client, play } = setup({ me });
+      for (const key of [first, npc === "li_er" ? "askHimAgain" : "askLiErAgain"]) {
+        play.ask("li_er", { zh: "李二", en: "Li Er" });
+        step(client, { me }, [ack(String(client.last.action_id), "applied")]);
+        expect(play.state.talk?.lines.at(-1)).toMatchObject({ who: "you", speech: `talk.you.${key}` });
+      }
+    }
+  });
+
   test("the hour at which the person has to go is the frame's to say, in each frame", () => {
     const { client, play } = setup({ me: { x: 31, y: 10, activity: "chat", talk: { npc: "cha", leaves_at: { hour: 9, minute: 30 } } } });
     expect(play.state.talk?.leavesAt).toEqual({ hour: 9, minute: 30 });
@@ -341,6 +359,38 @@ test.describe("talking", () => {
     play.goTo({ x: 3, y: 3, place: null });
     expect(play.state.approach).toBeNull();
     expect(client.last).toMatchObject({ type: "move", x: 3, y: 3 });
+  });
+
+  test("a person can step out of reach between the approach frame and the greeting", () => {
+    const at = (x: number, person: number) => ({ me: { x, y: 15 }, people: [{ id: "cha", x: person, y: 14 }] });
+    const { play, client } = setup(at(27, 24));
+    play.talkOrWalk("cha");
+    step(client, at(26, 24), [ack(String(client.last.action_id), "applied")]);
+    expect(client.last).toMatchObject({ type: "talk", npc: "cha" });
+    step(client, at(26, 23), [ack(String(client.last.action_id), "rejected", "far")]);
+    expect(client.last).toMatchObject({ type: "move", x: 23, y: 14 });
+    expect(play.state.approach).toMatchObject({ npc: "cha", orders: 2 });
+    expect(play.state.notes).toEqual([]);
+    step(client, at(25, 23), [ack(String(client.last.action_id), "applied")]);
+    expect(client.last).toMatchObject({ type: "talk", npc: "cha" });
+    const late = String(client.last.action_id);
+    play.goTo({ x: 17, y: 5, place: null });
+    step(client, at(25, 22), [ack(late, "rejected", "far")]);
+    expect(client.last).toMatchObject({ type: "move", x: 17, y: 5 });
+    expect(play.state.approach).toBeNull();
+  });
+
+  test("a person repeatedly stepping away still has the original limit of seven walks", () => {
+    const { play, client } = setup({ me: { x: 31, y: 10 } });
+    play.talkOrWalk("cha");
+    for (let i = 0; i < 8; i++) {
+      expect(client.last.type).toBe("talk");
+      step(client, { me: { x: 25, y: 10 } }, [ack(String(client.last.action_id), "rejected", "far")]);
+      if (i < 7) step(client, { me: { x: 31, y: 10 } }, [ack(String(client.last.action_id), "applied")]);
+    }
+    expect(client.sent.filter((a) => a.type === "move")).toHaveLength(7);
+    expect(play.state.approach).toBeNull();
+    expect(play.state.notes).toHaveLength(1);
   });
 });
 

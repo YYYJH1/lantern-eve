@@ -78,12 +78,12 @@ WHY_NOT = {
     "talking": {"zh": "先告辞，再当众说", "en": "End your conversation first"},
     "busy": {"zh": "先把手上的事做完", "en": "Finish what you're doing first"},
     "stated_today": {
-        "zh": "今天已经照讲稿说过一回",
+        "zh": "今日已宣读过讲稿",
         "en": "You've already given a statement today",
     },
     "incomplete": {"zh": "先把讲稿的三条写全", "en": "Fill in all three parts of your statement"},
     "no_venue": {
-        "zh": "可以等傍晚去茶馆当众说，也可以等族长把人召到祠堂",
+        "zh": "傍晚可到茶馆宣读讲稿。若族长召齐了族人，也可在祠堂宣读",
         "en": "Speak at the teahouse in the evening or at the hall once the elder calls a meeting",
     },
     "not_evening": {
@@ -94,7 +94,7 @@ WHY_NOT = {
         "zh": "等族长召集族人，再到祠堂说",
         "en": "Wait for the elder to call a meeting at the hall",
     },
-    "empty_room": {"zh": "这里没有人听", "en": "Nobody is here to hear it"},
+    "empty_room": {"zh": "这里还没有听众", "en": "Nobody is here to listen"},
     "few_present": {
         "zh": "在场的熟面孔不到五个",
         "en": "Fewer than five familiar faces are here",
@@ -105,21 +105,21 @@ ORDINALS = {
     "en": ("first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth"),
 }
 PROOF = {
-    "zh": "手头的凭据和你讲的三条对得上，换一种经过也说得通。要分清是哪一种，还得再查",
+    "zh": "现有凭据也符合另一种说法。请在讲稿里找出两者分歧之处，补查那一段经过",
     "en": (
-        "All three parts fit the evidence, and so does a different account. "
-        "Look further for something that tells them apart"
+        "The evidence fits another account too. "
+        "Find where the accounts differ and look for evidence about that part"
     ),
 }
-# what was wrong with a part, said after the part: 「桥是怎么坏的」这一条，和更夫亲眼看见的不一样
+# what was wrong with a part, said after the part: 「桥是怎么坏的」这一条，与更夫亲历的情形不符
 FAILURE = {
     CONTRADICTED: {
-        "zh": "和{who}亲眼看见的不一样",
-        "en": "doesn't match what {who} saw with {own} own eyes",
+        "zh": "与{who}亲历的情形不符",
+        "en": "conflicts with what {who} witnessed",
     },
-    UNSEEN: {"zh": "没有目击者能证实", "en": "has no eyewitness to back it up"},
+    UNSEEN: {"zh": "尚无目击者证实", "en": "has no eyewitness to back it up"},
     UNSOURCED: {
-        "zh": "是从传走样的话里来的",
+        "zh": "所引的话在转述时变了意思",
         "en": "comes from a story that changed as it was passed on",
     },
 }
@@ -292,8 +292,8 @@ def ordinal(lang: str, number: int) -> str:
 def too_early_words() -> dict[str, str]:
     day, _ = opens()
     return {
-        "zh": f"要等第{ordinal('zh', day)}天傍晚，才能照讲稿当众说",
-        "en": f"The statement has to wait for the evening of the {ordinal('en', day)} day",
+        "zh": f"第{ordinal('zh', day)}天傍晚起，可当众宣读讲稿",
+        "en": f"You can give your statement from the evening of the {ordinal('en', day)} day",
     }
 
 
@@ -320,9 +320,7 @@ def failure_words(world: BridgeWorld, fail: list[str]) -> dict[str, str]:
     out = {}
     for lang in ("zh", "en"):
         name = _person(world, who)[lang] if who else ""
-        text = FAILURE[kind][lang].format(
-            who=name, own="your" if who == notebook.PLAYER_ID else "their"
-        )
+        text = FAILURE[kind][lang].format(who=name)
         out[lang] = PART[lang].format(title=part["title"][lang], text=text)
     return out
 

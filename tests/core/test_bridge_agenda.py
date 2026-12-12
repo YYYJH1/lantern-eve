@@ -193,7 +193,7 @@ def test_the_game_starts_following_the_first_task_and_says_nothing_about_it():
     # goes to: Granny Li is at home until she goes to the temple at seven
     assert task["window"] == {"day": 1, "from": 6, "to": 7, "place": "p_li_house"}
     assert zh(task["text"]) == "借到李家的第一批竹料"
-    assert zh(task["why"]) == "竹料在李家，得先问李老太肯不肯借。"
+    assert zh(task["why"]) == "修补石桥的栏杆要用竹料。李家的竹料由李老太做主。"
     assert zh(task["next"]) == "去李家，请李老太借竹料。"
     assert task["action"] == {"verb": "entrust", "npc": "li_laotai", "item": "bamboo"}
     assert state_of(game)["agenda"]["tracked"] == BAMBOO
@@ -217,16 +217,13 @@ def test_after_the_refusal_the_bamboo_is_blocked_with_her_reason_and_a_next_step
     bamboo = tasks_of(frame)[BAMBOO]
     assert zh(bamboo["blocker"]) == "李家不肯借竹料"
     assert bamboo["blocker"]["en"] == "The Li family won't lend the bamboo"
-    assert zh(bamboo["why"]) == "李老太听见街坊把断栏的事怪到李二头上，想先听听总管怎么说。"
+    assert zh(bamboo["why"]) == "街坊说李二弄坏了栏杆。李老太想知道，谁亲眼见过？"
     assert (
-        bamboo["why"]["en"] == "Granny Li heard the neighbours blame Li Er "
-        "for the broken railing. She wants to hear what the Manager has to say first."
+        bamboo["why"]["en"] == "The neighbours blame Li Er for the damage. "
+        "Granny Li wants to know who saw him do it."
     )
-    assert zh(bamboo["next"]) == "弄清李老太听到的是哪句话，再顺着传话的人问回去。"
-    assert (
-        bamboo["next"]["en"]
-        == "Find out what Granny Li heard, then follow the story back from person to person."
-    )
+    assert zh(bamboo["next"]) == "问李老太听到了什么，记下传话人的姓名。"
+    assert bamboo["next"]["en"] == "Ask Granny Li what she heard and note who told her."
     # nobody has been asked yet: the button asks her about the second son, on whom the rumour hangs
     assert bamboo["action"] == {"verb": "ask", "npc": "li_laotai", "item": "li_er"}
     assert frame["tracked"] == BAMBOO  # a task that is blocked is still the one followed
@@ -234,7 +231,7 @@ def test_after_the_refusal_the_bamboo_is_blocked_with_her_reason_and_a_next_step
     lead = tasks_of(frame)[WHO_SAID]
     assert lead["kind"] == "lead" and lead["job"] == "truth" and lead["blocker"] is None
     assert zh(lead["text"]) == "谁说是李二弄坏的栏杆？"
-    assert zh(lead["next"]) == "从李老太那儿问起，看看这话是怎么传到她耳朵里的。"
+    assert zh(lead["next"]) == "问李老太，谁向她提起过李二。"
     assert "track" in frame["hud"]["verbs"]  # now there is something else to follow
 
 
@@ -250,7 +247,7 @@ def test_asking_about_the_rumour_points_the_way_back_along_the_trail():
     refuse(game)
     out = act(game, "ask", topic="li_er")
     tasks = tasks_of(out["frame"])
-    assert zh(tasks[WHO_SAID]["next"]) == "问传这句话的人是听谁说的，再去找那个人核对原话。"
+    assert zh(tasks[WHO_SAID]["next"]) == "当面问清这话是听谁说的，照着姓名往下查。"
     assert tasks[WHO_SAID]["action"] == {"verb": "ask_source", "npc": "cha_laoban"}
     assert tasks[BAMBOO]["action"] == {"verb": "ask_source", "npc": "cha_laoban"}
     run_on(game, at(1, 8, 0))
@@ -269,8 +266,8 @@ def test_following_a_task_is_a_choice_of_the_player_and_the_event_says_so():
     (event,) = changed(out)
     assert (event["from"], event["to"], event["cause"]) == (BAMBOO, WHO_SAID, "chosen")
     assert event["reason"] == {
-        "zh": "你先办「谁说是李二弄坏的栏杆？」",
-        "en": "You do “Who said Li Er broke the railing?” first",
+        "zh": "先办「谁说是李二弄坏的栏杆？」",
+        "en": "“Who said Li Er broke the railing?” comes first",
     }
     again = act(game, "track", task=WHO_SAID)  # the one that is followed: nothing changes
     assert ack(again) == ("applied", None) and changed(again) == []
@@ -292,19 +289,16 @@ def test_when_the_clerk_says_what_he_saw_the_lead_is_done_and_the_next_one_is_fo
     (event,) = changed(out)
     assert (event["from"], event["to"], event["cause"]) == (WHO_SAID, PROVES, "done")
     assert event["reason"]["zh"] == (
-        "「谁说是李二弄坏的栏杆？」办成了，接着办「周家伙计看见的，能说明什么？」"
+        "「谁说是李二弄坏的栏杆？」已办妥。接下来是「周家伙计究竟看见了什么？」"
     )
     assert event["reason"]["en"] == (
-        "“Who said Li Er broke the railing?” is done. "
-        "Next is “What does the clerk's account tell you?”"
+        "“Who said Li Er broke the railing?” is done. Next is “What did the clerk actually see?”"
     )
     assert out["frame"]["tracked"] == PROVES
     done = tasks_of(out["frame"])[WHO_SAID]  # a task that is done says nothing more
     assert (done["why"], done["next"], done["action"], done["blocker"]) == (None, None, None, None)
     proves = tasks_of(out["frame"])[PROVES]
-    assert zh(proves["next"]) == (
-        "在见闻簿里点「比一比」。伙计见过李二，凭这一点能认定是李二弄坏的栏杆吗？"
-    )
+    assert zh(proves["next"]) == ("翻开见闻簿，把伙计的证言与街坊的说法比一比。")
     assert proves["why"]["en"].startswith("The clerk saw Li Er by the bridge.")
     assert proves["action"] == {"verb": "judge"}  # the lines are set side by side in the notebook
     assert state_of(game)["agenda"]["tasks"][WHO_SAID]["since"] == out["tick"]
@@ -375,7 +369,7 @@ def test_a_followed_task_that_goes_stale_hands_over_to_the_most_urgent_open_one(
         seen += changed(idle(game))
     (event,) = seen
     assert (event["from"], event["to"], event["cause"]) == (TEAHOUSE, BAMBOO, "stale")
-    assert event["reason"]["zh"] == "「今晚去茶馆」来不及了，先办「借到李家的第一批竹料」"
+    assert event["reason"]["zh"] == "「今晚去茶馆」已过期。改办「借到李家的第一批竹料」"
     assert event["reason"]["en"] == (
         "Time ran out for “To the teahouse tonight”. "
         "Next is “Get the first load of bamboo from the Li family”"
@@ -408,7 +402,7 @@ def test_nothing_is_followed_when_nothing_is_left_and_the_next_task_to_open_is(s
     (event,) = changed(out)
     assert (event["from"], event["to"], event["cause"]) == (None, TEAHOUSE, "new")
     assert event["reason"] == {
-        "zh": "新添了一件事「今晚去茶馆」",
+        "zh": "新增差事「今晚去茶馆」",
         "en": "New task: “To the teahouse tonight”",
     }
     assert out["frame"]["tracked"] == TEAHOUSE
@@ -418,7 +412,7 @@ def test_nothing_is_followed_when_nothing_is_left_and_the_next_task_to_open_is(s
     (event,) = seen
     assert (event["from"], event["to"], event["cause"]) == (TEAHOUSE, None, "stale")
     assert event["reason"] == {
-        "zh": "「今晚去茶馆」来不及了。眼下没有别的事要办",
+        "zh": "「今晚去茶馆」已过期。暂无待办事项",
         "en": "Time ran out for “To the teahouse tonight”. No other tasks are open right now",
     }
     out = idle(game)
@@ -790,7 +784,7 @@ def test_a_subsystem_that_says_what_its_term_reads_makes_the_tasks_react(monkeyp
         assert event["to"] == "t_clear_rumour"
         clear = tasks_of(out["frame"])["t_clear_rumour"]
         assert clear["kind"] == "obstacle" and zh(clear["next"]).startswith(
-            "把比过的两句话说给街坊听"
+            "翻到见闻簿里比过的两条记录"
         )
         # the card says the evening at the teahouse for its window, every day, and has no button yet
         assert clear["action"] is None

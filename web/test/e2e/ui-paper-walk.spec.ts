@@ -16,8 +16,8 @@ const AT_SEVEN = { time: { day: 3, hour: 7, minute: 0, phase: "day" } };
 const OPEN = fake.tasksWhere({ t_bamboo_first: "open" });
 
 const TALK = [
-  { kind: "festival_down", text: n("茶馆里已经少有人提起灯会，街上盼着过节的人也比昨天少了。", "Fewer people on the street look forward to the festival than yesterday. The teahouse hardly mentions it.") },
-  { kind: "walk_look", text: n("昨天有人特地去桥边看了看。", "Some people made a point of going down to look at the bridge yesterday.") },
+  { kind: "festival_down", text: n("比起昨日，盼着灯会的街坊少了些。", "Fewer people on the street look forward to the festival than yesterday. The teahouse hardly mentions it.") },
+  { kind: "walk_look", text: n("昨日有人专程到桥边查看。", "Someone made a special trip to the bridge yesterday.") },
 ] as const;
 
 async function guided(lantern: LanternPage): Promise<void> {
@@ -43,7 +43,7 @@ test.describe("the street talk of the paper, with who went about", () => {
       for (const lang of ["zh", "en"] as const) {
         await lantern.setLang(lang);
         await expect(page.getByTestId("gazette-talk-line")).toHaveText(TALK.map((line) => line.text[lang]));
-        await expect(page.getByTestId("gazette-talk-line").nth(1)).toContainText(lang === "zh" ? "特地去桥边看了看" : "look at the bridge");
+        await expect(page.getByTestId("gazette-talk-line").nth(1)).toContainText(lang === "zh" ? "专程到桥边查看" : "special trip to the bridge");
         expect(await fake.contrast(page, '[data-testid="gazette-talk-line"]'), `${theme} ${lang} talk`).toBeGreaterThan(4.5);
       }
     }

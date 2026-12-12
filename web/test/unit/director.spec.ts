@@ -293,8 +293,8 @@ test.describe("the moments of a frame", () => {
   });
 
   test("say what they say in both languages", () => {
-    expect(translate("zh", "moment.echo", { from: "周掌柜" })).toBe("你从周掌柜嘴里又听到了自己原先说的话。");
-    expect(translate("en", "moment.echo", { from: "Zhou the shopkeeper" })).toBe("You heard your own words come back to you from Zhou the shopkeeper.");
+    expect(translate("zh", "moment.echo", { from: "周掌柜" })).toBe("周掌柜提起的这句话，最初出自你口。");
+    expect(translate("en", "moment.echo", { from: "Zhou the shopkeeper" })).toBe("You heard Zhou the shopkeeper repeat your own words.");
     expect(translate("zh", "moment.echoPlain")).toBe("你又听见了自己传出去的话。");
     expect(translate("zh", "moment.together_work")).toBe("李家和周家头一回一起搬料。");
     expect(translate("zh", "moment.both_banks")).toBe("两岸都挂起了灯。");

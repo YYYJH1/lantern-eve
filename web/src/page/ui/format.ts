@@ -90,8 +90,8 @@ export const bare = (text: string): string => text.replace(/[\s.。!！?？]+$/u
 export const hourText = (hour: number): string => clockText(hour, 0);
 
 /** The day and hour something is due by: "Day 2 06:00". */
-export function dueText(lang: Lang, due: { day: number; hour: number }): string {
-  return `${dayLabel(lang, due.day)} ${hourText(due.hour)}`;
+export function dueText(lang: Lang, due: { day: number; hour: number; minute?: number }): string {
+  return `${dayLabel(lang, due.day)} ${clockText(due.hour, due.minute ?? 0)}`;
 }
 
 /** The part of the day a whole hour belongs to, as a promise names it. Hours after midnight are 24 and up. */

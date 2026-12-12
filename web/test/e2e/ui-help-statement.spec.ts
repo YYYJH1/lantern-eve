@@ -48,10 +48,10 @@ test.describe("the statement as three blanks", () => {
     await fake.feedFrame(page, { statement: stmt.statementKey({ cause: "c_boat" }) }, []);
     const blank = page.locator('[data-testid="statement-part"][data-part="cause"]').getByTestId("statement-blank");
     await expect(blank).toHaveAttribute("data-filled", "true");
-    await expect(blank).toHaveText("Boatman He's boat struck the railing in the night");
+    await expect(blank).toHaveText("Boatman He's ferry struck the railing and broke it");
     await expect(page.locator('[data-testid="statement-part"][data-part="course"]').getByTestId("statement-blank")).toHaveAttribute("data-filled", "false");
     await lantern.setLang("zh");
-    await expect(blank).toHaveText("船夫老何夜里撑船，船头撞断了栏杆");
+    await expect(blank).toHaveText("老何的渡船撞断了桥栏");
     // Taking the choice back empties the blank.
     await fake.feedFrame(page, { statement: stmt.statementKey() }, []);
     await expect(blank).toHaveAttribute("data-filled", "false");
@@ -73,10 +73,10 @@ test.describe("the statement as three blanks", () => {
 
   test("says in the same lines what did not hold, and asks with the same lines before the statement is made", async ({ lantern }) => {
     const page = await open(lantern, stmt.readyKey({ last: { ...stmt.LAST_WRONG, wrong: ["cause"] } }));
-    await expect(page.getByTestId("statement-wrong")).toHaveText(`Couldn't back up ${en["blank.cause"]}`);
+    await expect(page.getByTestId("statement-wrong")).toHaveText(`There are problems with “${en["blank.cause"]}”`);
     await page.getByTestId("statement-state").click();
     const lines = page.getByTestId("statement-recap").locator("li");
-    await expect(lines).toHaveText([`${en["blank.cause"]}: Boatman He's boat struck the railing in the night`, `${en["blank.course"]}: Boatman He poled under the bridge in the night and the bow struck the railing. Afterwards the boatman quietly mended the boat`, `${en["blank.rumour"]}: Zhou's Clerk saw Li Er at the bridge looking for a lantern. Shopkeeper Zhou heard that and, remembering the old grudge, guessed that Li Er had broken the railing. By the time the neighbours heard, the story had picked up ‘on purpose’ and ‘envy’`]);
+    await expect(lines).toHaveText([`${en["blank.cause"]}: Boatman He's ferry struck the railing and broke it`, `${en["blank.course"]}: Boatman He was passing under the bridge when the bow hit the railing. The boatman mended the ferry the next morning`, `${en["blank.rumour"]}: The clerk only said that Li Er was by the bridge. Remembering the old feud, Shopkeeper Zhou guessed Li Er had broken the railing. As the story spread, people added that Li Er had done it deliberately, out of envy`]);
     expect(lantern.pageErrors).toEqual([]);
   });
 });

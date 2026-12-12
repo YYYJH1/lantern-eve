@@ -83,7 +83,7 @@ test.describe("the gallery of recordings", () => {
     await page.getByTestId("btn-menu").click();
     await page.getByTestId("btn-replays").click();
     await expect(page.getByTestId("gallery")).toBeVisible();
-    await expect(page.getByTestId("gallery-browser-empty")).toHaveText("Save a game from the menu to watch it here.");
+    await expect(page.getByTestId("gallery-browser-empty")).toHaveText("Save a game from the menu to replay it here.");
     await expect(page.getByTestId("gallery-server")).toHaveCount(0);
     // The drawer is shut behind it, and the page of the game is out of reach: it takes no click and no key.
     await expect(page.getByTestId("menu")).toHaveAttribute("data-open", "false");

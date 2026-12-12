@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef } from "preact/hooks";
 import { type Lang, pick, t } from "../../i18n/index.ts";
 import type { NotebookEntry } from "../notebook.ts";
 import type { Scene } from "../scene.ts";
+import { isOpeningAccount } from "../tutorial.ts";
 import { changed, type Clarified, type Gazette, type Hearer, type Night, type PaperTask, type RecapLine, type Stance, type StatementCard, type StatementLast } from "../slice.ts";
 import { elderText, truthLastText } from "./board-text.ts";
 import { fill } from "./fill.tsx";
@@ -10,6 +11,8 @@ import { bare, dayLabel } from "./format.ts";
 import { placeName } from "./names.ts";
 import { count, endsInStop, marks } from "./paper-text.ts";
 import { whenWhere } from "./slip-text.ts";
+import type { Play } from "../play.ts";
+import { Hearing } from "./hearing.tsx";
 import { wrongLine } from "./statement-text.ts";
 import { CloseCorner, InkAct, Stamp } from "./ink.tsx";
 
@@ -74,6 +77,7 @@ function ClarificationExchange({ claim, cited, witnesses, judgment, objection, s
 }) {
   const manager = t("clarify.exchange.manager");
   const firstSource = cited[0]?.source;
+  const clerk = judgment === "unsupported" && claim.caseRole === "claim" && cited.length === 1 && cited[0] !== undefined && isOpeningAccount(cited[0]);
   const witnessName = firstSource?.kind === "heard" && firstSource.how === "saw" && witnesses.includes(firstSource.whoId) ? pick(firstSource.who, lang) : "";
   return (
     <div class="clarify-exchange" data-testid="clarify-exchange">
@@ -89,7 +93,7 @@ function ClarificationExchange({ claim, cited, witnesses, judgment, objection, s
       )}
       <details class="clarify-follow">
         <summary data-testid="clarify-follow">
-          {witnessName === "" ? t("clarify.exchange.show") : t("clarify.exchange.ask", { name: witnessName })}
+          {witnessName === "" ? t("clarify.exchange.show") : clerk ? t("clarify.clerk.ask") : t("clarify.exchange.ask", { name: witnessName })}
         </summary>
         {cited.map(({ id, source, text }) => {
           const note = bare(pick(text, lang));
@@ -97,14 +101,15 @@ function ClarificationExchange({ claim, cited, witnesses, judgment, objection, s
           const here = firsthand && witnesses.includes(source.whoId);
           const name = firsthand ? pick(source.who, lang) : "";
           let line = t("clarify.exchange.record", { note });
-          if (here) line = t("clarify.exchange.witness", { note });
+          if (clerk) line = here ? t("clarify.clerk.here") : t("clarify.clerk.away", { note });
+          else if (here) line = t("clarify.exchange.witness", { note });
           else if (source.kind === "seen") line = t("clarify.exchange.seen", { note });
           else if (firsthand) line = t("clarify.exchange.cited", { name, note });
           return <p key={id} data-testid="clarify-evidence"><strong>{here ? name : manager}</strong>{line}</p>;
         })}
         <p data-testid="clarify-answer">
           <strong>{manager}</strong>
-          {t(`clarify.exchange.${judgment}`)}
+          {clerk ? t("clarify.clerk.answer") : t(`clarify.exchange.${judgment}`)}
         </p>
       </details>
     </div>
@@ -113,6 +118,7 @@ function ClarificationExchange({ claim, cited, witnesses, judgment, objection, s
 
 /** What the manager's full statement did, when the panel shows one: the card for the names of the parts, and the statement as the frame has it. */
 export interface StatedVerdict {
+  play: Play;
   card: StatementCard | null;
   last: StatementLast | null;
 }
@@ -169,6 +175,7 @@ export function ClarifyView({ clarified, entries, scene, lang, onClose, statemen
   const { judgment, witnesses } = clarified;
   const exchange = statement === undefined && claim !== undefined && cited.length > 0 && cited.length === clarified.basis.length && judgment !== undefined && witnesses !== undefined;
   const objection = exchange ? clarified.audience.find((hearer) => hearer.after === "against" && hearer.reason !== null) : undefined;
+  const speech = statement?.play.flows.state.speeches.find(s => s.result.day === statement.last?.day);
   const moved = clarified.audience.filter(changed).length;
   const title = t(statement === undefined ? "clarify.title" : "stated.title");
   return (
@@ -179,6 +186,9 @@ export function ClarifyView({ clarified, entries, scene, lang, onClose, statemen
       </header>
       <div class="sheet-scroll">
         {statement === undefined ? null : <Verdict verdict={statement} scene={scene} lang={lang} />}
+        {statement?.card && speech ? (
+          <Hearing speech={speech} heard={clarified} entries={entries} card={statement.card} play={statement.play} lang={lang} />
+        ) : null}
         {exchange ? (
           <ClarificationExchange key={clarified.key} claim={claim} cited={cited} witnesses={witnesses} judgment={judgment} objection={objection} scene={scene} lang={lang} />
         ) : claim === undefined ? null : (

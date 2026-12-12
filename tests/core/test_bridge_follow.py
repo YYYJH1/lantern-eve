@@ -219,8 +219,8 @@ def test_it_is_followed_again_when_it_has_something_to_do(book):
     (event,) = seen
     assert who(event) == ("second", "first", "ready")
     assert event["reason"] == {
-        "zh": "现在可以先办「事项first」",
-        "en": "You can do “Task first” first now",
+        "zh": "现在可以办「事项first」了",
+        "en": "You can start “Task first” now",
     }
     seen = at_the_hour(game, 1, 14)
     assert [who(e) for e in seen] == [("first", "second", "waiting")]

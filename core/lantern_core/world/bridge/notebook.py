@@ -70,6 +70,7 @@ SEEN_CONFIDENCE = 95
 HEARD_CONFIDENCE = 60
 HOP_PENALTY = 8
 GUESS_PENALTY = 12
+BOAT_SCRATCHES = "e_boat_scratches"
 
 
 # ---------------------------------------------------------------------------- reading
@@ -363,11 +364,111 @@ def name_of(world: Any, person_id: str) -> dict[str, str]:
     return _name(world, person_id)
 
 
-def sentence(prop: Prop) -> dict[str, str]:
+def sentence(prop: Prop, *, saved: bool = False) -> dict[str, str]:
     """A prop as a sentence of its own in each language."""
     lo = lore()
-    said = lo.lines.statement(prop, lo.names)
+    lines = lo.saved_lines if saved else lo.lines
+    said = lines.statement(prop, lo.names)
     return {"zh": said["zh"] + "。", "en": capitalise(said["en"]) + "."}
+
+
+# The proof table names everything a clue bears on. A field note records the detail that
+# bears on it. An assertion by someone else about the same event keeps its own wording.
+_INSPECTION = {
+    "pr_dalang_at_bridge": (
+        "断栏旁留着一枚鞋印。",
+        "There is a shoeprint beside the broken railing.",
+    ),
+    "pr_dalang_damaged": ("鞋印附近还能闻到酒气。", "There is a smell of wine near the shoeprint."),
+    "pr_flood_damaged": (
+        "桥墩上卡着一截断木。",
+        "A piece of broken wood is wedged against the bridge pier.",
+    ),
+    "pr_flooded": (
+        "桥墩上的水痕高出眼下的水面。",
+        "A water mark on the pier lies above the present water level.",
+    ),
+    "pr_he_repaired": (
+        "账簿记载，老何在断栏次日清晨修过船。",
+        "The ledger dates Boatman He's repair bill to the morning after the railing broke.",
+    ),
+}
+_EYEWITNESS = {
+    ("gengfu", "pr_he_under_bridge"): (
+        "桥下有个人影在撑船。",
+        "A figure was using a pole to steer a boat beneath the bridge.",
+    ),
+    ("gengfu", "pr_flood_damaged"): (
+        "河水漫上桥面时，桥边不见人影。",
+        "When the water swept over the bridge, nobody was in sight.",
+    ),
+    ("gengfu", "pr_dalang_at_bridge"): (
+        "周家大郎那晚脚步不稳，摇摇晃晃地上了桥。",
+        "Zhou Dalang staggered onto the bridge that night.",
+    ),
+    ("miaozhu", "pr_he_home"): (
+        "出事那晚，老何家的灯一直亮到半夜。",
+        "A light burned in Boatman He's house until midnight that night.",
+    ),
+    ("xiao_man", "pr_boat_damaged"): (
+        "那晚有条船撞上了桥栏。",
+        "A boat struck the railing that night.",
+    ),
+}
+
+
+# A proposition can stand for both an inspection and someone's testimony (for example the
+# shoeprint and the watchman seeing Dalang). The notebook has one row per proposition, but
+# the two observations must remain distinct whichever the manager obtained first.
+_FINDINGS = {
+    "pr_boat_scratched": (BOAT_SCRATCHES, "scratches"),
+    "pr_he_repaired": ("e_repair_record", "repair"),
+    "pr_flood_damaged": ("e_flood_debris", "timber"),
+    "pr_flooded": ("e_flood_debris", "water"),
+    "pr_dalang_at_bridge": ("e_footprint", "print"),
+    "pr_dalang_damaged": ("e_footprint", "wine"),
+}
+_ACCOUNTS = {
+    # Xiaoman's answer about He's whereabouts is a separate claim. It cannot identify the boat.
+    "pr_boat_damaged": ("e_xiaoman_testimony", "impact", "xiao_man"),
+    "pr_he_under_bridge": ("e_gengfu_boat", "pole", "gengfu"),
+    "pr_flood_damaged": ("e_gengfu_flood", "overflow", "gengfu"),
+    "pr_dalang_at_bridge": ("e_gengfu_dalang", "crossing", "gengfu"),
+    "pr_he_home": ("e_he_lamp", "lamp", "miaozhu"),
+}
+
+
+def _observations(
+    world: Any, prop: str, held: list[str], row: dict[str, Any]
+) -> list[dict[str, Any]]:
+    """Only quote items actually obtained. A rumour about the same event is insufficient."""
+    found = []
+    if prop in _FINDINGS and row["source"]["kind"] == "seen":
+        item, kind = _FINDINGS[prop]
+        if item in held:
+            found.append({"kind": kind, "text": row["text"], "source": row["source"]})
+    if prop in _ACCOUNTS:
+        item, kind, witness = _ACCOUNTS[prop]
+        if item in held:
+            zh, en = _EYEWITNESS[witness, prop]
+            source = {"kind": "heard", "who": _name(world, witness), "how": "saw"}
+            found.append({"kind": kind, "text": {"zh": zh, "en": en}, "source": source})
+    return found
+
+
+def record_text(prop: Prop, entry: Mapping[str, Any] | None) -> dict[str, str]:
+    """Quote the acquired account when the player reads, asks about or repeats a note."""
+    if entry is not None and entry["prop"] == prop.id:
+        belief = belief_of(entry)
+        if belief.source == "saw":
+            words = _INSPECTION.get(prop.id)
+        elif belief.claimed_source == SELF_SEEN and belief.modality == "assert":
+            words = _EYEWITNESS.get((belief.teller, prop.id))
+        else:
+            words = None
+        if words is not None:
+            return {"zh": words[0], "en": words[1]}
+    return sentence(prop)
 
 
 def how_told(world: Any, belief: Belief) -> dict[str, Any]:
@@ -420,7 +521,15 @@ def _signature(section: Mapping[str, Any], social: Mapping[str, Any]) -> tuple[A
     heard = tuple((cid, social["claims"][cid]) for cid in section["heard"])
     told = tuple(tuple(row) for row in section["told"])
     judged = tuple(tuple(row) for row in section["judgments"])
-    return (entries, heard, tuple(section["claims"].items()), props, told, judged)
+    return (
+        entries,
+        heard,
+        tuple(section["claims"].items()),
+        props,
+        told,
+        judged,
+        tuple(section["evidence"]),
+    )
 
 
 _WIRED: dict[tuple[Any, ...], list[dict[str, Any]]] = {}
@@ -477,7 +586,7 @@ def _wire(
             source.update(how_told(world, belief))
         row = {
             "id": entry["id"],
-            "text": sentence(props[entry["prop"]]),
+            "text": record_text(props[entry["prop"]], entry),
             "source": source,
             "at": when_where(entry, belief),
             "marks": shown[entry["id"]],
@@ -485,5 +594,9 @@ def _wire(
         }
         if entry["prop"] in case_roles:
             row["case_role"] = case_roles[entry["prop"]]
+        if observations := _observations(world, entry["prop"], section["evidence"], row):
+            row["observations"] = observations
+            if observations[0]["kind"] == "scratches":
+                row["illustration"] = "boat_scratches"
         out.append(row)
     return out

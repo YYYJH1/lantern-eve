@@ -27,7 +27,7 @@ lines:
     - {zh: "我怎么知道？", en: "How should I know?"}
     - {zh: "不清楚，别问我。", en: "No idea. Don't ask me."}
   evade:
-    - {zh: "问那么多干什么。", en: "You ask too many questions."}
+    - {zh: "总管，您打听这个做什么？", en: "What business have you with that, Manager?"}
     - {zh: "关你什么事！", en: "None of your business!"}
   not_said:
     - {zh: "我没说过，别往我身上栽。", en: "I never said that. Don't pin it on me."}
@@ -57,7 +57,7 @@ lines:
     - {zh: "空话，我不信。", en: "Empty talk. I don't buy it."}
     - {zh: "拿出东西来再说。", en: "Show me something real, then talk."}
   kept_thanks:
-    - {zh: "说实话，我原没打算信你，既然事情办成了，我也不赖你这份情。", en: "Truth be told, I didn't expect you to keep your word. Since you did, I owe you one."}
+    - {zh: "我还当你说着玩呢。这份情我认。", en: "I thought you were joking. I owe you one."}
     - {zh: "说到做到。行，欠你一回。", en: "You did what you said. Fine, I owe you one."}
   will_do:
     - {zh: "行，我去办。", en: "Fine, I'll do it."}
@@ -96,7 +96,7 @@ lines:
     - {zh: "那些闲话不当众说清，别想从我这儿拿东西。", en: "Clear that talk up in public first. You'll get nothing from me till then."}
     - {zh: "那话不说清楚，这事免谈。", en: "Until that's cleared up, forget it."}
   hard_hc_li_bamboo_rumour:
-    - {zh: "全镇都在传，你一声不吭。没得借，走人。", en: "The whole town's talking and you keep your mouth shut. Nothing to lend. Go."}
+    - {zh: "外头传成这样，你还来借东西？先把话讲明白。", en: "You want a loan with all that talk going round? Explain yourself first."}
     - {zh: "传成这样了你还不说话？别指望我点头。", en: "After all that's been said, you're still keeping quiet? Don't count on me agreeing."}
   hard_other:
     - {zh: "没有。别再问了。", en: "No. Quit asking."}
@@ -126,10 +126,10 @@ lines:
     - {zh: "够了，桥边的{item}你没看见吗？", en: "Enough. Can't you see the {item} at the bridge?"}
     - {zh: "{item}够了，别再烦我。", en: "The {item} is enough, so stop bothering me."}
   point_heard:
-    - {zh: "我就听{name}说过这么一嘴，旁的我哪晓得？你要问就去问。", en: "I only heard {name} say a word or two. How should I know the rest? Go and ask."}
+    - {zh: "问{name}去。我就听了那么一句。", en: "Go and ask {name}. I only caught a few words."}
     - {zh: "我就听过一耳朵，你有话直接问{name}去。", en: "I only caught a bit. If you've got questions, take them to {name}."}
   point_hub:
-    - {zh: "我哪有空打听这些，你去问{name}，兴许还能听全了。", en: "I've no time to ask around about that. Try {name} if you want the whole story."}
+    - {zh: "我哪有空打听？你找{name}去。", en: "When would I have time to ask around? Try {name}."}
     - {zh: "我没工夫管闲事，要打听就去问{name}。", en: "I've no time for idle talk. If you want news, ask {name}."}
   gift_like:
     - {zh: "{item}？算你识相。", en: "Some {item}? You know what's good."}
@@ -142,20 +142,20 @@ lines:
     - {zh: "拿{item}来干什么？我又不是老头子。", en: "What would I want with {item}? I'm no old man."}
 frames:
   seen:
-    - {zh: "这事我从头就看在眼里，{line}。", en: "I watched it happen myself, and I can tell you that {line}."}
-    - {zh: "{line}，你问这段我还真瞧见了。", en: "{line}, and yes, that's the part I actually saw."}
+    - {zh: "{line}。我就在跟前，能看错？", en: "{line}. I was right there. How could I have missed it?"}
+    - {zh: "{line}。这件事，还真叫我瞧见了。", en: "{line}. As it happens, I saw it."}
   heard:
-    - {zh: "{line}，是{teller}跟我说的，你要不信就去问。", en: "{line}. I heard it from {teller}. You can ask if you don't believe me."}
-    - {zh: "你问我？我也是听{teller}说的，说{line}。", en: "You're asking me? I got it from {teller}, who said {line}."}
+    - {zh: "{teller}说的，{line}。不信您就去问。", en: "{teller} told me {line}. Go and ask if you doubt me."}
+    - {zh: "您问我？我听{teller}说，{line}。", en: "You're asking me? I heard {teller} say {line}."}
   unknown:
-    - {zh: "外头瞎传，说{line}。", en: "People are blabbing that {line}."}
+    - {zh: "外头乱传，说是{line}。", en: "People are blabbing that {line}."}
     - {zh: "满街乱传，{line}。谁起的头，我才不管。", en: "It's all over the street, that {line}. Who started it, I don't care."}
   own:
     - {zh: "我告诉你，{line}。", en: "I'm telling you straight, {line}."}
-    - {zh: "我说是{line}。", en: "I'm saying {line}."}
+    - {zh: "要我说，{line}。", en: "If you want my word on it, {line}."}
   guess_own:
     - {zh: "我随口一说，{hedge}{line}。", en: "Just saying, but {hedge} {line}."}
-    - {zh: "{hedge}{line}。我可没跟你打包票。", en: "{hedge} {line}. I won't swear to it."}
+    - {zh: "{hedge}{line}。我可没说准。", en: "{hedge} {line}. Don't hold me to it."}
   guess_heard:
     - {zh: "{teller}嘴里漏过一句，{hedge}{line}。", en: "{teller} let one slip, and {hedge} {line}."}
     - {zh: "照{teller}的话头，{hedge}{line}。", en: "Judging by {teller}'s talk, {hedge} {line}."}
@@ -163,7 +163,7 @@ frames:
     - {zh: "不知谁嚷嚷的，{hedge}{line}。", en: "Some loudmouth said it, but {hedge} {line}."}
     - {zh: "满街都在传，{hedge}{line}。", en: "It's going round the whole street, but {hedge} {line}."}
   rival:
-    - {zh: "可{teller}讲的跟这不一样。{line}。", en: "But {teller} told it differently, saying {line}."}
+    - {zh: "可{teller}偏说，{line}。", en: "But {teller} insists that {line}."}
     - {zh: "可{teller}非说{line}。", en: "But {teller} went and said {line}."}
   known:
     - {zh: "{line}，这还用说？", en: "{line}. Need you ask?"}
@@ -180,7 +180,7 @@ greet:
   - id: new
     when: [{kind: acquainted, is: new}]
     lines:
-      - {zh: "你就是新来的总管？我叫周家大郎，有事你便说，我还得回去干活。", en: "Are you the new Manager? I'm Zhou Dalang. Say what you came for. I've work to get back to."}
+      - {zh: "我是周家大郎。总管有事尽管问，木料还等着我去扛。", en: "I'm Zhou Dalang. Ask away, Manager. I've timber to haul."}
   - id: broken
     when: [{kind: promised, state: broken}]
     lines:
@@ -200,15 +200,15 @@ greet:
   - id: bridge
     when: [{kind: flag, flag: bridge_fixed}]
     lines:
-      - {zh: "桥总算修好了，送到桥边的木头可没少我扛的那一份。", en: "The bridge is finally mended, and I didn't shirk my share of carrying the timber."}
+      - {zh: "栏杆修好了？桥边那些木头，我可没少扛。", en: "The railing's mended? I carried my share of that timber."}
   - id: kept
     when: [{kind: promised, state: kept}]
     lines:
-      - {zh: "你应的办了。行，记你一回。", en: "You did what you said. Fine, one point to you."}
+      - {zh: "你倒真守了约。这份情，我记下了。", en: "So you kept your word. I owe you one."}
   - id: cleared
     when: [{kind: cleared}]
     lines:
-      - {zh: "李家老二那事当众说清了。早说清不就完了。", en: "They set the story about the Li boy straight in front of everyone. Could've done that sooner."}
+      - {zh: "我听说了。只见李家老二到过桥边，怎么就把断栏的账算到李家头上？", en: "I heard. Someone saw Li Er by the bridge. How did the Lis end up taking the blame?"}
   - id: again
     when: [{kind: acquainted, is: today}]
     lines:
@@ -216,7 +216,7 @@ greet:
       - {zh: "快说。", en: "Quick."}
   - id: plain
     lines:
-      - {zh: "有事说事，别磨叽。", en: "Say what you want. Don't dawdle."}
+      - {zh: "你问吧，木料还得赶着送。", en: "Go ahead. I've timber to move."}
       - {zh: "要问就问，我手上有活。", en: "Ask if you're going to. I've work on."}
 chat:
   - id: broken
@@ -230,18 +230,18 @@ chat:
   - id: peace
     when: [{kind: flag, flag: reconcile_seen}]
     lines:
-      - {zh: "两家吃过饭了。别再提了。", en: "The two families sat down together. Leave it there."}
+      - {zh: "都坐一桌吃过饭了，旧账别再翻了。", en: "We've eaten at the same table now. Let the quarrel rest."}
   - id: plain
     lines:
-      - {zh: "走吧，别挡着路。", en: "Move along. You're in the way."}
+      - {zh: "我得回去扛木头了。借过。", en: "Back to hauling timber. Let me through."}
       - {zh: "话说完了？", en: "Done talking?"}
 epilogue:
   - id: owned
     when: [{kind: told_cause, is: drunk}]
-    text: {zh: "周家大郎当着众人认下了酒后踢断栏杆的事，赔了新栏杆的工钱。", en: "Zhou Dalang owned up in front of everyone to kicking the railing down when drunk, and paid the cost of the new one."}
+    text: {zh: "周家大郎认下了酒后踢断栏杆的事。木匠来结工钱时，大郎自己掏了钱。", en: "Zhou Dalang admitted kicking the railing while drunk. When the carpenter came to collect, Dalang paid the bill in person."}
   - id: cleared
     when: [{any: [{kind: told_cause, is: boat}, {kind: told_cause, is: flood}]}]
-    text: {zh: "周家大郎提着灯站在桥边。这一回，没有人拿酒气说事。", en: "Zhou Dalang stood by the bridge with a lantern. This time nobody made a point of the smell of wine."}
+    text: {zh: "周家大郎提灯站在桥头。街坊从身旁走过，没再提起酒气的事。", en: "Zhou Dalang stood at the bridge with a lantern. The neighbours passed without a word about the smell of wine."}
   - id: bridge
     when: [{kind: flag, flag: bridge_fixed}]
     text: {zh: "周家大郎在桥边搬完最后一捆木料，转身进了酒肆。", en: "Zhou Dalang finished hauling the last bundle of timber at the bridge and turned into the tavern."}

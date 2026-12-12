@@ -18,16 +18,16 @@ lines:
     - {zh: "二郎还没醒。", en: "Erlang hasn't woken."}
     - {zh: "喊了两声，只听见呼吸。", en: "You call twice. All you hear is breathing."}
   busy:
-    - {zh: "对不住，我这会儿实在走不开，等手上的事办完了再跟您细说，好吗？", en: "Forgive me, I've something I can't leave just now. Could we talk when I've finished?"}
+    - {zh: "对不住，手上的事还没办完。劳您晚些再来，可好？", en: "I'm sorry, I have a job to finish. Could you come back a little later?"}
     - {zh: "麻烦总管等一等，我手上还有事。", en: "Please wait a moment, Manager. I have something in hand."}
   timeout:
     - {zh: "不好意思，我得先去忙了。", en: "Forgive me, I have to get on."}
     - {zh: "家里还有事等着我，改日再聊。", en: "There's something waiting at home. Another day."}
   unknown:
-    - {zh: "这件事我真不清楚。", en: "I'm afraid I really don't know about that."}
+    - {zh: "抱歉，这件事我没有听家里人提过。", en: "I'm sorry. Nobody at home has mentioned it to me."}
     - {zh: "我没听说过这事。", en: "I haven't heard of it, I'm afraid."}
   evade:
-    - {zh: "这个……我不好替家里说话。", en: "That... it isn't for me to speak for the family."}
+    - {zh: "恕我多问一句，这话是要带回李家去的么？", en: "Forgive me for asking, but do you mean to take this back to the Lis?"}
     - {zh: "这个就别问我了，好吗？", en: "Please don't ask me that, all right?"}
   not_said:
     - {zh: "我没有这样说过。", en: "I didn't say anything of the sort."}
@@ -57,7 +57,7 @@ lines:
     - {zh: "只有一句空话，我不敢信。", en: "Only empty words. I can't bring myself to believe them."}
     - {zh: "没有凭据，我不能轻信。", en: "Without anything to back it, I can't just believe it."}
   kept_thanks:
-    - {zh: "您事情这样多，还记得答应我的这件，我得谢谢您。", en: "With all you've got to do, you still remembered your promise to me. Thank you."}
+    - {zh: "您这么忙，还记得我的事。多谢您。", en: "With all you have to do, you still remembered. Thank you."}
     - {zh: "你说到做到，真谢谢你。", en: "You did as you said. Thank you so much."}
   will_do:
     - {zh: "好，这件事我来办。", en: "Certainly, I'll see to it."}
@@ -96,8 +96,8 @@ lines:
     - {zh: "那些闲话一天没当众说清，这事我就帮不了。实在对不住。", en: "Until that talk is cleared up before everyone, I can't help in this. I'm so sorry."}
     - {zh: "能不能先当众把话说清楚？然后再谈。", en: "Could it be cleared up in public first? Then we can talk."}
   hard_hc_li_bamboo_rumour:
-    - {zh: "实在对不住。闲话传得厉害，总管又一直没出声。这事我不好答应。", en: "I'm so sorry. The talk is spreading badly, and you've said nothing, Manager. I can't agree to this."}
-    - {zh: "对不住。街上闲话不断，总管也没说句话。我不好点头。", en: "Forgive me. The street talk won't stop, and you haven't said a word, Manager. I can't say yes."}
+    - {zh: "李家的事若还照这样传下去，我也不好应您。劳您去说句话。", en: "I can't agree while that story about the Lis is going round. Please speak up for them."}
+    - {zh: "您若能当面替李家问明白，咱们再谈，好吗？", en: "Could we talk again once you've asked about the Lis in front of everyone?"}
   hard_other:
     - {zh: "这个恐怕不行。", en: "I'm afraid that is out of the question."}
     - {zh: "这件事没法商量，对不住。", en: "There's no room to discuss it, I'm sorry."}
@@ -126,10 +126,10 @@ lines:
     - {zh: "不好意思，桥边的{item}已经够了。", en: "Forgive me, but the {item} at the bridge is enough already."}
     - {zh: "{item}已经够了，再多怕是浪费。", en: "There's enough {item} already, and more would be wasted, I'm afraid."}
   point_heard:
-    - {zh: "我偶然听{name}提起过，自己也弄不明白，您去问问兴许能知道得详细些。", en: "I happened to hear {name} mention it. I'm not sure of the details myself, but you might find out more there."}
+    - {zh: "{name}提过此事，详情还是请您当面问一问。", en: "I heard {name} mention it. Perhaps you could ask in person about the details."}
     - {zh: "要不你找{name}问问？这事我也是听来的。", en: "Why not ask {name}? That's where I heard about it."}
   point_hub:
-    - {zh: "这件事我不大清楚，您要是还想问，可以找{name}打听一下。", en: "I don't know much about that. If you'd like to know more, you could ask {name}."}
+    - {zh: "这我不大清楚。您可曾向{name}打听过？", en: "I'm afraid I don't know. Have you asked {name} about it?"}
     - {zh: "实在对不住，我答不上来。茶馆里消息灵通，不如去问{name}。", en: "I'm so sorry, I can't answer. News travels fast at the teahouse, so perhaps ask {name}."}
   gift_like:
     - {zh: "{item}……这太谢谢了。我正想要。", en: "Some {item}... thank you so much. I was hoping for some."}
@@ -142,11 +142,11 @@ lines:
     - {zh: "{item}就不用了，对不住。我哥倒是爱喝。", en: "No {item} for me, sorry. My brother's the one who drinks."}
 frames:
   seen:
-    - {zh: "我那会儿正在旁边，{line}，确实是我自己看见的。", en: "I was nearby at the time and can tell you I saw that {line}."}
-    - {zh: "我记得当时看见过，{line}。", en: "I remember seeing it myself: {line}."}
+    - {zh: "{line}。正巧那时我也在场。", en: "{line}. I happened to see it too."}
+    - {zh: "{line}。当时的情形，我还记得。", en: "{line}. I still remember the sight of it."}
   heard:
-    - {zh: "是{teller}先提的，说{line}。", en: "I first heard it from {teller}, who said {line}."}
-    - {zh: "这件事我听{teller}讲过，说{line}。", en: "I once heard {teller} talk about this and say {line}."}
+    - {zh: "我头一回听{teller}提起，说是{line}。", en: "The first I heard was {teller} telling me {line}."}
+    - {zh: "{teller}曾同我说起此事，{line}。", en: "I recall {teller} telling me {line}."}
   unknown:
     - {zh: "我也是听来的，{line}。", en: "It's only something I heard, that {line}."}
     - {zh: "镇上有人在传，{line}。是谁先说的，我不清楚。", en: "There's talk around town that {line}. Who began it, I couldn't say."}
@@ -163,8 +163,8 @@ frames:
     - {zh: "不知是谁说起的，{hedge}{line}。", en: "I don't know who raised it, but {hedge} {line}."}
     - {zh: "只是听说，{hedge}{line}。", en: "It only reached me by ear, but {hedge} {line}."}
   rival:
-    - {zh: "我还从{teller}那儿听过不同的说法，说是{line}。", en: "I heard another account from {teller}, to the effect that {line}."}
-    - {zh: "还有一件。我听{teller}说{line}。", en: "There's one more thing. I heard {teller} say {line}."}
+    - {zh: "不过据{teller}说，{line}。", en: "And yet, according to {teller}, {line}."}
+    - {zh: "有件事还请您留意。{teller}说，{line}。", en: "There's one thing I'd ask you to consider. I heard {teller} say {line}."}
   known:
     - {zh: "{line}。这个大家都知道。", en: "{line}. Everyone knows that much."}
     - {zh: "{line}，这事是人人都晓得的。", en: "{line}. That's known to all."}

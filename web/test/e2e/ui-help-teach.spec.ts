@@ -201,7 +201,7 @@ test.describe("teaching an act", () => {
       { kind: "asked", tick: 2, npc: "zhou_huoji", topic: "t_rail", entry: "n_rail" },
       { kind: "action_ack", tick: 2, action_id: id, result: "applied", reason: null },
     ]);
-    await expect(page.getByTestId("talk-follow")).toHaveText("Who told you?");
+    await expect(page.getByTestId("talk-follow")).toHaveText("Who told you that?");
     await expect.poll(() => log(lantern)).toContain("teach.ask_source");
     // The hints of the story that the line of the notebook lit come first; the card is lit when its turn comes, and the phrase glows.
     await page.evaluate(() => window.__lantern.play.guide.hints.again("teach.ask_source", performance.now()));

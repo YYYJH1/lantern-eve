@@ -17,7 +17,7 @@ lines:
     - {zh: "该敲更了，得走了。", en: "Time to strike the watch. Got to go."}
     - {zh: "天亮前还得再巡两趟……", en: "Two more rounds before dawn..."}
   unknown:
-    - {zh: "那个……我没留意。", en: "That... I didn't notice."}
+    - {zh: "我巡更只走那几条街。这件事，我答不上来。", en: "My rounds take me down a handful of streets. I can't help you with that one."}
     - {zh: "这事没听说过。", en: "Never heard a word of it."}
   evade:
     - {zh: "我就是个打更的，管不了那么多。", en: "I'm just the watchman. I can't keep track of all that."}
@@ -30,7 +30,7 @@ lines:
     - {zh: "你记岔了。", en: "You've got it mixed up."}
   keeper_no:
     - {zh: "咱俩才见过几面，这东西还不能给你看。", en: "We've only met a few times. I can't show you this yet."}
-    - {zh: "生人别问，这是规矩。", en: "Strangers don't ask. That's the rule."}
+    - {zh: "总管，咱们还不熟。巡夜的事，我得慎重些。", en: "I hardly know you, Manager. I have to be careful about what I say of my rounds."}
   took_in:
     - {zh: "成，你刚才说的，我巡夜时留个心。", en: "Right. I'll bear what you said in mind on my rounds."}
     - {zh: "知道了，夜里我多看着点。", en: "Got it. I'll watch more closely at night."}
@@ -66,7 +66,7 @@ lines:
     - {zh: "刚才讲了……你没听见？", en: "I just said... didn't you hear?"}
   closed:
     - {zh: "这会儿走不开，等我得了空再说。", en: "I can't stop right now. We'll talk when I'm free."}
-    - {zh: "上午我得睡觉，下午再来。", en: "I sleep in the morning. Come in the afternoon."}
+    - {zh: "这时辰我还没歇够，过些时候再来吧。", en: "I'm still getting my rest. Try me a little later."}
   needs_nod:
     - {zh: "得先问问族长。", en: "Have to ask the elder first."}
     - {zh: "我一个打更的，做不了主。", en: "I'm only the watchman. It's not my call."}
@@ -74,11 +74,11 @@ lines:
     - {zh: "没什么好说的。", en: "Nothing to tell."}
     - {zh: "我没瞧见什么。", en: "Didn't see a thing."}
   testified:
-    - {zh: "夜里我亲眼看见的，不假。", en: "I saw it at night with my own eyes. It's true."}
-    - {zh: "你问我打更时看见什么，我只瞧见这些。", en: "You asked what I saw on my round. This is all I saw."}
+    - {zh: "当夜巡更，我就看清了这一段。您照实记下便是。", en: "That's the part I saw on my rounds that night. You can put it down just as I told it."}
+    - {zh: "我只能替自己亲眼见的这一段作证。", en: "I can vouch for what I saw on my rounds, nothing more."}
   too_late:
     - {zh: "夜深了，回去歇着吧。", en: "It's late. Go and get some rest."}
-    - {zh: "天快亮了，明早再说。", en: "It's nearly dawn. Ask me in the morning."}
+    - {zh: "已经过了时辰，明日再谈。", en: "The hour's past. We'll talk tomorrow."}
   will_ask:
     - {zh: "行，我捎个话。", en: "Right, I'll take the message."}
     - {zh: "我巡更顺路去问问。", en: "I'll ask on my round."}
@@ -89,8 +89,8 @@ lines:
     - {zh: "那些闲话不当众说清，别想借竹子。", en: "Clear that rumour in public, or there's no bamboo."}
     - {zh: "闲话先说清楚，别的再谈。", en: "Settle the rumour first. The rest can wait."}
   hard_hc_li_bamboo_rumour:
-    - {zh: "镇上都在传，你一声不吭。我不应。", en: "The whole town is talking and you haven't made a sound. I won't agree."}
-    - {zh: "闲话满街跑，总管不吭声……这事免了。", en: "Gossip all over the street, and you keep quiet, Manager... forget it."}
+    - {zh: "我巡过几条街，听到的都是同一句闲话。您还没出面，我不能应。", en: "I hear that story in every street on my rounds. I can't agree until you speak up."}
+    - {zh: "更铺也在议论。总管，您得先把事情讲清楚。", en: "They're talking about it at the watch post too. You'll have to clear it up first, Manager."}
   hard_other:
     - {zh: "这事别提。", en: "Don't bring that up."}
     - {zh: "不干。", en: "Won't do it."}
@@ -119,10 +119,10 @@ lines:
     - {zh: "{item}够了，别再搬了。", en: "Enough {item}. Stop hauling."}
     - {zh: "桥边{item}堆着呢，够用了。", en: "The {item}'s piled up at the bridge. It's enough."}
   point_heard:
-    - {zh: "我听{name}提过一嘴，也没问个明白，你自己去问吧。", en: "I heard a word from {name} but didn't ask for the details. You'd best ask there."}
-    - {zh: "我没细问，是{name}跟我提的，你去问问吧。", en: "I didn't ask for details. I heard it from {name}. Try asking there."}
+    - {zh: "{name}提过一句。您去问问，我没顾上细听。", en: "I didn't catch much. Try {name}, who mentioned it to me."}
+    - {zh: "我巡更时听{name}提过，您还得再问一问。", en: "I heard {name} mention it on my rounds. You'd best ask in person."}
   point_hub:
-    - {zh: "这事我说不明白，你去找{name}问问，镇上的话那里听得多。", en: "I couldn't tell you much about that. Try {name}. More of the town's talk gets there."}
+    - {zh: "我巡夜，白天的事听得少。您找{name}打听吧。", en: "I'm on the night watch. For news of the town, try {name}."}
     - {zh: "我不知道……镇上的事，去问{name}。", en: "I don't know... for town talk, ask {name}."}
   gift_like:
     - {zh: "{item}给我的？那……那我就不客气了。", en: "This {item} is for me? Then... then I won't say no."}
@@ -135,14 +135,14 @@ lines:
     - {zh: "{item}啊……要是换成酒就好了。算了，谢谢。", en: "Some {item}, eh... wine would have been better. Never mind, thanks."}
 frames:
   seen:
-    - {zh: "{line}，这一段我看清楚了。", en: "{line}. That part I saw clearly."}
-    - {zh: "我那时候瞧见了。{line}。", en: "What I saw at the time was that {line}."}
+    - {zh: "{line}。我巡到那儿，亲眼所见。", en: "{line}. I saw it on my rounds."}
+    - {zh: "巡到那儿的时候，我看得分明。{line}。", en: "On my rounds I saw that {line}."}
   heard:
-    - {zh: "我听{teller}讲过，说是{line}。", en: "The word I had from {teller} was that {line}."}
-    - {zh: "这句是{teller}讲给我听的，说是{line}。", en: "That's a bit I heard from {teller}, who said that {line}."}
+    - {zh: "{teller}说，{line}。旁的我就不知道了。", en: "{teller} said {line}. I know no more than that."}
+    - {zh: "{teller}告诉我，{line}。我只记得这几句。", en: "All I remember is {teller} telling me that {line}."}
   unknown:
     - {zh: "我听人讲过，{line}。", en: "What got to me was that {line}."}
-    - {zh: "有人这么讲，说{line}。是谁没留意。", en: "I heard someone say that {line}. Didn't catch who."}
+    - {zh: "有人说，{line}。我没留意是谁。", en: "Someone said {line}. I didn't catch who it was."}
   own:
     - {zh: "我想了想，{line}。", en: "I see it this way: {line}."}
     - {zh: "要我讲，{line}。", en: "If you're asking me, {line}."}
@@ -150,17 +150,17 @@ frames:
     - {zh: "拿不准。{hedge}{line}。", en: "Can't be sure. {hedge} {line}."}
     - {zh: "{hedge}{line}。先别往下传。", en: "{hedge} {line}. Don't pass that on just yet."}
   guess_heard:
-    - {zh: "{teller}含含糊糊提了一嘴。{hedge}{line}。", en: "{teller} said something vague about it. {hedge} {line}."}
+    - {zh: "{teller}提过几句，{hedge}{line}。", en: "From the little {teller} said, {hedge} {line}."}
     - {zh: "听完{teller}那句话，{hedge}{line}。", en: "From what {teller} said, {hedge} {line}."}
   guess_unknown:
     - {zh: "不知哪个说的。{hedge}{line}。", en: "No idea who said it. {hedge} {line}."}
-    - {zh: "就听人提了一嘴，{hedge}{line}。", en: "I only caught a few words, and {hedge} {line}."}
+    - {zh: "只听人顺口提过。{hedge}{line}。", en: "I heard it in passing. {hedge} {line}."}
   rival:
-    - {zh: "{teller}没这么讲，倒说{line}。", en: "But I heard {teller} say that {line}."}
-    - {zh: "还有{teller}讲的我可对不上，说是{line}。", en: "Then there's {teller}'s account, that {line}. It doesn't fit."}
+    - {zh: "{teller}却跟我说，{line}。", en: "Yet I heard {teller} say {line}."}
+    - {zh: "有一处对不上。{teller}说，{line}。", en: "One thing doesn't fit. I heard from {teller} that {line}."}
   known:
     - {zh: "{line}。谁都晓得。", en: "{line}. Everyone knows."}
-    - {zh: "{line}，打更的都知道……", en: "{line}. Even a night watchman knows that..."}
+    - {zh: "{line}。我们巡夜的都知道。", en: "{line}. Anyone who walks the night watch knows that."}
 hedges:
   - {zh: 我琢磨, en: I figure}
   - {zh: 没准, en: "I'd guess"}
@@ -174,11 +174,11 @@ greet:
   - id: new
     when: [{kind: acquainted, is: new}]
     lines:
-      - {zh: "总管找我？镇上人叫我更夫，你若要打听夜里的事，就直说吧。", en: "Were you looking for me, Manager? They call me the Night Watchman. If it's about the night, ask away."}
+      - {zh: "总管要问哪一夜的事？我按巡更的路，替您从头想一遍。", en: "Which night do you mean, Manager? Let me go over my rounds in order."}
   - id: broken
     when: [{kind: promised, state: broken}]
     lines:
-      - {zh: "你应的事……算了，打更的也不指望。", en: "You said you would... never mind. A watchman doesn't expect much."}
+      - {zh: "总管，我巡更不能误时辰。你应下的事，也该办了。", en: "I have to be on time for my rounds, Manager. That promise of yours is overdue."}
   - id: festival
     when: [{kind: after, day: 5, hour: 15}]
     lines:
@@ -186,7 +186,7 @@ greet:
   - id: truth
     when: [{kind: flag, flag: truth_told}]
     lines:
-      - {zh: "大伙儿既然都听明白了，夜里再有人议论，我也有话答。", en: "Now that people know what happened, I'll have an answer if it comes up on my rounds."}
+      - {zh: "往后夜里巡到桥边，再有人问，我也能把那晚的事说清楚了。", en: "If anyone stops me on my rounds now, I can tell them what happened at the bridge that night."}
   - id: bridge
     when: [{kind: flag, flag: bridge_fixed}]
     lines:
@@ -198,21 +198,21 @@ greet:
   - id: cleared
     when: [{kind: cleared}]
     lines:
-      - {zh: "李二那闲话当众说清了。更铺里都听说了。", en: "The talk about Li Er was cleared in public. Even the watch post heard of it."}
+      - {zh: "更铺也听说了。有人见过李二在桥边，至于栏杆怎么断的，还得另问。", en: "Word reached the watch post too. Someone saw Li Er at the bridge. How the railing broke is another question."}
   - id: again
     when: [{kind: acquainted, is: today}]
     lines:
-      - {zh: "怎么又来了？", en: "What, back again?"}
+      - {zh: "还有哪一段没问清？", en: "Which part did I leave out?"}
       - {zh: "说吧，我听着。", en: "Go on, I'm listening."}
   - id: plain
     lines:
-      - {zh: "有话慢慢说，我不爱急。", en: "Take your time. I don't like to be hurried."}
+      - {zh: "慢慢讲，我也得想想当时巡到了哪儿。", en: "Take your time. I have to think where I was on my rounds."}
       - {zh: "巡了一夜，腿还酸着。", en: "Walked the rounds all night and my legs still ache."}
 chat:
   - id: broken
     when: [{kind: promised, state: broken}]
     lines:
-      - {zh: "说话得算话……", en: "A word ought to count..."}
+      - {zh: "下回可别误了时辰。", en: "Mind the time next time."}
   - id: festival
     when: [{kind: after, day: 5, hour: 15}]
     lines:
@@ -223,12 +223,12 @@ chat:
       - {zh: "桥的事说清了，我也能安心喝一口了。", en: "Now that the bridge business is settled, I can have a drink in peace."}
   - id: plain
     lines:
-      - {zh: "夜里再说吧。", en: "Talk again at night."}
+      - {zh: "到时辰了，我得去巡更。想起别的，再告诉您。", en: "Time for my rounds. If anything comes back to me, I'll let you know."}
       - {zh: "我得去眯一会儿。", en: "I must catch some sleep."}
 epilogue:
   - id: heard_kept
     when: [{kind: flag, flag: truth_told}, {kind: promised, state: kept}]
-    text: {zh: "更夫打着锣走在游灯队前头。总管应的事办到了，这一夜也有人停下来听更夫说话。", en: "The Night Watchman led the parade with the gong. The Manager kept the promise, and that night people stopped to hear the watchman's account."}
+    text: {zh: "总管守了约。更夫敲锣领着游灯队，说起那晚的见闻，路边有人停下脚来听。", en: "The Manager kept the promise. As the watchman led the parade, people stopped to listen to the story of that night's rounds."}
   - id: heard
     when: [{kind: flag, flag: truth_told}]
     text: {zh: "更夫打着锣走在游灯队前头。这一夜讲起桥的事，没人再打岔了。", en: "The Night Watchman led the parade with the gong. When the watchman spoke about the bridge that night, nobody cut in."}

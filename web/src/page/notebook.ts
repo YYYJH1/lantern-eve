@@ -19,6 +19,16 @@ export type NoteSource =
   | { kind: "heard"; who: Name; whoId: string; how: Telling; via: Name | null }
   | { kind: "unknown" };
 
+const DETAILS = ["scratches", "repair", "impact", "pole", "water", "timber", "overflow", "print", "wine", "crossing", "lamp"] as const;
+export type Detail = (typeof DETAILS)[number];
+export const isDetail = (value: unknown): value is Detail => DETAILS.some((item) => item === value);
+export interface Observation {
+  kind: Detail;
+  text: Name;
+  source: NoteSource;
+  entry: string;
+}
+
 export interface NotebookEntry {
   id: string;
   text: Name;
@@ -30,6 +40,10 @@ export interface NotebookEntry {
   chain: Array<(Name & { id?: string }) | null>;
   /** Which side of the opening comparison this known entry belongs to, if either. */
   caseRole?: "account" | "claim";
+  /** A close-up that can be revisited for evidence the manager saw. */
+  illustration?: "boat_scratches";
+  /** Several sources can bear on the same notebook line. */
+  observations?: Observation[];
 }
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -62,6 +76,16 @@ export function readNotebook(frame: Record<string, unknown>): NotebookEntry[] | 
           return isRecord(hop) && typeof hop.id === "string" ? { ...readName(hop), id: hop.id } : readName(hop);
         })
       : [];
+    const observations: Observation[] = [];
+    if (Array.isArray(item.observations)) {
+      for (const o of item.observations) {
+        if (!isRecord(o) || !isDetail(o.kind) || !isRecord(o.text)) continue;
+        const source = readSource(o.source);
+        if (source.kind === "seen" || (source.kind === "heard" && source.how === "saw" && source.whoId !== "")) {
+          observations.push({ kind: o.kind, text: readName(o.text), source, entry: item.id });
+        }
+      }
+    }
     entries.push({
       id: item.id,
       text: readName(item.text),
@@ -70,6 +94,8 @@ export function readNotebook(frame: Record<string, unknown>): NotebookEntry[] | 
       marks: Array.isArray(item.marks) ? item.marks.filter(isMark) : [],
       chain,
       ...(item.case_role === "account" || item.case_role === "claim" ? { caseRole: item.case_role } : {}),
+      ...(item.illustration === "boat_scratches" ? { illustration: item.illustration } : {}),
+      ...(observations.length ? { observations } : {}),
     });
   }
   return entries;

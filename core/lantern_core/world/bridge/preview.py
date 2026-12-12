@@ -234,7 +234,7 @@ def _standing_blocker(view: View, person: str) -> Words:
 
 # what stands in the way, by the code of the reason it is turned down for
 BLOCKS: dict[str, tuple[str, str]] = {
-    "not_talking": ("先和对方说上话", "start a conversation with {n} first"),
+    "not_talking": ("先与对方交谈", "start a conversation with {n} first"),
     "closed_way": ("{n}还不肯答应", "{n} won't agree to it yet"),
     "needs_nod": (
         "把李二的事当众说清，等李老太点了头，{n}才能答应",
@@ -242,13 +242,13 @@ BLOCKS: dict[str, tuple[str, str]] = {
         "First set the talk about Li Er straight in public",
     ),
     "unaware": (
-        "{n}没听说那句闲话已经说清了，先把当时讲的话转告{n}",
-        "The rumour was cleared up in public, but {n} hasn't heard. Go and tell {n}",
+        "{n}还不知道公议的结果。把当众核实的原话转告{n}",
+        "{n} missed the public clarification. Tell {n} what the witnesses said",
     ),
     "distrust": ("{n}还不大信你", "{n} doesn't trust you enough to agree yet"),
     "cannot": ("{n}帮不上这个忙", "{n} cannot help with that"),
-    "nothing_to_say": ("{n}没什么可说的", "{n} has nothing to say about that"),
-    "said_already": ("这件事{n}已经答复过了", "{n} has answered this already"),
+    "nothing_to_say": ("{n}没有可作证的见闻", "{n} has no testimony to offer"),
+    "said_already": ("{n}已经答复过此事", "{n} has answered this already"),
     "too_late": ("今天来不及了", "it's too late today"),
     "closed": ("换个时辰再来", "try again later"),
     "refused": ("{n}还不大信你", "{n} does not trust you enough yet"),
@@ -256,14 +256,14 @@ BLOCKS: dict[str, tuple[str, str]] = {
     "no_entry": ("见闻簿里没有这一条", "your notebook has no such entry"),
     "no_request": ("不能托人办这件事", "you can't ask for that"),
     "unknown_topic": ("这个话题不能问", "you can't ask about that"),
-    "no_sharpen": ("这句话没法再说重些", "you can't make that claim any stronger"),
-    "bad_claim": ("这句话不能拿来编造", "you can't make up that claim"),
+    "no_sharpen": ("这句已是最重的指控", "you can't make that claim any stronger"),
+    "bad_claim": ("不能用这条记录编造口供", "you can't make up that claim"),
     "empty": ("你手里没有这东西", "you don't have that to offer"),
     "bad_due": ("换个期限", "choose a different deadline"),
     "no_pledge": ("没有这条许诺", "there is no such promise"),
-    "wrong_person": ("这条许诺不是许给{n}的", "that promise was not made to {n}"),
+    "wrong_person": ("请另选一条向{n}许下的诺言", "that promise was not made to {n}"),
     "kept_already": ("这份许诺已经兑现了", "you've already kept that promise"),
-    "lapsed": ("这份许诺已经误了期限", "the deadline for that promise has passed"),
+    "lapsed": ("这份许诺已过期", "the deadline for that promise has passed"),
 }
 
 
@@ -304,7 +304,7 @@ def cost_of(state: Mapping[str, Any], verb: str) -> int | None:
 def _topic_text(world_state: Mapping[str, Any], topic: str) -> Words:
     props = notebook.view(world_state["social"])
     if topic in props:
-        return notebook.sentence(props[topic])
+        return notebook.record_text(props[topic], notebook.by_prop(world_state["player"], topic))
     return dict(lore().names.get(topic) or {"zh": topic, "en": topic})
 
 
@@ -402,7 +402,7 @@ def _ask_source(state: Mapping[str, Any], body: dict[str, Any], person: str) -> 
         blockers.append(_blocker("no_entry", person))
         text = _w("这件事", "that")
     else:
-        text = notebook.sentence(notebook.view(ws["social"])[entry["prop"]])
+        text = notebook.record_text(notebook.view(ws["social"])[entry["prop"]], entry)
     if not _talking_to(ws, person):
         blockers.append(_blocker("not_talking", person))
     asks = _quoted(_sentence("问{n}「", "ask {n} who told them: ", person), text, "」是听谁说的")
@@ -412,29 +412,29 @@ def _ask_source(state: Mapping[str, Any], body: dict[str, Any], person: str) -> 
 # the risks and the gains of the ways of telling, which the rules fix and anyone can know
 TELLING: dict[str, tuple[tuple[int, str, str], ...]] = {
     "as_seen": (
-        (1, "说是亲眼看见的，听的人更信", "said as something you saw, it is believed more"),
+        (1, "自称亲眼所见，更容易取信于人", "people give more weight to an eyewitness"),
         (
             -1,
-            "没亲眼看见却说成亲眼看见，是撒谎。有人知道实情，你就会被拆穿",
-            "saying you saw what you only heard is a lie, and anyone holding proof against it "
-            "catches you",
+            "把听来的话说成亲眼所见，便是撒谎。听者若有凭据，便会当场拆穿",
+            "passing off hearsay as an eyewitness account is a lie. A listener with proof "
+            "to the contrary will call you out",
         ),
     ),
     "hide_source": (
         (
             -1,
-            "不说是听谁说的，听的人会少信几分",
-            "told without a source, it is believed a little less",
+            "隐去出处，听者容易起疑",
+            "people are less likely to believe a story without a source",
         ),
     ),
     "sharpen": (
-        (-1, "说得更重，话传出去就更走样", "the heavier the telling, the further it drifts"),
+        (-1, "加重指控，转述便离原话更远", "a stronger accusation distorts the original account"),
     ),
     "fabricate": (
         (
             -1,
-            "凭空编的话是撒谎。被拆穿了，知道的人就不那么信你了",
-            "a made-up tale is a lie, and being caught costs much trust",
+            "编造的说法一旦被拆穿，知情人便难再信你",
+            "if the lie comes to light, those who learn of it will lose trust in you",
         ),
     ),
 }
@@ -466,14 +466,14 @@ def _tell(state: Mapping[str, Any], body: dict[str, Any], person: str) -> dict[s
         reasons.append(
             _reason(
                 -1,
-                "这话说的是{n}家的不是，{n}听了会不高兴",
-                "you speak ill of {n} or {n}'s own, and that will not go down well",
+                "这句话指责{n}或其家人，容易招致反感",
+                "this accusation could offend {n} or the family",
                 person,
             )
         )
     if not _talking_to(ws, person):
         blockers.append(_blocker("not_talking", person))
-    said = _w("这件事", "that") if prop is None else notebook.sentence(prop)
+    said = _w("这件事", "that") if prop is None else notebook.record_text(prop, entry)
     asks = _quoted(_sentence("对{n}说「", "tell {n}: ", person), said, "」")
     return _out(state, "tell", asks, blockers=blockers, reasons=reasons)
 
@@ -497,7 +497,7 @@ def _score_reasons(person: str, weighed: persuade.Weighed) -> list[dict[str, Any
     parts = dict(weighed.parts)
     reasons: list[dict[str, Any]] = []
     if parts["trust"] >= KNOWN_TRUST:
-        reasons.append(_reason(1, "{n}已经有几分信你", "{n} already trusts you somewhat", person))
+        reasons.append(_reason(1, "{n}对你已有几分信任", "{n} already trusts you somewhat", person))
     else:
         reasons.append(_reason(-1, "{n}跟你还不熟", "{n} hardly knows you yet", person))
     if parts["favour"] > 0:
@@ -505,23 +505,19 @@ def _score_reasons(person: str, weighed: persuade.Weighed) -> list[dict[str, Any
     elif parts["favour"] < 0:
         reasons.append(_reason(-1, "你欠{n}人情", "you owe {n} a favour", person))
     if parts["hand"] > 0:
-        reasons.append(
-            _reason(1, "你许的东西，{n}记在心上", "what you promised {n} weighs with them", person)
-        )
+        reasons.append(_reason(1, "{n}记得你许下的酬谢", "{n} remembers your offer", person))
     if parts["crowd"] > 0:
         reasons.append(
             _reason(
                 1,
-                "{n}认识的人里，已经有人来帮工了",
-                "some people {n} knows have joined already",
+                "{n}已有熟人来帮工",
+                "someone {n} knows has already joined the crew",
                 person,
             )
         )
     if parts["personality"] <= -4:
         reasons.append(
-            _reason(
-                -1, "{n}做事小心，不容易被说动", "{n} is a careful sort, not easily moved", person
-            )
+            _reason(-1, "{n}行事谨慎，不轻易答应", "{n} is cautious and slow to agree", person)
         )
     elif parts["personality"] >= 4:
         reasons.append(
@@ -665,13 +661,18 @@ def _promise(
         blockers.append(_blocker("bad_due", person))
     else:
         reasons.append(
-            _reason(1, "许了，{n}会多信你一些", "a promise made earns {n}'s trust", person)
+            _reason(
+                1,
+                "{n}会因这份许诺多信你几分",
+                "{n} will trust you more if you give your word",
+                person,
+            )
         )
         reasons.append(
             _reason(
                 -1,
-                "到期不兑现，{n}就不那么信你了",
-                "a promise left unkept costs {n}'s trust",
+                "若到期失约，{n}对你的信任会减少",
+                "{n} will trust you less if you miss the deadline",
                 person,
             )
         )

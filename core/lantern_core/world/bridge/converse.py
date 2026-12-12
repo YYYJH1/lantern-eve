@@ -27,6 +27,7 @@ from lantern_core.world.bridge.lore import lore
 from lantern_core.world.bridge.prompts import MAX_WORDS, tidy
 
 if TYPE_CHECKING:
+    from lantern_core.cognition.beliefs import Claim
     from lantern_core.world.bridge.sim import Sim
 
 MAX_ID_CHARS = 64
@@ -85,6 +86,79 @@ def with_words(out: dict[str, Any], body: dict[str, Any], where: str) -> dict[st
     return out
 
 
+def _repeated_in_talk(section: dict[str, Any], claim: Claim) -> bool:
+    """An intervening question need not make someone repeat a whole story."""
+    talk = section["talk"]
+    if not talk:
+        return False
+    for number in range(int(claim.id[1:]) - 1, 0, -1):
+        previous = notebook.answer(section, f"p{number}")
+        if previous.tick < talk["start"]:
+            break
+        if (
+            previous.speaker == claim.speaker
+            and previous.prop == claim.prop
+            and previous.claimed_source == claim.claimed_source
+            and previous.modality == claim.modality
+            and previous.path == claim.path
+        ):
+            return True
+    return False
+
+
+def _opening_account(section: dict[str, Any], claim: Claim) -> dict[str, str] | None:
+    """A person can repeat the accusation, name its source or describe a sighting.
+
+    Use these replies only for the particular account the speaker actually passed on.
+    A question about the same person may have elicited a different answer.
+    """
+    if claim.modality != "assert" or claim.path != "belief":
+        return None
+    speaker = claim.speaker
+    if claim.prop == "pr_liner_damaged_jealous":
+        if speaker == "li_laotai" and claim.claimed_source == "cha_laoban":
+            teller = voices.called(speaker, claim.claimed_source)
+            son = voices.called(speaker, "li_er")
+            return {
+                "zh": f"听{teller['zh']}说，那晚是我家{son['zh']}弄坏了栏杆，还说他眼红人家出风头。"
+                f"{son['zh']}心里想什么，她倒知道得清楚！",
+                "en": f"According to {teller['en']}, {son['en']} broke the railing that night "
+                "out of envy. Since when can she read his mind?",
+            }
+        if speaker == "cha_laoban" and claim.claimed_source == "zhou_huoji":
+            clerk = voices.called(speaker, claim.claimed_source)
+            if _repeated_in_talk(section, claim):
+                return {
+                    "zh": f"{clerk['zh']}。连「眼红」这两个字，也是我听伙计说的。",
+                    "en": f"{clerk['en']}. Even the word ‘envy’ came from the clerk.",
+                }
+            li = voices.called(speaker, "li_er")
+            return {
+                "zh": f"{clerk['zh']}说，{li['zh']}眼红人家出风头，那晚才把栏杆弄坏了。",
+                "en": f"{clerk['en']} said it was {li['en']} who broke the railing that night. "
+                "Out of envy, according to the clerk.",
+            }
+    if (
+        claim.prop == "pr_liner_damaged_on_purpose"
+        and speaker == "zhou_huoji"
+        and claim.claimed_source == "zhou_erlang"
+    ):
+        teller = voices.called(speaker, claim.claimed_source)
+        li = voices.called(speaker, "li_er")
+        if _repeated_in_talk(section, claim):
+            return {
+                "zh": f"说{li['zh']}存心弄坏栏杆，这话是{teller['zh']}说的。",
+                "en": f"{teller['en']} is the one who told me {li['en']} did it on purpose.",
+            }
+        return {
+            "zh": f"{teller['zh']}说，{li['zh']}那晚是存心弄坏栏杆的。"
+            "至于凭什么这么说，小的就不知道了。",
+            "en": f"{teller['en']} said {li['en']} broke the railing on purpose that night. "
+            "I couldn't tell you what made him think so.",
+        }
+    return None
+
+
 def words(
     world_state: dict[str, Any], line: list[Any], plain: bool = False, today: int | None = None
 ) -> dict[str, str]:
@@ -130,7 +204,7 @@ def words(
     lo = lore()
     prop = notebook.view(world_state["social"])[claim.prop]
     if plain:
-        said = lo.lines.say(
+        said = lo.saved_lines.say(
             prop,
             lo.names,
             modality=claim.modality,
@@ -141,7 +215,8 @@ def words(
         opener = phrases.phrase(lead) if lead else None
         out = phrases.joined(opener, said) if opener else dict(said)
         return _with_rival(world_state, out, arg, plain=True)
-    said = voices.claim_words(
+    spoken = None if lead or notebook.twin_of(section, arg) else _opening_account(section, claim)
+    said = spoken or voices.claim_words(
         prop, claim.modality, claim.claimed_source, claim.speaker, int(arg[1:]), claim.tick
     )
     out = phrases.joined(voices.phrase(npc, lead, claim.tick), said) if lead else dict(said)
@@ -160,7 +235,9 @@ def _with_rival(
     rival, lo = notebook.answer(world_state["player"], twin), lore()
     prop = notebook.view(world_state["social"])[rival.prop]
     if plain:
-        tail = lo.lines.rival(prop, lo.names, teller=rival.claimed_source, speaker=rival.speaker)
+        tail = lo.saved_lines.rival(
+            prop, lo.names, teller=rival.claimed_source, speaker=rival.speaker
+        )
     else:
         tail = voices.rival_words(prop, rival.claimed_source, rival.speaker, rival.tick)
     return phrases.joined(said, tail)

@@ -426,7 +426,7 @@ def test_the_one_who_told_it_is_themself_in_what_they_told():
 def test_a_family_says_we_the_boatman_is_old_he_and_the_lantern_maker_says_li_er():
     for speaker in ("li_laotai", "li_da", "li_er", "shitou", "li_xiaomei"):
         said = voices.claim_words(PROPS["pr_li_damaged"], "assert", "cha_laoban", speaker, 0, 0)
-        assert "我们家出事那晚把栏杆弄坏了" in said["zh"], said
+        assert "出事那晚我们家把栏杆弄坏了" in said["zh"], said
         assert "our family" in said["en"].lower(), said
     for speaker in VOICED:
         if speaker == "old_he":
@@ -436,12 +436,12 @@ def test_a_family_says_we_the_boatman_is_old_he_and_the_lantern_maker_says_li_er
     said = voices.claim_words(
         PROPS["pr_liner_at_bridge"], "assert", "unknown", "zhadeng_shifu", 0, 0
     )
-    assert "李二出事那晚在桥边" in said["zh"] and "二郎" not in said["zh"]
+    assert "出事那晚李二在桥边" in said["zh"] and "二郎" not in said["zh"]
 
 
 def test_what_was_set_straight_is_said_in_two_sentences_what_was_seen_first():
     said = voices.claim_words(PROPS["pr_set_straight"], "assert", "cha_laoban", "zuzhang", 1, 0)
-    assert "周家伙计只看见李二在桥边找掉进水里的灯笼。这事当众说清了。" in said["zh"]
+    assert "周家伙计只说在桥边见过李二。这句原话已当众核实。" in said["zh"]
     for speaker in VOICED:
         for wording in every_wording("pr_set_straight", speaker):
             assert "it it" not in wording["en"] and "made clear in public that" not in wording["en"]
@@ -452,3 +452,50 @@ def test_what_the_whole_town_knows_is_said_as_that():
         said = voices.claim_words(PROPS["pr_he_owns_boat"], "assert", "self_seen", speaker, 0, 0)
         assert said in claim_wordings(PROPS["pr_he_owns_boat"], "assert", "self_seen", speaker)
         assert "亲眼" not in said["zh"], (speaker, said["zh"])
+
+
+def test_an_account_of_ones_own_actions_is_in_the_first_person():
+    for tick in range(8):
+        mended = voices.claim_words(
+            PROPS["pr_he_repaired"], "assert", "self_seen", "old_he", 0, tick
+        )
+        assert mended == {
+            "zh": "出事第二天一早，我就把渡船修好了。",
+            "en": "I mended the boat first thing the next morning.",
+        }
+        denied = voices.claim_words(
+            PROPS["pr_dalang_not_drank"], "assert", "self_seen", "zhou_dalang", 0, tick
+        )
+        assert denied["zh"] == "出事那晚，我没在酒肆喝酒。"
+        assert denied["en"] == "I was not drinking at the Tavern that night."
+        looking = voices.claim_words(
+            PROPS["pr_liner_looking"], "assert", "self_seen", "li_er", 0, tick
+        )
+        assert looking["zh"] == "出事那晚，我在桥边找灯笼。灯笼掉进水里了。"
+        assert "looking for the lantern" in looking["en"]
+        # A different source still calls for the speaker's own reporting frame.
+        for source, modality in (
+            ("unknown", "assert"),
+            ("mujiang", "assert"),
+            ("self_seen", "speculate"),
+        ):
+            assert (
+                voices.claim_words(PROPS["pr_he_repaired"], modality, source, "old_he", 0, tick)
+                != mended
+            )
+
+
+def test_hearing_the_clarification_does_not_make_you_a_witness_at_the_bridge():
+    def heard(person):
+        return voices.claim_words(PROPS["pr_set_straight"], "assert", "self_seen", person, 0, 0)
+
+    assert heard("mujiang") == {
+        "zh": "核对原话时，我也在场。周家伙计只说在桥边见过李二。",
+        "en": "I was there when we checked the account. "
+        "Zhou's Clerk only reported seeing Li Er at the bridge.",
+    }
+    assert "见过我" in heard("li_er")["zh"] and "seeing me" in heard("li_er")["en"]
+    assert "小的只说" in heard("zhou_huoji")["zh"]
+    for person in VOICED:
+        assert "亲眼" not in heard(person)["zh"]
+        assert "lantern" not in heard(person)["en"].lower()

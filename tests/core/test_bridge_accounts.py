@@ -237,7 +237,7 @@ def test_the_morning_paper_says_the_street_has_two_stories_and_names_them():
     assert "two_accounts" in kinds(paper)
     item = item_of(paper)
     assert item["text"]["zh"] == (
-        "有人说李二出事那晚把栏杆弄坏了，也有人说船夫老何出事那晚把栏杆弄坏了，是不小心的。"
+        "有人说出事那晚李二把栏杆弄坏了，也有人说出事那晚船夫老何把栏杆弄坏了，是不小心的。"
     )
     assert item["text"]["en"] == (
         "Some say Li Er broke the bridge railing that night, "

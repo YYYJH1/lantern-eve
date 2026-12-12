@@ -144,7 +144,7 @@ def tell(world_state: dict[str, Any]) -> list[dict[str, Any]]:
     gets."""
     section, made = world_state["player"], world_state["social"]["props"]
     key = tuple(
-        (e["id"], e["prop"], notebook.belief_of(e).source == "saw", made.get(e["prop"]))
+        (e["id"], e["prop"], e["note"], made.get(e["prop"]))
         for e in section["notebook"][-MAX_ENTRIES:]
     )
     made = _TOLD.get(key)
@@ -161,7 +161,7 @@ def _tell(world_state: dict[str, Any]) -> list[dict[str, Any]]:
     view = notebook.view(social)
     out: list[dict[str, Any]] = []
     for entry in section["notebook"][-MAX_ENTRIES:]:
-        text = notebook.sentence(view[entry["prop"]])
+        text = notebook.record_text(view[entry["prop"]], entry)
         said = _label("照原话说：" + text["zh"], "Tell it as it is: " + text["en"])
         out.append(
             _offer(f"{entry['id']}:faithful", said, {"entry": entry["id"], "how": "faithful"})
