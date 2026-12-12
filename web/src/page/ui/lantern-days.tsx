@@ -198,7 +198,7 @@ export function FiveDays({ onClose }: { onClose(): void }) {
   const lit = stage === "lighting" || stage === "closing" || !!s.found || s.moves.includes("finish");
   const early = stage === "materials" || stage === "delivered";
   return (
-    <main class="paper-page five-days" data-testid="five-days" data-stage={stage} aria-labelledby="days-title">
+    <main class="paper-page case-book five-days" data-testid="five-days" data-stage={stage} aria-labelledby="days-title">
       <CloseCorner label={t("lost.close")} testid="days-close" onClose={onClose} />
       <header class="lost-header">
         <h1 id="days-title" tabIndex={-1} ref={title}>{t("lost.title")}</h1>

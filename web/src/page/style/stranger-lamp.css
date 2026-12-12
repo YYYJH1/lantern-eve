@@ -1,0 +1,75 @@
+.stranger-lamp {
+  position: relative;
+  margin: 0;
+  border: 1px solid var(--structure);
+}
+
+.stranger-lamp > svg {
+  display: block;
+  width: 100%;
+}
+
+.stranger-lamp .sample-part {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  background: transparent;
+  padding: 0;
+  border: 0;
+}
+
+.stranger-lamp button.sample-part {
+  cursor: pointer;
+}
+
+.stranger-lamp button.sample-part:is(:hover, :focus-visible) {
+  outline: 2px dashed var(--ink);
+  box-shadow: inset 0 0 0 2px var(--yase);
+}
+
+.stranger-lamp .circle {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  stroke: var(--yase);
+  stroke-width: .6px;
+}
+
+.stranger-lamp .sample-paper { top: 40%; left: 49.25%; width: 16.5%; height: 23%; }
+.stranger-lamp .sample-rib { top: 37%; left: 61%; width: 6.8%; height: 16%; }
+.stranger-lamp .sample-knot { top: 74%; left: 50%; width: 12%; height: 15%; }
+
+.stranger .days-calendar { gap: 4px; }
+.stranger .lost-spread { grid-template-columns: minmax(0, 10fr) minmax(0, 12fr); }
+.stranger-journal {
+  align-self: start;
+  padding-right: 20px;
+  border-right: 1px solid var(--structure);
+}
+.stranger h2, .stranger h3 { font-weight: 500; margin: 0; }
+.stranger-journal h2 { font-size: 1.2em; margin-bottom: 8px; }
+.stranger h3 { font-size: 1.05em; margin-top: 8px; }
+.stranger-journal button, .stranger-journal p {
+  display: block;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  border: 0;
+  border-bottom: 1px solid var(--structure);
+  text-align: left;
+  width: 100%;
+  margin: 0;
+  padding: 6px 8px;
+}
+.stranger-journal button { cursor: pointer; }
+.stranger-journal button:is(:hover, :focus-visible) { outline: 1px dashed var(--ink); }
+.stranger-journal [aria-pressed="true"], .stranger-journal .chosen {
+  background: color-mix(in srgb, var(--rouge) 10%, var(--paper));
+  box-shadow: inset 3px 0 var(--rouge);
+}
+.stranger strong { font-weight: 500; }
+.stranger .lost-items [aria-pressed="true"] { border-bottom: 2px solid var(--rouge); }
+@media (max-height: 680px) {
+  .stranger-journal button, .stranger-journal p { padding: 4px 6px; }
+}

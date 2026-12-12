@@ -56,7 +56,7 @@ The browser host owns Pyodide. The main thread receives frames from the host. Th
 
 | Path | What is in it |
 |---|---|
-| `src/page/` | Main thread. `client.ts` sends messages and holds the latest state. The `ui/`, `map/`, `style/`, `audio/` and `festival/` directories handle the interface, map, CSS, synthesised sound and festival. See `case-notes.ts` for bridge testimony and `lost-lantern.ts` for the preview bookmark and visit order |
+| `src/page/` | Main thread. `client.ts` sends messages and holds the latest state. The `ui/`, `map/`, `style/`, `audio/` and `festival/` directories handle the interface, map, CSS, synthesised sound and festival. See `case-notes.ts` for bridge testimony, `lantern-days.ts` for *The Missing Lantern* and `stranger.ts` for *The Stranger*. `preview-bookmark.ts` reads older lantern bookmarks |
 | `src/worker/` | the browser host: `host.worker.ts` and `pyodide-game.ts` |
 | `src/shared/` | what the browser host and the page share: the loop (`runtime.ts`), the transport to a provider (`transport.ts`, `providers.ts`), replays (`replay.ts`, `player.ts`), saves (`idb-saves.ts`) and the handling of keys (`secrets.ts`) |
 | `src/i18n/` | the words of the interface: `zh.ts` and `en.ts` hold the same keys |

@@ -523,3 +523,91 @@ test.describe("Five days in the workshop", () => {
     expect(lantern.pageErrors).toEqual([]);
   });
 });
+
+test.describe("The Stranger", () => {
+  test.use({ locale: "zh-CN", colorScheme: "light", viewport: { width: 1280, height: 760 } });
+
+  test("questions the guest on three different grounds, or waits until the boat has left", async ({ lantern }) => {
+    test.setTimeout(300_000);
+    const page = lantern.page;
+    const open = page.getByTestId("opening-stranger");
+    const find = (id: string) => page.getByTestId(`stranger-${id}`);
+    const stage = (name: string) => expect(find("case")).toHaveAttribute("data-stage", name);
+    const go = async (...ids: string[]) => {
+      for (const id of ids) await find(id).click();
+    };
+    const picture = async (name: string, tag = "zh-light-1280x760") => {
+      expect(await fitsWidthOf(page)).toBe(true);
+      expect(await find("case").evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+      if (!process.env.LANTERN_SHOTS_DIR) return;
+      await steady(page);
+      await page.screenshot({ path: `${process.env.LANTERN_SHOTS_DIR}/after-stranger-${name}-${tag}.png` });
+    };
+    await openPage(lantern);
+    await page.evaluate(() => localStorage.setItem("lantern.stranger-1", JSON.stringify({ route: "swindler", moves: [] })));
+    await open.click();
+    await stage("lamp");
+    await find("hit-paper").press("Enter");
+    await picture("sample");
+    await go("deposit", "rumour");
+    await expect(find("doubt")).toBeVisible();
+    await go("back", "paid", "pedlar");
+    await stage("compare");
+    await picture("tea");
+    await go("echo");
+    await expect(find("doubt")).toBeVisible();
+    await go("back", "added", "zhou", "next", "guest", "next");
+    await expect(find("boat")).toBeEnabled();
+    await go("craft", "next");
+    await expect(find("boat")).toBeDisabled();
+    await expect(find("case")).toContainText("已来不及查完船簿");
+    await go("rewind", "pedlar", "added", "boat", "next", "zhou", "next");
+    await stage("notes");
+    await expect(find("cite-mass")).toBeVisible();
+    await expect(find("cite-paste")).toHaveCount(0);
+    await go("cite-claim", "ask");
+    await expect(find("doubt")).toBeVisible();
+    await go("close");
+    await openPage(lantern);
+    await open.click();
+    await expect(find("doubt")).toBeVisible();
+    await go("back");
+    await expect(find("cite-claim")).toHaveAttribute("aria-pressed", "true");
+    await go("cite-claim", "cite-mass", "ask");
+    await stage("question");
+    await go("debt");
+    await expect(find("doubt")).toBeVisible();
+    await picture("doubt");
+    await go("back", "passage");
+    await stage("reply");
+    await picture("passage");
+    await go("refund");
+    await expect(find("outcome")).toContainText("定金");
+
+    // Both guests can make a lantern. Without the peddler, a second note tells them apart.
+    for (const [visit, clue, question, result] of [["zhou", "walkout", "price", "云锦灯坊"], ["guest", "slip", "debt", "欠条"]] as const) {
+      await go("again", "hit-rib", "deposit", "paid", "miss", "craft", "next", visit, "next");
+      await stage("notes");
+      await expect(find("case").locator('[data-testid="stranger-cite-mark"], [data-testid="stranger-cite-seen"]')).toHaveCount(0);
+      await go("cite-craft", "ask");
+      await expect(find("doubt")).toBeVisible();
+      await go("back", `cite-${clue}`);
+      await picture(question);
+      await go("ask", question, "hire");
+      await stage("ending");
+      await expect(find("outcome")).toContainText(result);
+    }
+
+    await go("again", "close");
+    await page.setViewportSize({ width: 1200, height: 600 });
+    await page.getByTestId("opening").getByTestId("lang-en").click();
+    await page.evaluate(() => document.documentElement.setAttribute("data-theme", "dark"));
+    await open.click();
+    await go("hit-knot", "deposit", "paid", "miss", "zhou", "next", "boat", "next", "wait");
+    await expect(find("outcome")).toContainText(/boat/i);
+    await picture("boat", "en-dark-1200x600");
+    await go("close");
+    expect(await lantern.tick()).toBe(0);
+    expect(lantern.pageErrors).toEqual([]);
+  });
+});

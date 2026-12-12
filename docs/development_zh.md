@@ -39,6 +39,8 @@
 
 《失灯》的四种经过共用一间扎灯坊。时钟和行动在 `web/src/page/lantern-days.ts`，旧书签由 `web/src/page/preview-bookmark.ts` 读取。改动后检查 `web/test/unit/lantern-days.spec.ts` 和 `web/test/e2e/guide-opening.spec.ts`，试漏看后补问、指错后改选，以及找灯和帮工赶在同一天的情形。
 
+《外乡人》里，来客有三种身世，随身带的都是同一盏样灯。在 `web/src/page/stranger.ts` 核对时辰，在 `web/src/page/ui/stranger.tsx` 对读问答。试试第三天错过货郎。到了第六天，总管凭手头的记录还能问出什么？见 `web/test/unit/stranger.spec.ts` 和 `web/test/e2e/guide-opening.spec.ts`。
+
 改完源文件，运行 `uv run python tools/check_content.py` 重新生成游戏数据。若新增汉字，按[字库说明](../tools/fonts/README_zh.md)更新字体。用旧档核对早报、见闻簿与灯会后的记录。排队中的对话请求也会写进录像，改动措辞后要逐拍比较回放。
 
 ## 检查

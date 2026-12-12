@@ -7,6 +7,7 @@ import type { LoadFailure } from "../load-failure.ts";
 import type { ThemeChoice } from "../prefs.ts";
 import { useWindowSize } from "./hooks.ts";
 import { CloseCorner, InkAct } from "./ink.tsx";
+import { StrangerCase } from "./stranger.tsx";
 import { FiveDays } from "./lantern-days.tsx";
 import { LanguageSwitch, ThemeSwitch } from "./topbar.tsx";
 import { MIN_WINDOW, tooSmall } from "./window.ts";
@@ -39,7 +40,7 @@ const THINGS = ["bridge", "truth", "peace"] as const;
  */
 export function OpeningPage({ s, lang, theme, canContinue, ready, failed, another = false, onStart, onContinue, onAnother, onGallery }: OpeningProps) {
   const [settings, setSettings] = useState(false);
-  const [lost, setLost] = useState(false);
+  const [book, setBook] = useState<"lost" | "stranger" | null>(null);
   const [hints, setHints] = useState(readHintsOn);
   const [tutorial, setTutorial] = useState(() => readTutorialPref() === "new");
   // A window smaller than the page is laid out for gets a notice in place of the game, until the player asks for the game anyway.
@@ -70,8 +71,10 @@ export function OpeningPage({ s, lang, theme, canContinue, ready, failed, anothe
             {t("window.anyway")}
           </InkAct>
         </main>
-      ) : lost ? (
-        <FiveDays onClose={() => setLost(false)} />
+      ) : book === "stranger" ? (
+        <StrangerCase onClose={() => setBook(null)} />
+      ) : book === "lost" ? (
+        <FiveDays onClose={() => setBook(null)} />
       ) : (
         <main class="opening-card paper-page">
           <h1 class="opening-title" data-lang={lang} data-testid="opening-title">
@@ -113,9 +116,14 @@ export function OpeningPage({ s, lang, theme, canContinue, ready, failed, anothe
             {loading ? t("notice.loadingSave") : failed !== null ? t(failed === "version" ? "opening.continue.version" : "opening.continue.failed") : !canContinue ? t("opening.continue.server") : saved ? "" : t("opening.continue.none")}
           </p>
           <div class="opening-more">
-            <InkAct seed="lost" data-testid="opening-lost" disabled={loading} onClick={() => setLost(true)}>
+            <InkAct seed="lost" data-testid="opening-lost" disabled={loading} onClick={() => setBook("lost")}>
               {t("days.open")}
             </InkAct>
+            <InkAct seed="stranger" data-testid="opening-stranger" disabled={loading} onClick={() => setBook("stranger")}>
+              {t("stranger.open")}
+            </InkAct>
+          </div>
+          <div class="opening-more">
             <InkAct seed="gallery" data-testid="opening-gallery" disabled={loading} onClick={onGallery}>
               {t("opening.gallery")}
             </InkAct>

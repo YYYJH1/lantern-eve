@@ -36,7 +36,10 @@ Are there fresh scratches on the ferry? Examine the hull at the landing and circ
 
 From day four you can read your statement to the town once a day. Follow a question back to the entry you cited, then return to that line to revise it. On day five you can still check what you said yesterday and how many believed it. After the festival, select a line in the rumour tree to compare two tellings.
 
-Choose **The Missing Lantern (five days)** on the opening page for a second case. A lantern painted with two carp hung here last night. Now the hook is bare. Who did the carpenter see at the gong? What did the watchman see afterwards? Search the riverbank or stay to help make a spare. Each case keeps its own progress.
+The title page offers two more cases. Each case saves your progress separately.
+
+- **The Missing Lantern (five days)**. A lantern painted with two carp hung here last night. Now the hook is bare. Who did the carpenter see at the gong? Search the riverbank or stay to help make a spare.
+- **The Stranger (seven days)**. A visitor brings a sample lantern to town and claims to have trained at the Cloud Brocade Lantern Shop. Shopkeeper Zhou has already paid a deposit. Examine the cloud pattern on the paper, then hear what the peddler has to say. Which notes will you take to the inn to question the visitor?
 
 <p align="center"><picture>
 <source media="(prefers-color-scheme: dark)" srcset="docs/assets/festival-en-dark.png">

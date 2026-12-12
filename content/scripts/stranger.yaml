@@ -1,6 +1,5 @@
-# The stranger, a script that the game does not play and the content tests use. A man who calls
-# himself a famous lantern maker comes to the town on day 1; the truth about him is drawn at game
-# start. Day d starts at (d - 1) * 1440.
+# The Stranger. A visitor brings a sample lantern to town on day 1.
+# The visitor's story is fixed at the start. Day d begins at (d - 1) * 1440.
 id: stranger
 label: 外乡人
 days: 7

@@ -56,7 +56,7 @@ Pyodide 由浏览器宿主管理，主线程只收宿主的帧。`src/shared/` �
 
 | 路径 | 里面是什么 |
 |---|---|
-| `src/page/` | 主线程。 `client.ts` 发送消息并保存最新状态。`ui/`、`map/`、`style/`、`audio/` 和 `festival/` 分别处理界面、地图、样式、合成音效和灯会演出。断桥案的证言核对见 `case-notes.ts`，失灯试章的书签和问话顺序见 `lost-lantern.ts` |
+| `src/page/` | 主线程。`client.ts` 发送消息并保存最新状态。`ui/`、`map/`、`style/`、`audio/` 和 `festival/` 分别处理界面、地图、样式、合成音效和灯会演出。断桥案的证言核对见 `case-notes.ts`，《失灯》见 `lantern-days.ts`，《外乡人》见 `stranger.ts`。`preview-bookmark.ts` 读取《失灯》的旧书签 |
 | `src/worker/` | 浏览器宿主：`host.worker.ts` 和 `pyodide-game.ts` |
 | `src/shared/` | 浏览器宿主和页面都用的代码：循环（`runtime.ts`），连到提供方的传输（`transport.ts`、`providers.ts`），录像（`replay.ts`、`player.ts`），存档（`idb-saves.ts`），密钥的处理（`secrets.ts`） |
 | `src/i18n/` | 界面上的文字：`zh.ts` 和 `en.ts` 的键一一对应 |

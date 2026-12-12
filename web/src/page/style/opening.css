@@ -25,7 +25,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
+  gap: 7px;
   width: min(640px, 100%);
   padding: 14px clamp(10px, 4vw, 34px) 10px;
   text-align: center;
@@ -220,4 +220,14 @@
   margin: -2px 0 4px;
   font-size: 17px;
   letter-spacing: 0.08em;
+}
+
+/* Leave a row for the two other cases without hiding the settings on a short screen. */
+.opening[data-lang="en"] .opening-card { width: min(704px, 100%); }
+@media (max-height: 700px) {
+  .opening-card { gap: 4px; padding-block: 6px; line-height: 1.4; font-size: 16px; }
+  .opening-title, .opening-title[data-lang="en"] { font-size: 46px; }
+  .opening-goal { font-size: 17px; }
+  .opening-things li { padding-block: 4px; }
+  .opening-buttons { margin-top: 2px; }
 }

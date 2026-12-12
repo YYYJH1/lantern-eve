@@ -35,6 +35,7 @@ import "./style/talk.css";
 import "./style/ending.css";
 import "./style/opening.css";
 import "./style/lost-lantern.css";
+import "./style/stranger-lamp.css";
 import "./style/people.css";
 import "./style/sound.css";
 import "./style/eggs.css";

@@ -39,6 +39,8 @@ Follow a citation from a statement to a notebook entry and change one line. Chec
 
 All four routes through *The Missing Lantern* share one workshop. See `web/src/page/lantern-days.ts` for timing and actions and `web/src/page/preview-bookmark.ts` for older bookmarks. Run `web/test/unit/lantern-days.spec.ts` and `web/test/e2e/guide-opening.spec.ts`. Try asking about a missed clue, correcting a wrong answer and fitting a search around work on the spare lantern.
 
+In *The Stranger*, the same sample lantern appears in all three stories. Check the timing in `web/src/page/stranger.ts` and the exchanges in `web/src/page/ui/stranger.tsx`. Try missing the peddler on day three. On day six, can the manager still ask a question using only the notes at hand? See `web/test/unit/stranger.spec.ts` and `web/test/e2e/guide-opening.spec.ts`.
+
 Run `uv run python tools/check_content.py` to compile the source files. For new Chinese characters, follow the [font guide](../tools/fonts/README.md). Open an earlier save and check the morning paper, notebook and records at the end of the festival. Queued requests for dialogue also enter the recording, so compare replays tick by tick when the wording changes.
 
 ## Checks

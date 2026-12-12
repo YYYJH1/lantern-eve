@@ -1,4 +1,4 @@
-.five-days {
+.case-book {
   position: relative;
   width: min(1120px, 100%);
   max-height: calc(100dvh - 86px);
@@ -139,7 +139,7 @@
 }
 
 @media (max-height: 680px) {
-  .five-days {
+  .case-book {
     padding: 3px 15px 7px;
     font-size: 16px;
     line-height: 1.4;
@@ -152,8 +152,8 @@
   .lost-items, .lost-place p { margin-top: 6px; }
 }
 
-.five-days .lost-spread { grid-template-columns: 0.91fr 1.09fr; }
-.five-days .lost-header span { font-size: 22px; }
+.case-book .lost-spread { grid-template-columns: 0.91fr 1.09fr; }
+.case-book .lost-header span { font-size: 22px; }
 .days-calendar {
   display: flex;
   list-style: none;
@@ -183,8 +183,8 @@
   gap: 6px;
 }
 .days-jobs small { white-space: nowrap; font-variant-numeric: tabular-nums; font-size: .92em; }
-.five-days .lost-story { gap: 10px; }
-.five-days .lost-story p { text-wrap: pretty; }
+.case-book .lost-story { gap: 10px; }
+.case-book .lost-story p { text-wrap: pretty; }
 @media (max-height: 680px) {
-  .five-days .lost-story { gap: 7px; }
+  .case-book .lost-story { gap: 7px; }
 }
