@@ -188,3 +188,16 @@
 @media (max-height: 680px) {
   .case-book .lost-story { gap: 7px; }
 }
+
+.case-sound { display: inline-flex; gap: 4px; align-items: center; font-size: .9em; cursor: pointer; }
+.case-sound input { accent-color: var(--rouge); }
+@media (prefers-reduced-motion: no-preference) {
+  .case-book .water-glint, .five-days[data-lights] .lamp-pool {
+    animation: lantern-reflection 3.8s ease-in-out infinite alternate;
+  }
+  .five-days .lamp-pool + .lamp-pool { animation-delay: -2s; }
+}
+@keyframes lantern-reflection {
+  from { opacity: .36; }
+  to { opacity: .74; }
+}

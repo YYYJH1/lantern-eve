@@ -185,9 +185,11 @@ test.describe("the acts of the player", () => {
   test("is lit at the teahouse in the evening with what the town offers to say, and the town's answer to it is told in the language of the page", async ({ lantern }) => {
     test.setTimeout(150_000);
     const page = lantern.page;
-    // 17:40. The manager is at the bridge, and the world is held.
-    await lantern.open("scenario=bridge&seed=7&pace=40&until=1400", { menu: false });
+    // Skip to 17:40 at the bridge, then walk at the usual pace while the teahouse is open.
+    await lantern.open("scenario=bridge&seed=7&pace=1&until=1400", { menu: false });
+    await page.evaluate(() => window.__lantern.client.setPace(12, true));
     await lantern.waitForTick(1400);
+    await page.evaluate(() => window.__lantern.client.setPace(1));
     // Not a place to speak in public: the act is there and grey, with the core's reason.
     await expect(page.getByTestId("verb-speak")).toHaveAttribute("aria-disabled", "true");
     await expect(page.getByTestId("verb-speak")).toHaveAttribute("data-off", /^(far|not_yet)$/);

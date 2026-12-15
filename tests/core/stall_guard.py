@@ -20,10 +20,16 @@ import pytest
 from lantern_core.api import Game
 
 MAX_STILL = 2000
+_guard_installed = pytest.StashKey[bool]()
 
 
 @pytest.fixture(scope="session", autouse=True)
-def no_endless_hold():
+def no_endless_hold(request):
+    # Both conftests register this session fixture. A worker can run both suites.
+    if _guard_installed in request.session.stash:
+        yield
+        return
+    request.session.stash[_guard_installed] = True
     step = Game.step
 
     def counted(self: Game, inputs_json: str = "[]") -> str:

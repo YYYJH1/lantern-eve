@@ -75,6 +75,9 @@ export function Workshop({ testing, choosing, lit, selected, act, scene }: {
           <path d="M442 241l14-18l36 1l13 19z" fill="#977955" />
           <ellipse cx="473" cy="223" rx="20" ry="5" fill="#e6ce97" />
         </g>
+        {lit && (scene === "clear" || scene === "pair") &&
+          (scene === "pair" ? [231, 369] : [300]).map(x =>
+            <ellipse key={x} class="lamp-pool" cx={x} cy="257" rx="101" ry="16" fill="url(#workshop-glow)" opacity=".54" />)}
         {!scene ? <>
         <g transform="translate(522 191) rotate(-14)">
           <path d="M0 -21V6" stroke="#b3362b" stroke-width="4" />

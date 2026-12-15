@@ -1,3 +1,4 @@
+import { steady } from "../support/steady.ts";
 import type { Page } from "@playwright/test";
 import { expect, test } from "../support/fixtures.ts";
 import * as fake from "../support/slice.ts";
@@ -501,6 +502,17 @@ test.describe("making the statement", () => {
     const hearers = await page.getByTestId("hearers").boundingBox();
     if (verdict === null || hearers === null) throw new Error("no box");
     expect(verdict.y + verdict.height).toBeLessThanOrEqual(hearers.y + 1);
+    await panel.getByTestId("compare-toggle").click();
+    const pair = panel.getByTestId("citation-side");
+    if (process.env.LANTERN_SHOTS_DIR) {
+      await pair.first().scrollIntoViewIfNeeded();
+      await steady(page);
+      const size = page.viewportSize()!;
+      await page.screenshot({ path: `${process.env.LANTERN_SHOTS_DIR}/after-comparison-en-light-${size.width}x${size.height}.png` });
+    }
+    await expect(pair).toHaveCount(2);
+    expect(await pair.evaluateAll(nodes => nodes.map(n => n.getAttribute("data-id")))).toEqual(["n_scrape", "n_boat"]);
+    await panel.getByTestId("compare-toggle").click();
     // The panel is the only sheet over the map: no clarification, no recap.
     await expect(page.getByTestId("recap")).toHaveCount(0);
     expect(await sentOf(page, "speak")).toHaveLength(1);
@@ -513,6 +525,36 @@ test.describe("making the statement", () => {
     await expect(page.getByTestId("statement-reason")).toHaveText("Reason: The part “How the bridge broke” doesn't match what Boatman He saw with their own eyes.");
     await expect(page.getByTestId("statement-state")).toBeDisabled();
     await expect(page.getByTestId("statement-why")).toHaveText(stmt.WHY_USED.en);
+    expect(lantern.pageErrors).toEqual([]);
+  });
+
+  test("changes either citation without duplicating the other and returns to the same heading", async ({ lantern }) => {
+    const parts = stmt.partsOf(stmt.READY);
+    const cause = parts[0] as { options: Array<Record<string, unknown>> };
+    cause.options[0] = { ...cause.options[0], entries: ["n_scrape", "n_boat", "n_clerk"], support: 2, against: 1 };
+    const page = await open(lantern, stmt.readyKey({ parts }));
+    await page.setViewportSize({ width: 1200, height: 600 });
+    await turnToCard(page);
+    await page.getByTestId("statement-state").click();
+    await page.getByTestId("statement-confirm").click();
+    const statement = stmt.readyKey({ parts, can_state: false, used_today: true, last: stmt.LAST_WRONG });
+    await fake.feedFrame(page, { statement }, [ackOf(await lastId(page)), stmt.spokeEvent()]);
+    const panel = page.getByTestId("clarify");
+    const toggle = panel.getByTestId("compare-toggle");
+    await toggle.press("Enter");
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
+    const sides = panel.getByTestId("citation-side");
+    await sides.first().getByRole("button").press("Enter");
+    await expect(sides.first()).toHaveAttribute("data-id", "n_clerk");
+    await expect(sides.last()).toHaveAttribute("data-id", "n_boat");
+    await sides.last().getByRole("button").press("Enter");
+    await expect(sides.last()).toHaveAttribute("data-id", "n_scrape");
+    await expect(sides.first()).toHaveAttribute("data-id", "n_clerk");
+    expect(await panel.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+    await panel.getByTestId("compare-return").press("Enter");
+    await expect(panel).toHaveCount(0);
+    await expect(page.locator('[data-part="cause"][data-chosen="c_boat"]').getByTestId("statement-part-title")).toBeFocused();
+    expect(await sentOf(page, "speak")).toHaveLength(1);
     expect(lantern.pageErrors).toEqual([]);
   });
 
@@ -536,6 +578,9 @@ test.describe("making the statement", () => {
     await records.first().locator("summary").click();
     await expect(records.first()).toContainText("6 believed it");
     await expect(records.first()).toContainText("ferry struck");
+    await records.first().getByTestId("compare-toggle").first().click();
+    await expect(records.first().getByTestId("citation-side")).toHaveCount(2);
+    await expect(records.first().getByTestId("citation-side").last()).toHaveAttribute("data-id", "n_boat");
     await records.last().locator("summary").click();
     await expect(page.getByTestId("statement-last-line")).toContainText("7 believed it");
     await expect(records.last()).toContainText("flood water");

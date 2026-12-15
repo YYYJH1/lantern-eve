@@ -139,8 +139,9 @@ test.describe("the notebook as a workspace", () => {
 
   test("holds the world while it is open and lets it go when it is shut, if it was going", async ({ lantern }) => {
     const page = lantern.page;
-    // A world that is running.
-    await lantern.open("scenario=bridge&seed=7&pace=20", { menu: false });
+    // Keep the clock running at its usual pace so the next morning's gazette cannot take over the pause button.
+    await page.addInitScript(() => localStorage.setItem("lantern.hints", "off"));
+    await lantern.open("scenario=bridge&seed=7&pace=1", { menu: false });
     await lantern.waitForTick(40);
     await expect(page.getByTestId("status")).toHaveText("running");
     await page.getByTestId("btn-notebook").click();

@@ -10,11 +10,11 @@ type Place = typeof places[number];
 const hiding: Record<Route, Place> = { apprentice: "room", child: "bank", clerk: "store", maker: "loft" };
 type Visit = "granny" | "carpenter";
 type Alibi = "afu" | "shitou" | "both";
-type Err = "pair" | "alibi" | "identify" | "object";
-export type Move = ObjectId | Visit | Alibi | Place | "bamboo" | "wood" | "reserve" | "delivery" | "light" | "examine"
+type Err = "timing" | "pair" | "alibi" | "identify" | "object";
+export type Move = ObjectId | Visit | Alibi | Place | "bamboo" | "wood" | "reserve" | "arrange" | "register" | "delivery" | "light" | "examine"
   | "closing" | "lock" | "gong" | "dawn" | "inspect" | "ask" | "quote-lamp" | `quote-${ObjectId}` | "visit" | "back"
   | "clear" | "defer" | "promise" | "decline" | "stock" | "order" | "hands" | "tea" | "watch" | "answer"
-  | "identify" | "object" | "report" | "finish" | "honour" | "parade" | "preview" | "previewDawn" | "previewSearch";
+  | "recall" | "twenty" | "forty" | "strike" | "identify" | "object" | "report" | "finish" | "honour" | "parade" | "preview" | "previewDawn" | "previewSearch";
 export const at = (day: number, hour: number, minute = 0) => (day - 1) * 1440 + hour * 60 + minute;
 export const dayOf = (time: number) => Math.floor(time / 1440) + 1;
 export function hourOf(time: number) {
@@ -25,7 +25,7 @@ export function hourOf(time: number) {
 export const bell = at(2, 23);
 export const takenAt = (route: Route) => at(2, 23, route === "maker" ? 20 : 40);
 const stages = ["materials", "delivered", "lighting", "closing", "locked", "bell", "empty", "morning", "visits",
-  "challenge", "offer", "work", "reply", "morning5", "ending"] as const;
+  "challenge", "offer", "work", "timing", "reply", "morning5", "ending"] as const;
 export type Stage = typeof stages[number];
 export interface LanternDays {
   route: Route;
@@ -54,7 +54,7 @@ export const outcome = (s: LanternDays) => s.found ? s.moves.includes("finish") 
 export const paid = (s: LanternDays) => !s.moves.includes("promise") ? "free" : s.moves.includes("honour") ? "kept" : "broken";
 
 type Work = "stock" | "order" | "hands" | "tea" | "watch" | Place | "finish" | "honour";
-export type Activity = { id: Work; start: number; end: number; late: boolean };
+export type Activity = { id: Work; start: number; end: number; close: number; late: boolean };
 
 /** Searching and helping use the same hours. Each closing hour is the latest return, not the latest departure. */
 export function activities(s: LanternDays): Activity[] {
@@ -64,19 +64,19 @@ export function activities(s: LanternDays): Activity[] {
     if (did(id)) return;
     const start = Math.max(opens, s.time);
     const end = start + hours * 60;
-    work.push({ id, start, end, late: end > close });
+    work.push({ id, start, end, close, late: end > close });
   }
   if (s.stage === "work") {
     if (!did("stock")) add("stock", did("reserve") ? 1 : 3, at(4, 13));
     else if (!did("order")) add("order", 2, at(4, 15));
     else add("hands", 3, at(4, 18));
-    add("tea", 1, at(4, 18), at(4, 10));
+    add("tea", did("arrange") ? 0 : 1, at(4, 18), did("arrange") ? 0 : at(4, 10));
     add("watch", 1, at(4, 18), at(4, 15));
     if (did("watch") && !s.found) for (const p of places) add(p, 1.5, at(4, 19));
   }
   if (s.stage === "morning5") {
     if (did("order")) add("finish", did("hands") ? 1 : 4, at(5, 12));
-    if (did("promise")) add("honour", 1, at(5, 12));
+    if (did("promise")) add("honour", did("register") ? 0 : 1, at(5, 12));
   }
   return work;
 }
@@ -86,13 +86,18 @@ export function stepDays(s: LanternDays, move: Move): LanternDays {
   const take = (patch: Partial<LanternDays> = {}): LanternDays =>
     ({ ...s, moves: [...s.moves, move], notice: move, doubt: null, ...patch });
   const go = (stage: Stage, time: number) => take({ stage, time });
-  if (s.doubt) return move === "back" ? take() : s;
+  if (s.doubt) {
+    if (move !== "back") return s;
+    const moves = s.moves.slice(0, -1);
+    return { ...s, moves, doubt: null, notice: moves.at(-1) ?? null };
+  }
   switch (s.stage) {
     case "materials":
       if (move === "preview" && !s.moves.length) return go("lighting", at(2, 17, 30));
       if ((move === "bamboo" || move === "wood") && !did(move)) return take({ time: s.time + 120 });
       if (!did("bamboo") || !did("wood")) break;
-      if (move === "reserve" && !did(move)) return take({ time: s.time + 180 });
+      if ((move === "reserve" || move === "arrange" || move === "register") &&
+        !did("reserve") && !did("arrange") && !did("register")) return take({ time: s.time + 180 });
       if (move === "delivery") return go("delivered", at(2, 8));
       break;
     case "delivered": if (move === "light") return go("lighting", at(2, 17, 30)); break;
@@ -104,14 +109,26 @@ export function stepDays(s: LanternDays, move: Move): LanternDays {
       // Early bookmarks jumped from closing to dawn. They cannot testify about the front door.
       if (move === "previewDawn" && did("preview") && s.seen.length)
         return take({ stage: "empty", time: at(3, 6), selected: null });
-      if (isObject(move) && s.selected !== move) return take({ selected: move, seen: [...new Set([...s.seen, move])] });
+      if (isObject(move) && s.selected !== move) {
+        // Preserve the order of first sightings and only the final inspection.
+        const seen = [...new Set([...s.seen, move])];
+        const moves = [...s.moves.slice(0, s.moves.indexOf("closing") + 1), ...seen];
+        if (seen.at(-1) !== move) moves.push(move);
+        return take({ selected: move, seen, moves });
+      }
       if (move === "lock") return take({ stage: "locked", time: at(2, 22), selected: null });
       break;
     case "locked": if (move === "gong") return go("bell", bell); break;
     case "bell": if (move === "dawn") return go("empty", at(3, 6)); break;
     case "empty": if (move === "inspect" && gone(s)) return go("morning", at(3, 8)); break;
     case "morning": {
-      if (isObject(move) && move !== s.selected) return take({ selected: move, paired: false });
+      if (isObject(move) && move !== s.selected) {
+        // Rebuild the paid interviews. Changing the object also retracts a previous pairing.
+        const moves = s.moves.slice(0, s.moves.indexOf("inspect") + 1);
+        for (const item of s.asked) moves.push(item, "ask");
+        if (s.asked.at(-1) !== move) moves.push(move);
+        return take({ selected: move, paired: false, moves, notice: moves.at(-1)! });
+      }
       const id = s.selected;
       if (!id) break;
       if (s.paired) return move === "visit" ? go("visits", at(3, 10)) : s;
@@ -137,12 +154,19 @@ export function stepDays(s: LanternDays, move: Move): LanternDays {
       break;
     case "work":
     case "morning5": {
+      if (move === "recall" && s.stage === "work" && s.found) return go("timing", at(4, 19));
       if (move === "answer" && s.stage === "work") return go("reply", at(4, 19));
       if (move === "parade" && s.stage === "morning5") return go("ending", at(5, 18));
       const job = activities(s).find(a => a.id === move && !a.late);
       if (job) return take({ time: job.end, found: job.id === hiding[s.route] ? job.id : s.found });
       break;
     }
+    case "timing":
+      if (move === "strike" || move === "twenty" || move === "forty") {
+        const minutes = move === "strike" ? 0 : move === "twenty" ? 20 : 40;
+        return minutes === takenAt(s.route) - bell ? take({ stage: "reply" }) : take({ doubt: "timing" });
+      }
+      break;
     case "reply":
       if ((move === "identify" && did("watch")) || move === "object") return take({ doubt: move });
       if (move === "report") return go("morning5", at(5, 8));
@@ -153,10 +177,12 @@ export function stepDays(s: LanternDays, move: Move): LanternDays {
 }
 
 export function resumeDays(raw: string | null): LanternDays | null {
-  if (!raw) return null;
+  // Legacy saves can contain hundreds of redundant inspections. Bound parsing
+  // separately from the compacted history and validate every original move.
+  if (!raw || raw.length > 1_048_576) return null;
   try {
     const data = JSON.parse(raw);
-    if (!data || !routes.includes(data.route) || !Array.isArray(data.moves) || data.moves.length > 512) return null;
+    if (!data || !routes.includes(data.route) || !Array.isArray(data.moves) || data.moves.length > 65536) return null;
     let s = beginDays(data.route);
     for (const m of data.moves) {
       if (typeof m !== "string") return null;

@@ -8,7 +8,7 @@ export const calls = ["craft", "zhou", "boat", "guest"] as const;
 export type Call = typeof calls[number];
 export const questions = ["passage", "price", "debt"] as const;
 type Question = typeof questions[number];
-type Decision = "refund" | "hire" | "wait";
+type Decision = "refund" | "hire" | "wait" | "terms";
 
 export const pedlar = { swindler: "mass", master: "mark", fugitive: "seen" } as const;
 const interview = { swindler: "passage", master: "price", fugitive: "debt" } as const;
@@ -25,9 +25,9 @@ export const grounds: Record<Identity, readonly Note[][]> = {
   fugitive: [["seen"], ["craft", "slip"]],
 };
 type Stage = "lamp" | "receipt" | "tea" | "compare" | "visits" | "report" | "notes" | "question" | "reply" | "ending";
-type Doubt = Part | "claim" | "deposit" | "mix" | "rumour" | "echo" | "more" | "source" | "limit" | Question;
+type Doubt = Part | "claim" | "deposit" | "mix" | "rumour" | "echo" | "more" | "source" | "limit" | "check" | Question;
 export type Move = Part | Call | Question | Decision | "deposit" | "rumour" | "paid" | "pedlar" | "added" | "echo" |
-  "miss" | "next" | "ask" | "back" | "revise" | "rewind" | `cite-${Note}`;
+  "miss" | "survey" | "next" | "ask" | "back" | "revise" | "rewind" | `cite-${Note}`;
 export interface CaseFile {
   route: Identity;
   stage: Stage;
@@ -63,7 +63,19 @@ export function appointments(s: CaseFile) {
   });
 }
 
-// A second relevant citation can corroborate a sufficient one. A rumour cannot.
+// A single lead opens a question. A second record must bear on that question.
+export function corroborated({ route, cited }: CaseFile): boolean {
+  const has = (n: Note) => cited.includes(n);
+  if (route === "swindler") return has("ticket") && (has("deposit") || has("mass"));
+  const related: Note[] = route === "master" ? ["walkout", "craft", "mark"] : ["slip", "craft", "seen"];
+  return related.filter(has).length >= 2;
+}
+
+export function canNegotiate(s: CaseFile): boolean {
+  return corroborated(s) && (s.moves.includes("survey") ||
+    (s.cited.includes(pedlar[s.route]) && !s.cited.includes("craft")));
+}
+
 function objection({ route, cited }: CaseFile): Doubt | null {
   const sets = grounds[route];
   // A mark can be matched to the paper, and the crossing to the hour on the receipt.
@@ -78,12 +90,20 @@ function objection({ route, cited }: CaseFile): Doubt | null {
 }
 
 export function advance(s: CaseFile, move: Move): CaseFile {
+  return step(s, move, false);
+}
+
+function step(s: CaseFile, move: Move, oldReply: boolean): CaseFile {
   const { route, stage, notes, moves, cited } = s;
   const day = dayOf(s.time);
   const take = (patch: Partial<CaseFile>): CaseFile => ({ ...s, moves: [...moves, move], ...patch });
   const go = (stage: Stage, time: number) => take({ stage, time });
   // Failed guesses and retracted citations leave no trace in the saved account.
-  if (s.doubt) return move === "back" ? { ...s, moves: moves.slice(0, -1), doubt: null } : s;
+  if (s.doubt) {
+    if (move !== "back") return s;
+    if (s.doubt === "check") return { ...s, stage: "notes", moves: moves.slice(0, -2), doubt: null };
+    return { ...s, moves: moves.slice(0, -1), doubt: null };
+  }
   switch (stage) {
     case "lamp":
       if (move === "paper" || move === "rib" || move === "knot") {
@@ -99,7 +119,7 @@ export function advance(s: CaseFile, move: Move): CaseFile {
       break;
     case "tea":
       if (move === "pedlar") return go("compare", at(3, 14, 30));
-      if (move === "miss") return go("visits", at(4, 8));
+      if (move === "miss" || move === "survey") return go("visits", at(4, 8));
       break;
     case "compare":
       if (move === "echo") return take({ doubt: move });
@@ -125,16 +145,18 @@ export function advance(s: CaseFile, move: Move): CaseFile {
       break;
     }
     case "report":
-      if (move === "next") return day === 6 ? go("notes", s.time) : day === 5 ? go("notes", at(6, 12, 15)) : go("visits", at(5, 8));
+      if (move === "next") return day === 6 ? go("notes", s.time) : day === 5 ? go("notes", moves.includes("survey") ? at(6, 11, 45) : at(6, 12, 15)) : go("visits", at(5, 8));
       break;
     case "question":
       if (move === "revise") return { ...s, stage: "notes", moves: moves.slice(0, -1) };
       if (move === "passage" || move === "price" || move === "debt") {
-        return move === interview[route] ? go("reply", at(6, 18)) : take({ doubt: move });
+        if (move !== interview[route]) return take({ doubt: move });
+        if (!oldReply && !corroborated(s)) return take({ doubt: "check" });
+        return go("reply", at(6, 18));
       }
       break;
     case "reply":
-      if (move === "refund" || move === "hire") return take({ stage: "ending", time: at(7, 18), decision: move });
+      if (move === "refund" || move === "hire" || (move === "terms" && canNegotiate(s))) return take({ stage: "ending", time: at(7, 18), decision: move });
       break;
     case "ending": break;
   }
@@ -145,15 +167,23 @@ export function advance(s: CaseFile, move: Move): CaseFile {
   return s;
 }
 
+export function caseBookmark(s: CaseFile): string {
+  const oldReply = (s.stage === "reply" || (s.stage === "ending" && s.decision !== "wait")) && !corroborated(s);
+  return JSON.stringify({ version: oldReply ? 1 : 2, route: s.route, moves: s.moves });
+}
+
 export function resumeCase(raw: string | null): CaseFile | null {
   if (!raw) return null;
   try {
     const data = JSON.parse(raw);
     if (!data || !identities.includes(data.route) || !Array.isArray(data.moves) || data.moves.length > 64) return null;
+    if (data.version !== undefined && data.version !== 1 && data.version !== 2) return null;
+    // Older players could already have heard the explanation and settled on one lead.
+    const oldReply = (data.version ?? 1) === 1 && !data.moves.includes("survey") && !data.moves.includes("terms");
     let s = beginCase(data.route);
     for (const m of data.moves) {
       if (typeof m !== "string") return null;
-      const next = advance(s, m as Move);
+      const next = step(s, m as Move, oldReply);
       if (next === s) return null;
       s = next;
     }

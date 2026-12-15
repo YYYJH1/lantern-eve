@@ -176,7 +176,8 @@ test.describe("the opening page", () => {
     test.setTimeout(150_000);
     const page = lantern.page;
     await page.addInitScript(() => localStorage.setItem("lantern.tutorial", "skipped"));
-    await openPage(lantern);
+    // Check that Continue releases the clock before the next morning's gazette can pause it again.
+    await openPage(lantern, "pace=1");
     await page.getByTestId("opening-start").click();
     await lantern.waitForTick(150);
     await page.evaluate(() => window.__lantern.client.pause());
@@ -415,113 +416,160 @@ test.describe("Five days in the workshop", () => {
     expect(lantern.pageErrors).toEqual([]);
   });
 
-  test("four searches, a spare and a missed deadline leave the bridge clock untouched", async ({ lantern }) => {
-    test.setTimeout(300_000);
-    const page = lantern.page;
-    const find = (name: string) => page.getByTestId(name);
-    const go = async (...ids: string[]) => {
-      for (const id of ids) await find(`days-${id}`).click();
-    };
-    const panel = find("five-days");
-    const picture = async (name: string, tag = "zh-light-1280x760") => {
-      expect(await fitsWidthOf(page)).toBe(true);
-      expect(await panel.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
-      if (!process.env.LANTERN_SHOTS_DIR) return;
-      await steady(page);
-      await page.screenshot({ path: `${process.env.LANTERN_SHOTS_DIR}/after-days-${name}-${tag}.png` });
-    };
-    const resume = async (stage: string, reload = false) => {
-      await go("close");
-      if (reload) await openPage(lantern);
-      await find("opening-lost").click();
-      await expect(panel).toHaveAttribute("data-stage", stage);
-    };
-    await openPage(lantern);
-    await page.evaluate(() => localStorage.setItem("lantern.lost-five-1", JSON.stringify({ route: "apprentice", moves: [] })));
-    const start = await page.evaluate(() => window.__lantern.client.state.simTick);
-    await find("opening-lost").click();
-    const paths = ["room", "bank", "store", "loft", null, null];
-    for (const [i, where] of paths.entries()) {
-      const both = i === 0;
-      const spare = i === 4;
-      const en = i === 5;
-      if (i) await go("again");
-      if (en) {
+  // Keep consecutive outcomes together so the second run checks what carries over from the first.
+  for (const [name, first, firstRoute, paths, nextRoute] of [
+    ["the room and riverbank searches", 0, "apprentice", ["room", "bank"], "clerk"],
+    ["the store and loft searches", 2, "clerk", ["store", "loft"], "apprentice"],
+    ["a spare and a missed deadline", 4, "apprentice", [null, null], null],
+  ] as const) {
+    test(`${name} leave the bridge clock untouched`, async ({ lantern }) => {
+      test.setTimeout(300_000);
+      const page = lantern.page;
+      const find = (name: string) => page.getByTestId(name);
+      const go = async (...ids: string[]) => {
+        for (const id of ids) await find(`days-${id}`).click();
+      };
+      const panel = find("five-days");
+      const picture = async (name: string, tag = "zh-light-1280x760") => {
+        expect(await fitsWidthOf(page)).toBe(true);
+        expect(await panel.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+        if (!process.env.LANTERN_SHOTS_DIR) return;
+        await steady(page);
+        await page.screenshot({ path: `${process.env.LANTERN_SHOTS_DIR}/after-days-${name}-${tag}.png` });
+      };
+      const resume = async (stage: string, reload = false) => {
         await go("close");
-        await page.setViewportSize({ width: 1200, height: 600 });
-        await find("opening").getByTestId("lang-en").click();
-        await page.evaluate(() => document.documentElement.setAttribute("data-theme", "dark"));
+        if (reload) await openPage(lantern);
         await find("opening-lost").click();
+        await expect(panel).toHaveAttribute("data-stage", stage);
+      };
+      await openPage(lantern);
+      await page.evaluate(route => localStorage.setItem("lantern.lost-five-1", JSON.stringify({ route, moves: [] })), firstRoute);
+      const start = await page.evaluate(() => window.__lantern.client.state.simTick);
+      await find("opening-lost").click();
+      for (const [offset, where] of paths.entries()) {
+        const i = first + offset;
+        const both = i === 0;
+        const spare = i === 4;
+        const en = i === 5;
+        if (offset) await go("again");
+        if (en) {
+          await go("close");
+          await page.setViewportSize({ width: 1200, height: 600 });
+          await find("opening").getByTestId("lang-en").click();
+          await page.evaluate(() => document.documentElement.setAttribute("data-theme", "dark"));
+          await find("opening-lost").click();
+        }
+        await go("wood", "bamboo");
+        if (both) await picture("afternoon");
+        if (both) await go("reserve");
+        if (i === 1) await go("register");
+        if (i === 2) await go("arrange");
+        await go("delivery", "light");
+        const fringe = find("lost-fringe");
+        const position = () => fringe.evaluate(n => n.getBoundingClientRect().top - n.closest("svg")!.getBoundingClientRect().top);
+        const long = await position();
+        await find("lost-lamp").press("Enter");
+        await go("closing");
+        expect(await position()).toBeLessThan(long);
+        await expect(find("lost-hit-horse")).toBeVisible();
+        await find("lost-hit-horse").click();
+        if (both) await picture("bench");
+        if (both) await resume("closing", true);
+        await go("lock");
+        await expect(find("days-watch")).toHaveCount(0);
+        if (both) await resume("locked");
+        await go("gong");
+        await expect(find("days-clock")).toHaveText("23:00");
+        await expect(find("days-discovery")).toHaveCount(0);
+        if (both) {
+          await resume("bell", true);
+          await picture("bell");
+        }
+        await go("dawn");
+        if (both) await resume("empty");
+        await go("inspect", "cloth", "ask", "quote-lamp");
+        await expect(find("days-doubt")).toBeVisible();
+        await go("back");
+        await expect(find("days-quote-cloth")).toContainText(en ? /carpenter/i : "木匠");
+        await go("quote-cloth", "visit");
+        await go(...(i % 2 ? ["carpenter", "granny"] : ["granny", "carpenter"]));
+        if (both) await picture("alibis");
+        const right = ["shitou", "afu", "both", "both"][i % 4]!;
+        await go(right === "both" ? "shitou" : "both");
+        await expect(find("days-doubt")).toBeVisible();
+        await go("back", right, spare ? "defer" : "clear", i === 1 ? "decline" : "promise");
+        if (both || spare) await go("stock", "order");
+        if (both) await go("hands");
+        if (i === 2) await go("tea");
+        await go("watch");
+        if (both) {
+          await picture("watch");
+          await go("bank");
+          await expect(find("days-clock")).toHaveText("17:30");
+          await resume("work");
+        }
+        if (where) {
+          await go(where);
+          await expect(panel.getByTestId("days-discovery").first()).not.toContainText(/23:(20|40)/);
+        }
+        await go("answer");
+        if (where) {
+          if (both) await picture("timing");
+          await go(i === 3 ? "forty" : "twenty");
+          if (both) await resume("timing", true);
+          await expect(find("days-notes")).not.toContainText(/23:(20|40)/);
+          await go("back", i === 3 ? "twenty" : "forty");
+          await expect(panel.getByTestId("days-discovery").first()).toContainText(i === 3 ? "23:20" : "23:40");
+          await picture(where);
+        }
+        if (en) await picture("reply", "en-dark-1200x600");
+        await go("identify");
+        await expect(find("days-report")).toHaveCount(0);
+        await go("back", "report");
+        if (spare) await picture("conflict");
+        if (both || spare) await go("finish");
+        if (both) await go("honour");
+        if (spare) {
+          await expect(find("days-honour")).toBeDisabled();
+          await expect(find("days-honour")).toContainText("13:00 办完，比 12:00 晚60分钟");
+        }
+        if (both) {
+          await page.evaluate(() => {
+            const contexts: AudioContext[] = [];
+            Object.assign(window, { contexts, AudioContext: class extends AudioContext {
+              constructor(options?: AudioContextOptions) { super(options); contexts.push(this); }
+            } });
+          });
+        }
+        await go("parade");
+        const sounds = () => page.evaluate(() => (window as Window & { contexts?: AudioContext[] }).contexts?.map(c => c.state));
+        if (both) {
+          await expect.poll(sounds).toHaveLength(1);
+          await find("case-sound").uncheck();
+          await expect.poll(sounds).toEqual(["closed"]);
+          await resume("ending");
+          await expect(find("case-sound")).not.toBeChecked();
+        }
+        if (i === 1) {
+          expect(await sounds()).toEqual(["closed"]);
+          await find("case-sound").check();
+        }
+        await expect(find("days-outcome")).toContainText(both ? "两对" : where ? "顺着河岸" : spare ? "新灯" : "small lights");
+        if (both) await picture("pair");
+        if (spare) await picture("spare");
+        if (en) await picture("empty", "en-dark-1200x600");
       }
-      await go("wood", "bamboo");
-      if (both) await go("reserve");
-      await go("delivery", "light");
-      const fringe = find("lost-fringe");
-      const position = () => fringe.evaluate(n => n.getBoundingClientRect().top - n.closest("svg")!.getBoundingClientRect().top);
-      const long = await position();
-      await find("lost-lamp").press("Enter");
-      await go("closing");
-      expect(await position()).toBeLessThan(long);
-      await expect(find("lost-hit-horse")).toBeVisible();
-      await find("lost-hit-horse").click();
-      if (both) await picture("bench");
-      if (both) await resume("closing", true);
-      await go("lock");
-      await expect(find("days-watch")).toHaveCount(0);
-      if (both) await resume("locked");
-      await go("gong");
-      await expect(find("days-clock")).toHaveText("23:00");
-      await expect(find("days-discovery")).toHaveCount(0);
-      if (both) {
-        await resume("bell", true);
-        await picture("bell");
+      if (nextRoute) {
+        await go("again");
+        await expect(panel).toHaveAttribute("data-stage", "materials");
+        expect(await page.evaluate(() => JSON.parse(localStorage.getItem("lantern.lost-five-1")!).route)).toBe(nextRoute);
       }
-      await go("dawn");
-      if (both) await resume("empty");
-      await go("inspect", "cloth", "ask", "quote-lamp");
-      await expect(find("days-doubt")).toBeVisible();
-      await go("back");
-      await expect(find("days-quote-cloth")).toContainText(en ? /carpenter/i : "木匠");
-      await go("quote-cloth", "visit");
-      await go(...(i % 2 ? ["carpenter", "granny"] : ["granny", "carpenter"]));
-      if (both) await picture("alibis");
-      const right = ["shitou", "afu", "both", "both"][i % 4]!;
-      await go(right === "both" ? "shitou" : "both");
-      await expect(find("days-doubt")).toBeVisible();
-      await go("back", right, spare ? "defer" : "clear", i === 1 ? "decline" : "promise");
-      if (both || spare) await go("stock", "order");
-      if (both) await go("hands");
-      if (i === 2) await go("tea");
-      await go("watch");
-      if (both) {
-        await picture("watch");
-        await go("bank");
-        await expect(find("days-clock")).toHaveText("17:30");
-        await resume("work");
-      }
-      if (where) {
-        await go(where);
-        await expect(panel.getByTestId("days-discovery").first()).toContainText(i === 3 ? "23:20" : "23:40");
-      }
-      await go("answer");
-      if (where) await picture(where);
-      if (en) await picture("reply", "en-dark-1200x600");
-      await go("identify");
-      await expect(find("days-report")).toHaveCount(0);
-      await go("back", "report");
-      if (both || spare) await go("finish");
-      if (both) await go("honour");
-      if (spare) await expect(find("days-honour")).toBeDisabled();
-      await go("parade");
-      await expect(find("days-outcome")).toContainText(both ? "两对" : where ? "顺着河岸" : spare ? "新灯" : "small lights");
-      if (both) await picture("pair");
-      if (spare) await picture("spare");
-      if (en) await picture("empty", "en-dark-1200x600");
-    }
-    await go("close");
-    expect(await page.evaluate(() => window.__lantern.client.state.simTick)).toBe(start);
-    expect(lantern.pageErrors).toEqual([]);
-  });
+      await go("close");
+      expect(await page.evaluate(() => window.__lantern.client.state.simTick)).toBe(start);
+      expect(lantern.pageErrors).toEqual([]);
+    });
+  }
 });
 
 test.describe("The Stranger", () => {
@@ -579,14 +627,22 @@ test.describe("The Stranger", () => {
     await expect(find("doubt")).toBeVisible();
     await picture("doubt");
     await go("back", "passage");
+    await expect(find("doubt")).toBeVisible();
+    await go("back", "cite-ticket", "ask", "passage");
+    await expect(find("terms")).toBeVisible();
     await stage("reply");
     await picture("passage");
+    await go("terms");
+    await expect(find("outcome")).toContainText("集上的价钱");
+    await go("rewind", "pedlar", "added", "boat", "next", "zhou", "next");
+    await go("cite-deposit", "cite-ticket", "ask", "passage");
+    await expect(find("terms")).toHaveCount(0);
     await go("refund");
     await expect(find("outcome")).toContainText("定金");
 
     // Both guests can make a lantern. Without the peddler, a second note tells them apart.
     for (const [visit, clue, question, result] of [["zhou", "walkout", "price", "云锦灯坊"], ["guest", "slip", "debt", "欠条"]] as const) {
-      await go("again", "hit-rib", "deposit", "paid", "miss", "craft", "next", visit, "next");
+      await go("again", "hit-rib", "deposit", "paid", "survey", "craft", "next", visit, "next");
       await stage("notes");
       await expect(find("case").locator('[data-testid="stranger-cite-mark"], [data-testid="stranger-cite-seen"]')).toHaveCount(0);
       await go("cite-craft", "ask");
@@ -603,8 +659,12 @@ test.describe("The Stranger", () => {
     await page.getByTestId("opening").getByTestId("lang-en").click();
     await page.evaluate(() => document.documentElement.setAttribute("data-theme", "dark"));
     await open.click();
-    await go("hit-knot", "deposit", "paid", "miss", "zhou", "next", "boat", "next", "wait");
+    await go("hit-knot", "deposit", "paid", "survey", "zhou", "next", "boat", "next", "wait");
     await expect(find("outcome")).toContainText(/boat/i);
+    const reflection = find("case").locator(".water-glint").first();
+    await expect(reflection).toHaveCSS("animation-name", "lantern-reflection");
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect(reflection).toHaveCSS("animation-name", "none");
     await picture("boat", "en-dark-1200x600");
     await go("close");
     expect(await lantern.tick()).toBe(0);

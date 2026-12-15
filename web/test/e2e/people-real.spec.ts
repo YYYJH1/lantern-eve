@@ -43,7 +43,8 @@ test.describe("meeting people on the real game", () => {
   test("a first talk puts who the person is beside them, and the book has the person with where and when, the hearts and what came of the talk", async ({ lantern }) => {
     test.setTimeout(420_000);
     const page = lantern.page;
-    await startGame(lantern);
+    // Keep the visits on the first day, before the night recap holds the clock.
+    await startGame(lantern, "pace=1");
     await expect(page.getByTestId("people-six")).toHaveCount(0); // a player with no tutorial goes straight in
 
     // --- Granny Li, the first time: the note beside the speaker has her name and the line the town says of her.

@@ -204,9 +204,10 @@ test("the page draws the bridge town from a server host too: the scene comes wit
 });
 
 test("the player plays the bridge town through a server host: a walk, a talk with a question, a call for helpers, and the ending", async ({ page }) => {
-  test.setTimeout(240_000);
-  // A game of one day, with the test actions, at ten times the speed.
-  const server = await startServerHost("play", ["--scenario", "bridge", "--pace", "10", "--config", "days=1", "--config", "dev_actions=1"]);
+  // At the normal pace the keeper is still on duty when the page reaches the teahouse.
+  // Allow the rest of the day to play out at ten ticks per second.
+  test.setTimeout(360_000);
+  const server = await startServerHost("play", ["--scenario", "bridge", "--pace", "1", "--config", "days=1", "--config", "dev_actions=1"]);
   const lines: string[] = [];
   const requests: string[] = [];
   page.on("console", (message) => lines.push(`[${message.type()}] ${message.text()}`));
@@ -232,7 +233,7 @@ test("the player plays the bridge town through a server host: a walk, a talk wit
     await page.evaluate(() => window.__lantern.client.resume());
     await page.waitForFunction(([x, y]) => window.__lantern.play.view?.player?.x === x && window.__lantern.play.view?.player?.y === y, door, { timeout: 30_000 });
     // The keeper of the teahouse is at work from seven until noon, and a talk with the keeper ends when the keeper has to go, so the world runs on to eight o'clock first: the question below costs minutes, and a talk that begins just before seven would be over in the middle of it.
-    await page.waitForFunction(() => window.__lantern.client.state.simTick >= 240, undefined, { timeout: 30_000 });
+    await page.waitForFunction(() => window.__lantern.client.state.simTick >= 240, undefined, { timeout: 45_000 });
     await page.evaluate(() => window.__lantern.client.pause());
     await expect(page.getByTestId("status")).toHaveText("paused");
 
@@ -306,7 +307,7 @@ test("the player plays the bridge town through a server host: a walk, a talk wit
       window.__lantern.client.player({ type: "dev_goal", op: "truth" });
       window.__lantern.client.resume();
     });
-    await page.waitForFunction(() => window.__lantern.play.state.ending !== null, undefined, { timeout: 150_000 });
+    await page.waitForFunction(() => window.__lantern.play.state.ending !== null, undefined, { timeout: 270_000 });
     await expect(page.getByTestId("ending")).toBeVisible();
     await expect(page.getByTestId("status")).toHaveText("paused");
     const label = await page.evaluate(() => (window.__lantern.client.state.events.find((e) => e.kind === "ending")?.label as { en: string }).en);

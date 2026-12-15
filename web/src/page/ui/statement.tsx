@@ -1,3 +1,4 @@
+import { CompareCitations } from "./compare-citations.tsx";
 import { useLayoutEffect, useEffect, useRef, useState } from "preact/hooks";
 import { type Lang, pick, t } from "../../i18n/index.ts";
 import { refusalKey } from "../deals.ts";
@@ -251,6 +252,7 @@ export function StatementCardView({ card, entries, scene, lang, play }: Statemen
             if (!line) return null;
             return <div key={part}>
               <p><b>{partName({ part }, lang)}</b> {pick(line.text, lang)}</p>
+              <CompareCitations ids={notes} entries={entries} lang={lang} onReturn={() => play.flows.returnToDraft(part)} />
               {notes.map(id => {
                 const note = entries.find(e => e.id === id);
                 return note ? <button type="button" key={id} class="stmt-entry" data-testid="speech-source"

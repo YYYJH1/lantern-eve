@@ -91,7 +91,7 @@ export function StrangerLamp({ selected, onCheck, scene }: {
             {([[63,101],[102,114],[139,124],[216,156],[243,150],[270,146],[302,133],[331,113],[357,94],[382,94],[405,113]] as const).map(([x, y]) =>
               <g key={x} transform={`translate(${x} ${y})`}>
                 <use href={`#${id}-festive`} transform="scale(.35)" />
-                <path d="M-4 1h8m-11 4h5m-3 4h11" transform={`translate(0 ${182 - y})`}
+                <path class="water-glint" style={{ animationDelay: `-${x * 9}ms` }} d="M-4 1h8m-11 4h5m-3 4h11" transform={`translate(0 ${182 - y})`}
                   opacity=".65" stroke="#ffc369" stroke-width="2"/>
               </g>)}
           </>}

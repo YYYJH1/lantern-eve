@@ -28,7 +28,8 @@ test.describe("the sound of the first day", () => {
     test.setTimeout(240_000);
     const page = lantern.page;
     await page.addInitScript(() => localStorage.setItem("lantern.tutorial", "skipped"));
-    await page.goto(`${lantern.servers.app.origin}/?pace=10`);
+    // Keep the first two hours at normal speed while the browser starts its audio clock.
+    await page.goto(`${lantern.servers.app.origin}/?pace=1`);
     await lantern.waitReady();
     await expect(page.getByTestId("opening-start")).toBeEnabled({ timeout: 60_000 });
 
@@ -63,6 +64,7 @@ test.describe("the sound of the first day", () => {
     expect(morning.duck).toBe(1);
 
     // Noon: the market is heard, and the birds are gone.
+    await page.evaluate(() => window.__lantern.client.setPace(2));
     await waitForClock(page, 12, 0, 1, 120_000);
     const noon = await heard(page);
     expect(noon.mix.birds?.level).toBe(0);
@@ -191,7 +193,9 @@ test.describe("the sound of the first day", () => {
   test("has a small sound for a leaf turned and for a word of ink, once for each press", async ({ lantern }) => {
     test.setTimeout(120_000);
     const page = lantern.page;
-    await startGame(lantern, "pace=10");
+    // Keep the elder's idle reminder from taking over the pause button during the sound check.
+    await page.addInitScript(() => localStorage.setItem("lantern.hints", "off"));
+    await startGame(lantern, "pace=1");
     await expect.poll(async () => (await heard(page)).engine.state, { timeout: 10_000 }).toBe("running");
     const before = (await heard(page)).engine.cues;
     await page.getByTestId("btn-notebook").click();

@@ -1,5 +1,5 @@
 import { ClerkRequest } from "./clerk.tsx";
-import { useCallback, useEffect, useRef, useState } from "preact/hooks";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import { type Lang, pick, t } from "../../i18n/index.ts";
 import { refusalKey } from "../deals.ts";
 import { type Flows, keepOffer, type RequestState, requestOffer } from "../flows.ts";
@@ -338,8 +338,8 @@ export function TalkArea({ lang, scene, frame, play, enabled, entries }: TalkAre
   const on = (verb: string): boolean => play.playing && enabled.has(verb);
   const items = contextItems(more, flows.state.declined);
 
-  // What was open is put away when the partner changes, before a task's button opens its list for the new talk (the effects run in this order).
-  useEffect(() => {
+  // Clear the previous conversation before the new buttons accept their first press.
+  useLayoutEffect(() => {
     setPanel(null);
     setOff(null);
   }, [partner]);

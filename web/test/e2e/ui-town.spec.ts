@@ -31,7 +31,8 @@ test.describe("the town on the map", () => {
     test.setTimeout(120_000);
     const page = lantern.page;
     // 2,070 ticks: the day phase from 06:00 to 21:00 and the night phase to the next dawn.
-    await lantern.open("scenario=bridge&seed=7&pace=40&until=2070", { menu: false });
+    // Leave time for the first map draw and the sampling subscription before midday.
+    await lantern.open("scenario=bridge&seed=7&pace=4&until=2070", { menu: false });
     // One sample for every 25 ticks of the game, so that how many there are follows the game and not how
     // fast the machine ran it.
     await page.evaluate(() => {

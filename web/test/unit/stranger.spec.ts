@@ -1,14 +1,14 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { at } from "../../src/page/lantern-days.ts";
-import { advance, appointments, beginCase, drawCase, grounds, identities, questions, resumeCase,
+import { advance, appointments, caseBookmark, canNegotiate, beginCase, drawCase, grounds, identities, questions, resumeCase,
   type CaseFile, type Move, type Note } from "../../src/page/stranger.ts";
 
 function play(s: CaseFile, ...moves: Move[]) {
   for (const move of moves) {
     const next = advance(s, move);
     expect(next, `${s.stage}: ${move}`).not.toBe(s);
-    expect(resumeCase(JSON.stringify({ route: next.route, moves: next.moves }))).toEqual(next);
+    expect(resumeCase(caseBookmark(next))).toEqual(next);
     s = next;
   }
   return s;
@@ -51,7 +51,8 @@ test("each identity permits both proofs, both settlements and a missed meeting",
       expect(file.time).toBe(at(6, 12, 15));
       expect(play(file, "wait").decision).toBe("wait");
       expect(play(file, "rewind")).toEqual(tea);
-      const notes = grounds[route][withPedlar ? 0 : 1]!;
+      const notes: Note[] = withPedlar ? [...grounds[route][0]!, file.notes.at(-1)!] :
+        route === "swindler" ? ["ticket", "deposit"] : grounds[route][1]!;
       let s = file;
       for (const n of notes) s = play(s, `cite-${n}`);
       const question = play(s, "ask");
@@ -102,7 +103,11 @@ test("only the chosen records count, and the last afternoon can be played again 
   const mixed = play(rewound, "cite-seen", "cite-claim", "cite-slip");
   expect(mixed.doubt).toBe("limit");
   expect(play(mixed, "back", "ask").doubt).toBe("mix");
-  expect(play(mixed, "back", "cite-claim", "ask", "debt").stage).toBe("reply");
+  const initial = play(mixed, "back", "cite-claim", "ask", "debt");
+  expect(initial.doubt).toBe("check");
+  const again = play(initial, "back");
+  expect(again.cited).toEqual(["seen"]);
+  expect(play(again, "cite-slip", "ask", "debt").stage).toBe("reply");
 });
 
 test("a damaged bookmark cannot invent a visit or a decision", () => {
@@ -120,4 +125,41 @@ test("stopping to inspect the bamboo may cost the final chance to ask the boatma
   expect(play(late, "cite-mass", "ask").stage).toBe("question");
   expect(play(s, "boat", "next", "cite-mass", "cite-ticket", "ask").stage).toBe("question");
   expect(play(late, "cite-rib", "ask").doubt).toBe("rib");
+});
+
+test("all 36 visit orders require independent support and preserve the visitor on rewind", () => {
+  const calls = ["craft", "zhou", "boat", "guest"] as const;
+  for (const [i, route] of identities.entries()) {
+    const tea = play(beginCase(route), "paper", "deposit", "paid");
+    const clue = grounds[route][0]![0]!;
+    const other = (["ticket", "walkout", "slip"] as const)[i]!;
+    for (const a of calls) for (const b of calls) if (a !== b) {
+      const s = play(tea, "pedlar", "added", a, "next", b, "next", `cite-${clue}`);
+      const check = play(s, "ask", questions[i]!);
+      expect(check.doubt).toBe("check");
+      expect(play(check, "back")).toEqual(s);
+      expect(play(s, "rewind")).toEqual(tea);
+      if (s.notes.includes(other)) {
+        const done = play(s, `cite-${other}`, "ask", questions[i]!);
+        expect(canNegotiate(done)).toBe(true);
+        expect(play(done, "terms").decision).toBe("terms");
+        expect(play(done, "terms", "rewind")).toEqual(tea);
+      }
+    }
+  }
+});
+
+test("walking the route leaves time for the boatman after the inspection", () => {
+  const s = play(beginCase("swindler"), "knot", "deposit", "paid", "survey", "guest", "next", "zhou", "next");
+  expect(s.time).toBe(at(6, 11, 45));
+  const ready = play(s, "craft", "next", "boat", "next", "cite-deposit", "cite-ticket", "ask", "passage");
+  expect(play(ready, "terms").stage).toBe("ending");
+});
+
+test("a first-edition agreement survives the new interview rules", () => {
+  const moves = ["paper", "deposit", "paid", "pedlar", "added", "zhou", "next", "guest", "next", "cite-mass", "ask", "passage"];
+  const old = resumeCase(JSON.stringify({ route: "swindler", moves }))!;
+  expect(old.stage).toBe("reply");
+  expect(play(old, "hire").decision).toBe("hire");
+  expect(resumeCase(JSON.stringify({ version: 2, route: "swindler", moves: [...moves, "hire"] }))).toBeNull();
 });

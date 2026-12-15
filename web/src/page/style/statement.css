@@ -311,3 +311,14 @@
 .hearing-next, .hearing-when { margin: 6px 0; }
 .hearing-next { border-inline-start: 3px solid var(--structure); padding-inline-start: 8px; }
 .return-draft { margin-top: 5px; text-align: start; }
+
+.compare-citations { margin-block: 6px; }
+.citation-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-block: 8px;
+  border-block: 1px solid var(--rule);
+}
+.citation-pair > div { padding: 8px; overflow-wrap: anywhere; }
+.citation-pair > div + div { border-inline-start: 1px solid var(--structure); }
+.citation-pair b { color: var(--ink); font-weight: 600; }

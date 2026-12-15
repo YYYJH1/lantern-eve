@@ -348,6 +348,8 @@ test.describe("the game the opening page starts", () => {
     await expect(page.getByTestId("cost-speak")).toHaveCount(0);
     // The people have come by a quarter to six, and the player is among them.
     await waitForClock(page, 17, 45);
+    // Leave room to read Li Da's promise and see the clock resume before the night summary takes it.
+    await page.evaluate(() => window.__lantern.client.setPace(0.25));
     await snap(page, "the-teahouse-in-the-evening");
 
     // Clear it up in public: the pair that was judged, said to the people there, and the panel of what each of them made of it
@@ -358,7 +360,11 @@ test.describe("the game the opening page starts", () => {
     await expect(page.getByTestId("judgment-where")).toHaveCount(0);
     await snap(page, "use-it-to-clear-it-up");
     const before = await clockOf(page);
-    await row.getByTestId("judgment-clarify").click();
+    // The notice fades while the townspeople give their answers. Read it as the statement is made.
+    await Promise.all([
+      expect(page.getByTestId("game-note").filter({ hasText: "李老太松了口，可以接着张罗竹料了。" })).toHaveCount(1),
+      row.getByTestId("judgment-clarify").click(),
+    ]);
     const sheet = page.getByTestId("clarify");
     await expect(sheet).toBeVisible({ timeout: 30_000 });
     await expect(page.getByTestId("clarify-claim")).toContainText("眼红人家出风头");
@@ -394,9 +400,8 @@ test.describe("the game the opening page starts", () => {
     await expect(sheet.getByTestId("clarify-exchange")).not.toContainText("找灯笼");
     await snap(page, "clerk-at-the-teahouse");
 
-    // --- 6. Granny Li withdraws her objection: the core says so, and the page says it in words
+    // --- 6. The core records the withdrawal announced by the notice
     expect((await eventsOf(page, "objection_withdrawn")).at(-1)).toMatchObject({ npc: "li_laotai", what: "bamboo" });
-    await expect(page.getByTestId("game-note").filter({ hasText: "李老太松了口，可以接着张罗竹料了。" })).toHaveCount(1);
     await page.getByTestId("clarify-done").click();
     await page.getByTestId("deduction-open").click();
     await review.getByRole("button", { name: "核对说法" }).click();
@@ -459,6 +464,7 @@ test.describe("the game the opening page starts", () => {
     // over the night nor at dawn, and no card is put away on the way.
     await leave(page);
     await expect(page.getByTestId("status")).toHaveText("进行中");
+    await page.evaluate(() => window.__lantern.client.setPace(1));
     const nightCard = page.getByTestId("night");
     await expect(nightCard).toBeVisible({ timeout: 120_000 });
     await expect(page.getByTestId("night-issue")).toContainText("第一天");
@@ -476,7 +482,9 @@ test.describe("the game the opening page starts", () => {
     await expect(page.getByTestId("status")).toHaveText("进行中");
     await clockReaches(page, 22, 0);
     await snap(page, "the-night-passes");
-    await clockReaches(page, 5, 50, 2);
+    // Day two starts at 06:00. Leave time to check the empty bridge before delivery.
+    await page.evaluate(() => window.__lantern.client.setPace(0.5));
+    await clockReaches(page, 6, 0, 2);
     await expect(page.getByTestId("elder")).toHaveCount(0);
     await expect(page.getByTestId("task-card")).toHaveAttribute("data-id", "t_bamboo_first");
     await expect(page.getByTestId("task-next")).toHaveText("按约去桥边查收竹料。");
@@ -487,6 +495,7 @@ test.describe("the game the opening page starts", () => {
     // --- 10. In the morning the bamboo is at the bridge: the pile is drawn, and the board and his card say delivered
     const pile = (): Promise<string> => page.evaluate(() => window.__lantern.view.stats().pile);
     expect(await pile()).toBe("none");
+    await page.evaluate(() => window.__lantern.client.setPace(1));
     // The bamboo comes with the morning, and the elder has not come by: the night did not count against the player, and the wait for what
     // was promised was not theirs to shorten.
     const morning = await page.waitForFunction(() => (window.__lantern.play.guide.elder.open ? "the elder came by" : window.__lantern.view.stats().pile === "small" ? "the pile" : false), undefined, {

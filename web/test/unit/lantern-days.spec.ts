@@ -99,3 +99,49 @@ test("old bookmarks keep the missed clue, testimony, order of visits and origina
   expect(fromPreview("bad")).toBeNull();
   expect(fromPreview(JSON.stringify({ stage: "ending", lamp: true, seen: ["door"] }))).toBeNull();
 });
+
+test("looking again and correcting a mistake do not exhaust a bookmark", () => {
+  const start = play(beginDays("child"), "wood", "bamboo", "delivery", "light", "examine", "closing");
+  const visits = Array.from({ length: 1200 }, (_, i) => i % 2 ? "cloth" as const : "horse" as const);
+  const legacy = JSON.stringify({ route: start.route, moves: [...start.moves, ...visits, "horse", "lock"] });
+  const end = visits.reduce((s, m) => stepDays(s, m), start);
+  expect(end.moves.length).toBeLessThan(16);
+  expect(end.seen).toEqual(["horse", "cloth"]);
+  const locked = play(end, "horse", "lock");
+  expect(resumeDays(legacy)).toEqual(locked);
+  let s = play(locked, "gong", "dawn", "inspect", "tassel", "ask");
+  for (let i = 0; i < 600; i++) {
+    for (const m of ["horse", "tassel", "quote-cloth", "back"] as const) s = stepDays(s, m);
+  }
+  expect(s.asked).toEqual(["tassel"]);
+  expect(s.time).toBe(at(3, 8, 30));
+  expect(s.moves.length).toBeLessThan(24);
+  expect(play(s, "quote-lamp", "back", "quote-tassel", "visit").stage).toBe("visits");
+});
+
+test("the afternoon funds one favour and only a recovered lantern has a time to check", () => {
+  for (const [i, route] of routes.entries()) for (const errand of ["register", "arrange", "reserve"] as const) {
+    const prep = play(beginDays(route), "wood", "bamboo", errand);
+    for (const other of ["register", "arrange", "reserve"] as const) expect(stepDays(prep, other)).toBe(prep);
+    expect(prep.time).toBe(at(1, 15));
+    const work = play(prep, "delivery", "light", "examine", "closing", "cloth", "lock", "gong", "dawn",
+      "inspect", "cloth", "quote-cloth", "visit", "granny", "carpenter", atBellForRoute(route), "clear", "promise");
+    expect(stepDays(work, "recall")).toBe(work);
+    const tea = activities(work).find(a => a.id === "tea")!;
+    expect(tea.end - tea.start).toBe(errand === "arrange" ? 0 : 60);
+    const prepared = play(work, "stock", "order");
+    const guess = play(prepared, "watch", places[i]!, "recall");
+    const wrong = play(guess, "strike", "back", route === "maker" ? "forty" : "twenty");
+    expect(wrong.doubt).toBe("timing");
+    expect(wrong.time).toBe(guess.time);
+    const fifth = play(wrong, "back", route === "maker" ? "twenty" : "forty", "report");
+    const done = play(fifth, "finish");
+    expect(done.time).toBe(at(5, 12));
+    if (errand === "register") expect(paid(play(done, "honour", "parade"))).toBe("kept");
+    else expect(stepDays(done, "honour")).toBe(done);
+  }
+});
+
+function atBellForRoute(route: LanternDays["route"]) {
+  return route === "apprentice" ? "shitou" : route === "child" ? "afu" : "both";
+}

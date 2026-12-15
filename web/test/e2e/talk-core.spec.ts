@@ -216,6 +216,26 @@ async function askElder(page: Page): Promise<string[]> {
 }
 
 test.describe("the notebook and the evening on the real core", () => {
+  test("keeps a question opened on the first frame of a talk", async ({ lantern }) => {
+    const page = lantern.page;
+    await startGame(lantern, GAME);
+    // Press at the first opportunity, before the browser paints the next frame.
+    await page.evaluate(() => {
+      const observer = new MutationObserver(() => {
+        const ask = document.querySelector<HTMLButtonElement>('[data-testid="verb-ask"]:enabled:not([aria-disabled=true])');
+        if (!ask) return;
+        observer.disconnect();
+        ask.click();
+      });
+      observer.observe(document.body, { attributes: true, childList: true, subtree: true });
+    });
+    await talkTo(page, "cha_laoban");
+    await untilHeld(page);
+    await page.evaluate(() => new Promise<void>(done => requestAnimationFrame(() => requestAnimationFrame(() => done()))));
+    await expect(page.getByTestId("verb-ask")).toHaveAttribute("aria-expanded", "true", { timeout: 3000 });
+    await expect(page.getByTestId("topic-chips")).toBeVisible();
+  });
+
   test("lights a pair, judges it, is told when two lines alone do not show a relation, clears the rumour up at the teahouse and asks Li Da, who promises", async ({ lantern }) => {
     test.setTimeout(600_000);
     const page = lantern.page;

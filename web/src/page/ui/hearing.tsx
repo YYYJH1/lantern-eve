@@ -1,3 +1,4 @@
+import { CompareCitations } from "./compare-citations.tsx";
 import { type Lang, pick, t } from "../../i18n/index.ts";
 import { nextStep, questionForLine, type Speech } from "../hearing.ts";
 import type { NotebookEntry } from "../notebook.ts";
@@ -54,6 +55,10 @@ export function Hearing({ speech, heard, entries, card, play, lang }: {
               </p>
             ) : <p><strong>{manager}</strong>{t(`hearing.seek.${topic}`)}</p>}
             {source && !pending && topic !== "rumour" ? <p><strong>{manager}</strong>{t(`hearing.infer.${topic}`)}</p> : null}
+            <CompareCitations ids={line.notes} entries={entries} lang={lang} onReturn={() => {
+              play.flows.dismissStated();
+              play.flows.returnToDraft(line.part);
+            }} />
             <InkAct seed={line.part} data-testid="hearing-open" onClick={back}>{t(id ? "hearing.open" : "hearing.edit")}</InkAct>
           </details>
         );

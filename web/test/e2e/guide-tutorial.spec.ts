@@ -81,6 +81,15 @@ test.describe("the tutorial on a real game", () => {
     await start(lantern, "pace=2");
     const card = page.getByTestId("tutorial-card");
     const step = page.getByTestId("tutorial-step");
+    // Watch for the ring as the card closes. It disappears after 4.2 seconds.
+    const nextWithRing = async () => {
+      await expect(page.getByTestId("map-ping")).toHaveCount(0);
+      await Promise.all([
+        expect(page.getByTestId("map-ping")).toHaveAttribute("data-id", "li_laotai"),
+        page.getByTestId("tutorial-next").click(),
+      ]);
+      await expect(card).toHaveCount(0);
+    };
 
     // 1. The goal and the first task, on one card that leads to Granny Li. The world has not moved a tick, and the button of the pause does not let it go under the card.
     await expect(card).toHaveAttribute("data-step", "granny");
@@ -91,15 +100,13 @@ test.describe("the tutorial on a real game", () => {
     await expect(page.getByTestId("btn-pause")).toBeDisabled();
     expect(await stands(page)).toBe(true);
     expect(await tickOf(page)).toBe(0);
-    await page.getByTestId("tutorial-next").click();
-    await expect(card).toHaveCount(0);
+    await nextWithRing();
 
     // 2. Go to Granny Li. The line says where and how, the world runs, the button that does it glows, and a ring on the map shows who.
     await expect(page.getByTestId("tutorial-line")).toHaveText("Go to Granny Li and ask for the bamboo.");
     await expect(page.getByTestId("tutorial-chip")).toHaveAttribute("data-step", "granny");
     await expect.poll(() => tickOf(page)).toBeGreaterThan(5);
     await expect(page.getByTestId("task-do")).toHaveClass(/is-signal/);
-    await expect(page.getByTestId("map-ping")).toHaveAttribute("data-id", "li_laotai");
     // The button walks the player up to her and talks. If she has moved on before the player is there, it is pressed again. The talk can open between the look at the page and the
     // press, and the slip folds then and has no button to press: a press that has none waits a few seconds, and the next look finds the talk.
     await expect
@@ -126,11 +133,9 @@ test.describe("the tutorial on a real game", () => {
     await expect(page.getByTestId("tut-blocker").locator("dd")).toHaveText("The Li family won't lend the bamboo");
     await expect(page.getByTestId("tut-why").locator("dd")).toHaveText("The neighbours blame Li Er for the damage. Granny Li wants to know who saw him do it.");
     expect(await stands(page)).toBe(true);
-    await page.getByTestId("tutorial-next").click();
-    await expect(card).toHaveCount(0);
+    await nextWithRing();
     await expect(page.getByTestId("tutorial-line")).toHaveText(en["tut.clerk.chip"]);
     await expect(page.getByTestId("tutorial-chip")).toHaveAttribute("data-step", "clerk");
-    await expect(page.getByTestId("map-ping")).toHaveAttribute("data-id", "li_laotai");
     // Ask around who told whom, back to the one who saw it: the madam, and then the clerk.
     await page.evaluate(() => window.__lantern.play.leave());
     await talkTo(page, "cha_laoban");

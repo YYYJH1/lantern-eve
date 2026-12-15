@@ -1,8 +1,9 @@
+import { useCaseSound } from "./case-sound.tsx";
 import { useLayoutEffect, useRef, useState } from "preact/hooks";
 import { t, type MessageKey } from "../../i18n/index.ts";
-import { dayOf, hourOf } from "../lantern-days.ts";
+import { at, dayOf, hourOf } from "../lantern-days.ts";
 import { readPref, writePref } from "../storage.ts";
-import { advance, appointments, beginCase, drawCase, parts, pedlar, questions, resumeCase,
+import { advance, caseBookmark, canNegotiate, appointments, beginCase, drawCase, parts, pedlar, questions, resumeCase,
   type Call, type CaseFile, type Move, type Note } from "../stranger.ts";
 import { CloseCorner, InkAct } from "./ink.tsx";
 import { StrangerLamp } from "./stranger-lamp.tsx";
@@ -42,6 +43,7 @@ function Visits({ s, act }: Props) {
   if (!choices.length) return null;
   const boat = choices.find(a => a.id === "boat");
   return <>
+    {s.stage === "visits" && choices.some(a => a.id === "guest") && <p>{t("stranger.supperNotice")}</p>}
     {s.stage === "notes" && <>
       {choices.some(a => !a.late) && <h3>{t("stranger.more")}</h3>}
       {boat && <p>{t(boat.late ? "stranger.lateBoat" : "stranger.deadline")}</p>}
@@ -63,6 +65,7 @@ function Scene({ s, act }: Props) {
     <InkAct seed={id} data-testid={`stranger-${id}`} onClick={() => act(id)}>{t(key)}</InkAct>;
   if (s.doubt) return <>
     <p class="lost-quote" data-testid="stranger-doubt">{t(`stranger.doubt.${s.doubt}`)}</p>
+    {s.doubt === "check" && <p>{t(route === "fugitive" && !notes.includes("slip") ? "stranger.follow.portrait" : `stranger.follow.${route}`)}</p>}
     {button("back", "stranger.back")}
   </>;
   switch (stage) {
@@ -84,7 +87,8 @@ function Scene({ s, act }: Props) {
     case "tea": return <>
       {line("tea", "stranger.tea")}
       <p>{t("stranger.opportunity")}</p>
-      {button("pedlar", "stranger.consult")}{button("miss", "stranger.miss")}
+      <p>{t("stranger.path")}</p>
+      {button("pedlar", "stranger.consult")}{button("survey", "stranger.miss")}
     </>;
     case "compare": {
       const said = pedlar[route];
@@ -113,6 +117,7 @@ function Scene({ s, act }: Props) {
       </>;
     }
     case "notes": return <>
+      {moves.includes("survey") && s.time === at(6, 11, 45) && <p>{t("stranger.early")}</p>}
       <p>{t("stranger.useNotes")}</p>
       {button("ask", "stranger.ask", !cited.length)}
       <Visits s={s} act={act} />
@@ -130,8 +135,11 @@ function Scene({ s, act }: Props) {
       const answer = route === "swindler" ? (cited.includes("mass") ? "mass" : "ticket") : route;
       return <>
         {line("manager", `stranger.present.${source}`)}
+        {cited.includes(pedlar[route]) && cited.includes("craft") ? line("manager", "stranger.besides.craft") :
+          cited.includes(pedlar[route]) && canNegotiate(s) && line("manager", `stranger.besides.${route}`)}
         {line("visitor", `stranger.reply.${answer}`)}
         {line("zhou", `stranger.terms.${route}`)}
+        {canNegotiate(s) && button("terms", `stranger.settle.${route}`)}
         {button("refund", "stranger.refund")}
         {button("hire", `stranger.hire.${route}`)}
       </>;
@@ -151,6 +159,7 @@ function Illustration({ s, act }: Props) {
   function scene() {
     if (visit === "boat") return "ferry";
     if (stage !== "ending") return "inn";
+    if (decision === "terms") return "lit";
     if (decision === "hire") return route === "swindler" ? "left" : "lit";
     return route === "swindler" && decision === "refund" ? "string" : "gone";
   }
@@ -160,6 +169,7 @@ function Illustration({ s, act }: Props) {
 
 export function StrangerCase({ onClose }: { onClose(): void }) {
   const [s, set] = useState(() => resumeCase(readPref(BOOKMARK)) ?? beginCase(drawCase()));
+  const sound = useCaseSound();
   const title = useRef<HTMLHeadingElement>(null);
   useLayoutEffect(() => {
     title.current?.focus({ preventScroll: true });
@@ -167,7 +177,9 @@ export function StrangerCase({ onClose }: { onClose(): void }) {
   }, [s.stage, s.doubt]);
   function save(next: CaseFile) {
     if (s === next) return;
-    writePref(BOOKMARK, JSON.stringify({ route: next.route, moves: next.moves }));
+    writePref(BOOKMARK, caseBookmark(next));
+    if (next.stage === "ending") sound.play(next.decision === "wait" ? "moment" : "job.truth");
+    else if (s.stage === "ending") sound.stop();
     set(next);
   }
   const act = (move: Move) => save(advance(s, move));
@@ -179,6 +191,7 @@ export function StrangerCase({ onClose }: { onClose(): void }) {
       <h1 id="stranger-title" tabIndex={-1} ref={title}>{t("stranger.title")}</h1>
       <ol class="days-calendar">{[1, 2, 3, 4, 5, 6, 7].map(d =>
         <li key={d} aria-current={d === day ? "step" : undefined}>{t("days.day", { d })}</li>)}</ol>
+      {sound.control}
       <span data-testid="stranger-clock">{hourOf(s.time)}</span>
     </header>
     <div class="lost-spread">
