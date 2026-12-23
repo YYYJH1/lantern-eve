@@ -134,6 +134,11 @@ lines:
   gift_dislike:
     - {zh: "{item}，庙里不沾。你拿回去吧。", en: "Some {item}. The temple doesn't touch it. Take it back."}
     - {zh: "{item}就不必了。你的心意，菩萨知道。", en: "No need for {item}. Heaven knows your kindness."}
+helping:
+  will_wait:
+    - {zh: "好，我愿意去。再有{n}个熟人先去，我就锁了庙门过来。", en: "Very well, I'm willing. When I see {faces} there, I'll lock the temple and come."}
+  will_call:
+    - {zh: "好，我愿意去。您招呼一声，我锁了庙门就来。", en: "Very well, I'm willing. Put out the call, and I'll lock the temple and come."}
 frames:
   seen:
     - {zh: "{line}。当时我也在场，可以作证。", en: "{line}. I was there and can bear witness to it."}
@@ -165,3 +170,72 @@ frames:
 hedges:
   - {zh: 我想, en: I think}
   - {zh: 许是, en: "I'd say"}
+greet:
+  - id: new
+    when: [{kind: acquainted, is: new}]
+    lines:
+      - {zh: "您是族长请来的总管吧。庙小，有事只管开口。", en: "You must be the Manager the elder sent for. It's a small temple, but ask for whatever you need."}
+  - id: broken
+    when: [{kind: promised, state: broken}]
+    lines:
+      - {zh: "应下的事没办，菩萨不怪您，人心里可记着。", en: "The gods won't hold a broken promise against you, Manager. People may."}
+  - id: tonight
+    when: [{kind: after, day: 5, hour: 6}, {kind: wish_granted}]
+    once: true
+    lines:
+      - {zh: "今晚我在后排卖香，卖得的钱给殿里添灯油。", en: "I'll be selling incense in the back row tonight. What it brings in buys oil for the shrine lamps."}
+  # once, at the first talk after they know of the clan book: the words are `account.after`
+  - {id: book, when: [{kind: book_mended}], once: true, words: account}
+  - id: festival
+    when: [{kind: after, day: 5, hour: 15}]
+    lines:
+      - {zh: "今夜殿门不关，走累了的人能进来歇歇脚。", en: "The shrine stays open tonight for anyone who wants to rest their feet."}
+  - id: truth
+    when: [{kind: flag, flag: truth_told}]
+    once: true
+    lines:
+      - {zh: "那晚的事说开了，来上香的人也不吵了，清静。", en: "Now that it's all been said, people come to light incense and don't stop to argue. It's peaceful."}
+  - id: bridge
+    when: [{kind: flag, flag: bridge_fixed}]
+    once: true
+    lines:
+      - {zh: "桥修好了，对岸来上香的人又多起来了。", en: "Since the bridge was mended, more people have been coming over to light incense."}
+  - id: detour
+    when: [{kind: flag, flag: detour_done}, {not: {kind: flag, flag: bridge_fixed}}]
+    once: true
+    lines:
+      - {zh: "夹道我一天扫两遍。灯要从这儿过，别绊着人。", en: "I sweep the lane twice a day. The lanterns are coming through here, and nobody should trip."}
+  - id: kept
+    when: [{kind: promised, state: kept}]
+    once: true
+    lines:
+      - {zh: "您说到做到，我替您添了一炷香。", en: "You kept your word. I lit a stick of incense for you."}
+  - id: again
+    when: [{kind: acquainted, is: today}]
+    lines:
+      - {zh: "又来了？慢慢说。", en: "Back again? Take your time."}
+  - id: plain
+    lines:
+      - {zh: "香火不急，您先说。", en: "The incense can wait. Go ahead."}
+      - {zh: "镇上今天可还太平？", en: "Is the town quiet today?"}
+chat:
+  - id: festival
+    when: [{kind: after, day: 5, hour: 15}]
+    lines:
+      - {zh: "晚上人多，您自己也留神。", en: "There'll be a crowd tonight. Look after yourself too."}
+  - id: plain
+    lines:
+      - {zh: "慢走，留神脚下。", en: "Go safely. Watch your step."}
+      - {zh: "有空就来坐坐。", en: "Come and sit a while when you have the time."}
+epilogue:
+  - id: detour
+    when: [{kind: flag, flag: detour_done}, {not: {kind: flag, flag: bridge_fixed}}]
+    at: p_temple_lane
+    text: {zh: "灯队走过以后，庙祝把夹道又扫了一遍。那把锁，再没有挂上去。", en: "When the parade had gone through, the temple keeper swept the lane once more. The lock was never put back."}
+  - id: peace
+    when: [{kind: flag, flag: reconciled}]
+    at: p_temple
+    text: {zh: "第二天一早，李、周两家的人在庙门口碰上，一起进去上了香。", en: "Early the next morning people from both families met at the temple door and went in together to light incense."}
+  - id: plain
+    at: p_temple
+    text: {zh: "庙祝在殿前守到后半夜，给每个回家的人留着灯。", en: "The temple keeper sat up in front of the shrine into the small hours and kept a lamp lit for everyone going home."}

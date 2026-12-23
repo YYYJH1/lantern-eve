@@ -560,7 +560,7 @@ test.describe("watching", () => {
 test.describe("the show before the ending page", () => {
   /** Long enough for the controller, which looks again at the map every so often while the ending waits for it, to have looked. */
   const WAKE_MS = 300;
-  const FESTIVAL = { route: "bridge", together: true, lighter: ["li_laotai", "zhou_zhanggui"], bearers: { p_li_house: 60, p_zhou_house: 60 }, named: [{ npc: "li_laotai", place: "p_li_house" }] };
+  const FESTIVAL = { route: "bridge", together: true, lighter: ["li_laotai", "zhou_zhanggui"], bearers: { p_li_house: 60, p_zhou_house: 60 }, named: [{ npc: "li_laotai", place: "p_li_house" }], given: false, beside: [], leader: "", gong: "", speaker: "", words: null, stalls: [], programme: [], slighted: "" };
   const ENDING = { kind: "ending", tick: 6000, ending: "ending_full", label: { zh: "圆满", en: "A perfect night" }, hidden: [], inputs: {}, passage: "mended", promised: 5, turnout: 900, festival: FESTIVAL, reveal: { truth: null, chains: [] }, epilogue: [] };
 
   /** A show of a second and a half, for the tests. */
@@ -837,7 +837,7 @@ test.describe("the show before the ending page", () => {
     expect(readEnding({ ...ENDING, festival: undefined }).festival).toBeNull();
     expect(readFestival({ ...FESTIVAL, route: "river" })).toBeNull();
     expect(readFestival("bridge")).toBeNull();
-    expect(readFestival({ route: "none" })).toEqual({ route: "none", together: false, lighter: [], bearers: {}, named: [] });
+    expect(readFestival({ route: "none" })).toEqual({ route: "none", together: false, lighter: [], bearers: {}, named: [], given: false, beside: [], leader: "", gong: "", speaker: "", words: null, stalls: [], programme: [], slighted: "" });
     expect(readFestival({ ...FESTIVAL, bearers: { a: 3, b: 0, c: "x", d: 1.9 }, named: [{ npc: "a", place: "b" }, { npc: 1 }, "a"] })).toMatchObject({ bearers: { a: 3, d: 1 }, named: [{ npc: "a", place: "b" }] });
   });
 });
@@ -933,4 +933,48 @@ test("a director made on its own is idle and has nothing to put away", () => {
   alone.reset();
   alone.detach();
   expect(r.client.holds).toEqual([]);
+});
+
+test.describe("lines said over the map", () => {
+  const lines = (): Show => ({
+    id: "book_mended",
+    skippable: true,
+    spoken: true,
+    stops: [{ at: { place: "p_bridge" }, zoom: 2, travel: 100, hold: 1000, caption: { key: "quarrel.scene.title", style: "title" } }],
+  });
+
+  test("are played where the page shows its shows and has a map: the world is held until they end, or Esc ends them", () => {
+    const r = rig();
+    frame(r);
+    expect(r.director.say(lines())).toBe(true);
+    expect(r.director.speaking).toBe(true);
+    expect(r.director.current?.caption?.key).toBe("quarrel.scene.title");
+    expect(showHolds(r)).toEqual(["pause:show"]);
+    r.clock.press("Escape");
+    expect(r.director.speaking).toBe(false);
+    expect(showHolds(r)).toEqual(["pause:show", "resume:show"]);
+    // A second one plays to its end by itself.
+    expect(r.director.say(lines())).toBe(true);
+    r.clock.advance(1200);
+    expect(r.director.current).toBeNull();
+    expect(r.director.speaking).toBe(false);
+  });
+
+  test("are not played where the page shows no shows or has no map, and the caller is told so", () => {
+    for (const r of [rig({ enabled: false }), rig({ map: false })]) {
+      frame(r);
+      expect(r.director.say(lines())).toBe(false);
+      expect(r.director.current).toBeNull();
+      expect(showHolds(r)).toEqual([]);
+    }
+  });
+
+  test("a moment is not lines that are said", () => {
+    const r = rig();
+    frame(r);
+    frame(r, { moments: [], moment_hold: [] });
+    frame(r, { moments: [together], moment_hold: ["together_work"] });
+    expect(r.director.current?.show.id).toBe("together_work");
+    expect(r.director.speaking).toBe(false);
+  });
 });

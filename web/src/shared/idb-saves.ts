@@ -1,19 +1,25 @@
 import { HostError, type Replay, type SaveMeta } from "./protocol.ts";
 import type { SaveStore } from "./runtime.ts";
 
-const DB_NAME = "lantern-eve";
+/** The database of the saves of this version of the game and of the versions after it. */
+const DB_NAME = "lantern-eve-saves";
 const DB_VERSION = 1;
-const SAVES = "saves";
-const REPLAYS = "replays";
+/**
+ * The database of the versions before. Their pages open it at version 1, so this one reads it without naming a version, never creates it, and writes to it
+ * only to move a save to its front (`page/old-saves.ts`).
+ */
+export const OLD_DB_NAME = "lantern-eve";
+export const SAVES = "saves";
+export const REPLAYS = "replays";
 
-function request<T>(req: IDBRequest<T>): Promise<T> {
+export function request<T>(req: IDBRequest<T>): Promise<T> {
   return new Promise((resolve, reject) => {
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error ?? new Error("IndexedDB request failed"));
   });
 }
 
-function finished(tx: IDBTransaction): Promise<void> {
+export function finished(tx: IDBTransaction): Promise<void> {
   return new Promise((resolve, reject) => {
     tx.oncomplete = () => resolve();
     tx.onerror = () => reject(tx.error ?? new Error("IndexedDB transaction failed"));
@@ -41,8 +47,9 @@ function open(): Promise<IDBDatabase> {
 
 /**
  * Saves in IndexedDB. A save is a replay, and the replay sits in its own store so that listing
- * the saves reads only their small records. The page opens the same database as the host worker, for
- * the gallery of recordings, and creates the stores the same way if it is the first to open it.
+ * the saves reads only their small records, each of which says which version of the game made it.
+ * The page opens the same database as the host worker, for the gallery of recordings and the saves of
+ * other versions, and creates the stores the same way if it is the first to open it.
  */
 export class IdbSaveStore implements SaveStore {
   private db: Promise<IDBDatabase> | null = null;

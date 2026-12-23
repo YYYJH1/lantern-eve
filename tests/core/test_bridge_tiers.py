@@ -46,7 +46,8 @@ def test_a_talk_is_always_near_so_an_ordinary_person_is_cheap():
 def test_a_person_the_plot_turns_on_is_asked_on_the_strong_tier(who):
     room = Room.awake(who)
     assert me(room.game)["talk"]["tier"] == tiers.STRONG
-    out = room.act("ask", topic="t_rail")
+    # not about the night: what some of them say of that is never asked of a model (``faces``)
+    out = room.act("ask", topic="li_xiaomei")
     assert [r["tier"] for r in out["requests"]] == ["strong"]
 
 

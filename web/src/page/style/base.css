@@ -47,7 +47,8 @@ pre {
 
 button,
 input,
-select {
+select,
+textarea {
   font: inherit;
   color: inherit;
 }
@@ -221,7 +222,8 @@ input[type="password"] {
   min-width: 0;
 }
 
-input::placeholder {
+input::placeholder,
+textarea::placeholder {
   color: var(--ink);
   opacity: 0.7;
 }

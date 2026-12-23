@@ -171,13 +171,18 @@ def test_the_frame_makes_a_line_on_show_from_the_state_alone():
 # ------------------------------------------------------------------------------ twenty people
 
 
+# what the manager and the person have both seen: the boatman has an answer of his own to his boat
+SEEN = {"old_he": "pr_liner_at_bridge"}
+
+
 def scene(who: str) -> tuple[Game, str]:
     """``who`` in a conversation with the manager, who has seen a thing that ``who`` has seen too.
     The game and the id of the entry."""
     game = talking(who, hour=HOURS.get(who, 8))
     trust(game, who, 40)
-    entry = know(game, "pr_boat_scratched")
-    believe(game, who, "pr_boat_scratched", 90, "saw")
+    prop = SEEN.get(who, "pr_boat_scratched")
+    entry = know(game, prop)
+    believe(game, who, prop, 90, "saw")
     return game, entry["id"]
 
 
@@ -275,10 +280,13 @@ def run(ticks: int):
 
 
 def unworded(out: dict) -> str:
-    """The outputs of a call, without the words of the bubbles."""
+    """The outputs of a call, without the words of the bubbles and those of the answers."""
     masked = copy.deepcopy(out)
     for shown in masked["frame"]["bubbles"]:
         shown["text"] = None
+    for event in masked["events"]:
+        if event["kind"] == "replied":
+            event["text"] = None
     return json.dumps(masked, sort_keys=True)
 
 

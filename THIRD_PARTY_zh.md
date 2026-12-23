@@ -2,7 +2,7 @@
 
 # 第三方组件
 
-游戏按 [MIT 许可证](LICENSE) 发布。页面附带的组件列在下方。npm 包、Pyodide 和 Python 的许可证随站点放在 `licenses/`，字体的许可证是字体旁的 `OFL.txt`。小镇美术和纸边由仓库里的 `tools/sprite-kit` 和 `tools/ink_ui` 生成。页面用 Web Audio 合成声音。
+游戏按 [MIT 许可证](LICENSE) 发布。页面附带的组件列在下方。npm 包、Pyodide 和 Python 的许可证随站点放在 `licenses/`，字体的许可证是字体旁的 `OFL.txt`。小镇美术、人物头像和纸边由仓库里的 `tools/sprite-kit` 和 `tools/ink_ui` 生成。页面用 Web Audio 合成声音。
 
 ## 网页依赖
 

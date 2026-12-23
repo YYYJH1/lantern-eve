@@ -130,6 +130,13 @@ def test_the_numbers_of_a_new_game_are_what_the_bridge_needs_and_nobody_has_brou
         "hours_left": 10,
         "morning": 0,  # no crew, no work
         "work_mornings": {"zh": "几个早上", "en": "a few more mornings"},  # nor mornings to count
+        # the words of the last night: nobody has asked for a role, and all three are free
+        "asker": {"zh": "有人", "en": "Somebody"},
+        "thing": {"zh": "一件差事", "en": "a role"},
+        "open": {
+            "zh": "点主灯、领队、上台说吉祥话",
+            "en": "lighting the main lantern, leading the parade and speaking the blessings",
+        },
     }
 
 

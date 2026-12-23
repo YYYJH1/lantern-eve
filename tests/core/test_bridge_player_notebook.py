@@ -5,14 +5,23 @@ import json
 import pytest
 from bridge_helpers import CAST, CLEAR, CYCLE, at, bridge, npc_of, run_to, state_of, step
 from player_helpers import ack, act, add_telling, beside, doc_scene, events, me, put, seed_of
-from voice_helpers import claimed, says, says_pointing
+from voice_helpers import claimed, says_pointing
 
 from lantern_core.api import Game
 from lantern_core.cognition import paths, provenance
 from lantern_core.cognition.beliefs import Belief, Claim
 from lantern_core.cognition.props import Prop
 from lantern_core.inputs import InputError
-from lantern_core.world.bridge import answers, clock, evidence, notebook, notes, social, voices
+from lantern_core.world.bridge import (
+    answers,
+    clock,
+    evidence,
+    faces,
+    notebook,
+    notes,
+    social,
+    voices,
+)
 from lantern_core.world.bridge.lore import lore
 
 LORE = lore()
@@ -514,6 +523,8 @@ def test_a_person_held_item_is_not_looked_at_and_everything_that_is_held_has_a_p
     for holder in evidence.holders():
         assert evidence.place_of(world, holder) in world.town.places
     for item in evidence.SCRIPT["evidence"]:
+        if "acquire" not in item:  # had only by owning up (``faces``)
+            continue
         holder = item["acquire"]["from"]
         assert (holder in evidence.holders()) == (LORE.book.registry.type_of(holder) != "person")
 
@@ -627,7 +638,13 @@ def test_asked_about_a_subject_a_person_says_the_weightiest_thing_and_then_the_n
     ]
 
 
-def test_old_he_lies_that_he_was_home_and_pretends_not_to_know_who_broke_the_rail():
+def line_of(out, person):
+    """The words over the head of ``person``."""
+    (said,) = [b for b in out["frame"]["bubbles"] if b["npc"] == person]
+    return said["text"]
+
+
+def test_old_he_gives_the_lie_as_the_account_of_the_night_when_asked_about_the_rail():
     game = bridge(seed_of("v_boat"), **CLEAR)
     run_to(game, 60)
     social_ = state_of(game)["social"]
@@ -642,16 +659,15 @@ def test_old_he_lies_that_he_was_home_and_pretends_not_to_know_who_broke_the_rai
         "self_seen",
         "lie_he_home",
     )
-    claimed(out, game, "old_he", "pr_he_home", "self_seen")
-    (said,) = [b for b in out["frame"]["bubbles"] if b["npc"] == "old_he"]
-    assert "I was at home that night" in said["text"]["en"]
-    # he believes the truth, and the truth is not what the player is told
+    assert line_of(out, "old_he") == faces.words("old_he", "account")
+    # the truth is believed, and the truth is not what the player is told
     assert social_["beliefs"]["old_he"]["pr_he_under_bridge"].startswith("assert|")
     for topic in ("pr_boat_damaged", "t_rail"):
         out = act(game, "ask", topic=topic)
         (asked,) = events(out, "asked")
-        assert (asked["answer"], asked["path"], asked["prop"]) == ("ignorant", "ignorance", None)
-        says_pointing(out, "old_he", "point_hub", "cha_laoban")  # as one who knows nothing would
+        assert (asked["answer"], asked["path"], asked["prop"]) == ("claim", "lie", "pr_he_home")
+        assert line_of(out, "old_he") == faces.words("old_he", "account_again")
+    assert len(me(game)["claims"]) == 1  # the account is claimed once
     assert [e["prop"] for e in me(game)["notebook"]] == ["pr_he_home"]
 
 
@@ -663,27 +679,25 @@ def test_somebody_with_nothing_to_hide_tells_what_a_liar_would_have_denied():
     out = act(game, "ask", topic="pr_he_under_bridge")
     (asked,) = events(out, "asked")
     assert (asked["path"], asked["prop"]) == ("belief", "pr_he_home")  # the truth, here
-    claimed(out, game, "old_he", "pr_he_home", "self_seen", lead="not_so")
-    (said,) = [b for b in out["frame"]["bubbles"] if b["npc"] == "old_he"]
-    assert "I was at home that night" in said["text"]["en"]
+    assert line_of(out, "old_he") == faces.words("old_he", "account")  # in the words of any story
 
 
-def test_the_drunk_son_denies_what_he_did_and_declines_to_speak_of_what_blames_him():
+def test_the_drunk_son_gives_the_lie_as_the_account_and_denies_the_drink():
     game = bridge(seed_of("v_drunk"), **CLEAR)
-    run_to(game, at(1, 10))  # he sleeps late
+    run_to(game, at(1, 10))  # a late sleeper
     state_of(game)["social"]["next"] = [10**9] * 20
     talk_to(game, "zhou_dalang")
-    for topic, path, prop in (
-        ("pr_dalang_at_bridge", "lie", "pr_dalang_not_bridge"),
-        ("pr_dalang_drank", "lie", "pr_dalang_not_drank"),
+    for topic, prop in (
+        ("pr_dalang_at_bridge", "pr_dalang_at_home"),
+        ("pr_dalang_drank", "pr_dalang_not_drank"),
     ):
         (asked,) = events(act(game, "ask", topic=topic), "asked")
-        assert (asked["answer"], asked["path"], asked["prop"]) == ("claim", path, prop)
+        assert (asked["answer"], asked["path"], asked["prop"]) == ("claim", "lie", prop)
     out = act(game, "ask", topic="pr_dalang_damaged")
     (asked,) = events(out, "asked")
-    assert (asked["answer"], asked["path"], asked["prop"]) == ("evasive", "", None)
-    says(out, "zhou_dalang", "evade")
-    denial = next(e for e in me(game)["notebook"] if e["prop"] == "pr_dalang_not_bridge")
+    assert (asked["answer"], asked["path"], asked["prop"]) == ("claim", "lie", "pr_dalang_at_home")
+    assert line_of(out, "zhou_dalang") == faces.words("zhou_dalang", "account_again")
+    denial = next(e for e in me(game)["notebook"] if e["prop"] == "pr_dalang_at_home")
     assert (
         notebook.belief_of(denial).modality == "assert"
     )  # the player cannot tell a lie from the rest
@@ -764,10 +778,10 @@ def test_two_entries_that_cannot_both_be_true_contradict_each_other_once_the_man
     act(game, "ask", topic="pr_he_under_bridge")  # he says he was at home
     act(game, "leave")
     talk_to(game, "xiao_man")
-    act(game, "ask", topic="pr_he_under_bridge")  # the child saw him under the bridge
+    act(game, "ask", topic="pr_he_under_bridge")  # the child saw a boat there, and not whose
     first, second = step(game)["frame"]["notebook"]
     assert first["text"]["en"].startswith("Boatman He was at home")
-    assert second["text"]["en"].startswith("Boatman He was at the river under the bridge")
+    assert second["text"]["en"].startswith("There was a boat under the bridge that night")
     assert first["marks"] == [] and second["marks"] == []  # nothing is marked until it is judged
     assert second["source"]["who"]["id"] == "xiao_man"
     out = act(game, "judge", a="n1", b="n2", relation="contradicts")

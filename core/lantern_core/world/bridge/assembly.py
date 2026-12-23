@@ -11,9 +11,10 @@ The venue is the place the manager stands at (within a cell of it):
 
 - the teahouse, from 17:00 to the end of the day (``EVENING``), or
 - the hall, while the clan is called: the elder, asked to convene (``entrust`` with the kind
-  ``convene``, before 17:00), sends ``MEETING_HOURS`` hours of work at the hall to ``INVITED`` and
-  to himself. The clan takes ``GATHER_TICKS`` to come, and the hall is open from the hour after
-  that to ``MEETING_TICKS`` ticks after the call.
+  ``convene``, before 17:00), sends ``MEETING_HOURS`` hours of work at the hall to ``INVITED``, to
+  those who have owned up and are called with them (``faces.called``) and to himself. The clan
+  takes ``GATHER_TICKS`` to come, and the hall is open from the hour after that to
+  ``MEETING_TICKS`` ticks after the call.
 
 Whoever of the named townsfolk is there (at the place they were bound for, awake) hears it, and
 each updates by the same rule, in ints::
@@ -56,6 +57,10 @@ full strength only as far as the cause stated is the true one). The truth is tol
 ``g_truth`` met (its metrics ``audience_named`` and ``accept_ratio`` are set from every statement,
 and the flag ``elder_accepts`` and ``set_truth_cleared`` only by one that told it), only when all
 three hold. Each head who accepts a statement that told the truth lets go of 10 points of grudge.
+When the cause blames a person who has owned up to the manager (``faces``) and who is there, that
+person accepts it and says their ``stand``, nobody is held back for being their kin, everybody
+else weighs ``OWNED_WEIGHT`` points more, and a head who accepts lets go of
+``GRUDGE_DROP_OWNED`` points instead.
 A statement with a part that did not hold costs the manager ``statement.STATEMENT_COST`` trust with
 everyone there and is told which parts did not hold, with the kind of failure of each (``failure``
 in ``statement``), and the people who accept a statement take in the props it states, right or
@@ -80,7 +85,8 @@ complete, cleared]], "seen": {venue: signature}}`` (``elder`` is 0 absent, 1 ref
 table keeps its signature under ``venue#meal``, so that a statement does not make a second table the
 same day for the same people a new question),
 with ``clarified`` (the clarifications made) and ``withdrawn`` (who has withdrawn an objection) once
-there are some (``clarify`` and ``objection``), and ``told_cause`` (the id of the option of the
+there are some (``clarify`` and ``objection``), ``owned`` (the id of the person who stood up in a
+statement and owned to it, once one did), and ``told_cause`` (the id of the option of the
 cause that the card named in the statement that told the truth, once it was told: the town heard it,
 and the epilogue of the last night may say it, see ``roles``), and ``meeting`` is ``{}`` or
 ``{"tick", "until", "day", "invited": [person ids]}``. A showing of evidence has seven fields, the
@@ -100,10 +106,11 @@ gave it in any statement), and ``last_statement`` is what the board shows of it.
 Events: ``spoke`` (``venue``, ``named``, ``accepted``, ``percent``, ``elder``, ``complete``,
 ``cleared``, which is false for a showing of evidence), ``stated`` (``venue``, ``named``,
 ``accepted``, ``percent``, ``elder``, ``proof``, ``told``, ``wrong``: the parts that did not hold,
-and ``audience``: for each person there, as ``clarified`` has it, ``{npc, before, after, reason:
-{zh, en}}`` with the stands ``for``, ``unsure`` and ``against`` what was stated, and the fixed line
-they say in public), ``clarified`` (see ``clarify``), ``feast`` (``venue``, ``named``) and
-``convened`` (``invited``).
+``owned``: who stood up and owned to it, or null, and ``audience``: for each person there, as
+``clarified`` has it, ``{npc, before, after, reason: {zh, en}}`` with the stands ``for``,
+``unsure`` and ``against`` what was stated, and the fixed line they say in public), ``clarified``
+(see ``clarify``), ``feast`` (``venue``, ``named`` and ``lines``: what is said over the table,
+``[{"npc", "zh", "en"}]``, see ``account``) and ``convened`` (``invited``).
 Rejected: ``talking``, ``busy``, ``no_venue``, ``not_evening``, ``no_meeting``, ``empty_room``,
 ``no_evidence``, ``said_already``, ``heads_absent``, ``few_present``, for a clarification
 ``no_entry``, ``not_shown``, ``overclaim`` and ``no_witness``, and for a statement ``too_early``,
@@ -118,11 +125,13 @@ from lantern_core.cognition.beliefs import SELF_SEEN, Belief
 from lantern_core.cognition.props import Prop, lineage
 from lantern_core.inputs import InputError
 from lantern_core.world.bridge import (
+    account,
     bonds,
     clarify,
     clock,
     converse,
     evidence,
+    faces,
     goals,
     goals_call,
     goals_ending,
@@ -160,6 +169,8 @@ ELDER_EASES_AT = (
 KIN_PENALTY = 15
 ACCEPT_TRUST = 6
 GRUDGE_DROP = 10
+GRUDGE_DROP_OWNED = 15  # when the one the cause blames stands up and owns to it
+OWNED_WEIGHT = 10  # and what that weighs with everybody else
 MEAL_DROP = 12
 MEAL_DROP_AFTER_TRUTH = 24
 MEAL_TRUST = 3
@@ -221,7 +232,7 @@ def convene(sim: Sim) -> list[str]:
     """The elder calls the clan to the hall: the people who can come, and he, are sent there."""
     section, tick = sim.state["player"], sim.ctx.tick
     sent: list[str] = []
-    for person in (ELDER, *INVITED):
+    for person in (ELDER, *INVITED, *faces.called(sim.state)):
         spec = {"npc": person, "kind": "work", "place": HALL, "hours": MEETING_HOURS}
         try:
             tasks.assign(sim.world, sim.state, spec)
@@ -294,7 +305,8 @@ def presented(section: dict[str, Any], body: dict[str, Any]) -> list[str]:
         if entry is None:
             continue
         for item in SCRIPT["evidence"]:
-            if item["id"] in held and entry["prop"] in item["supports"] and item["id"] not in found:
+            backs = entry["prop"] in item["supports"] or faces.stands_for(item["id"], entry["prop"])
+            if item["id"] in held and backs and item["id"] not in found:
                 found.append(item["id"])
     return found
 
@@ -383,11 +395,13 @@ def accepts_claim(
     culprit: str | None,
     strength: int,
     refuted_ids: list[str],
+    bonus: int = 0,
 ) -> bool:
     """Whether ``person`` accepts what is claimed about the conflict (``claimed``, the props that
     say who or what broke the rail, and ``culprit``, the person they blame, if one) as shown with
-    that ``strength``, by the rule in the docstring of the module. Told the truth, ``claimed`` is
-    what the truth is; told something else it is what the manager said, and the rule is the same."""
+    that ``strength``, by the rule in the docstring of the module, with ``bonus`` points more for
+    what else is before them. Told the truth, ``claimed`` is what the truth is; told something else
+    it is what the manager said, and the rule is the same."""
     lo, section = lore(), world_state["player"]
     if person == culprit:
         return False
@@ -398,7 +412,7 @@ def accepts_claim(
     if shown < 100 and any(prop in refuted_ids for prop, _ in false):
         shown = max(shown, 80)
     held = max((conf for _, conf in false), default=0)
-    score = shown + repute.trust(section, lo.index[person]) // 2 - held // 2
+    score = shown + bonus + repute.trust(section, lo.index[person]) // 2 - held // 2
     if culprit is not None and lo.family[person] is not None:
         score -= KIN_PENALTY if lo.family[person] == lo.family.get(culprit) else 0
     # the elder weighs more, but not a proof that tells the story apart: that refutes what he holds
@@ -574,8 +588,15 @@ def _statement(sim: Sim, body: dict[str, Any], place: str, here: list[str]) -> N
     stated = [props[pid] for part in statement.PARTS for pid in options[part]["claims"]]
     claimed = [prop for prop in stated if goals_ending.about_the_conflict(prop)]
     culprit = blamed(claimed)
-    yes = [p for p in here if accepts_claim(world_state, p, claimed, culprit, strength, gone)]
-    stands = _stands(world_state, here, yes, claimed, culprit, tick + gossip.BUBBLE_TICKS)
+    # whoever the cause blames may have owned up to the manager, and then stands up to it here
+    owner = culprit if culprit in here and faces.owned(section, culprit) else None
+    kin, bonus = (culprit, 0) if owner is None else (None, OWNED_WEIGHT)
+    yes = [
+        p
+        for p in here
+        if p == owner or accepts_claim(world_state, p, claimed, kin, strength, gone, bonus)
+    ]
+    stands = _stands(world_state, here, yes, claimed, culprit, tick + gossip.BUBBLE_TICKS, owner)
     for person in yes:
         take_in(sim, person, [p for p in stated if p.id != clarify.CLAIM], claimed)
         if clarify.CLAIM in {p.id for p in stated}:
@@ -598,7 +619,10 @@ def _statement(sim: Sim, body: dict[str, Any], place: str, here: list[str]) -> N
         section["public"][roles.TOLD_CAUSE] = options["cause"]["id"]  # what the town heard
         for person in yes:
             if person in HEADS:
-                _lower_grudge(world_state, person, GRUDGE_DROP)
+                drop = GRUDGE_DROP if owner is None else GRUDGE_DROP_OWNED
+                _lower_grudge(world_state, person, drop)
+    if owner is not None:
+        section["public"]["owned"] = owner  # the town saw them own to it
     if enough:
         known = section["public"]["refuted"]
         known.extend(pid for pid in gone if pid not in known)
@@ -619,6 +643,7 @@ def _statement(sim: Sim, body: dict[str, Any], place: str, here: list[str]) -> N
         proof=whole,
         told=told,
         wrong=wrong,
+        owned=owner,
         audience=stands,
     )
     converse.ack(sim, body)
@@ -631,12 +656,14 @@ def _stands(
     claimed: list[Prop],
     culprit: str | None,
     at: int,
+    owner: str | None,
 ) -> list[dict[str, Any]]:
     """What each person there made of a full statement, in the shape of ``clarified``: the stand
     they came with (``for`` if they believed what is stated and nothing against it, ``against`` if
     they held a version that goes against it, else ``unsure``), the stand they leave with
-    (``clarify.stance_after``) and the fixed line they say in public. Read before those who accept
-    take the statement in."""
+    (``clarify.stance_after``) and the fixed line they say in public. ``owner``, who has owned up,
+    leaves ``for`` and says their own line (``faces``). Read before those who accept take the
+    statement in."""
     rows: list[dict[str, Any]] = []
     for person in here:
         false, true = _beliefs_about(world_state, person, claimed)
@@ -646,16 +673,12 @@ def _stands(
         else:
             before = clarify.AGAINST if held >= clarify.HOLDS_AT else clarify.UNSURE
         accepts = person in yes
-        after = clarify.stance_after(accepts, person == culprit, before, held)
-        code = clarify.line_of(person, after, accepts, False)
-        rows.append(
-            {
-                "npc": person,
-                "before": before,
-                "after": after,
-                "reason": voices.phrase(person, code, at),
-            }
-        )
+        if person == owner:
+            after, reason = clarify.FOR, faces.words(person, "stand")
+        else:
+            after = clarify.stance_after(accepts, person == culprit, before, held)
+            reason = voices.phrase(person, clarify.line_of(person, after, accepts, False), at)
+        rows.append({"npc": person, "before": before, "after": after, "reason": reason})
     return rows
 
 
@@ -691,7 +714,8 @@ def _meal(sim: Sim, body: dict[str, Any], place: str, here: list[str]) -> None:
     for person in here:
         repute.nudge(section, lo.index[person], MEAL_TRUST, "meal")
     goals.set_reconciled(sim)
-    sim.emit("feast", venue=place, named=len(here))
+    goals.settle(sim)
+    sim.emit("feast", venue=place, named=len(here), lines=account.table_lines(world_state))
     converse.ack(sim, body)
 
 

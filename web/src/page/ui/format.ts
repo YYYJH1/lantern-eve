@@ -1,4 +1,4 @@
-import { type Lang, pick, t } from "../../i18n/index.ts";
+import { getLang, type Lang, pick, t } from "../../i18n/index.ts";
 import { dayPart, shichen } from "../frame.ts";
 import type { Name } from "../scene.ts";
 import { timeAtTick } from "../moments.ts";
@@ -53,6 +53,13 @@ export function dayLabel(lang: Lang, day: number): string {
 export function tickText(lang: Lang, tick: number): string {
   const at = timeAtTick(tick);
   return `${dayLabel(lang, at.day)} ${clockText(at.hour, at.minute)}`;
+}
+
+/** What a save is called: its name and the game time it was made at. A name that says the time already (an autosave's) is not followed by it. */
+export function saveText(save: { name: string; tick: number }): string {
+  const when = tickText(getLang(), save.tick);
+  if (save.name === "") return when;
+  return save.name.includes(when) ? save.name : t("menu.saveOption", { name: save.name, when });
 }
 
 /** The name of the time of day: the double hour in Chinese (申时), a word in English. */

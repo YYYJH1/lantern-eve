@@ -27,6 +27,13 @@ Besides the six classes there are the *names* (the label of each entity in both 
 other names), the words that say the act of each predicate, and the words that give each motive.
 A line that holds one of them says that thing, and it needs an act that does.
 
+The check of the sentence that is added to an answer (``contract.tail``) looks for three more
+lists. The *words of the night* (``night``) point to the night of the accident, to the accident as
+an event, or to somebody's guilt in it. The words for the *goods* (``goods``) are what people carry,
+lend and build with, which are no entities of the script. The *condition* words say what has to come
+first or who decides, or open the answer up again. They are a seventh class, with masks of its own,
+which no other check asks for.
+
 A speaker may have names of their own for people (a mother calls her younger son "老二"): those
 are names of that person for that speaker and for no one else, and they win over any other name
 the town gives the same words. ``Vocabulary.calling`` makes the vocabulary of such a speaker.
@@ -41,6 +48,7 @@ from lantern_core.cognition._fields import ShapeError, as_dict, as_list, as_str
 
 LANGUAGES = ("zh", "en")
 CLASSES = ("connective", "negation", "hedge", "certain", "hearsay", "seen")
+CONDITION = "condition"
 NAME, EVENT, MOTIVE = "name", "event", "motive"
 PLAYER = "player"
 
@@ -126,6 +134,17 @@ def scan(text: str, terms: TermSet) -> list[Hit]:
     return found
 
 
+def holds(text: str, form: str) -> bool:
+    """Whether ``form`` stands in ``text``, both in the normal form: a Chinese word anywhere in it,
+    an English one as whole words."""
+    at = text.find(form)
+    while at >= 0:
+        if not form.isascii() or _whole(text, at, at + len(form)):
+            return True
+        at = text.find(form, at + 1)
+    return False
+
+
 def blank(text: str, hits: Sequence[Hit]) -> str:
     """``text`` with the places of ``hits`` turned into spaces."""
     chars = list(text)
@@ -155,8 +174,10 @@ class Lexicon:
 
     ``moods`` and ``addresses`` map an id to its two texts. ``classes`` maps a class to its
     terms (``ordered``) and ``masks`` to the compounds that are blanked before that class is
-    searched. ``events`` and ``motives`` map an id to the words in both languages, ``aliases`` an
-    entity to its other names, and ``secrets`` a person to the words they keep to themselves.
+    searched, for the six ``CLASSES`` and for ``CONDITION``. ``events`` and ``motives`` map an id
+    to the words in both languages, ``aliases`` an entity to its other names, and ``secrets`` a
+    person to the words they keep to themselves. ``night`` and ``goods`` are the terms of the words
+    of the night and of those for the goods.
     """
 
     __slots__ = (
@@ -164,9 +185,11 @@ class Lexicon:
         "aliases",
         "classes",
         "events",
+        "goods",
         "masks",
         "moods",
         "motives",
+        "night",
         "secrets",
     )
 
@@ -174,19 +197,24 @@ class Lexicon:
         d = as_dict(
             doc,
             "speech",
-            ("moods", "addresses", "words", "events", "motives", "aliases", "secrets"),
+            ("moods", "addresses", "words", "events", "motives", "night", "goods", CONDITION)
+            + ("aliases", "secrets"),
         )
         self.moods = _pairs(d["moods"], "moods")
         self.addresses = _pairs(d["addresses"], "addresses")
         words = as_dict(d["words"], "words", CLASSES)
+        groups = {f"words.{cls}": (cls, words[cls]) for cls in CLASSES}
+        groups[CONDITION] = (CONDITION, d[CONDITION])
         self.classes: dict[str, TermSet] = {}
         self.masks: dict[str, TermSet] = {}
-        for cls in CLASSES:
-            group = as_dict(words[cls], f"words.{cls}", (*LANGUAGES, "mask"))
-            self.classes[cls] = TermSet(_make(_terms(group, f"words.{cls}", ("mask",)), cls))
-            self.masks[cls] = TermSet(_make(_terms(group["mask"], f"words.{cls}.mask"), cls))
+        for where, (cls, value) in groups.items():
+            group = as_dict(value, where, (*LANGUAGES, "mask"))
+            self.classes[cls] = TermSet(_make(_terms(group, where, ("mask",)), cls))
+            self.masks[cls] = TermSet(_make(_terms(group["mask"], f"{where}.mask"), cls))
         self.events = _keyed(d["events"], "events")
         self.motives = _keyed(d["motives"], "motives")
+        self.night = TermSet(_make(_terms(d["night"], "night"), "night"))
+        self.goods = TermSet(_make(_terms(d["goods"], "goods"), "goods"))
         self.aliases = _keyed(d["aliases"], "aliases")
         self.secrets = _keyed(d["secrets"], "secrets")
 

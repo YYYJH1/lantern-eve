@@ -70,6 +70,10 @@ shared:
   - pr_gengfu_round
   - pr_dalang_drank
   - pr_he_owns_boat
+  - pr_account_granny
+  - pr_account_clan
+  - pr_account_town
+  - pr_account_mended
 
 props:
   # facts of the world
@@ -115,6 +119,16 @@ props:
   # Er looking for his lantern at the bridge. It has no parent, so it is a story of its own and the
   # quiet of the opening, which holds the rumour, does not hold it
   - {id: pr_set_straight, pred: set_straight, args: {who: zhou_huoji, whom: li_er, what: t_li_er_lantern, where: p_bridge}}
+  # what a person who can be blamed owns up to the manager (`faces`): it is made in play, so no
+  # variant holds it
+  - {id: pr_he_owns_up, pred: owned_up, args: {who: old_he, what: t_rail}}
+  - {id: pr_dalang_owns_up, pred: owned_up, args: {who: zhou_dalang, what: t_rail}}
+  # what came between the two families (`account`), as the people of its table tell it: in
+  # `shared`, so true in every story. The words of their notes are the table's
+  - {id: pr_account_granny, pred: recorded, args: {where: p_li_house}}
+  - {id: pr_account_clan, pred: recorded, args: {where: p_clan_hall}}
+  - {id: pr_account_town, pred: recorded, args: {where: p_bridge}}
+  - {id: pr_account_mended, pred: recorded, args: {where: p_teahouse}}
 
 exclusive:
   - {id: x_cause, props: [pr_boat_damaged, pr_flood_damaged, pr_dalang_damaged]}
@@ -298,6 +312,19 @@ evidence:
     refutes: [pr_liner_damaged, pr_li_damaged]
     acquire: {from: li_er, gatekeeper: li_laotai, min_trust: 25, daily: [480, 1080], minutes: 30}
 
+  # Had only when the person owns up to the manager (`faces`): not to be asked for, not to be found
+  # and not in the table above.
+  - id: e_he_owns
+    label: "老何当面认了，那晚是自己的船撞断了桥栏"
+    label_en: "Boatman He admitted face to face that the ferry broke the railing that night"
+    supports: [pr_boat_damaged, pr_he_under_bridge]
+    refutes: [pr_flood_damaged, pr_dalang_damaged, pr_liner_damaged, pr_li_damaged]
+  - id: e_dalang_owns
+    label: "大郎当面认了，那晚是自己踢断的桥栏"
+    label_en: "Zhou Dalang admitted face to face that he kicked the railing down that night"
+    supports: [pr_dalang_damaged, pr_dalang_at_bridge]
+    refutes: [pr_flood_damaged, pr_boat_damaged, pr_liner_damaged, pr_li_damaged]
+
 # For each variant, at most 6 sets of at most 4 items. A set must be real in its own variant
 # and must rule out every other variant (checked by the build). `tell_days` holds the build to the
 # opportunity table above: in no story is a set complete before the fourth day, and in each one is
@@ -306,6 +333,8 @@ tell_days: [4, 4]
 evidence_sets:
   - {id: es_boat_1, tells: v_boat, items: [e_xiaoman_testimony, e_repair_record]}
   - {id: es_boat_2, tells: v_boat, items: [e_gengfu_boat, e_boat_scratches]}
+  - {id: es_boat_4, tells: v_boat, items: [e_he_owns]}
+  - {id: es_drunk_4, tells: v_drunk, items: [e_dalang_owns]}
   - {id: es_boat_3, tells: v_boat, items: [e_boat_scratches, e_repair_record]}
   - {id: es_flood_1, tells: v_flood, items: [e_flood_debris, e_gengfu_flood]}
   - {id: es_flood_2, tells: v_flood, items: [e_he_lamp, e_dalang_home]}
@@ -353,6 +382,331 @@ lies:
     sources: [witnessed]
     templates:
       - {id: lie_liner_not_bridge, kind: claim, prop: pr_liner_not_bridge, source: {kind: witnessed}}
+
+# What the people who saw something say: when they hand it over (`say`; an item that is not here
+# has the person's `testified` line), when the story has no such thing and it is asked at a time it
+# would be open (`none`), when it opens on another day or at another hour (`later`, where {when} is
+# the hour the clock next opens something of theirs that the manager does not hold), and when asked
+# and not testifying (`seen`: a person who saw it themselves says no more than they saw).
+witnesses:
+  say:
+    e_xiaoman_testimony: {zh: "那晚我在河边钓鱼，瞧见一条船从桥下过，撞上了栏杆。天黑，是谁家的船，我没看清。", en: "I was fishing by the river that night. A boat came under the bridge, and I saw it hit the railing. It was dark. I couldn't see whose it was."}
+    e_gengfu_boat: {zh: "我巡到桥头，先瞧见桥洞里探出一根篙，后头有个人影在撑船。天太黑……脸没看清。", en: "I'd got to the bridge on my rounds. First I saw a pole stick out from under the arch, then somebody behind it, poling a boat. Too dark... I never saw the face."}
+    e_gengfu_flood: {zh: "我巡到桥头，水已经漫过桥面了。四下望了一遍，桥上桥下都没人。", en: "By the time I got to the bridge, the water was over the deck. I had a good look round. Nobody on it, nobody under it."}
+    e_gengfu_dalang: {zh: "我刚到桥头，周家大郎从我跟前过去，深一脚浅一脚地上了桥……一身酒气。", en: "I'd just reached the bridge when Zhou Dalang went past me and staggered up onto it... reeking of wine."}
+    e_huoji_testimony: {zh: "小的亲眼见的，就是李家老二在桥边找灯笼，跟掌柜的也只提了这一句。后头那些话，是听来的。", en: "What I saw with my own eyes was Li Er by the bridge, looking for a lantern. That's all I told the shopkeeper. The rest I only heard."}
+    e_dalang_home: {zh: "那晚是小的给大少爷开的门。大少爷进屋就睡下了，天亮才起来。", en: "I opened the door for Master Dalang that night. He went straight to bed and didn't stir till daylight."}
+  none:
+    e_xiaoman_testimony: {zh: "那晚水大，没有鱼。我光顾着收竿，没往桥那边看。", en: "The water was too high that night. No fish. I was busy packing up my rod and never looked at the bridge."}
+    e_he_lamp: {zh: "那晚我守着殿里的香火，没往渡口那边看。老何在不在家，我不好替人作证。", en: "I was minding the incense in the shrine that night and never looked toward the ferry. Whether Boatman He was at home, I can't say."}
+    e_dalang_home: {zh: "大少爷那晚几时回来的，小的说不准。这话您得问掌柜的。", en: "I couldn't say for sure what time Master Dalang got in that night. You'd have to ask the shopkeeper."}
+  later:
+    gengfu: {zh: "那晚的事，我这会儿还理不清……{when}您再来，我慢慢跟您讲。", en: "I can't get that night straight just now... Come back {when}. I'll take you through it."}
+    xiao_man: {zh: "我困了……{when}你来我家找我。", en: "I'm sleepy... Come and find me at home {when}."}
+    miaozhu: {zh: "殿里正忙，抽不出空。{when}您来，我陪您坐下说。", en: "I'm busy in the shrine just now. Come {when}. We'll sit down and talk."}
+    zhou_huoji: {zh: "小的这会儿手头有活。{when}您再来问小的。", en: "I've work to finish just now. Ask me again {when}."}
+    li_er: {zh: "眼下不方便说。{when}你来坊里找我。", en: "I can't talk just now. Come and find me at the workshop {when}."}
+    zhangfang:  # `hours` on a day it opens or has been open, `days` before such a day
+      days: {zh: "那本账还在县里核对，{when}您来翻。", en: "That book is still being checked in the county seat. Come and look through it {when}."}
+      hours: {zh: "账这会儿还翻不得，{when}您再来。", en: "That book isn't open just now. Come {when}."}
+  seen:
+    - {who: xiao_man, prop: pr_boat_damaged, zh: "那晚有条船撞上了桥栏。天黑，我没看清是谁家的船。", en: "A boat hit the railing that night. It was dark. I couldn't see whose it was."}
+    - {who: xiao_man, prop: pr_he_under_bridge, zh: "那晚桥底下有条船，有人在撑。是谁，我没看清。", en: "There was a boat under the bridge that night, and somebody poling it. I couldn't see who."}
+    - {who: gengfu, prop: pr_he_under_bridge, zh: "桥洞底下有个人影在撑船。脸没看清。", en: "Somebody was poling a boat under the arch. I couldn't see a face."}
+    - {who: gengfu, prop: pr_dalang_at_bridge, zh: "我见周家大郎摇摇晃晃上了桥。再往后，就没瞧见了。", en: "I saw Zhou Dalang stagger up onto the bridge. After that I saw nothing."}
+    - {who: miaozhu, prop: pr_he_home, zh: "那晚老何家的灯一直亮到半夜。屋里有谁，我看不见。", en: "There was a light at Boatman He's until midnight that night. Who was inside, I couldn't see."}
+
+# What the people a story can blame, and the one the rumour is about, say when the manager asks
+# them about that night or tells them a note (`world/bridge/faces.py`). `night` is the prop of their
+# account, asked about themselves, `about` or a prop that blames them or says where they were;
+# `thing` is what they say of their own thing; `shown` is answered by the first row whose items have
+# all been put to them and that holds something of the telling (or by the row of a `note`); they own
+# up once a set of `own_when` is covered (`account`: the manager had asked and got the account
+# before), and then the manager holds `yields.item`. `deed` is what some story lays on them.
+faces:
+  old_he:
+    deed: pr_boat_damaged
+    night: pr_he_home
+    about: [t_rail, p_bridge, pr_rail_broken]
+    account: {zh: "栏杆怎么断的，我不晓得。那晚我没出门，灯亮到半夜，庙祝瞧得见。", en: "Don't know how the railing broke. I was in all night. My lamp was lit till midnight. The temple keeper could see it."}
+    account_again: {zh: "说过了，那晚我没出门。", en: "Told you already. I never went out that night."}
+    thing:
+      topics: [t_he_boat, pr_boat_scratched, pr_he_repaired]
+      zh: "天天下水的船，哪能没点磕碰。"
+      en: "A boat that's out every day picks up a knock or two."
+    no_proof: {zh: "谁瞧见了？叫来当面讲。", en: "Who saw it? Bring them here and let them say so."}
+    shown:
+      - {items: [e_xiaoman_testimony, e_boat_scratches], zh: "在桩子上蹭蹭，也是这个样。小满瞧见的是哪条船，让小满来认。", en: "A post leaves marks like that too. Whichever boat Xiaoman saw, let Xiaoman pick it out."}
+      - {items: [e_xiaoman_testimony, e_gengfu_boat], zh: "小满没认出船，打更的没看清脸。凭什么说是我？", en: "Xiaoman couldn't tell whose boat, and the watchman never saw a face. What makes it me?"}
+      - {items: [e_boat_scratches], zh: "涨水那夜没拴牢，船在桩子上蹭的。", en: "Badly moored, the night the river rose. The boat rubbed against the post."}
+      - {items: [e_xiaoman_testimony], zh: "天那么黑，小满认得出是谁的船？河上又不止我一条。", en: "Dark as it was, could Xiaoman tell whose boat it was? Mine's not the only one on the river."}
+      - {items: [e_gengfu_boat], zh: "打更的瞧见人影？谁的？", en: "The watchman saw a figure? Whose?"}
+      - {items: [e_repair_record], zh: "船板松了，换两块。哪年不换。", en: "A couple of planks were loose, so I changed them. I do it every year."}
+    own_when:
+      - {items: [e_repair_record, e_xiaoman_testimony], zh: "……小满瞧见的，是我的船。", en: "...The boat Xiaoman saw was mine."}
+      - {items: [e_repair_record, e_gengfu_boat], zh: "……打更的瞧见的是我。换下来的那两块板，就是那晚撞裂的。", en: "...The watchman saw me. And the planks I changed cracked that night."}
+      - {items: [e_repair_record, e_boat_scratches], zh: "……那两块板不是松了，是撞裂的。", en: "...Those planks weren't loose. They were cracked."}
+      - {items: [e_gengfu_boat, e_boat_scratches], zh: "……打更的瞧见的是我。船上那几道印子，也不是桩子蹭的。", en: "...The watchman saw me. And it wasn't a post that left those marks."}
+    own: {zh: "那晚水急，船头没稳住，撞上了栏杆。我怕你们叫我赔，赔不起，就没敢讲。", en: "The river was running hard that night. I couldn't hold the bow, and it hit the railing. I was afraid you'd make me pay and I couldn't afford it, so I kept quiet."}
+    join: {zh: "你当众讲的时候，叫上我。我自己认。", en: "When you tell the town, have me there. I'll own up to it myself."}
+    after: {zh: "都跟你说了。船是我撑的，栏杆是我撞断的。", en: "I've told you. I was poling that boat, and I broke the railing."}
+    cleared: {item: e_he_lamp, zh: "庙祝替我说话了？……劳你跑这一趟。", en: "The temple keeper spoke up for me?... Good of you to go and ask."}
+    stand: {zh: "是我。那晚船头没稳住，撞断了栏杆。该赔多少，我慢慢赔。", en: "It was me. I couldn't hold the bow that night, and I broke the railing. Whatever it comes to, I'll pay it off."}
+    yields:
+      item: e_he_owns
+      prop: pr_he_owns_up
+      note: {zh: "老何当面认了，那晚是自己的船撞断了桥栏。", en: "Boatman He admitted face to face that the ferry broke the railing that night."}
+  zhou_dalang:
+    deed: pr_dalang_damaged
+    night: pr_dalang_at_home
+    about: [t_rail, p_bridge, pr_rail_broken]
+    account: {zh: "那晚我回家就睡了，门是伙计开的。栏杆的事少往我身上扯。", en: "I went home to bed that night. The clerk let me in. Don't go pinning that railing on me."}
+    account_again: {zh: "说了在家睡觉，你烦不烦？", en: "I said I was home in bed. Do you ever let up?"}
+    no_proof: {zh: "谁说的？叫人来当面讲！", en: "Says who? Tell them to come and say it to my face!"}
+    shown:
+      - {items: [e_footprint], zh: "鞋印满街都是，凭什么说是我的？", en: "There are shoeprints all over town. What makes that one mine?"}
+      - {items: [e_gengfu_dalang], zh: "那晚我在家睡觉。打更的一天到晚灌酒，那双醉眼也能信？", en: "I was home in bed that night. The watchman's always at the wine. You'd trust those eyes?"}
+      - {note: [pr_dalang_drank], zh: "喝两口怎么了？犯哪条规矩？", en: "So I had a drink. Is there a rule against it?"}
+    own_when:
+      - {items: [e_gengfu_dalang, e_footprint], zh: "……行，鞋印是我的。", en: "...Fine. The shoeprint's mine."}
+      - {items: [e_gengfu_dalang, account], zh: "……行了行了，那晚我是上过桥。", en: "...All right, all right. I was on the bridge that night."}
+    own: {zh: "我喝多了，朝栏杆踢了一脚，谁晓得一踢就断。我爹那头，我自己去说。", en: "I'd had too much, and I gave the railing a kick. How was I to know it would go? I'll tell my father myself."}
+    join: {zh: "要当众讲，就叫上我。我认，省得外头乱猜。", en: "If you're telling the town, have me there. I'll own up. Better than having them guess."}
+    after: {zh: "不是都认了吗？还问什么。", en: "I've owned up, haven't I? What more do you want?"}
+    cleared: {item: e_dalang_home, zh: "我本来就在家。……算你还肯去问一声。", en: "I was home all along... At least you went and asked."}
+    stand: {zh: "是我踢断的，跟李家老二没关系。木料我去扛，工钱我来出。", en: "I kicked it down. Li Er had nothing to do with it. I'll haul the timber and pay for the work."}
+    yields:
+      item: e_dalang_owns
+      prop: pr_dalang_owns_up
+      note: {zh: "周家大郎当面认了，那晚是自己踢断的桥栏。", en: "Zhou Dalang admitted face to face that he kicked the railing down that night."}
+    invited: true
+    appears: {place: p_teahouse, act: tea, from: 17, to: 19}
+  li_er:
+    own_when_note: [pr_liner_at_bridge, pr_liner_looking]
+    own: {zh: "……去过。灯笼掉河里了，我去捞，怕你们笑话才没说。栏杆我碰都没碰。", en: "...All right, I was there. My lantern fell in the river and I went to fish it out. I kept quiet because I thought you'd laugh. I never touched the railing."}
+    adds: pr_liner_looking
+
+# What came between the two families (`world/bridge/account.py`): true in every story, and none of
+# it about the night the railing broke. Each person of `who` holds a step of it, asked or told in a
+# talk. `granny`, asked about the quarrel or one of `granny_about`: `granny_early` before day
+# `granny_from`, then `granny` and the note `told_by_granny`. `elder`, asked about that note or told
+# it, or asked about the quarrel while the manager holds it: `elder_book` and the note `clan_book`.
+# `accountant`, asked about or told either note, or about the quarrel while one is held: from the
+# time the item `accounts_with` opens, `accountant` and the note `town_accounts`, and before that
+# the line of `witnesses.later`. `elder`, told that note: `elder_yes` if the scene still has time
+# that evening, `elder_yes_now` if it can follow at once, else `elder_yes_tomorrow`, and on the last
+# day `elder_yes_late`, with no scene. `shopkeeper`, told a note, answers it. The notes are kept
+# between the manager and these people: nobody passes them on, and they are no evidence.
+account:
+  topic: {id: quarrel, zh: "两家的旧怨", en: "the old quarrel between the families"}
+  who:
+    {granny: li_laotai, elder: zuzhang, accountant: zhangfang, shopkeeper: zhou_zhanggui, hub: cha_laoban, writer: sishu_xiansheng}
+  granny_from: 2
+  granny_about: [zhou_zhanggui, fam_zhou]
+  accounts_with: e_repair_record
+  shopkeeper_trust: 2  # won once, by whoever has had `shopkeeper` from them
+  notes:  # as the notebook has them, told first-hand by the person who tells them
+    told_by_granny: {prop: pr_account_granny, zh: "上回修桥，李家也出了竹子，族簿上没记。", en: "The Li family gave bamboo when the bridge was last mended, but the clan book leaves them out."}
+    clan_book: {prop: pr_account_clan, zh: "族簿记上回修桥，只写了周家出木料。", en: "On the last mending of the bridge, the clan book has only the Zhou family's timber."}
+    town_accounts: {prop: pr_account_town, zh: "公账上两家都有：李家竹六十根，周家木二十根，同一天入账。", en: "The town accounts have both families: sixty poles of bamboo from the Lis and twenty of timber from the Zhous, entered the same day."}
+  steps:
+    granny_early: {zh: "周家？先把老二的事问清楚，别的回头再讲。", en: "The Zhous? Get to the bottom of this business with my son first. The rest can wait."}
+    granny: {zh: "上回修桥，我家老头子扛去六十根竹子，周家出了木料。族簿上倒好，只写了周家。这口气，老婆子咽到今天。", en: "Last time they mended the bridge, my husband hauled over sixty poles of bamboo and the Zhous gave timber. And the clan book? Only the Zhous. I've been swallowing that ever since."}
+    granny_again: {zh: "族簿上怎么写的，你问族长去。", en: "If you want to know what the book says, ask the elder."}
+    elder_book: {zh: "族簿上写的是「周家出木料」。李家也出过竹子？……老夫记不清了。空口改不得族簿，得有凭据。公账在账房手里，你去查一查。", en: "The clan book says 'timber, from the Zhou family'. The Lis gave bamboo as well?... I don't recall it. I can't change the book on hearsay. The accountant keeps the town's accounts. Look there."}
+    accountant: {zh: "公账上有。李家，竹六十根。周家，木二十根。同一天入的账。", en: "It's in the town accounts. Li family, sixty poles of bamboo. Zhou family, twenty poles of timber. Entered the same day."}
+    elder_yes: {zh: "白纸黑字，是老夫漏了。傍晚到茶馆，老夫当着大家的面补上这一笔。", en: "There it is in black and white. The omission is mine. This evening at the teahouse I'll write it in, in front of everyone."}
+    elder_yes_now: {zh: "白纸黑字，是老夫漏了。两家当家都在，老夫这就当着大家的面补上。", en: "There it is in black and white. The omission is mine. Both heads are here, so I'll write it in now, in front of everyone."}
+    elder_yes_tomorrow: {zh: "白纸黑字，是老夫漏了。明日傍晚到茶馆，老夫当着大家的面补上这一笔。", en: "There it is in black and white. The omission is mine. Tomorrow evening at the teahouse I'll write it in, in front of everyone."}
+    elder_yes_late: {zh: "白纸黑字，是老夫漏了。老夫今晚就补上，亲口去跟两家说。", en: "There it is in black and white. The omission is mine. I'll write it in tonight and tell both families myself."}
+    shopkeeper: {zh: "……不瞒您说，那年族簿抄好，周某看见少了李家那一笔，没言语。本是一句话的事，一拖就是这些年。", en: "...I'll be honest with you. When the book was copied out that year, I saw the Li family's line was missing, and I said nothing. One word would have done it. And all these years have gone by."}
+    shopkeeper_heard: {zh: "李家老太太还记着？族簿是族里写的，周家可没叫谁少写一笔。", en: "Granny Li still holds that against us? The clan writes the clan book. We never asked anyone to leave a line out."}
+  # The scene: once the elder has agreed, the first minute from `from` to `to` (of the day) of any
+  # day at which the elder, `granny` and `shopkeeper` are all at `place` and none of them is in a talk
+  # with the manager. `elder`, `granny` and `shopkeeper` are their lines there. `trust` is the trust
+  # won with each of them, `grudge` what the two heads' grudge against each other falls by, and
+  # `missed` the note of whoever was not there.
+  scene:
+    prop: pr_account_mended
+    place: p_teahouse
+    from: 1050  # 17:30
+    to: 1135  # 18:55
+    trust: {li_laotai: 6, zhou_zhanggui: 2, zuzhang: 4}
+    grudge: {li_laotai: 6, zhou_zhanggui: 4}
+    title: {zh: "族簿补上了", en: "The clan book is put right"}
+    elder: {zh: "上回修桥，李家出竹六十根。族簿漏记，今日补上。", en: "When the bridge was last mended, the Li family gave sixty poles of bamboo. The book left it out. It is written in today."}
+    granny: {zh: "……老头子要是能听见这一句，该多好。", en: "...I wish my husband had lived to hear that."}
+    shopkeeper: {zh: "早该补了。当年是周某看见了没言语。", en: "It should have been done long ago. I saw it was missing, and I said nothing."}
+    missed: {zh: "族长在茶馆当众补了族簿，上回修桥，李家出竹六十根。", en: "The elder put the clan book right at the teahouse: sixty poles of bamboo from the Li family when the bridge was last mended."}
+    paper: {zh: "族簿补记一条，上回修桥，李家出竹六十根。", en: "A line added to the clan book: sixty poles of bamboo from the Li family when the bridge was last mended."}
+  # said as the two heads sit down to the meal, before the card of the peace
+  table:
+    plain:
+      - {npc: li_laotai, zh: "看在总管面上，这顿饭我吃。", en: "For the Manager's sake, I'll sit down to this meal."}
+      - {npc: zhou_zhanggui, zh: "李家老太太肯坐下，周某先敬一杯。", en: "Granny Li has sat down with us. Let me be the first to raise a cup to her."}
+    mended:
+      - {npc: zhou_zhanggui, zh: "当年是周某没言语，这一杯该我先敬。", en: "I was the one who kept quiet back then. The first cup should come from me."}
+      - {npc: li_laotai, zh: "族簿上有李家这一笔了。这一杯，我替老头子喝。", en: "The book has our line in it now. I'll drink this one for my husband."}
+  # the greeting of each on the first day after they know, and what they say of the quarrel once
+  # it is put right; `after_late` takes its place where the elder wrote it in without the scene
+  after:
+    li_laotai: {zh: "族簿上添了李家那一笔，老婆子去看过了。总管，这件事我谢你。", en: "Our line is in the clan book now. I went and saw it. Thank you for that, Manager."}
+    zhou_zhanggui: {zh: "族簿补上了，周某心里也松快。上回的事，是周家少了一句话。", en: "The book's been put right, and it's a weight off me too. We owed them a word back then."}
+    zuzhang: {zh: "修了一辈子族簿，头一回叫外乡人查出错来。补得好。", en: "A lifetime of keeping the book, and it takes an outsider to find the mistake. I'm glad it's mended."}
+    cha_laoban: {zh: "族簿的事，镇上都在说呢。补上那天，李家老太太多喝了两碗茶，周掌柜抢着付的钱。", en: "The whole town's talking about the clan book. The evening it was put right, Granny Li stayed for two more bowls of tea, and Shopkeeper Zhou wouldn't let her pay."}
+    li_da: {zh: "族簿上补了那六十根竹子。娘给我爹上了炷香。", en: "The sixty poles are in the clan book now. Mother lit incense for my father."}
+    li_er: {zh: "我这才晓得，两家不来往，原来是为了族簿上少写一笔。", en: "So that's why we never spoke to the Zhous. One line missing from the clan book."}
+    li_xiaomei: {zh: "补上那一笔以后，奶奶笑了好几回。我好久没见她这样了。", en: "Grandma has smiled more than once since that line went in. I haven't seen her like that in ages."}
+    shitou: {zh: "奶奶说，周家的糖可以吃了！", en: "Grandma says I can have sweets from the Zhous now!"}
+    zhou_niangzi: {zh: "我跟你讲，补上了好。往后见着李家老太太，我也有话说了。", en: "I'll tell you, I'm glad it's in. Next time I meet Granny Li I'll know what to say to her."}
+    zhou_dalang: {zh: "闹了半天，是我爹看见了没吭声？他可从没跟我提过。", en: "So all along it was my father who saw it and kept quiet? He never said a word about it to me."}
+    zhou_erlang: {zh: "我爹把族簿的事从头跟我说了一遍。他说，早该开这个口。", en: "My father told me the whole story of the clan book. He said he should have spoken up long ago."}
+    zhou_huoji: {zh: "掌柜的吩咐了，往后李家的人来铺子里，照熟客招呼。", en: "The shopkeeper says that when the Lis come in from now on, we're to treat them as regulars."}
+    sishu_xiansheng: {zh: "族簿补的那一条，在下拿公账核对过，数目无误。", en: "I've checked the new line in the clan book against the town accounts. The figures are right."}
+    miaozhu: {zh: "补上了就好。李家老爷子在那边，也该听见了。", en: "I'm glad it's been put right. Granny Li's husband will have heard too, wherever he is now."}
+    zhangfang: {zh: "族簿跟公账，如今对得上了。", en: "The clan book agrees with the accounts now."}
+  after_late:
+    cha_laoban: {zh: "族簿的事，镇上都在说呢。漏了这些年的那一笔，总算补上了。", en: "The whole town's talking about the clan book. That missing line is in at last, after all these years."}
+  board: {zh: "弄清两家为何结怨，请族长补上族簿漏掉的那一笔。李老太的积怨降6点，周掌柜降4点", en: "Find out what came between the families and have the elder add the line the clan book left out. Granny Li's grudge falls by 6 and Shopkeeper Zhou's by 4"}
+
+# What people say of each other (`world/bridge/account.py`): asked about a person, someone with
+# nothing to tell of them that bears on the case says `lines[asked][subject]`. `families` are asked
+# as their heads. `quarrel` names the line of each that answers the quarrel. Once the clan book is
+# put right, the pairs of `stale` say the line of `after` here, else the person's line of
+# `account.after`. For the pairs of `first`, the line is the first answer, whatever they would else
+# say: without that, whether the line comes would tell which story is true.
+about:
+  families: {fam_li: li_laotai, fam_zhou: zhou_zhanggui}
+  quarrel:
+    zuzhang: zhou_zhanggui
+    zhou_zhanggui: li_laotai
+    cha_laoban: li_laotai
+    li_da: zhou_zhanggui
+    li_er: zhou_zhanggui
+    li_xiaomei: zhou_zhanggui
+    shitou: zhou_zhanggui
+    zhou_niangzi: li_laotai
+    zhou_dalang: li_laotai
+    zhou_erlang: li_laotai
+    zhou_huoji: li_laotai
+    sishu_xiansheng: li_laotai
+    miaozhu: li_laotai
+  lines:
+    zuzhang:
+      li_laotai: {zh: "李家老太太一个人把两个儿子拉扯大，没求过族里一件事。上回修桥以后，她就不大来祠堂了。", en: "Granny Li raised two sons on her own and never asked the clan for a thing. Since the last mending of the bridge she hardly comes to the hall."}
+      zhou_zhanggui: {zh: "周掌柜做买卖清楚，该出的木料从没短过。两家为何不来往，你去问李家老太太。", en: "Shopkeeper Zhou runs an honest trade and never came up short on timber. As for why the families don't speak, ask Granny Li."}
+      old_he: {zh: "老何在渡口二十多年，没误过一回船。", en: "More than twenty years at the ferry, and never once late."}
+      zhou_dalang: {zh: "年轻人力气足，酒也喝得不少。周掌柜管得住。", en: "A strong young man, and he drinks like one. His father can handle him."}
+    li_laotai:
+      zuzhang: {zh: "族长办事公道。就是簿子上的事，也有记漏的时候。", en: "The elder is fair. But even a book can leave things out."}
+      zhou_dalang: {zh: "那孩子见了我还知道让路，就是一沾酒，谁的话也不听。", en: "The boy still steps aside when he sees me. Give him a drink and he won't listen to anybody."}
+      zhou_erlang: {zh: "周家老二懂礼数，见了我总问一声好。", en: "The younger Zhou has manners. He always wishes me good day."}
+      zhou_huoji: {zh: "周家那个伙计胆子小，掌柜的咳一声，话就咽回去了。", en: "The Zhous' clerk is easily scared. One cough from the shopkeeper and the words go back down."}
+      old_he: {zh: "老何话少，人实在。我走桥，难得坐一回船。", en: "Boatman He is a steady sort and doesn't say much. I take the bridge myself and hardly ever the ferry."}
+      cha_laoban: {zh: "她那张嘴，半天能传遍镇子。茶倒是好茶。", en: "That tongue of hers can cross town in half a day. The tea's good, though."}
+    zhou_zhanggui:
+      li_laotai: {zh: "李家老太太不肯跟周家来往，好些年了。为的什么，周某不好替她说。", en: "Granny Li has had nothing to do with us for years. What's behind it isn't for me to say."}
+      li_da: {zh: "李大的竹子，一根是一根，从不掺次货。做生意，我愿意跟这样的人打交道。", en: "With Li Da a pole is a pole. He never slips in a bad one. That's a man I could do business with."}
+      old_he: {zh: "周家的木料走水路，都是老何运。工钱月月结清。", en: "Our timber comes by water, and Boatman He brings it. We settle up every month."}
+      zuzhang: {zh: "族长开口，周家没有不应的。", en: "When the elder asks, the Zhous have never said no."}
+      zhangfang: {zh: "账房那支笔，一文钱也混不过去。", en: "You couldn't slip a single coin past the accountant's pen."}
+    cha_laoban:
+      li_laotai: {zh: "李家老太太呀，上回修桥那件事，她还搁在心里呢。您慢慢问，她肯讲的。", en: "Granny Li? She's still carrying around what happened the last time they mended the bridge. Give her time and ask. She'll tell you."}
+      zhou_zhanggui: {zh: "周掌柜喝茶挑靠窗那张桌，跟李家老太太总隔着一整间屋子。", en: "Shopkeeper Zhou likes the table by the window. He and Granny Li always sit with the whole room between them."}
+      old_he: {zh: "老何傍晚来，一碗茶坐到天黑，问三句答一句。", en: "Boatman He comes in the evening and makes one bowl of tea last till dark. Three questions get you one answer."}
+      zhou_dalang: {zh: "大郎嫌茶淡，要喝就喝酒。", en: "Tea's too thin for Dalang. If he's drinking, it's wine."}
+      gengfu: {zh: "打更的一沾酒，话就碎。可镇上夜里的路，数打更的最熟。", en: "One drink and the watchman rambles. But nobody knows these streets by night half so well."}
+      zhangfang: {zh: "账房来过一回，自己带着茶叶，只付水钱。", en: "The accountant came in once, brought the tea leaves along and paid only for the hot water."}
+      miaozhu: {zh: "庙祝难得出来坐坐，来了也只喝白水。", en: "The temple keeper hardly ever comes out. When she does, she only drinks plain water."}
+    li_da:
+      zhou_zhanggui: {zh: "周家的事，娘从来不许我们提。打我小时候起就这样。", en: "Mother won't have the Zhous mentioned. It's been that way since I was small."}
+      zhou_dalang: {zh: "大郎有把力气，桥边搬料从不偷懒。", en: "Dalang is strong, and he doesn't shirk when there's hauling at the bridge."}
+      li_er: {zh: "老二心软，嘴上爱说笑。街坊找他帮忙，他没推过。", en: "My brother's soft-hearted and likes a joke. He's never turned a neighbour away."}
+    li_er:
+      zhou_zhanggui: {zh: "周掌柜见了我们李家人，脸就板起来。为的什么，我娘从来不讲。", en: "Shopkeeper Zhou's face goes stiff when he sees one of us. Mother's never said why."}
+      zhadeng_shifu: {zh: "师傅骂我糊得慢，回头又把最好的纸留给我。", en: "She scolds me for being slow, then saves me the best paper."}
+      xiao_man: {zh: "小满钓鱼可有耐性了，一坐就是半天。", en: "Xiaoman has real patience with a rod and can sit there half the day."}
+      zhou_erlang: {zh: "周家二郎人和气，见了我总要停下来说两句。", en: "Zhou Erlang's a decent sort. He always stops for a word with me."}
+    li_xiaomei:
+      zhou_zhanggui: {zh: "周掌柜人不坏的，就是见了我们家的人不大说话。", en: "Shopkeeper Zhou isn't a bad man. He just doesn't say much to our family."}
+      zhou_erlang: {zh: "二郎……他挺好的呀。你问他做什么？", en: "Erlang... he's very nice. Why do you ask?"}
+      li_er: {zh: "二叔糊的灯可好看了！就是心里一有事，纸就裁歪。", en: "Uncle makes such lovely lanterns! But when something's bothering him, he cuts the paper crooked."}
+    shitou:
+      zhou_zhanggui: {zh: "奶奶说，不许吃周家给的糖。", en: "Grandma says we can't have sweets from the Zhous."}
+      old_he: {zh: "老何让我坐船头！下雨天不让。", en: "Boatman He lets me sit in the bow! Not when it's raining."}
+      xiao_man: {zh: "小满钓鱼的时候不许人说话，说一句就不跟我玩了。", en: "You can't talk when Xiaoman's fishing. One word and Xiaoman won't play with me."}
+    zhou_niangzi:
+      li_laotai: {zh: "我跟你讲，李家老太太那个脾气，记起事来能记半辈子。", en: "I'll tell you this about Granny Li. Cross her once and she'll remember it half her life."}
+      zhou_dalang: {zh: "大郎就是爱喝两口，心眼不坏。他爹说他，他还不是听着。", en: "Dalang likes a drink, that's all. There's no harm in him. When his father scolds him, he takes it."}
+      zhou_huoji: {zh: "伙计在我家好些年了，手脚干净，就是话到嘴边总要咽回去。", en: "The clerk's been with us for years. Honest as they come, but always swallowing half of what there is to say."}
+    zhou_dalang:
+      li_laotai: {zh: "那老太太见了我爹就绕道走。为什么？你问我爹去。", en: "The old woman goes the long way round when she sees my father. Why? Ask him."}
+      li_er: {zh: "李家老二？糊灯的。跟我说不到一块儿去。", en: "Li Er? He pastes lanterns. We've got nothing to say to each other."}
+      gengfu: {zh: "打更的？酒肆里常见，赊的账比我还多。", en: "The watchman? Always at the tavern, with a longer slate than mine."}
+    zhou_erlang:
+      li_laotai: {zh: "我见了李家老太太总要问声好。她应一声，就走开了。长辈之间的事，我不好多说。", en: "I always greet Granny Li when I see her. She answers and walks on. It's between our elders, and I'd rather not say more."}
+      li_xiaomei: {zh: "小妹……人很好。这话您别跟我爹讲。", en: "Xiaomei... she's lovely. Please don't tell my father I said so."}
+      zhou_dalang: {zh: "我哥脾气急，嗓门大。家里的重活，都是他扛的。", en: "My brother's hot-tempered and loud. All the heavy work at home falls to him."}
+    zhou_huoji:
+      li_laotai: {zh: "李家老太太从不进我们铺子。掌柜的也不许小的提。", en: "Granny Li never sets foot in our shop. The shopkeeper won't have her mentioned."}
+      zhou_dalang: {zh: "大少爷力气大，脾气也大。别的，小的不好说。", en: "Master Dalang has a strong back and a temper to match. The rest isn't for me to say."}
+      zhou_zhanggui: {zh: "掌柜的待小的不薄，工钱从没拖过。就是账上差一文，他一宿睡不着。", en: "The shopkeeper treats me fairly and has never paid me late. But if the books are one coin out, he won't sleep all night."}
+    sishu_xiansheng:
+      li_laotai: {zh: "两家的旧事，报上没登过。在下只听说跟族簿有关，没有查实。", en: "The Gazette has never printed what lies between those two families. I've heard it has to do with the clan book, but I haven't confirmed it."}
+      zhou_zhanggui: {zh: "周掌柜每期都买一份《镇报》，先看木料的价钱，再看别的。", en: "Shopkeeper Zhou buys every issue of the Gazette. He reads the timber prices first and the rest after."}
+      shitou: {zh: "石头念书坐不住，讲起河滩来倒是一口气不歇。", en: "Shitou can't sit still over a book, but ask him about the riverbank and he talks without drawing breath."}
+    zhangfang:
+      li_laotai: {zh: "李家不欠公账一文。", en: "The Lis don't owe the town a coin."}
+      zhou_zhanggui: {zh: "周家的木料钱，月月结清。", en: "The Zhous' timber account is settled every month."}
+      old_he: {zh: "渡口的份子钱，年年灯会后交，没欠过。", en: "The ferry's dues are paid every year after the festival. Never in arrears."}
+    miaozhu:
+      li_laotai: {zh: "李老太每早来上香，求两个儿子平安。旁的，她没跟我说过。", en: "Granny Li comes every morning to burn incense for her two sons. She's never told me more than that."}
+      zhou_zhanggui: {zh: "周掌柜逢年过节才来，香火钱给得足。", en: "Shopkeeper Zhou comes on feast days. He gives generously."}
+      xiao_man: {zh: "小满有时在殿里打瞌睡，我就给盖件衣裳。", en: "Xiaoman dozes off in the shrine now and then. I put a coat over the child."}
+    old_he:
+      li_laotai: {zh: "走桥的。不坐船。", en: "Takes the bridge. Not the ferry."}
+      zhou_zhanggui: {zh: "木料走水路。付钱爽快。", en: "His timber comes by water. Pays up."}
+      xiao_man: {zh: "钓鱼的孩子。不吵。", en: "The one who fishes. Quiet."}
+      shitou: {zh: "吵。", en: "Noisy."}
+    xiao_man:
+      old_he: {zh: "老何的船漆是青的。让我坐过，没收钱。", en: "Boatman He's boat is painted blue-green. I got a ride once and didn't have to pay."}
+      shitou: {zh: "石头一来，鱼就跑光了。", en: "When Shitou comes, the fish all go."}
+      gengfu: {zh: "打更的走过来，我先听见锣，再看见灯。", en: "When the watchman comes, I hear the gong first and see the lamp after."}
+    gengfu:
+      zhou_dalang: {zh: "酒肆里常碰见……我就喝两口，大郎那是一坛一坛地喝。", en: "I run into him at the tavern... I have a drop. Dalang drinks by the jar."}
+      xiao_man: {zh: "那孩子夜里不睡，蹲在河滩上。我巡过去，总要喊一声早些回家。", en: "That child's out on the bank when everybody's asleep. I always tell the child to get home when I pass."}
+      cha_laoban: {zh: "茶馆？太闹。我夜里当值，白天只想清静。", en: "The teahouse? Too noisy. I work nights, and by day I want some quiet."}
+    mujiang:
+      zhou_zhanggui: {zh: "周家的木料干得透，榫头不走样。", en: "Zhou timber's properly dried. The joints stay true."}
+      li_da: {zh: "李大砍竹子挑时候，立冬后的才肯卖。那样的竹不招虫。", en: "Li Da picks his time for cutting. He won't sell bamboo cut before winter. That way the worms leave it alone."}
+      zhadeng_shifu: {zh: "一间屋里做活，她嫌我刨花多，我嫌她糨糊多。", en: "We share a workshop. She complains about my shavings, and I complain about her paste."}
+    zhadeng_shifu:
+      li_er: {zh: "李二手巧，糊的灯又圆又亮。就是一走神，糨糊能熬干两锅。", en: "Li Er's deft, and his lanterns come out round and bright. But when his mind wanders he'll boil two pots of paste dry."}
+      li_xiaomei: {zh: "小妹裁纸，剪刀不带停的，一刀是一刀。", en: "When Xiaomei cuts paper the scissors never stop, and every cut is true."}
+      mujiang: {zh: "木匠做的灯架，三十年都不散。", en: "A lantern frame the carpenter makes will hold for thirty years."}
+  after:
+    zuzhang:
+      li_laotai: {zh: "李家老太太又来过祠堂了，在族簿前头站了好一会儿。那一笔，老夫早该记上。", en: "Granny Li has been to the hall again. She stood over the book a good while. I should have written that line long ago."}
+      zhou_zhanggui: {zh: "周掌柜做买卖清楚，该出的木料从没短过。两家的疙瘩说开了，往后族里的事就好办了。", en: "Shopkeeper Zhou runs an honest trade and never came up short on timber. Now that it's out in the open between the families, clan business will go easier."}
+    li_da:
+      zhou_zhanggui: {zh: "如今娘提起周家，话里没那么大火气了。往后送竹子过桥，我也好跟周掌柜说句话。", en: "Mother doesn't sound so angry these days when the Zhous come up. Next time I take bamboo across the bridge, I can have a word with Shopkeeper Zhou."}
+    li_xiaomei:
+      zhou_zhanggui: {zh: "周掌柜如今见了我，会先打招呼了。头一回，我都忘了回话。", en: "Shopkeeper Zhou says hello to me first these days. The first time, I forgot to say anything back."}
+  stale:
+    zuzhang: [li_laotai, zhou_zhanggui]
+    li_laotai: [zuzhang]
+    zhou_zhanggui: [li_laotai]
+    cha_laoban: [li_laotai, zhou_zhanggui]
+    li_da: [zhou_zhanggui]
+    li_er: [zhou_zhanggui]
+    li_xiaomei: [zhou_zhanggui]
+    shitou: [zhou_zhanggui]
+    zhou_niangzi: [li_laotai]
+    zhou_dalang: [li_laotai]
+    zhou_erlang: [li_laotai]
+    zhou_huoji: [li_laotai]
+    sishu_xiansheng: [li_laotai]
+  first: {old_he: [li_laotai, zhou_zhanggui]}
 
 # Restricted speculation. Premises match authored, non-negated props. The
 # conclusion must land on an authored prop for every binding (checked by the build).
@@ -525,7 +879,7 @@ tasks:
     kind: need
     job: bridge
     priority: 10
-    text: {zh: 借到李家的第一批竹料, en: Get the first load of bamboo from the Li family}
+    text: {zh: 借到李家的第一批竹子, en: Get the first load of bamboo from the Li family}
     # Once Granny Li no longer objects, the bamboo is Li Da's to bring (she agreeing to lend does not send
     # him). Once he has promised it there is nothing to ask of him again: the task says what he promised
     # and that the manager is to see it arrive, and has no action. The words name no time, since the
@@ -585,12 +939,23 @@ tasks:
       # `unaware` says so, and what is left is to tell him what was cleared.
       - when:
           - {kind: event, event: action_ack, where: {reason: unaware}}
+          - {kind: note, props: [pr_set_straight]}
           - {not: {kind: passed_on, npc: li_da, props: [pr_set_straight]}}
           - {not: *promised}
         blocker: {zh: "李大还没听到消息", en: "Word hasn't reached Li Da"}
         why: {zh: "街坊核对原话时，李大不在场。", en: "Li Da wasn't there when the neighbours compared accounts."}
         next: {zh: "把当众核实的那句话转告李大，再谈送料。", en: "Tell Li Da what the neighbours heard, then discuss the delivery."}
         action: {verb: tell, npc: li_da, item: pr_set_straight}
+      # Granny Li agreed to lend another way (the light of honour, or the elder's word), and nobody has
+      # set the talk straight in public yet: Li Da answers `unaware` as well, and it is that he waits for.
+      - when:
+          - {kind: event, event: action_ack, where: {reason: unaware}}
+          - {not: {kind: note, props: [pr_set_straight]}}
+          - {not: *promised}
+        blocker: {zh: "李大要等李二的事说清", en: "Li Da is waiting for the talk about Li Er to be set straight"}
+        why: {zh: "李老太点了头，可还没有人当众替李二说清，李大不肯动竹子。", en: "Granny Li has agreed, but nobody has set the talk about Li Er straight in public, and Li Da won't move the bamboo."}
+        next: {zh: "先当众替李二说清，再请李大送料。", en: "First set the talk about Li Er straight in public, then ask Li Da to deliver."}
+        action: {verb: ask_source, npc: $frontier, follow: *rumour}
       # Li Da weighed the request and said no, and asking again would only get "I have said it already".
       - when:
           - {kind: turned_down, npc: li_da}
@@ -690,7 +1055,7 @@ tasks:
     kind: promise
     job: bridge
     priority: 12
-    text: {zh: 李大答应的竹料, en: The bamboo that Li Da promised}
+    text: {zh: 李大答应的竹子, en: The bamboo that Li Da promised}
     # The words name no time, as in the task of the bamboo: the window is that of the promise.
     # It follows the newest promise of his for the bamboo, and opens again for each new one.
     why: {zh: "李大已应下这批竹料，桥边还没收到。", en: "Li Da agreed to bring the bamboo. It hasn't reached the bridge yet."}
@@ -716,7 +1081,7 @@ tasks:
     kind: need
     job: bridge
     priority: 11
-    text: {zh: 凑齐竹料, en: Get the rest of the bamboo}
+    text: {zh: 凑齐竹子, en: Get the rest of the bamboo}
     why:
       - when:
           - *promised
@@ -756,7 +1121,7 @@ tasks:
     kind: need
     job: bridge
     priority: 13
-    text: {zh: 请周家出木料, en: Get the timber from the Zhou family}
+    text: {zh: 请周家出木头, en: Get the timber from the Zhou family}
     why:
       - when:
           - &timber_promised {kind: commitment, by: zhou_zhanggui, item: timber, state: promised}
@@ -1072,11 +1437,11 @@ tasks:
       - when:
           - &evening_hours {kind: hours, from: 17, to: 20}
           - *day3
-          # asked: the child told what was seen, or had nothing to say (the answer `nothing_to_say`)
+          # asked: the child told what was seen, or had nothing to tell
           - &river_missed
             all:
               - {not: {kind: event, event: entrusted, where: {npc: xiao_man, request: testify, result: agreed}}}
-              - {not: {kind: event, event: action_ack, where: {reason: nothing_to_say}}}
+              - {not: {kind: nothing_to_tell, npc: xiao_man}}
           - &river_barred {kind: turned_down, npc: xiao_man, request: testify}
           - &river_untalked {not: {kind: talked_today, npc: xiao_man}}
         zh: "小满不愿多说。问问平日几时去钓鱼。"
@@ -1093,8 +1458,8 @@ tasks:
         zh: "小满还不肯作证。明晚再问。"
         en: "Xiaoman isn't ready to testify. Try tomorrow evening."
       - when: [*evening_hours, *day3, *river_missed]
-        zh: "小满常去夜钓。傍晚五点起去小满家，问问那晚在河边见过什么。"
-        en: "Xiaoman often fishes at night. From 17:00 visit Xiaoman's House and ask what was in sight from the bank."
+        zh: "小满常去夜钓。傍晚五点起去小满家，请小满作证，说说那晚在河边见过什么。"
+        en: "Xiaoman often fishes at night. From 17:00 visit Xiaoman's House and ask for a statement of what was in sight from the bank."
       - when: [{not: *day3}]
         zh: "第三天早上水位才会降下来，届时再查看桥墩。"
         en: "The water will recede on the third morning. Examine the pier then."
@@ -1102,8 +1467,8 @@ tasks:
         zh: "白天查看退水后的桥墩，傍晚再去小满家。"
         en: "Examine the exposed pier by day, then visit Xiaoman this evening."
       - when: [{not: *day4}, *river_missed]
-        zh: "傍晚去小满家，问问那晚从岸上看到了什么。"
-        en: "Visit Xiaoman's House this evening. Ask what was visible from the bank that night."
+        zh: "傍晚五点后去小满家，请小满作证，说说那晚从岸上看到了什么。"
+        en: "Visit Xiaoman's House after 17:00 and ask for a statement of what could be seen from the bank that night."
       - when: [{not: *day4}]
         zh: "第四天下午三时起，到更铺问更夫当夜巡到了哪里。"
         en: "From 15:00 on day four, ask at the Watch Post where the watchman went that night."
@@ -1127,14 +1492,21 @@ tasks:
     # The lead comes in the afternoon of the second day, when the bridge's first tasks are under way.
     appears:
       - {kind: after, day: 2, hour: 12}
+    # Every step is made, or there is nothing left to find out: whoever did it has owned up to the
+    # manager, or the town has heard the truth.
     done:
-      - &rail_done
-        any:
-          - {kind: looked, items: [e_footprint]}
-          - {kind: after, day: 3, hour: 6}
-      - &water_done {kind: looked, items: [e_flood_debris]}
-      - &boat_done {kind: looked, items: [e_boat_scratches]}
-      - &watch_done {kind: event, event: entrusted, where: {npc: gengfu, request: testify, result: agreed}}
+      - any:
+          - all:
+              - &rail_done
+                any:
+                  - {kind: looked, items: [e_footprint]}
+                  - {kind: after, day: 3, hour: 6}
+              - &water_done {kind: looked, items: [e_flood_debris]}
+              - &boat_done {kind: looked, items: [e_boat_scratches]}
+              - &watch_done {kind: event, event: entrusted, where: {npc: gengfu, request: testify, result: agreed}}
+          - {kind: owned, npc: old_he}
+          - {kind: owned, npc: zhou_dalang}
+          - {kind: flag, flag: truth_told}
     stale:
       - {kind: after, day: 5, hour: 18}
 
@@ -1170,6 +1542,20 @@ tasks:
       - zh: "核对现场的痕迹和各人的证言，写明断栏的缘由、当夜的经过与误会的起因。"
         en: "Compare the traces with the testimony. Explain the cause, the events of that night and how the misunderstanding arose."
     next:
+      # Once somebody has owned up, when and where to tell it: the boatman gets to the teahouse only
+      # after six, past the last day's close, so on that day it is at the hall.
+      - when: [{kind: owned, npc: old_he}, {kind: after, day: 5, hour: 6}]
+        zh: "老何肯当众认了。今天要赶在 18:00 前讲完，那时老何还没到茶馆。请族长召集族人到祠堂，老何也会去。"
+        en: "Boatman He is ready to own up. Finish before 18:00 today, which is too early for the boatman at the teahouse. Ask the elder to call the clan to the hall. The boatman will go too."
+      - when: [{kind: owned, npc: old_he}]
+        zh: "老何肯当众认了，18:00 后会到茶馆。等老何到了再开口，别过 19:00。"
+        en: "Boatman He is ready to own up and gets to the teahouse after 18:00. Wait for the boatman, and speak before 19:00."
+      - when: [{kind: owned, npc: zhou_dalang}, {kind: after, day: 5, hour: 6}]
+        zh: "大郎肯当众认了，17:00 会到茶馆。今天要赶在 18:00 前讲完。"
+        en: "Zhou Dalang is ready to own up and gets to the teahouse at 17:00. Finish before 18:00 today."
+      - when: [{kind: owned, npc: zhou_dalang}]
+        zh: "大郎肯当众认了，傍晚会到茶馆。趁 17:00 至 19:00 人多时开口。"
+        en: "Zhou Dalang is ready to own up and will be at the teahouse this evening. Speak between 17:00 and 19:00, while it's full."
       - when: [{kind: told, missed: parts}]
         zh: "逐条查看讲稿所引的记录。引错了话就改，缺了凭据就去补。"
         en: "Open the entries cited in the statement. Correct any misquotation and look for missing evidence."
@@ -1220,18 +1606,34 @@ tasks:
         verb: speak
         kind: statement
       - {when: [*day4_evening, *filled, *not_yet, {kind: meeting}], verb: move, place: p_clan_hall}
+      # The boatman owned up and it is the last day: the elder is asked to call the clan, and the
+      # manager goes to the hall.
+      - when: [&he_last {all: [{kind: owned, npc: old_he}, {kind: after, day: 5, hour: 6}]}, *filled, *not_yet, {kind: called}]
+        verb: move
+        place: p_clan_hall
+      - when: [*he_last, *filled, *not_yet, {kind: hours, from: 6, to: 17}]
+        verb: entrust
+        npc: zuzhang
+        request: convene
       - when:
           - {kind: after, day: 5, hour: 6}
           - *filled
           - *not_yet
           - {kind: hours, from: 17, to: 19}
           - {kind: at_place, place: p_teahouse}
+          - &not_he {not: {kind: owned, npc: old_he}}
         verb: speak
         kind: statement
-      - when: [*day4_evening, *filled, *not_yet, {kind: hours, from: 18, to: 19}, {kind: at_place, place: p_teahouse}]
+      - when: [*day4_evening, *filled, *not_yet, {kind: hours, from: 18, to: 19}, {kind: at_place, place: p_teahouse}, {not: *he_last}]
         verb: speak
         kind: statement
-      - {when: [{kind: after, day: 4, hour: 16}, *filled, *not_yet, {kind: hours, from: 16, to: 19}], verb: move, place: p_teahouse}
+      # the eldest son of Zhou, who owned up, is at the teahouse from five
+      - when: [*day4_evening, *filled, *not_yet, {kind: owned, npc: zhou_dalang}, {kind: hours, from: 17, to: 19}, {kind: at_place, place: p_teahouse}]
+        verb: speak
+        kind: statement
+      - {when: [{kind: after, day: 4, hour: 16}, *filled, *not_yet, {kind: hours, from: 16, to: 19}, *not_he], verb: move, place: p_teahouse}
+      # and the boatman, who owned up, from after six
+      - {when: [*day4_evening, *filled, *not_yet, {kind: owned, npc: old_he}, {not: *he_last}, {kind: hours, from: 18, to: 19}], verb: move, place: p_teahouse}
       - {when: [{kind: told, missed: elder_refused}, {not: {kind: talked_today, npc: zuzhang}}], verb: talk, npc: zuzhang}
       - {when: [{kind: told, missed: elder_refused}, {kind: can_promise, npc: zuzhang}], verb: promise, npc: zuzhang}
       - {when: [{kind: card_fillable}], verb: state}
@@ -1320,13 +1722,132 @@ tasks:
     stale:
       - {kind: after, day: 5, hour: 21}
 
+  # What came between the two families (`account`), a small matter of its own beside the peace. The
+  # card comes on the third day, and sooner once a note of it is held. It is done with the clan book
+  # put right at the teahouse, and it stands behind every other card (`aside`), so that it never
+  # takes the place of one on the top bar.
+  - id: t_old_account
+    kind: lead
+    job: peace
+    priority: 58
+    aside: true
+    text: {zh: "两家的疙瘩从哪来", en: "What came between the families"}
+    why:
+      - when: [{kind: note, props: [pr_account_granny, pr_account_clan]}]
+        zh: "上回修桥，族簿上漏了李家。李老太一直记着。"
+        en: "The clan book left the Lis out when the bridge was last mended. Granny Li has never forgotten."
+      - when: [{kind: flag, flag: reconciled}]
+        zh: "两家总算同了桌。当初为什么不来往，还没人跟您说过。"
+        en: "The families have shared a meal at last. Nobody has told you yet why they stopped speaking."
+      - zh: "李、周两家不来往已经好些年了，断栏之前就是这样。"
+        en: "The Lis and the Zhous stopped speaking years ago, long before the railing broke."
+    next:
+      - when: [{kind: book, is: agreed}]
+        zh: "傍晚去茶馆，看族长补族簿。"
+        en: "Go to the teahouse in the evening to see the elder put the book right."
+      - when: [{kind: note, props: [pr_account_town]}]
+        zh: "把公账上的记录讲给族长听。"
+        en: "Tell the elder what the town accounts say."
+      - when: [{kind: after, day: 4, hour: 6}, {kind: note, props: [pr_account_granny, pr_account_clan]}]
+        zh: "去集市找账房，查上回修桥的公账。"
+        en: "Go to the accountant at the market and look up the last mending of the bridge."
+      - when: [{kind: note, props: [pr_account_clan]}]
+        zh: "公账要等第四天才送回来。到时去集市找账房。"
+        en: "The town accounts come back on day four. See the accountant at the market then."
+      - when: [{kind: note, props: [pr_account_granny]}]
+        zh: "去祠堂问族长，族簿上是怎么写的。"
+        en: "Ask the elder at the Ancestral Hall what the book says."
+      - zh: "问问李老太，她跟周家是怎么结下疙瘩的。"
+        en: "Ask Granny Li what came between her and the Zhous."
+    # The manager is sent to the teahouse from half past four on the day of the scene.
+    action:
+      - when:
+          - {kind: book, is: today}
+          - {kind: minutes, from: 990, to: 1140}
+          - {not: {kind: at_place, place: p_teahouse}}
+        verb: move
+        place: p_teahouse
+      - when:
+          - &untold {not: {kind: book, is: agreed}}
+          - {kind: note, props: [pr_account_town]}
+        verb: tell
+        npc: zuzhang
+        item: pr_account_town
+      - when:
+          - *untold
+          - {not: {kind: note, props: [pr_account_town]}}
+          - {kind: after, day: 4, hour: 6}
+          - {kind: note, props: [pr_account_granny, pr_account_clan]}
+        verb: ask
+        npc: zhangfang
+        item: quarrel
+      - when:
+          - *untold
+          - {not: {kind: note, props: [pr_account_town, pr_account_clan]}}
+          - {kind: note, props: [pr_account_granny]}
+        verb: ask
+        npc: zuzhang
+        item: quarrel
+      - when:
+          - *untold
+          - {not: {kind: note, props: [pr_account_town, pr_account_granny]}}
+        verb: ask
+        npc: li_laotai
+        item: quarrel
+    # the window is the card's only while the scene is to come
+    window:
+      from: 17
+      to: 19
+      place: p_teahouse
+      when: [{kind: book, is: agreed}]
+      unless: [{not: {kind: book, is: today}}]
+    expected: {from: 1050, to: 1140}
+    appears:
+      - any:
+          - {kind: after, day: 3, hour: 6}
+          - {kind: note, props: [pr_account_granny, pr_account_clan, pr_account_town]}
+    done:
+      - {kind: event, event: book_mended}
+    stale:
+      - {kind: after, day: 5, hour: 21}
+
   - id: t_festival_night
     kind: venue
     priority: 80
+    panel: tonight
     text: {zh: 灯会之夜, en: Festival night}
-    why: {zh: "今夜游灯要过河。天黑前，石桥和夹道至少得通一条。", en: "Tonight the parade must cross the river. The bridge or the lane needs to be open by dark."}
-    next: {zh: "查清石桥或夹道能否通行。傍晚到桥边等候游灯。", en: "Check whether the bridge or the lane is open. Go to the bridge this evening for the parade."}
-    action: {when: [{kind: window, day: 5, from: 17, to: 21}], verb: move, place: p_bridge}
+    why:
+      - when: [{kind: flag, flag: bridge_fixed}]
+        zh: "今夜游灯要过河，走的就是您修好的这座桥。"
+        en: "Tonight the parade crosses the river, over the bridge you mended."
+      - when: [{kind: flag, flag: detour_done}]
+        zh: "今夜游灯要过河。石桥没修好，灯队改走夹道。"
+        en: "Tonight the parade must cross the river. The bridge isn't mended, so it goes by the lane."
+      - zh: "今夜游灯要过河。天黑前，石桥和夹道至少得通一条。"
+        en: "Tonight the parade must cross the river. The bridge or the lane needs to be open by dark."
+    next:
+      - when: [{kind: window, day: 5, from: 6, to: 17}, {any: [{kind: flag, flag: bridge_fixed}, {kind: flag, flag: detour_done}]}, {kind: role_asked}]
+        zh: "{asker}想{thing}，还等着回话。"
+        en: "{asker} is still waiting for an answer about {thing}."
+      - when: [{kind: window, day: 5, from: 6, to: 17}, {any: [{kind: flag, flag: bridge_fixed}, {kind: flag, flag: detour_done}]}, {kind: roles_free}]
+        zh: "今晚的差事还没定：{open}。不排也行，到点照样点灯。"
+        en: "Still to be settled for tonight: {open}. You can leave it, and the festival will go ahead."
+      - when: [{kind: window, day: 5, from: 6, to: 17}, {any: [{kind: flag, flag: bridge_fixed}, {kind: flag, flag: detour_done}]}, {not: {kind: roles_free}}]
+        zh: "三件差事都有人了。灯队 21:00 出发。"
+        en: "All three roles are taken. The parade sets out at 21:00."
+      - when: [{kind: flag, flag: bridge_fixed}]
+        zh: "桥能走了。灯队今晚九点过桥，天黑前到桥边等着。"
+        en: "The bridge is open. The parade crosses at nine tonight. Be at the bridge by dark."
+      - when: [{kind: flag, flag: detour_done}]
+        zh: "庙后的夹道开了，灯队今晚九点从那儿走。天黑前到桥边等着。"
+        en: "The lane behind the temple is open, and the parade takes it at nine tonight. Be at the bridge by dark."
+      - zh: "查清石桥或夹道能否通行。傍晚到桥边等候游灯。"
+        en: "Check whether the bridge or the lane is open. Go to the bridge this evening for the parade."
+    # nothing to do once the manager is at the bridge, so that the time can run
+    action:
+      when: [{kind: window, day: 5, from: 17, to: 21}, {not: {kind: at_place, place: p_bridge}}]
+      verb: move
+      place: p_bridge
     window: {day: 5, from: 18, to: 21, place: p_bridge}
     appears:
       - {kind: after, day: 5, hour: 6}
@@ -1454,7 +1975,7 @@ tasks:
           - &np_river_missed
             all:
               - {not: {kind: event, event: entrusted, where: {npc: xiao_man, request: testify, result: agreed}}}
-              - {not: {kind: event, event: action_ack, where: {reason: nothing_to_say}}}
+              - {not: {kind: nothing_to_tell, npc: xiao_man}}
           - &np_river_barred {kind: turned_down, npc: xiao_man, request: testify}
           - &np_river_untalked {not: {kind: talked_today, npc: xiao_man}}
         zh: "小满不愿多说。问问平日几时去钓鱼。"
@@ -1471,8 +1992,8 @@ tasks:
         zh: "小满还不肯作证。明晚再问。"
         en: "Xiaoman isn't ready to testify. Try tomorrow evening."
       - when: [*np_evening, *day3, *np_river_missed]
-        zh: "小满常去夜钓。傍晚五点起去小满家，问问那晚在河边见过什么。"
-        en: "Xiaoman often fishes at night. From 17:00 visit Xiaoman's House and ask what was in sight from the bank."
+        zh: "小满常去夜钓。傍晚五点起去小满家，请小满作证，说说那晚在河边见过什么。"
+        en: "Xiaoman often fishes at night. From 17:00 visit Xiaoman's House and ask for a statement of what was in sight from the bank."
       - when: [*watch_hours, *day4, *watch_missed, *watch_barred, *watch_untalked]
         zh: "更夫还不肯作证。问问那一夜是怎么巡更的。"
         en: "The watchman is reluctant to testify. Ask about the patrol that night."
@@ -1569,6 +2090,37 @@ tasks:
           - {kind: flag, flag: truth_told}
     stale:
       - {kind: after, day: 5, hour: 16}
+
+  # After the call of the clan, which is as urgent: it is the card asked first of the two.
+  # Something in hand bears on what one of the two says of the night and has not been put to them: the
+  # card names the one with the most such items, whichever story is true. It reads only what the
+  # manager holds and has said, and whether the town knows the truth: then it is done, as the other
+  # cards of that job are.
+  - id: t_face
+    kind: lead
+    job: truth
+    priority: 56
+    again: true
+    text: {zh: "当面问一问", en: "Ask them face to face"}
+    why: {zh: "手里已有凭据，还没听本人怎么说。", en: "You have something in hand and haven't heard what they have to say about it."}
+    next:
+      - when: [{kind: face_next, npc: old_he}]
+        zh: "先听老何说说那晚在哪儿，再把查到的当面讲出来。"
+        en: "Let Boatman He tell you about that night first. Then lay out what you've found."
+      - when: [{kind: face_next, npc: zhou_dalang}]
+        zh: "先问大郎那晚的去处，再把查到的当面讲出来。"
+        en: "Ask Zhou Dalang where he was that night. Then lay out what you've found."
+    action:
+      - {when: [{kind: face_next, npc: old_he}, {not: {kind: talked_today, npc: old_he}}], verb: talk, npc: old_he}
+      - {when: [{kind: face_next, npc: zhou_dalang}, {not: {kind: talked_today, npc: zhou_dalang}}], verb: talk, npc: zhou_dalang}
+    appears:
+      - {kind: face_waiting}
+    done:
+      - any:
+          - {not: {kind: face_waiting}}
+          - {kind: flag, flag: truth_told}
+    stale:
+      - {kind: after, day: 5, hour: 18}
 
 # What a person wants, which the player can read on the card of the person once they have learned it
 # (`learned`, conditions as above; none at all means the player knows it from the start).
@@ -1881,20 +2433,20 @@ statement:
           text: {zh: "老何的渡船撞断了桥栏", en: "Boatman He's ferry struck the railing and broke it"}
           right: [v_boat]
           claims: [pr_boat_damaged]
-          supports: [pr_boat_damaged, pr_boat_scratched, pr_he_repaired, pr_he_under_bridge]
-          against: [pr_flood_damaged, pr_dalang_damaged, pr_he_home, pr_dalang_at_bridge]
+          supports: [pr_boat_damaged, pr_boat_scratched, pr_he_repaired, pr_he_under_bridge, pr_he_owns_up]
+          against: [pr_flood_damaged, pr_dalang_damaged, pr_he_home, pr_dalang_at_bridge, pr_dalang_owns_up]
         - id: flood
           text: {zh: "秋汛冲松了旧榫，桥栏随之断裂", en: "Floodwater loosened the old joints and the railing gave way"}
           right: [v_flood]
           claims: [pr_flood_damaged]
           supports: [pr_flood_damaged, pr_flooded]
-          against: [pr_boat_damaged, pr_dalang_damaged, pr_he_under_bridge, pr_dalang_at_bridge]
+          against: [pr_boat_damaged, pr_dalang_damaged, pr_he_under_bridge, pr_dalang_at_bridge, pr_he_owns_up, pr_dalang_owns_up]
         - id: drunk
           text: {zh: "周家大郎酒后踢断了桥栏", en: "Zhou Dalang kicked the railing down after drinking"}
           right: [v_drunk]
           claims: [pr_dalang_damaged]
-          supports: [pr_dalang_damaged, pr_dalang_at_bridge, pr_dalang_drank]
-          against: [pr_boat_damaged, pr_flood_damaged, pr_dalang_at_home, pr_he_under_bridge]
+          supports: [pr_dalang_damaged, pr_dalang_at_bridge, pr_dalang_drank, pr_dalang_owns_up]
+          against: [pr_boat_damaged, pr_flood_damaged, pr_dalang_at_home, pr_he_under_bridge, pr_he_owns_up]
         - id: li_er
           text: {zh: "李二弄断了桥栏", en: "Li Er broke the railing"}
           right: []
@@ -1907,7 +2459,7 @@ statement:
             - pr_liner_damaged_jealous
             - pr_li_damaged_jealous
             - pr_liner_at_bridge
-          against: [pr_liner_looking, pr_set_straight, pr_boat_damaged, pr_flood_damaged, pr_dalang_damaged]
+          against: [pr_liner_looking, pr_set_straight, pr_boat_damaged, pr_flood_damaged, pr_dalang_damaged, pr_he_owns_up, pr_dalang_owns_up]
     - id: course
       title: {zh: 那晚的经过, en: What happened that night}
       options:
@@ -1915,26 +2467,26 @@ statement:
           text: {zh: "那晚老何撑船过桥洞，船头撞上栏杆。次日清晨，老何修了船", en: "Boatman He struck the railing with the bow while passing under the bridge. The ferry was repaired the next morning"}
           right: [v_boat]
           claims: [pr_he_under_bridge, pr_he_repaired]
-          supports: [pr_he_under_bridge, pr_he_repaired, pr_boat_damaged, pr_boat_scratched]
-          against: [pr_he_home, pr_flood_damaged, pr_dalang_damaged, pr_dalang_at_bridge]
+          supports: [pr_he_under_bridge, pr_he_repaired, pr_boat_damaged, pr_boat_scratched, pr_he_owns_up]
+          against: [pr_he_home, pr_flood_damaged, pr_dalang_damaged, pr_dalang_at_bridge, pr_dalang_owns_up]
         - id: flood_night
           text: {zh: "水势最急时，桥上桥下都没有人。旧榫被水冲松，栏杆随即断裂", en: "There was nobody on or beneath the bridge when the water surged. The old joints came loose and the railing gave way"}
           right: [v_flood]
           claims: [pr_flood_damaged, pr_he_home, pr_dalang_at_home]
           supports: [pr_flood_damaged, pr_flooded, pr_he_home, pr_dalang_at_home]
-          against: [pr_he_under_bridge, pr_dalang_at_bridge, pr_boat_damaged, pr_dalang_damaged]
+          against: [pr_he_under_bridge, pr_dalang_at_bridge, pr_boat_damaged, pr_dalang_damaged, pr_he_owns_up, pr_dalang_owns_up]
         - id: drunk_night
           text: {zh: "周家大郎从酒肆出来时已经醉了。大郎踉跄着上了石桥，一脚踢断了栏杆", en: "Zhou Dalang left the tavern drunk. He staggered onto the bridge and kicked through the railing"}
           right: [v_drunk]
           claims: [pr_dalang_at_bridge, pr_dalang_damaged]
-          supports: [pr_dalang_at_bridge, pr_dalang_damaged, pr_dalang_drank, pr_he_home]
-          against: [pr_dalang_at_home, pr_he_under_bridge, pr_boat_damaged, pr_flood_damaged]
+          supports: [pr_dalang_at_bridge, pr_dalang_damaged, pr_dalang_drank, pr_he_home, pr_dalang_owns_up]
+          against: [pr_dalang_at_home, pr_he_under_bridge, pr_boat_damaged, pr_flood_damaged, pr_he_owns_up]
         - id: li_er_night
           text: {zh: "李二那晚到了桥边，随后动手弄断了栏杆", en: "Li Er went to the bridge that night and broke the railing"}
           right: []
           claims: [pr_liner_damaged]
           supports: [pr_liner_at_bridge, pr_liner_damaged, pr_li_damaged]
-          against: [pr_liner_looking, pr_set_straight, pr_boat_damaged, pr_flood_damaged, pr_dalang_damaged]
+          against: [pr_liner_looking, pr_set_straight, pr_boat_damaged, pr_flood_damaged, pr_dalang_damaged, pr_he_owns_up, pr_dalang_owns_up]
     - id: rumour
       title: {zh: 大家为什么会误会, en: Why people got it wrong}
       options:
@@ -1968,3 +2520,79 @@ statement:
           claims: []
           supports: [pr_li_damaged_on_purpose, pr_li_damaged_jealous, pr_liner_damaged_on_purpose]
           against: [pr_set_straight, pr_liner_looking]
+
+# The words of the last night (world/bridge/festival.py): the line each person says on the
+# stage (``blessings``), the line of the ending page for what a person did that night
+# (``given``: ``any`` with the slots {name} and {n}, then a person's own, and
+# ``<person>_cleared`` once the rumour about them is cleared), the names of the three roles
+# as the card of the last day says them (``roles``), and who leads the parade where nobody
+# was promised the head of it (``watchman``).
+night:
+  watchman: gengfu
+  roles:
+    t_honor_light: {zh: "点主灯", en: "lighting the main lantern"}
+    lead_lanterns: {zh: "领队", en: "leading the parade"}
+    stage_words: {zh: "上台说吉祥话", en: "speaking the blessings"}
+  blessings:
+    li_laotai: {zh: "老婆子不会说好听的。灯亮着，人都平平安安的，就够了。", en: "I've no fine words. The lanterns are lit and everyone's safe. That's enough for me."}
+    li_da: {zh: "我就说一句。来年雨水匀，竹子长得直，家家都好。", en: "I've just the one thing to say. May the rain come when it should, may the bamboo grow straight, and may every house do well."}
+    li_er: {zh: "我糊了一个月的灯，就盼今晚风小点。大伙儿明年也都顺顺当当的！", en: "I've been pasting lanterns for a month, and all I ask is a night without wind. May next year go smoothly for every one of you!"}
+    shitou: {zh: "我祝大家天天过灯会，天天不用背书！", en: "May everyone have a lantern festival every day and never have to recite a lesson!"}
+    li_xiaomei: {zh: "祝大家灯圆人圆，事事都好……哎呀，我准备的词比这个长。", en: "May your lanterns be round and your families whole, and may all go well... Oh dear, I had more than that prepared."}
+    zhou_zhanggui: {zh: "周某说句实在的，祝各家来年进的比出的多。", en: "Something practical from me. Next year, may every house take in more than it pays out."}
+    zhou_niangzi: {zh: "我跟大伙儿讲，今年这灯，哪年都比不上！都别急着回去，多看两眼。", en: "I'll tell you all, there's never been a year with lanterns like these! Don't rush home. Have another look."}
+    zhou_dalang: {zh: "我不会说话。……都吃好，喝好。", en: "I'm no good at this... Eat well, all of you. Drink well."}
+    zhou_erlang: {zh: "对不住，头一回上来，有点慌。愿河这边、河那边，今晚看的是同一片灯。", en: "Forgive me, it's my first time up here. May both sides of the river be looking at the same lights tonight."}
+    zhou_huoji: {zh: "小的头一回上台。祝各位……祝各位东家生意兴隆。", en: "I've never stood up here before. I wish you all... I wish every shop good business."}
+    cha_laoban: {zh: "今晚到我这儿喝茶的，头一碗不收钱！祝大家喝得顺口，过得顺心。", en: "First bowl's on me tonight! May the tea go down well, and the year go better still."}
+    sishu_xiansheng: {zh: "愿咱们澄溪镇，灯是亮的，话是真的。", en: "May the lanterns of Chengxi burn bright, and may its words be true."}
+    old_he: {zh: "水稳，人稳。", en: "Calm water. Safe crossing."}
+    zuzhang: {zh: "祠堂的灯，一代一代点下来，今年也亮了。愿来年还亮。", en: "The lamps of this hall have been lit by one generation after another, and they are lit again tonight. May they be lit again next year."}
+    zhangfang: {zh: "灯会的账，明早贴在集市，一文不差。祝各家的账也都对得上。", en: "The festival accounts go up at the market in the morning, correct to the coin. May your own books balance too."}
+    miaozhu: {zh: "菩萨看着呢。愿出门的平安，在家的也平安。", en: "The gods are watching. Safe roads to those who travel, and safe homes to those who stay."}
+    xiao_man: {zh: "河里也有一片灯，鱼都看见了。祝大家也都看见。", en: "There are lanterns in the river too. The fish can see them. I hope you can all see them."}
+    gengfu: {zh: "咳。今晚的更，我照打。大伙儿回去留神脚下，睡个安稳觉。", en: "Ahem. I'll still be calling the hours tonight. Mind your step going home, and sleep well."}
+    mujiang: {zh: "木头得放些日子才结实，人跟人也得慢慢来。就这些。", en: "Timber needs time before it holds. So do people. That's all."}
+    zhadeng_shifu: {zh: "一年的灯，就为这一晚。各位多看几眼，来年还有。", en: "A whole year of lanterns for this one night. Take a good look. There'll be more next year."}
+  given:
+    any:
+      light: {zh: "主灯是{name}点的。火苗窜起来的时候，祠堂前静了一静，随后一片叫好。", en: "{name} lit the main lantern. There was a hush as the flame caught, and then the cheering began."}
+      lead: {zh: "{name}提着头灯走完了全程。散场以后，好些孩子围过来，都想摸一摸那盏灯。", en: "{name} carried the first lantern the whole way. Afterwards the children crowded round, each wanting to touch it."}
+      speak: {zh: "{name}在主灯下说了吉祥话，底下的人齐声应了一句。", en: "{name} spoke the blessings under the main lantern, and the crowd answered with one voice."}
+      front: {zh: "{name}的摊子摆在集市前排，到了半夜才收。", en: "{name} kept a stall in the front row of the market and didn't close until midnight."}
+      slot: {zh: "{name}的节目排在第{n}个。演完下来，有人问明年还演不演。", en: "{name} was number {n} on the programme. Afterwards people asked whether the act would be back next year."}
+      back: {zh: "{name}在集市后排摆了个摊，来的多半是熟人。", en: "{name} kept a stall in the back row of the market. Most of those who stopped by were friends."}
+    light:
+      li_laotai: {zh: "主灯是李老太点的，拿着火的那只手一点也没抖。点完了，老人家在灯下站了很久。", en: "Granny Li lit the main lantern, and the hand with the taper never shook. Afterwards the old woman stood under it for a long while."}
+      zhou_zhanggui: {zh: "主灯是周掌柜点的，灯油也是周家出的。周掌柜说，这一笔不用记账。", en: "Shopkeeper Zhou lit the main lantern and supplied the oil. That one, said the shopkeeper, could stay out of the ledger."}
+      li_er_cleared: {zh: "主灯是李二点的。前几天还在传闲话的人，这会儿也跟着叫好。", en: "Li Er lit the main lantern. People who had been passing on the rumour only days before were cheering with the rest."}
+      li_er: {zh: "主灯是李二点的。底下有人小声议论，李二只当没听见。", en: "Li Er lit the main lantern. There was muttering in the crowd, and Li Er pretended not to hear."}
+      old_he: {zh: "主灯是老何点的。散了场，老何一个人回渡口去了。", en: "Boatman He lit the main lantern. When it was all over, the boatman went back to the ferry alone."}
+      zhou_dalang: {zh: "主灯是周家大郎点的。那一整天，大郎滴酒没沾。", en: "Zhou Dalang lit the main lantern, and didn't touch a drop of wine all day."}
+      xiao_man: {zh: "主灯是小满点的。个子小，够不着，脚下垫了一张板凳。", en: "Xiaoman lit the main lantern, and had to stand on a bench to reach it."}
+      shitou: {zh: "主灯是石头点的。石头踮着脚举着火，点完了还不肯把火交出来。", en: "Shitou lit the main lantern on tiptoe, and afterwards refused to give the taper back."}
+      zuzhang: {zh: "主灯是族长点的。点完了，族长说，明年该换个年轻人来。", en: "The elder lit the main lantern, and said that next year it ought to be somebody young."}
+      zhadeng_shifu: {zh: "主灯是扎灯师傅自己点的。扎了三十年灯，这还是头一回。", en: "The lantern maker lit the main lantern. In thirty years of making them, it was the first time."}
+    lead:
+      zuzhang: {zh: "族长提着头灯走在最前头，走得慢，后头的人也跟着慢。一路上没有一个人催。", en: "The elder walked in front with the first lantern, taking it slowly, and everyone behind slowed down too. Nobody tried to hurry the elder."}
+      zhadeng_shifu: {zh: "扎灯师傅领着一整队自己扎的灯走过全镇，一路回头，看有没有哪盏灭了。", en: "The lantern maker led a whole parade of the workshop's own lanterns, looking back all the way to see whether any had gone out."}
+      zhou_zhanggui: {zh: "周掌柜提着头灯走在最前头，见了熟人就拱手。走完这一路，有好几家来订明年的木料。", en: "Shopkeeper Zhou led the parade, bowing to every familiar face on the way. By the end of it, several had ordered timber for next year."}
+      gengfu: {zh: "更夫打着锣，把灯队从头带到尾。一晚上，一口酒也没喝。", en: "The Night Watchman led the parade from start to finish with the gong, and didn't take a single drink all night."}
+    speak:
+      sishu_xiansheng: {zh: "私塾先生说完吉祥话，回去又改了两个字，才登上《镇报》。", en: "After speaking the blessings, the schoolmaster went home and changed two words before printing them in the Town Gazette."}
+      old_he: {zh: "老何上台只说了四个字。散场以后，连茶馆里的大人都拿这四个字打招呼。", en: "Boatman He said four words on the stage. Afterwards even the grown-ups at the teahouse were greeting each other with them."}
+      zhou_huoji: {zh: "周家伙计说完吉祥话下了台，才发现手里一直攥着铺子的钥匙。", en: "Zhou's clerk finished the blessings and stepped down, and only then noticed the shop keys still clutched in one hand."}
+    front:
+      zhou_zhanggui: {zh: "周掌柜在前排摆了个木器摊。收摊一算账，比平日多卖了三成。", en: "Shopkeeper Zhou sold woodwork from a stall in the front row. At closing time the takings were up by nearly a third."}
+      cha_laoban: {zh: "茶馆老板娘把茶摊摆在前排，一晚上烧了十几壶水。哪个摊卖得好，第二天全镇都知道了。", en: "The teahouse keeper ran a tea stall in the front row and boiled more than a dozen kettles. By morning the whole town knew which stalls had done well."}
+    back:
+      li_er: {zh: "李二的修灯摊支在后排。一晚上修了九盏，只收了三盏的钱。", en: "Li Er mended lanterns at a stall in the back row. Nine were mended that night and three were paid for."}
+      zhou_niangzi: {zh: "周娘子的桂花糕不到一个时辰就卖光了。剩下的工夫，全用来说话。", en: "Madam Zhou's osmanthus cakes were gone in under two hours. The rest of the evening was spent talking."}
+      zhangfang: {zh: "账房在后排支了张桌子，替人写对联，两文一副。每卖一副，当场记一笔。", en: "The accountant set up a table in the back row and wrote couplets at two coins a pair. Every sale went straight into the book."}
+      miaozhu: {zh: "庙祝在后排摆了个香摊。卖得的钱，第二天都添了灯油。", en: "The temple keeper sold incense from a stall in the back row. The next day all the takings went on oil for the temple lamps."}
+      old_he: {zh: "老何的鱼干摆在后排，一声没吆喝，也都卖完了。", en: "Boatman He's dried fish sat in the back row. Not a word was called out, and still it all went."}
+    slot:
+      shitou: {zh: "石头翻跟头磕青了膝盖，卷着裤腿满场给人看。", en: "Shitou bruised a knee doing somersaults, and went round the whole crowd with one trouser leg rolled up to show it."}
+      li_xiaomei: {zh: "台下有人替李家小妹接了一句唱词。问起那人是谁，小妹只说没看清，脸却红了一晚上。", en: "Somebody in the crowd finished a line of Li Xiaomei's song. Asked who it was, Xiaomei claimed not to have seen, and stayed pink all night."}
+      zhou_erlang: {zh: "周家二郎吹完笛子，鞠了三个躬。走出老远才想起来，笛子还落在台上。", en: "Zhou Erlang finished the tune, bowed three times, and was halfway home before remembering that the flute was still on the stage."}
+      xiao_man: {zh: "小满上去学了水鸟叫。第二天，一群孩子跑到河边去学，鱼都吓跑了。", en: "Xiaoman went up and did the call of a water bird. The next day a crowd of children tried it by the river, and frightened off all the fish."}

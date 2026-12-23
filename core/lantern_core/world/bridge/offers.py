@@ -9,9 +9,12 @@ variant of the story is true.
 
 ``tell``     for each entry of the notebook (the last ``MAX_ENTRIES``), the two ways a player has:
              as it is (``faithful``) and, for an entry that was only heard, as if seen
-             (``as_seen``), which is a lie about the source and is marked ``"lie": true``. The
+             (``as_seen``), which is a lie about the source and is marked ``"lie": true``. A note
+             of the matter between the families (``account``) is offered as it is only. The
              action takes five ways (``speak.HOWS``: also with more drama, without the source and
-             made up), and the bots use them all, but the town puts forward these two.
+             made up), and the bots use them all, but the town puts forward these two. An offer of
+             an entry whose note the manager has told this person before, in any way, also has
+             ``"told": true``.
 ``entrust``  what this person can be asked: to bring the bamboo or the timber, to open the lane,
              to lend the bamboo, to testify (anyone the script gives a testimony), to join the
              helpers, to talk an acquaintance round, to call the clan.
@@ -23,11 +26,14 @@ variant of the story is true.
 The frame's ``player`` also has ``topics``, what the manager can ask about now (``topics``): in a
 conversation, the entries of the notebook, the things of the story, the bridge and the people,
 each ``{"id", "kind", "label": {"zh", "en"}}`` with ``kind`` one of ``entry``, ``thing``,
-``place`` and ``person``, then a question about what a person likes (``taste``, the id
+``matter`` (the matter between the families, after the things, in a talk with whoever has
+something to say of it: ``account``), ``place`` and ``person``, then a question about what a
+person likes (``taste``, the id
 ``likes:<person>``, for each person the manager has a card of and has not learned the tastes of in
 full, other than the one they talk to, see ``gifts``), and an empty list outside a conversation. It
-is a list of what ``ask`` takes: every id in it is one the core answers, and a person of the cast
-that the script does not name (Shitou) is not in it.
+is a list of what ``ask`` takes: every id in it is one the core answers, and a person of the town
+that the script does not name (Shitou) is in it only in a talk with someone who has a line about
+them (``account``).
 
 ``request_label`` words a request to a named person ("Ask Li Da to bring the bamboo to the
 bridge"), for the request that the talk puts first (``context``).
@@ -41,6 +47,7 @@ from typing import Any
 from lantern_core.cognition.beliefs import Belief, BeliefStore
 from lantern_core.cognition.props import Prop
 from lantern_core.world.bridge import (
+    account,
     assembly,
     goals,
     goals_call,
@@ -59,7 +66,7 @@ MAX_ENTRIES = 24
 MAX_TARGETS = 8
 VERBS = ("tell", "entrust", "promise", "speak")
 BRIDGE = "p_bridge"  # the one place that the manager can ask about
-TOPIC_KINDS = ("entry", "thing", "place", "person", "taste")
+TOPIC_KINDS = ("entry", "thing", "matter", "place", "person", "taste")
 ROLE_NAMES = {
     "t_honor_light": {"zh": "点主灯的体面差事", "en": "the honour of lighting the main lantern"},
     "lead_lanterns": {"zh": "领游灯的体面差事", "en": "the honour of leading the lantern parade"},
@@ -102,8 +109,14 @@ def request_label(person: str, body: dict[str, Any]) -> dict[str, str]:
         return _label(f"请{who['zh']}来帮忙", f"Ask {who['en']} to join the helpers")
     if kind == "persuade":
         target = names[body["target"]]
+        if person == assembly.ELDER and body["target"] == "li_laotai":  # a way to the bamboo
+            return _label(
+                f"请{who['zh']}去劝{target['zh']}借出竹子",
+                f"Ask {who['en']} to talk {target['en']} into lending the bamboo",
+            )
         return _label(
-            f"请{who['zh']}去劝{target['zh']}", f"Ask {who['en']} to talk {target['en']} round"
+            f"请{who['zh']}去劝{target['zh']}来帮忙",
+            f"Ask {who['en']} to talk {target['en']} into helping",
         )
     return _label(f"请{who['zh']}把族人召到祠堂", f"Ask {who['en']} to call the clan to the hall")
 
@@ -115,6 +128,8 @@ def _offer(offer_id: str, label: dict[str, str], body: dict[str, Any]) -> dict[s
 @functools.lru_cache(maxsize=4096)
 def sharpenable(prop: Prop) -> bool:
     """Whether the prop has a heavier version to tell it with (see ``speak.sharpened``)."""
+    if account.is_note(prop.id):
+        return False
     lo: Lore = lore()
     view = notes.PropView({prop.id: prop}, lo.book.props)
     belief = Belief("player", prop.id, "assert", 60, "saw", None, None, 0, 0)
@@ -156,6 +171,17 @@ def tell(world_state: dict[str, Any]) -> list[dict[str, Any]]:
     return made
 
 
+def told_before(
+    section: dict[str, Any], person: str, offered: list[dict[str, Any]]
+) -> list[dict[str, Any]]:
+    """The offers of ``tell`` with ``"told": true`` on each whose note ``person`` has been told."""
+    said = {row[2] for row in section["told"] if row[1] == person}
+    if not said:
+        return offered
+    again = {entry["id"] for entry in section["notebook"] if entry["prop"] in said}
+    return [{**one, "told": True} if one["body"]["entry"] in again else one for one in offered]
+
+
 def _tell(world_state: dict[str, Any]) -> list[dict[str, Any]]:
     section, social = world_state["player"], world_state["social"]
     view = notebook.view(social)
@@ -166,7 +192,8 @@ def _tell(world_state: dict[str, Any]) -> list[dict[str, Any]]:
         out.append(
             _offer(f"{entry['id']}:faithful", said, {"entry": entry["id"], "how": "faithful"})
         )
-        if notebook.belief_of(entry).source != "saw":  # told as seen, it is a lie about the source
+        seen_by_them = notebook.belief_of(entry).source == "saw"
+        if not (seen_by_them or account.is_note(entry["prop"])):  # told as seen, a lie of source
             seen = _label("说成我亲眼看见的：" + text["zh"], "Say I saw it myself: " + text["en"])
             offer = _offer(f"{entry['id']}:as_seen", seen, {"entry": entry["id"], "how": "as_seen"})
             offer["lie"] = True
@@ -190,7 +217,7 @@ def entrust(world: Any, world_state: dict[str, Any], person: str) -> list[dict[s
         out.append(_request("lane", person, {"kind": "lane"}))
     if person == "li_laotai":
         out.append(_request("lend", person, {"kind": "lend"}))
-    if any(item["acquire"]["from"] == person for item in SCRIPT["evidence"]):
+    if any(item.get("acquire", {}).get("from") == person for item in SCRIPT["evidence"]):
         out.append(_request("testify", person, {"kind": "testify"}))
     joined = goals.joined(world_state)
     if person in layout.helpers and person not in joined:
@@ -339,13 +366,23 @@ def _standing(cast: Any, town: Any) -> tuple[dict[str, Any], ...]:
 
 
 def topics(
-    world: Any, entries: list[dict[str, Any]], tastes: list[dict[str, Any]] | None = None
+    world: Any,
+    entries: list[dict[str, Any]],
+    tastes: list[dict[str, Any]] | None = None,
+    partner: str = "",
 ) -> list[dict[str, Any]]:
-    """What the manager can ask about in a conversation: the entries of the notebook, as the frame
-    shows them (``notebook.wire``), then the things, the bridge and the people, then the questions
+    """What the manager can ask about in a conversation with ``partner``: the entries of the
+    notebook, as the frame shows them (``notebook.wire``), then the things, the matter between the
+    families where ``partner`` can speak of it, the bridge and the people, then the questions
     about what a person likes (``tastes``, made by ``gifts.topics``)."""
     mine = [_topic(e["id"], "entry", e["text"]) for e in entries]
-    return [*mine, *_standing(world.cast, world.town), *(tastes or ())]
+    standing = list(_standing(world.cast, world.town))
+    standing += [_topic(p, "person", dict(lore().names[p])) for p in account.town_subjects(partner)]
+    matter = account.topic_for(partner)
+    if matter is not None:
+        at = sum(1 for row in standing if row["kind"] == "thing")
+        standing.insert(at, matter)
+    return [*mine, *standing, *(tastes or ())]
 
 
 # ---------------------------------------------------------------------------- the frame
@@ -357,7 +394,7 @@ def build(world: Any, world_state: dict[str, Any], now: Any) -> dict[str, list[d
     out: dict[str, list[dict[str, Any]]] = {verb: [] for verb in VERBS}
     talk = section["talk"]
     if talk:
-        out["tell"] = tell(world_state)
+        out["tell"] = told_before(section, talk["npc"], tell(world_state))
         out["entrust"] = entrust(world, world_state, talk["npc"])
         out["promise"] = promise(world, world_state, talk["npc"], now.day)
     elif assembly.open_here(world, world_state, now):

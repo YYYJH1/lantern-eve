@@ -139,7 +139,7 @@ def test_a_snapshot_is_plain_canonical_data_with_requests_in_flight():
 
 def test_a_fork_cancels_what_was_out_and_the_branch_goes_on_by_the_rules():
     room = Room(WHO)
-    trust(room.game, WHO, 24)
+    trust(room.game, WHO, 40)  # a yes that waits would have no words asked for (``willing``)
     room.act("ask", topic="t_rail")
     room.act("entrust", kind="join", words=WORDS)
     assert len(room.flying) == 2

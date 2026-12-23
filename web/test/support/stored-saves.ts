@@ -6,7 +6,7 @@ export async function readSaved(lantern: LanternPage, id: number): Promise<Repla
   return lantern.page.evaluate(
     (key) =>
       new Promise<Replay>((resolve, reject) => {
-        const open = indexedDB.open("lantern-eve");
+        const open = indexedDB.open("lantern-eve-saves");
         open.onsuccess = () => {
           const req = open.result.transaction("replays").objectStore("replays").get(key);
           req.onsuccess = () => {
@@ -26,7 +26,7 @@ export async function writeSaved(lantern: LanternPage, id: number, replay: Repla
   await lantern.page.evaluate(
     ([key, value]) =>
       new Promise<void>((resolve, reject) => {
-        const open = indexedDB.open("lantern-eve");
+        const open = indexedDB.open("lantern-eve-saves");
         open.onsuccess = () => {
           const tx = open.result.transaction("replays", "readwrite");
           tx.objectStore("replays").put({ id: key, replay: value });

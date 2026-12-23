@@ -2,11 +2,12 @@
 
 # 水墨界面
 
-要改纸张边缘，运行 `paper.py` 生成九宫格切片图。要改勾、圈、正字笔画或印记，运行 `marks.py` 生成 SVG 路径。两个脚本都只用 Python 标准库。
+要改纸张边缘，运行 `paper.py` 生成九宫格切片图。要改勾、圈、正字笔画或印记，运行 `marks.py` 生成 SVG 路径。人物的剪纸头像由 `portraits.py` 生成。三个脚本都只用 Python 标准库。
 
 ```bash
 uv run python tools/ink_ui/paper.py     # 写出 web/public/ui/paper/ 下的纸边图和 index.json
 uv run python tools/ink_ui/marks.py     # 写出 web/src/page/ui/marks.ts，加 --check 时，文件不是最新就失败
+uv run python tools/ink_ui/portraits.py # 写出 web/src/page/ui/portrait-cuts.ts，--check 同上，--svg 目录 时给每个人的两张脸各写一张图
 ```
 
 ## 纸边
@@ -59,3 +60,9 @@ const Brush = ({ mark, width, height, stretch }: { mark: Mark; width?: number; h
 ```
 
 印上的字取自马善政的字形轮廓，由 `tools/fonts/glyph_paths.py` 生成 `seal_glyphs.json`。印面略微倾斜，细框里把字和几处漏印的小点留空。白天填胭脂色，夜里填灯下的红。
+
+## 头像
+
+`portraits.py` 用剪纸画人物，画幅 208×264，页面按一半大小显示。一张头像最上面是乌黑色的纸，脸、头发、衣服、木头和铜器的位置剪成窗口，后面衬上各色的纸，两个窗口之间留下的就是线条。衣服的颜色照地图上的小人。衣褶和水波的几刀剪穿所有的纸，露出页面。纸色和剪法（两头收尖的月牙、一排锯齿、花瓣、水波的鳞）在 `papercut.py`，人物在 `people/`。
+
+每个人有两张脸，`plain` 是平常的，`stern` 是沉下来的。`back` 和 `front` 放不随神情变的部分，页面依次画 `back`、脸、`front`。要添一个人，在 `people/` 里写一个函数，给出这四组，再登记到 `PEOPLE`。给这个人一样别人没有的东西，戴在头上或拿在手里。

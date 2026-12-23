@@ -24,9 +24,9 @@ import pytest
 from pyodide_runner import HERE, ROOT, needs_pyodide, run_pyodide
 
 FILES = (HERE / "persuade_driver.py",)
-# the pause adds calls, the last of them with the resume, and six calls more simulate no tick: the
+# the pause adds calls, the last of them with the resume, and five calls more simulate no tick: the
 # world stands still in a conversation that has just been opened
-CALLS = driver.TICKS + driver.PAUSE_CALLS + 6
+CALLS = driver.TICKS + driver.PAUSE_CALLS + 5
 
 
 @pytest.fixture(scope="module")
@@ -100,17 +100,18 @@ def test_the_run_covers_every_kind_of_dealing(cpython):
     ):
         assert results[label] == ["applied", None], label
     assert results["old-lie"] == ["applied", None]
-    # the first promise was kept; the three to Li Da, whose day was the fourth, lapsed; the others
-    # (the stalls and the wage of the watchman and the honour of the elder) are open
+    # the manager kept the first promise, and the three to Li Da, whose day was the fourth, lapsed;
+    # the festival night kept the two stalls and the honour of the elder; the wage of the head of
+    # the Zhou family is still owed
     assert summary["pledges"] == [
         ["k1", "kept"],
-        ["k2", "open"],
+        ["k2", "kept"],
         ["k3", "open"],
         ["k4", "broken"],
         ["k5", "broken"],
         ["k6", "broken"],
-        ["k7", "open"],
-        ["k8", "open"],
+        ["k7", "kept"],
+        ["k8", "kept"],
     ]
     assert summary["joined"] == 6  # the head of the Zhou family, four of his friends, and Li Da
 

@@ -210,6 +210,24 @@
   align-items: start;
   padding: 10px 4px 10px 6px;
   border-bottom: 1px solid var(--structure);
+  cursor: pointer;
+}
+
+/* The name of a person is the button that goes to them: it is underlined while the pointer is on the line, or the keyboard on the name. */
+.people-go {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.people-line:hover .people-go strong,
+.people-go:focus-visible strong {
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
 }
 
 .people-main {

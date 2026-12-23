@@ -52,16 +52,28 @@ page (main thread)                    server host (lantern-eve play)
 
 The browser host owns Pyodide. The main thread receives frames from the host. The TypeScript in `src/shared/` uses `fetch`, `AbortController`, `TextDecoder`, `indexedDB`, `performance` and timers, so unit tests can use a stand-in `Game` in Node. The server host does not keep saves. When connected to it, the model picker shows a notice because the server configures its own provider and key. Message types live in `src/shared/protocol.ts`. See [`host_server/lantern_eve/protocol.py`](../host_server/lantern_eve/protocol.py) for the protocol.
 
+## Old versions
+
+A save is a replay that the core plays again and checks by hash, so it opens in the version that made it. Two saves are of the same version when the first two numbers of the core's version are equal and so is the digest of the content. The saves of this version and of later ones are in the IndexedDB `lantern-eve-saves`. Versions 0.1 and 0.2 keep theirs in `lantern-eve`, which the page only reads, except to move the chosen save to the front before it goes to the old page, so that *Continue* there picks it up.
+
+The site keeps the builds of earlier versions beside the page, each in a folder `v<version>/`, and names them in `versions.json`. The opening page, the menu and the gallery link the saves of those versions to their folders. `scripts/assemble-site.mjs` puts the site together:
+
+```bash
+node scripts/assemble-site.mjs --dist dist --kept ../kept --out site
+```
+
+`--kept` is a folder with one folder `v*` for each earlier build. A build says its version in `core/manifest.json`, and gets a `versions.json` of its own, which lists the builds beside its folder. For a build that does not say it (0.2.0 and before), `kept.json` in the same folder does: `[{"path": "v0.2.0/", "version": "0.2.0", "content": "<digest>"}]`. The Pages workflow takes the kept builds from the branch `builds` of the repository. Without that branch it publishes the new build with an empty list. To keep a version, put its build into the branch as `v<version>/`.
+
 ## Where things are
 
 | Path | What is in it |
 |---|---|
 | `src/page/` | Main thread. `client.ts` sends messages and holds the latest state. The `ui/`, `map/`, `style/`, `audio/` and `festival/` directories handle the interface, map, CSS, synthesised sound and festival. See `case-notes.ts` for bridge testimony, `lantern-days.ts` for *The Missing Lantern* and `stranger.ts` for *The Stranger*. `preview-bookmark.ts` reads older lantern bookmarks |
 | `src/worker/` | the browser host: `host.worker.ts` and `pyodide-game.ts` |
-| `src/shared/` | what the browser host and the page share: the loop (`runtime.ts`), the transport to a provider (`transport.ts`, `providers.ts`), replays (`replay.ts`, `player.ts`), saves (`idb-saves.ts`) and the handling of keys (`secrets.ts`) |
+| `src/shared/` | what the browser host and the page share: the loop (`runtime.ts`), the transport to a provider (`transport.ts`, `providers.ts`), replays (`replay.ts`, `player.ts`), saves and which version made them (`idb-saves.ts`, `version.ts`) and the handling of keys (`secrets.ts`) |
 | `src/i18n/` | the words of the interface: `zh.ts` and `en.ts` hold the same keys |
 | `public/` | the fonts (cut down to the characters the game can show, see `tools/fonts`), the sprite atlas (`tools/sprite-kit`), the paper textures and the licence texts |
-| `scripts/` | `prepare-assets.mjs` (the Pyodide copy, the core wheel, the npm licences) and `print-csp.mjs` |
+| `scripts/` | `prepare-assets.mjs` (the Pyodide copy, the core wheel, the npm licences), `assemble-site.mjs` (the site with its old versions) and `print-csp.mjs` |
 | `test/` | `unit/` (Node), `e2e/` (browser), `support/` (the fixtures, servers and fake hosts they share), `groups/` (the lists of the browser specs, see below) and `live.spec.ts` (three short requests to a real provider, skipped unless `LANTERN_LIVE_PROVIDER` and `LANTERN_LIVE_KEY` are set) |
 
 ## Tests

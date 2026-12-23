@@ -25,7 +25,7 @@ async function tamper(page: Page, id: number, change: (replay: Replay) => void):
   const replay = await page.evaluate(
     (key) =>
       new Promise<Replay>((resolve, reject) => {
-        const open = indexedDB.open("lantern-eve");
+        const open = indexedDB.open("lantern-eve-saves");
         open.onsuccess = () => {
           const req = open.result.transaction("replays").objectStore("replays").get(key);
           req.onsuccess = () => {
@@ -42,7 +42,7 @@ async function tamper(page: Page, id: number, change: (replay: Replay) => void):
   await page.evaluate(
     ([key, value]) =>
       new Promise<void>((resolve, reject) => {
-        const open = indexedDB.open("lantern-eve");
+        const open = indexedDB.open("lantern-eve-saves");
         open.onsuccess = () => {
           const tx = open.result.transaction("replays", "readwrite");
           tx.objectStore("replays").put({ id: key, replay: value });

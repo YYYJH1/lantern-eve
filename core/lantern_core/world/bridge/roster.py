@@ -46,7 +46,8 @@ for the street, and ``asked`` is the return the person asked in a talk, once the
     {"what": {"zh", "en"},        the return, as the town says it ("a front-row stall at the
                                   festival")
      "for": {"zh", "en"},         the request they turned down for want of weight, naming them
-     "tick", "day", "hour", "minute"}   when they asked it (the last time)
+     "tick", "day", "hour", "minute",   when they asked it (the last time)
+     "again": bool}                    whether the manager had promised them the same thing by then
 
 Both are written down by ``encounters`` and only from what the manager did and was told: a person
 who asked no return has null here, however the script has them.
@@ -157,12 +158,13 @@ def asked(world: Any, section: dict[str, Any], person: str) -> dict[str, Any] | 
     row = section.get("wanted", {}).get(person)
     if row is None:
         return None
-    tick, what, item, amount, kind, target = row
+    tick, what, item, amount, kind, target = row[:6]
     request = {"kind": kind, **({"target": target} if kind == "persuade" else {})}
     return {
         "what": prompts.promise_text(world, what, item, amount, town=True),
         "for": offers.request_label(person, request),
         **encounters.time_of(tick),
+        "again": len(row) > 6,
     }
 
 

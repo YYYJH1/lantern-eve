@@ -169,6 +169,25 @@ const LONG_TITLE = { zh: "先把桥是怎么断的查清楚，再当着全镇人
 
 const longTitle = (): Record<string, unknown> => titled(LONG_TITLE);
 
+/** A talk with the card of a typed sentence on show, on the day that the two first meet, with what the person must go through first and what counts for and against it. */
+async function typedCard(page: Page): Promise<void> {
+  const words = "Granny, the bridge is waiting. Could you lend us the bamboo from your yard?";
+  await fake.recordSent(page);
+  await fake.answerPreview(page, fake.PREVIEW);
+  await page.evaluate(() => {
+    window.__lantern.client.state.model = { provider: "bailian", keys: { bailian: true } };
+  });
+  await fake.startTalk(page, "li_laotai");
+  await page.getByTestId("typed-box").fill(words);
+  await page.getByTestId("typed-box").press("Enter");
+  const say = (await fake.sentSoFar(page)).at(-1)?.action_id;
+  await fake.feedFrame(page, {}, [
+    { kind: "action_ack", tick: 1, action_id: say, result: "applied", reason: null },
+    { kind: "meant", tick: 1, npc: "li_laotai", say, result: "act", act: "entrust", id: "ask_bamboo", cause: "" },
+  ]);
+  await expect(page.getByTestId("request-card")).toHaveAttribute("data-phase", "preview");
+}
+
 const STATES: Array<[string, (lantern: LanternPage) => Promise<void>]> = [
   ["main", async () => undefined],
   ["ledger-bridge", async ({ page }) => click(page, "board-toggle")],
@@ -223,6 +242,23 @@ const STATES: Array<[string, (lantern: LanternPage) => Promise<void>]> = [
       await fake.startTalk(page, "li_laotai");
       await click(page, "verb-entrust");
       await expect(page.getByTestId("request-card")).toHaveAttribute("data-phase", "preview");
+    },
+  ],
+  ["talk-typed-card", async ({ page }) => typedCard(page)],
+  [
+    "talk-typed-result",
+    async ({ page }) => {
+      await typedCard(page);
+      await click(page, "request-confirm");
+      const sent = (await fake.sentSoFar(page)).at(-1) ?? {};
+      const said = { zh: "总管开口，竹料我让李大晌午送到桥边。您肯替我们说话，老婆子记着。", en: "Since you ask, I will have Li Da bring the bamboo to the bridge by noon. You spoke up for us, and I will not forget it." };
+      await fake.feedFrame(page, { bubbles: [{ npc: "li_laotai", until: 99999, text: said }] }, [
+        { kind: "entrusted", tick: 1, npc: "li_laotai", result: "agreed", wording: 4 },
+        { kind: "action_ack", tick: 1, action_id: sent.action_id, result: "applied", reason: null },
+      ]);
+      await expect(page.getByTestId("request-card")).toHaveCount(0);
+      await expect(page.getByTestId("request-result")).toBeVisible();
+      await expect(page.getByTestId("typed-box")).toBeVisible();
     },
   ],
   [
@@ -371,6 +407,9 @@ for (const size of SIZES) {
           await expect(request.getByRole("heading")).toBeInViewport();
           await request.getByTestId("request-confirm").click({ trial: true });
         }
+        // What the card of a typed sentence asks and what it is answered with are in view as it opens, without a scroll.
+        const inView = { "talk-typed-card": ["request-words", "request-blocker", "request-confirm", "request-cancel"], "talk-typed-result": ["request-result", "request-reply", "typed-box"] }[name] ?? [];
+        for (const id of inView) await expect(lantern.page.getByTestId(id), id).toBeInViewport({ ratio: 0.9 });
         expect(lantern.pageErrors).toEqual([]);
       });
     }
@@ -422,6 +461,13 @@ async function lookAtLeaf([selector, offsets]: [string, number[] | null]): Promi
   const leaf = document.querySelector<HTMLElement>(selector);
   if (leaf === null) throw new Error(`there is no ${selector}`);
   const settle = (): Promise<void> => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done())));
+  // What a closed fold holds is not on the page, although it has boxes: its words and its controls are not read.
+  const folded = (node: Node): boolean => {
+    for (let above = node.parentElement; above !== null && above !== leaf; above = above.parentElement) {
+      if (above instanceof HTMLDetailsElement && !above.open && above.querySelector(":scope > summary")?.contains(node) !== true) return true;
+    }
+    return false;
+  };
   const read = (): Cuts => {
     const head = leaf.getBoundingClientRect().top + leaf.clientTop;
     const bar = leaf.querySelector<HTMLElement>(".turn-bar");
@@ -434,7 +480,7 @@ async function lookAtLeaf([selector, offsets]: [string, number[] | null]): Promi
     for (let node = walker.nextNode() as Text | null; node !== null; node = walker.nextNode() as Text | null) {
       const words = node.data.trim();
       const parent = node.parentElement;
-      if (words === "" || parent === null || parent.closest(".turn") !== null) continue;
+      if (words === "" || parent === null || parent.closest(".turn") !== null || folded(node)) continue;
       const frame = parent.getBoundingClientRect();
       // (words that are there for a reader of the screen only have a box of a pixel)
       if (frame.width < 2 || frame.height < 2) continue;
@@ -451,7 +497,7 @@ async function lookAtLeaf([selector, offsets]: [string, number[] | null]): Promi
     }
     for (const el of Array.from(leaf.querySelectorAll("button, summary, input, select, textarea, img, canvas, svg"))) {
       // (the phrase itself, and a mark inside a control, which is a part of the control)
-      if (el.closest(".turn") !== null || (el.tagName === "svg" && (el.parentElement?.closest("button, summary") ?? null) !== null)) continue;
+      if (el.closest(".turn") !== null || (el.tagName === "svg" && (el.parentElement?.closest("button, summary") ?? null) !== null) || folded(el)) continue;
       const r = el.getBoundingClientRect();
       if (r.width < 2 || r.height < 2) continue;
       // (a button that runs to several lines, or a box of three answers, is kept whole by its lines)
@@ -604,7 +650,7 @@ for (const size of BOOK_SIZES) {
 // which runs to two lines of the narrow page.
 const PAIR_TITLES: Array<[number, { zh: string; en: string }]> = [
   [1, { zh: "借竹料", en: "Get bamboo" }],
-  [2, { zh: "借到李家的第一批竹料", en: "Get the first load of bamboo from the Li family" }],
+  [2, { zh: "借到李家的第一批竹子", en: "Get the first load of bamboo from the Li family" }],
   [3, LONG_TITLE],
 ];
 

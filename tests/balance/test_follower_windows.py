@@ -17,7 +17,8 @@ game, and checks at each of them that every window it shows
   within it, or offers an act within it that is not a preparation (opening the statement card,
   judging two lines or following a task are done at any hour), except for a task that waits for a
   promise to be kept and has nothing to do, or that keeps one (their acts are the delivery and the
-  keeping, which the tests of the promises follow);
+  keeping, which the tests of the promises follow). A card that does nothing but send the manager to
+  the place of its window (the festival night) is used by standing there;
 - is the same in the paper and in the summary of the night as it is on the card of its task, and
   the statement in public is not offered before it is possible.
 
@@ -73,6 +74,19 @@ def kept_by_the_game(task_id: str) -> bool:
     return task_id.startswith("t_keep_")
 
 
+# ---------------------------------------- the tasks that are a place to be
+
+
+def a_place_to_be(task: dict[str, Any]) -> bool:
+    """Whether all that the card of a task ever offers is to go to the place of its window. It has
+    nothing left to offer once the manager is there."""
+    window, offers = task["window"], {(a["verb"], a["place"]) for a in task["action"]}
+    return window is not None and offers == {("move", window["place"])}
+
+
+PLACES_TO_BE = {t["id"] for t in SCRIPT["tasks"] if a_place_to_be(t)}
+
+
 # ---------------------------------------- a recording
 
 
@@ -81,10 +95,12 @@ def minutes(row: dict[str, Any]) -> int:
     return (row["hour"] + (24 if row["hour"] < 6 else 0)) * 60 + row["minute"]
 
 
-def condense(out: dict[str, Any]) -> dict[str, Any]:
-    """What a call says about times and places, and nothing more."""
+def condense(out: dict[str, Any], bot: Any) -> dict[str, Any]:
+    """What a call says about times and places, with whether the manager stands at the place of the
+    window of each task, and nothing more."""
     frame = out["frame"]
     when = frame["time"]
+    stands = (frame["player"]["x"], frame["player"]["y"])
     paper, night = frame.get("gazette"), frame.get("night")
     return {
         "day": when["day"],
@@ -95,6 +111,7 @@ def condense(out: dict[str, Any]) -> dict[str, Any]:
                 "state": task["state"],
                 "window": task["window"],
                 "verb": None if task["action"] is None else task["action"]["verb"],
+                "there": bot.near_place((task["window"] or {}).get("place"), stands),
             }
             for task in frame.get("tasks", [])
         },
@@ -112,7 +129,7 @@ def walk(seed: int, variant: str | None = None) -> list[dict[str, Any]]:
     game = Game(named["seed"], named["scenario"], {"days": 5, "budget_cap": 0, **named["config"]})
     bot = bots.make("follower", json.loads(game.scene_json()), named["seed"], mode="tracked")
     out = json.loads(game.step("[]"))
-    rows, obs, still = [condense(out)], bots.Obs(out), 0
+    rows, obs, still = [condense(out, bot)], bots.Obs(out), 0
     while game.tick < 5 * balance.TICKS_PER_DAY + 60:
         action = bot.decide(obs)
         records = (
@@ -120,7 +137,7 @@ def walk(seed: int, variant: str | None = None) -> list[dict[str, Any]]:
         )
         out = json.loads(game.step(json.dumps(records)))
         obs = bots.Obs(out)
-        rows.append(condense(out))
+        rows.append(condense(out, bot))
         still = 0 if out["advanced"] else still + 1
         assert still <= balance.MAX_STILL_CALLS, f"seed {seed}: the world stood still"
         if any(event["kind"] == "ending" for event in out["events"]):
@@ -150,9 +167,10 @@ def shown(row: dict[str, Any]) -> list[tuple[str, str, dict[str, Any]]]:
 
 
 def offered(rows: list[dict[str, Any]], at: int, task_id: str, window: dict[str, Any]) -> bool:
-    """Whether the card of a task is done, or offers an act that is no preparation, in the hours of
-    the window (its day, and from the call ``at`` on if that is today), as far as the recording
-    goes. A window that the recording does not reach is taken as used."""
+    """Whether the card of a task is done, or offers an act that is no preparation, or is a place to
+    be with the manager there, in the hours of the window (its day, and from the call ``at`` on if
+    that is today), as far as the recording goes. A window that the recording does not reach is
+    taken as used."""
     start, end = window["from"] * 60, window["to"] * 60 + GRACE
     if window["day"] == rows[at]["day"]:
         start = max(start, minutes(rows[at]))
@@ -165,7 +183,9 @@ def offered(rows: list[dict[str, Any]], at: int, task_id: str, window: dict[str,
         reached = True
         task = row["tasks"].get(task_id)
         if task is not None and (
-            task["state"] == "done" or (task["verb"] and task["verb"] not in PREPARATION)
+            task["state"] == "done"
+            or (task["verb"] and task["verb"] not in PREPARATION)
+            or (task_id in PLACES_TO_BE and task["there"])
         ):
             return True
     return not reached
@@ -212,8 +232,13 @@ def problems(rows: list[dict[str, Any]]) -> list[str]:
 # ---------------------------------------- the checks on recordings made by hand
 
 
-def card(window: dict[str, Any] | None, verb: str | None = None, state: str = "open") -> dict:
-    return {"state": state, "window": window, "verb": verb}
+def card(
+    window: dict[str, Any] | None,
+    verb: str | None = None,
+    state: str = "open",
+    there: bool = False,
+) -> dict:
+    return {"state": state, "window": window, "verb": verb, "there": there}
 
 
 def call(day: int, hour: int, minute: int = 0, **tasks: dict[str, Any]) -> dict[str, Any]:
@@ -284,6 +309,23 @@ def test_a_window_that_a_card_uses_later_the_same_day_is_used_and_one_it_does_no
     assert any("never used" in line for line in problems(rows))
     rows[2] = call(4, 11, t_work_4=card(window, state="done"))
     assert problems(rows) == []
+
+
+def test_a_window_that_is_a_place_to_be_is_used_by_standing_there_and_no_other_window_is():
+    assert "t_festival_night" in PLACES_TO_BE and "t_tell_town" not in PLACES_TO_BE
+    night = {"day": 5, "from": 18, "to": 21, "place": "p_bridge"}
+    rows = [
+        call(5, 6, t_festival_night=card(night)),
+        call(5, 17, t_festival_night=card(night, "move")),
+        call(5, 18, t_festival_night=card(night, there=True)),
+    ]
+    assert problems(rows) == []
+    rows[2] = call(5, 18, t_festival_night=card(night))
+    assert any("never used" in line for line in problems(rows))
+    # to stand where something is to be done is not to do it
+    rows = [call(3, 17, t_tell_town=card(evening(4))), call(4, 18, t_tell_town=card(evening(4)))]
+    rows[1]["tasks"]["t_tell_town"]["there"] = True
+    assert any("never used" in line for line in problems(rows))
 
 
 def test_the_paper_and_the_night_name_the_window_of_the_card_and_no_other():

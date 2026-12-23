@@ -6,10 +6,11 @@ import { diffWords, previousTelling, type Run } from "../ending-diff.ts";
 import { buildForest, type EndingView, type Epilogue as EpilogueLine, type Layout, layoutForest, type MyTelling, nodeWords, type RevealChain, type Telling, TREE, versionWords, wrapText } from "../ending.ts";
 import type { MomentCard } from "../moments.ts";
 import type { Name, Scene } from "../scene.ts";
+import { CLERK } from "../tutorial.ts";
 import { numberWord, ordinal } from "./format.ts";
 import { MomentsRow } from "./moments.tsx";
 import { count } from "./paper-text.ts";
-import { InkAct, Tick } from "./ink.tsx";
+import { Circle, InkAct, Tick } from "./ink.tsx";
 
 /**
  * A text the core names in both languages. The core's text in the language of the page is what is
@@ -260,7 +261,10 @@ function Pills({ ids, scene, lang }: { ids: readonly string[]; scene: Scene | nu
   );
 }
 
-/** What became of the people who carry the days: a name and one or two sentences for each, under the result of the night. */
+/**
+ * What became of the people who carry the days: a name and one or two sentences for each, under the result of the night. The name of somebody whom the
+ * player gave something to do that night is ringed, as the player's own things are on paper.
+ */
 function Epilogue({ lines, scene, lang }: { lines: readonly EpilogueLine[]; scene: Scene | null; lang: Lang }) {
   return (
     <section class="ending-card ending-wide ending-after" data-testid="reveal-epilogue" aria-labelledby="ending-epilogue-title">
@@ -268,12 +272,24 @@ function Epilogue({ lines, scene, lang }: { lines: readonly EpilogueLine[]; scen
         {t("ending.epilogue.title")}
       </h3>
       <ul class="ending-epilogue">
-        {lines.map((line) => (
-          <li key={line.npc} data-testid="epilogue-line" data-npc={line.npc} data-entry={line.id}>
-            <strong class="epilogue-name">{nameFor(scene, line.npc, lang)}</strong>
-            <span class="epilogue-text">{said(line.text, lang, "")}</span>
-          </li>
-        ))}
+        {lines.map((line) => {
+          const name = nameFor(scene, line.npc, lang);
+          return (
+            <li key={line.npc} data-testid="epilogue-line" data-npc={line.npc} data-entry={line.id}>
+              <strong class="epilogue-name">
+                {line.id.startsWith("given:") ? (
+                  <span class="epilogue-given">
+                    {name}
+                    <Circle kind={name.length > 9 ? "long" : "wide"} />
+                  </span>
+                ) : (
+                  name
+                )}
+              </strong>
+              <span class="epilogue-text">{said(line.text, lang, "")}</span>
+            </li>
+          );
+        })}
       </ul>
     </section>
   );
@@ -297,6 +313,8 @@ export interface EndingPageProps {
 /** The ending page, over the map: how the night went, what really happened, and how the rumours travelled. */
 export function EndingPage({ ending, clerk = null, scene, lang, onNew, onBack, newLabel = "ending.new", moments = [], riddles = null }: EndingPageProps) {
   const after = clerkEnd(clerk);
+  // What became of the clerk is told further down when there is more to it, and the line of the list gives way to that, unless it is of the night.
+  const people = (ending.epilogue ?? []).filter((line) => after === null || line.npc !== CLERK || line.id.startsWith("given:"));
   const reveal = ending.reveal;
   const title = said(ending.label, lang, `ending.id.${ending.id}`);
   const inputs = Object.entries(ending.inputs);
@@ -323,7 +341,7 @@ export function EndingPage({ ending, clerk = null, scene, lang, onNew, onBack, n
         </header>
 
         <div class="ending-grid">
-          {ending.epilogue === null || ending.epilogue.length === 0 ? null : <Epilogue lines={ending.epilogue} scene={scene} lang={lang} />}
+          {people.length === 0 ? null : <Epilogue lines={people} scene={scene} lang={lang} />}
           <section class="ending-card" data-testid="ending-numbers">
             <h3 class="ending-card-title">{t("ending.night")}</h3>
             <dl class="ending-numbers">
@@ -398,7 +416,7 @@ export function EndingPage({ ending, clerk = null, scene, lang, onNew, onBack, n
                         </dd>
                       </div>
                       <div>
-                        <dt>{t("ending.spoke.reached")}</dt>
+                        <dt>{t("ending.reached")}</dt>
                         <dd data-testid="spoke-reached">{n(reveal.spoke.reached.length)}</dd>
                       </div>
                       {reveal.spoke.furthest === 0 ? null : (
@@ -423,7 +441,7 @@ export function EndingPage({ ending, clerk = null, scene, lang, onNew, onBack, n
                   )}
                   {reveal.spoke.reached.length === 0 ? null : (
                     <div class="ending-part" data-testid="spoke-reached-names">
-                      <h4>{t("ending.spoke.reachedNames")}</h4>
+                      <h4>{t("ending.reached")}</h4>
                       <Pills ids={reveal.spoke.reached} scene={scene} lang={lang} />
                     </div>
                   )}

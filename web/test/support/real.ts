@@ -36,12 +36,19 @@ export async function closeElder(page: Page): Promise<void> {
   if ((await close.count()) > 0) await close.click({ timeout: 3000 }).catch(() => undefined);
 }
 
+/** The sheet of a person who has had to go holds the world until it is put away: puts it away where it is there. */
+export async function closeGone(page: Page): Promise<void> {
+  if ((await page.getByTestId("talk-gone").count()) > 0) await page.getByTestId("request-close").click({ timeout: 3000 }).catch(() => undefined);
+}
+
 /**
  * Every card that holds the world while a player waits for the day to go on: the elder's, the paper of the morning, the summary of the
- * night, the card that says a job is done and the result of a full statement. A test that reads one of them puts it away itself.
+ * night, the card that says a job is done, the result of a full statement and the sheet of a person who has had to go. A test that reads
+ * one of them puts it away itself.
  */
 export async function closeCards(page: Page): Promise<void> {
   await closeElder(page);
+  await closeGone(page);
   for (const id of ["gazette-done", "night-done", "recap-done", "show-close", "clarify-done"]) {
     const close = page.getByTestId(id);
     if ((await close.count()) > 0) await close.click({ timeout: 3000 }).catch(() => undefined);
@@ -159,7 +166,7 @@ export const notebookCount = (page: Page): Promise<number> =>
 
 /**
  * Ends the talk with the button, as a person does, if it is still on: a person who had to go has ended it already, and the button
- * may be gone as it is pressed.
+ * may be gone as it is pressed. Their sheet is put away too, so that the world goes on.
  */
 export async function leaveTalk(page: Page): Promise<void> {
   await closeElder(page);
@@ -173,6 +180,8 @@ export async function leaveTalk(page: Page): Promise<void> {
     }
   }
   await expect(talk).toHaveCount(0);
+  await closeGone(page);
+  await expect(page.getByTestId("talk-gone")).toHaveCount(0);
 }
 
 /**

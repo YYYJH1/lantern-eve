@@ -135,6 +135,11 @@ lines:
   gift_dislike:
     - {zh: "{item}在下不饮。心意领了。", en: "I don't drink {item}. But I accept the thought."}
     - {zh: "{item}就留着送别人吧。还是多谢。", en: "Better give the {item} to someone else. Thank you all the same."}
+helping:
+  will_wait:
+    - {zh: "可以，我愿意去。再有{n}个熟人先到，我就停半天课过来。", en: "Yes, I'm willing. When I see {faces} there, I'll give my pupils half a day off and come."}
+  will_call:
+    - {zh: "可以，我愿意去。等总管招呼一声，我就停课过来。", en: "Yes, I'm willing. When you put out the call, I'll stop lessons and come."}
 frames:
   seen:
     - {zh: "{line}。我恰好在场，亲眼所见。", en: "{line}. I happened to be there and witnessed it."}
@@ -166,3 +171,67 @@ frames:
 hedges:
   - {zh: 照我看, en: "I'd say"}
   - {zh: 大概, en: I think}
+greet:
+  - id: new
+    when: [{kind: acquainted, is: new}]
+    lines:
+      - {zh: "总管好。在下教几个孩子，顺手办一份《镇报》。镇上的事，往后少不得要请教您。", en: "Hello, Manager. I teach the children and put out the Town Gazette. I expect I'll be coming to you with questions."}
+  - id: broken
+    when: [{kind: promised, state: broken}]
+    lines:
+      - {zh: "总管，应下的事，登不登报都得算数。", en: "A promise is a promise, Manager, whether or not it's in print."}
+  - id: tonight
+    when: [{kind: after, day: 5, hour: 6}, {kind: wish_granted}]
+    once: true
+    lines:
+      - {zh: "今晚的吉祥话，在下改了三稿。短些好，夜里站久了冷。", en: "I'm on my third draft of tonight's blessings. Shorter is better. It's cold standing about at night."}
+  - id: taken
+    when: [{kind: after, day: 5, hour: 6}, {kind: role_taken, role: stage_words}]
+    once: true
+    lines:
+      - {zh: "听说上台的另有其人。也好，在下在底下记一笔。", en: "I hear someone else is to speak. Very well. I'll stand in the crowd and take notes."}
+  # once, at the first talk after they know of the clan book: the words are `account.after`
+  - {id: book, when: [{kind: book_mended}], once: true, words: account}
+  - id: festival
+    when: [{kind: after, day: 5, hour: 15}]
+    lines:
+      - {zh: "今天放学早，孩子们从晌午起就坐不住了。", en: "I let the children out early. They haven't been able to sit still since noon."}
+  - id: truth
+    when: [{kind: flag, flag: truth_told}]
+    once: true
+    lines:
+      - {zh: "断栏一事查实了，在下落笔也踏实。", en: "The facts about the railing are settled. I can put pen to paper with a clear mind."}
+  - id: bridge
+    when: [{kind: flag, flag: bridge_fixed}]
+    once: true
+    lines:
+      - {zh: "桥修好了，对岸的学生总算不用等船上学。", en: "With the bridge open, pupils from the far bank needn't wait for the ferry to get to school."}
+  - id: kept
+    when: [{kind: promised, state: kept}]
+    once: true
+    lines:
+      - {zh: "总管言出必行，在下佩服。", en: "You do as you say, Manager. I respect that."}
+  - id: again
+    when: [{kind: acquainted, is: today}]
+    lines:
+      - {zh: "总管还有什么要问？", en: "Is there something else, Manager?"}
+  - id: plain
+    lines:
+      - {zh: "总管请讲，在下听着。", en: "Go on, Manager. I'm listening."}
+      - {zh: "正校着稿子，您说。", en: "I was checking proofs. Do go on."}
+chat:
+  - id: truth
+    when: [{kind: flag, flag: truth_told}]
+    once: true
+    lines:
+      - {zh: "这件事的经过，在下会在报上写清楚。", en: "I'll set it all down clearly in the Gazette."}
+  - id: plain
+    lines:
+      - {zh: "总管慢走。", en: "Mind how you go, Manager."}
+      - {zh: "若有查实的事，还请告诉在下一声。", en: "If you confirm anything, do let me know."}
+epilogue:
+  - id: truth
+    when: [{kind: flag, flag: truth_told}]
+    text: {zh: "私塾先生把断栏的经过从头到尾登了一版。末了添上一句，此事已经查实。", en: "The schoolmaster gave a whole page of the Town Gazette to the story of the railing. The last line said that the facts had been checked."}
+  - id: plain
+    text: {zh: "《镇报》给断栏的事留了一块版面。私塾先生想了一夜，只写了一句「尚待查实」。", en: "The Town Gazette kept a space for the broken railing. The schoolmaster thought about it all night and wrote only “still unconfirmed”."}

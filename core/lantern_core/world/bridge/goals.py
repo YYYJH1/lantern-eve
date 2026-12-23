@@ -43,7 +43,7 @@ The ending
     asked to work and the hooks refuse. The world itself goes on, quietly, and it is for the host
     to end the game. The event comes once. The frame of that call carries the same object in its
     key ``ending`` (``goals_ending.wire``), and every frame after it the compact form of it, which
-    leaves out the reveal and the epilogue of the people who carry the days (``roles``), because
+    leaves out the reveal and the epilogue (``roles``), because
     the reveal is most of the ending and a host sends ten frames a second. A page that loads a game
     that is over, or comes back to one, gets the whole ending from its host, which has it from
     ``Game.ending_json`` (``ending`` here, with the kind and the tick); before the last night there
@@ -65,9 +65,10 @@ State (``state["world"]["goals"]``)::
 Player actions: ``rally`` (``{"action_id", "type": "rally"}``), ``moment`` (the page lets the world
 go on from a moment of the festival: ``moments``) and, only when the config
 ``dev_actions`` is 1, ``dev_goal`` (``{"action_id", "type": "dev_goal", "op", "npc"?,
-"value"?}``) whose ops are ``join``, ``material`` and ``lane`` (each with an ``npc``), ``truth``,
-``reconcile`` and ``grudge`` (with a ``value`` from 0 to 100 for the grudge between the family
-heads). Both answer with ``action_ack``.
+"value"?, "item"?}``) whose ops are ``join``, ``material`` and ``lane`` (each with an ``npc``),
+``truth``, ``reconcile``, ``grudge`` (with a ``value`` from 0 to 100 for the grudge between the
+family heads) and ``promise`` (with an ``npc`` and an ``item``: a role, a row of stalls or a place
+in the programme, by the names of ``pledges``). Both answer with ``action_ack``.
 
 Events: ``rally``; ``joined`` (``npc``, ``round``, ``how``: call, persuasion or dev); ``promised``
 (``household``); ``agreed`` (``npc``, ``what``: bamboo, timber or lane); ``flag`` (``flag``);
@@ -75,14 +76,18 @@ Events: ``rally``; ``joined`` (``npc``, ``round``, ``how``: call, persuasion or 
 ``hidden``, ``inputs``, ``passage``, ``promised``, ``turnout``, ``festival``, ``reveal``,
 ``epilogue``; ``label`` and the ``label`` of each of ``hidden`` are ``{"zh", "en"}``, and so is
 every label of the reveal). The ``festival`` is what a page needs to stage the last night: the way
-the parade goes, whether the families are together, who lights the main lantern, the crowd by
-district and where the named people stand (``festival``).
+the parade goes, whether the families are together, who lights the main lantern and who else
+does what the manager gave out, the crowd by district and where the named people stand
+(``festival``). The promises that the night shows and that are still open are kept by it
+(``pledges.settle``), where there is a way across.
 
 The frame: ``ending`` is null until the last night. In the frame of the call that made the ending
 it is the ending event, ``{"kind", "tick", "ending", "label", "hidden", "inputs", "passage",
 "promised", "turnout", "festival", "reveal", "epilogue"}``, and in every frame after it the same
 without the ``reveal`` and the ``epilogue`` (the compact form). A call that only pauses, on the
-tick after the ending, simulates nothing, and its frame is still the first. ``lanterns`` are
+tick after the ending, simulates nothing, and its frame is still the first. From 06:00 of the last
+day until the ending, ``player.tonight`` says what is settled and what is not of the night
+(``festival.tonight``). ``lanterns`` are
 ``{"household", "place", "x", "y"}``, one for each household that promised, in the order they did,
 hung at its door. The ``hud`` gets ``promised`` (the households), ``turnout`` (the people expected,
 see ``turnout``), ``bridge`` and ``ending``. ``bridge`` is
@@ -110,6 +115,7 @@ from lantern_core.world.bridge import (
     goals_state,
     goals_work,
     moments,
+    pledges,
     weather,
 )
 from lantern_core.world.bridge.lore import lore
@@ -125,6 +131,7 @@ SECTION = "goals"
 LANE_BARRIER = "lane_barrier"
 TRUTH_TOLD, RECONCILE_SEEN, ELDER_ACCEPTS = "truth_told", "reconcile_seen", "elder_accepts"
 OUTSIDE_FLAGS = (TRUTH_TOLD, RECONCILE_SEEN, ELDER_ACCEPTS)  # the flags other modules raise
+RECONCILED = "reconciled"  # the families made peace: ``reconcile_seen`` and a low enough grudge
 ALIASES = {"truth_cleared": TRUTH_TOLD}  # the flag of the script by another name
 FESTIVAL_KEYS = frozenset({"flags", "metrics", "done", "call", "work", "ending"})  # of the section
 
@@ -134,8 +141,8 @@ HOUSEHOLD_PEOPLE, KEEN_PEOPLE, MAX_TURNOUT = 4, 50, 10_000
 PASSAGE = {"mended": 1000, "detour": 800, "none": 500}
 SKY = {weather.CLEAR: 1000, weather.LIGHT_RAIN: 800, weather.HEAVY_RAIN: 500}
 
-DEV_OPS = ("join", "material", "lane", "truth", "reconcile", "grudge")
-NEEDS_NPC = ("join", "material", "lane")
+DEV_OPS = ("join", "material", "lane", "truth", "reconcile", "grudge", "promise")
+NEEDS_NPC = ("join", "material", "lane", "promise")
 
 
 def init(world: BridgeWorld, rng: Pcg32) -> dict[str, Any]:
@@ -280,6 +287,17 @@ def set_reconciled(sim: Sim) -> bool:
     goal ``g_reconcile``), now or whenever it falls. False if it was up already or the game ended.
     """
     return set_flag(sim, RECONCILE_SEEN)
+
+
+def settle(sim: Sim) -> None:
+    """Bring the grudge and the goals up to date at once, without waiting for the tick: for an act
+    that has just moved the grudge or raised a flag, whose answer must not be read against the
+    state of before it."""
+    g = goals_state.live(sim)
+    if g is None:
+        return
+    goals_state.set_metric(g, "grudge", grudge_of(sim.state))
+    goals_state.evaluate(sim, g)
 
 
 # ---------------------------------------------------------------------------- the call
@@ -440,11 +458,16 @@ def tick(sim: Sim) -> None:
 def _finish(sim: Sim, g: dict[str, Any]) -> None:
     """The last night: the ending, the reveal, and the numbers of the festival kept as they are.
 
+    Where there is a way across, the night keeps the promises of a role, a stall or a place in the
+    programme that are still open (``pledges.settle``), before anything of the ending is read.
+
     The state keeps ``{"tick", "id", "hidden": [ids], "inputs": {flag: bool}, "passage", "weather",
     "promised", "turnout", "festival", "reveal", "epilogue": [[person, entry]]}`` (the festival is
     what a page needs to stage the night, see ``festival``; the epilogue is the entries of the lists
-    of the people who carry the days that the last night chose, see ``roles``), and the event
-    ``ending`` the same with the names of the endings in both languages and the epilogue in words
+    of the twenty that the last night chose, or, for somebody who had something
+    to do that night, ``given:<job>``, see ``roles``), and ``cleared``: true only where one of
+    those lines has other words once the rumour is cleared, and it was. The event ``ending`` is the
+    same with the names of the endings in both languages and the epilogue in words
     (``goals_ending.wire`` makes it, for the event and for the frames).
     """
     from lantern_core.world.bridge import roles  # not at the top: it reads the goals
@@ -455,7 +478,12 @@ def _finish(sim: Sim, g: dict[str, Any]) -> None:
     households = len(g["call"]["households"])
     expected = turnout(households, crowd.keen_count(state), how, sky)
     inputs = {name: name in g["flags"] for name in goals_rules.rules().inputs}
+    way = festival.ROUTES[how] != festival.NONE
+    if way:
+        pledges.settle(state["player"], sim.ctx.tick)
     reveal = goals_ending.reveal(sim.world, state)
+    night = festival.night(state, how, inputs[RECONCILED])
+    rows = roles.epilogue(sim.world, state, sim.now, night)
     g["ending"] = {
         "tick": sim.ctx.tick,
         "id": base.id,
@@ -465,10 +493,13 @@ def _finish(sim: Sim, g: dict[str, Any]) -> None:
         "weather": sky,
         "promised": households,
         "turnout": expected,
-        "festival": festival.build(sim.world, state, how, inputs["reconciled"], expected),
+        "festival": festival.build(sim.world, state, night, expected, rows),
         "reveal": reveal,
-        "epilogue": roles.epilogue(sim.world, state, sim.now),
+        "epilogue": rows,
     }
+    jobs = festival.done_by(state["player"]) if way else []
+    if any(festival.has_cleared_line(*row) for row in jobs) and roles.cleared(state):
+        g["ending"]["cleared"] = True
     sim.emit("ending", **goals_ending.wire(g["ending"]))
 
 
@@ -488,7 +519,9 @@ def ending(world_state: dict[str, Any], *, compact: bool = False) -> dict[str, A
 
 
 def frame(world: BridgeWorld, state: dict[str, Any], out: dict[str, Any]) -> None:
-    """The lanterns at the doors of the households that promised, and the festival's numbers."""
+    """The lanterns at the doors of the households that promised, and the festival's numbers; on
+    the last day, until the ending is made, what is settled for the night (``player.tonight``,
+    see ``festival.tonight``)."""
     world_state = state["world"]
     g = world_state["goals"]
     layout = goals_call.lay(world)
@@ -511,6 +544,10 @@ def frame(world: BridgeWorld, state: dict[str, Any], out: dict[str, Any]) -> Non
         hud["ending"] = ""
     hud["bridge"] = goals_work.bridge_hud(world, g)
     done = g["ending"]
+    if not done and "player" in out and clock.at(state["tick"]).day == world.config["days"]:
+        out["player"]["tonight"] = festival.tonight(
+            world_state, goals_work.passage(g["flags"]), flag_up(world_state, RECONCILED)
+        )
     # the whole ending in the frame of the call that made it, and without its reveal after that
     out["ending"] = ending(world_state, compact=bool(done) and state["tick"] != done["tick"] + 1)
     moments.frame(world_state, out)
@@ -550,13 +587,19 @@ def validate_dev(world: BridgeWorld, body: dict[str, Any]) -> dict[str, Any]:
     if op in NEEDS_NPC and (not isinstance(npc, str) or npc not in world.cast.index):
         raise InputError(f"{where}: unknown npc {npc!r}")
     value = int_field(body.get("value", 0), where, "value", 0, 100) if op == "grudge" else 0
-    return {
+    out = {
         "action_id": body["action_id"],
         "type": "dev_goal",
         "op": op,
         "npc": npc if op in NEEDS_NPC else "",
         "value": value,
     }
+    if op == "promise":
+        item = body.get("item")
+        if not isinstance(item, str) or pledges.kind_of(item) is None:
+            raise InputError(f"{where}: the manager holds no {item!r}")
+        out["item"] = item
+    return out
 
 
 def _set_grudge(sim: Sim, value: int) -> None:
@@ -584,6 +627,8 @@ def apply_dev(sim: Sim, body: dict[str, Any]) -> None:
     elif op == "grudge" and goals_state.live(sim) is not None:
         _set_grudge(sim, body["value"])
         done = True
+    elif op == "promise" and goals_state.live(sim) is not None:
+        done = pledges.give(sim, npc, body["item"])
     sim.emit(
         "action_ack",
         action_id=body["action_id"],

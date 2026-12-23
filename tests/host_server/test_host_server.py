@@ -10,7 +10,8 @@ import pytest
 from host_helpers import SUMMON, Client, serving, wait_for
 
 from lantern_core.replay import rebuild
-from lantern_eve import __version__, protocol
+from lantern_eve import __version__, protocol, providers
+from lantern_eve.openai_transport import openai_factory
 from lantern_eve.server import Connection
 
 
@@ -47,6 +48,28 @@ async def export(client: Client, req_id: int = 1) -> dict:
     reply = await client.until("reply", reqId=req_id)
     assert reply["ok"] is True
     return reply["result"]
+
+
+def test_the_welcome_says_whether_the_server_has_a_model_to_ask(tmp_path):
+    config = providers.loads(
+        '[providers.p]\nkind="openai"\nbase_url="http://127.0.0.1:9/v1"\napi_key_env="THE_KEY"\n'
+        '[tiers.cheap]\nprovider="p"\nmodel="m"\nprice_in=1\nprice_out=1\n'
+        '[tiers.strong]\nprovider="p"\nmodel="m"\nprice_in=1\nprice_out=1\n'
+    )
+
+    async def says(name, **options):
+        async with serving(tmp_path / name, **options) as host:
+            client, welcome, _ = await started(host)
+            await client.close()
+            return welcome["model"]
+
+    async def main():
+        assert await says("mock") is False
+        for name, env, has in (("with", {"THE_KEY": "sk-test"}, True), ("without", {}, False)):
+            factory = openai_factory(config, env=env)
+            assert await says(name, transport_factory=factory, transport_name="openai") is has
+
+    run(main())
 
 
 def test_hello_gets_a_welcome_a_state_and_then_frames_in_sequence(tmp_path):

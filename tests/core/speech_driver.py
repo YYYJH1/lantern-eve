@@ -21,11 +21,13 @@ from speech_helpers import (
     reply,
     say,
     scripted,
+    speaker,
     unnamed,
 )
 
 from lantern_core import canon
 from lantern_core.api import Game
+from lantern_core.cognition import contract
 from lantern_core.world.bridge import speech
 from lantern_core.world.bridge.lore import lore
 
@@ -43,6 +45,10 @@ GUESS = {
     "rule": "sr_flood_season",
     "premises": ["pr_flooded", "pr_rail_broken"],
 }
+# the answer the rules gave, and another way to say it with a word of its own
+REFUSED = {"zh": "对不住，这事我不能答应。", "en": "Sorry, I can't agree to that."}
+OWN = {"zh": "这事我可不能应你。", "en": "That's something I can't do."}
+OFFER = contract.Offer({"pr_rail_located": belief("pr_rail_located", "self_seen")}, REFUSED)
 
 
 def replies(who: str) -> list[str]:
@@ -58,12 +64,28 @@ def replies(who: str) -> list[str]:
     ]
 
 
+def answers() -> list[str]:
+    """Replies to a request that had ``OFFER``: a fact picked by its id, the answer of the rules
+    over again, alone and next to a fact, and the same in words of its own."""
+    return [
+        reply(["pr_rail_located"], mood="wary"),
+        reply([{"id": "pr_rail_located", "source": "unknown"}], **REFUSED),
+        reply([], mood="curt", **REFUSED),
+        reply([], zh="对不住　这事我不能答应！", en="SORRY; I can’t agree to that…"),
+        reply([], **OWN),
+        reply(WATER, **OWN),
+    ]
+
+
 def results() -> list[Any]:
     game = new_game(1, 300)
     out = []
     for who in lore().people:
-        for text in replies(who):
-            got = say(game, who, text)
+        judged = [say(game, who, text) for text in replies(who)]
+        judged += [
+            contract.gate(text, speaker(game, who), speech.script(), OFFER) for text in answers()
+        ]
+        for got in judged:
             out.append(
                 [
                     who,

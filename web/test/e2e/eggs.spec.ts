@@ -4,7 +4,7 @@ import { RIDDLE_RIGHT } from "../../src/page/eggs.ts";
 import { arrange, type Cell, clicks, clock, festivalNight, lanternAt, openingPage, pressLantern, reasons, said, speakers, tickOf, today } from "../support/eggs.ts";
 import { CASES, loadFinished, openNight } from "../support/festival.ts";
 import { expect, type LanternPage, test } from "../support/fixtures.ts";
-import { mapDrawn, mouseOnMap } from "../support/play.ts";
+import { cellOnScreen, mapDrawn, mouseOnMap, riverCell } from "../support/play.ts";
 import * as fake from "../support/slice.ts";
 import type { Page } from "@playwright/test";
 
@@ -362,6 +362,9 @@ test.describe("the watchman's verse", () => {
   test("is not said by day, nor before 22:00, nor from 05:00, nor to clicks that are too slow, nor to clicks with another click between", async ({ lantern }) => {
     const page = lantern.page;
     const spot = await atNight(lantern, 1, 14);
+    // a point of the town with nobody on it, for the click elsewhere (a click off the town does nothing)
+    const water = await riverCell(page);
+    const ground = await cellOnScreen(page, water.x, water.y);
     await clicks(page, spot, 3);
     expect(await speakers(page)).toEqual([]);
     for (const [hour, minute] of [[21, 59], [5, 0], [6, 0]] as const) {
@@ -371,13 +374,13 @@ test.describe("the watchman's verse", () => {
     }
     // Clear the daytime clicks before trying three slow clicks at night.
     await later(page, 1, 23, 0, 5);
-    await clicks(page, { x: 20, y: 20 }, 1);
+    await clicks(page, ground, 1);
     await clicks(page, spot, 3, 1_100);
     expect(await speakers(page)).toEqual([]);
     // two clicks on him and one on the ground between (the two slow ones before are not counted with them)
-    await clicks(page, { x: 20, y: 20 }, 1);
+    await clicks(page, ground, 1);
     await clicks(page, spot, 1);
-    await clicks(page, { x: 20, y: 20 }, 1);
+    await clicks(page, ground, 1);
     await clicks(page, spot, 2);
     expect(await speakers(page)).toEqual([]);
     // and then three in a row do

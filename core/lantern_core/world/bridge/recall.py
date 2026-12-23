@@ -3,7 +3,8 @@ lately.
 
 The people of the town hold their beliefs in the rule tier all the time, so nobody who turns to
 speak is empty-handed. A model that words their reply is given two things from here, and neither
-holds anything the person does not hold.
+holds anything the person does not hold. (The sentence added to the answer to a request or a promise
+is given neither, see ``prompts.tail_messages``.)
 
 *Facts.* The beliefs the person may say, each with the act that says it (a ``belief`` act, in the
 modality the belief allows and naming the source the belief gives), so that a model copies an act
@@ -125,7 +126,7 @@ def facts(
         )
         fact = Fact(
             prop.id,
-            notebook.sentence(prop, saved=True),
+            notebook.held_words(world_state, person, prop, saved=True),
             known_how(belief),
             act_of(belief, prop),
             score,

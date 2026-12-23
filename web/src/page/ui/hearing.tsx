@@ -25,7 +25,7 @@ export function Hearing({ speech, heard, entries, card, play, lang }: {
       {questions.map(line => {
         const option = card.parts.find(p => p.part === line.part)?.options.find(o => o.id === line.option);
         if (!option) return null;
-        const { id, source, topic } = questionForLine(line, entries);
+        const { id, source, topic, admitted } = questionForLine(line, entries);
         const account = topic === "rumour" ? entries.find(e => e.id === id && isOpeningAccount(e)) : null;
         const respondent = account ? CLERK : source?.whoId;
         const zhou = topic === "drunk" && present("zhou_zhanggui");
@@ -48,6 +48,8 @@ export function Hearing({ speech, heard, entries, card, play, lang }: {
                 <strong>{here ? pick(play.nameOf(CLERK), lang) : manager}</strong>
                 {here ? t("clarify.clerk.here") : t("clarify.clerk.away", { note: bare(pick(account.text, lang)) })}
               </p>
+            ) : admitted ? (
+              <p data-testid="hearing-admitted"><strong>{manager}</strong>{t("hearing.read", { text: bare(pick(admitted.text, lang)) })}</p>
             ) : source ? (
               <p data-testid="hearing-witness" data-here={!!here}>
                 <strong>{here ? pick(source.who, lang) : manager}</strong>

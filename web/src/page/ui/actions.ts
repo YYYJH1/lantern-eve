@@ -45,6 +45,8 @@ function requestKey(action: TaskAction): MessageKey | null {
   if (key === undefined) return null;
   if ((action.request === "material" || action.request === "lend") && action.item === null) return null;
   if (action.request === "persuade" && action.target == null) return null;
+  // The elder talks to Granny Li about lending the bamboo, and to anyone else about coming to help, as the core words the request.
+  if (action.request === "persuade" && action.npc === "zuzhang" && action.target === "li_laotai") return "task.do.persuadeLend";
   return key;
 }
 

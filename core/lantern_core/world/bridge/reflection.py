@@ -218,11 +218,12 @@ def fact_key(prop: Prop) -> tuple[str, tuple[tuple[str, str], ...], bool]:
 
 @functools.cache
 def _refutations() -> tuple[tuple[frozenset[str], frozenset[str]], ...]:
-    """For each item of evidence of the script, the props it supports and the props it refutes."""
+    """For each item of evidence of the script that can be had, the props it supports and the
+    props it refutes."""
     return tuple(
         (frozenset(item["supports"]), frozenset(item["refutes"]))
         for item in SCRIPT["evidence"]
-        if item["refutes"]
+        if item["refutes"] and "acquire" in item
     )
 
 
@@ -450,6 +451,8 @@ def _held_to_their_place() -> dict[str, tuple[tuple[int, int, int, int], ...]]:
     asked for their trust, not found at their place.)"""
     found: dict[str, list[tuple[int, int, int, int]]] = {}
     for item in SCRIPT["evidence"]:
+        if "acquire" not in item:
+            continue
         acquire = item["acquire"]
         until = acquire.get("until")
         window = (*acquire["daily"], acquire.get("since", 0), -1 if until is None else until)

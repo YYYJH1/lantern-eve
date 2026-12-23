@@ -301,6 +301,7 @@ test("the player plays the bridge town through a server host: a walk, a talk wit
 
     // Call for helpers, and let the day run to its last night. The page shows the ending that the server's core wrote.
     await page.getByTestId("verb-rally").click();
+    await page.getByTestId("request-confirm").click();
     // Whoever joins at once is a note too, after it.
     await expect(page.getByTestId("game-note").filter({ hasText: "You called on the town to come and help." })).toHaveCount(1);
     await page.evaluate(() => {

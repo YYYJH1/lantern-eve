@@ -103,7 +103,7 @@ test.describe("what the town says of a person", () => {
     expect(frame).not.toContain('"bio"');
   });
 
-  test("is open outside a talk, and in a talk is one line that opens on a click, before the hour the person has to go", async ({ lantern }) => {
+  test("is open outside a talk; in a talk the person has no card, and the words are behind About at the head of the sheet", async ({ lantern }) => {
     const page = lantern.page;
     await fake.openFirstDay(lantern);
     const card = page.getByTestId("person-card");
@@ -111,34 +111,29 @@ test.describe("what the town says of a person", () => {
     await pickOnMap(page, "li_laotai");
     await expect(card.getByTestId("person-bio")).toHaveAttribute("data-folded", "false");
     await expect(card.getByTestId("person-bio-text")).toBeVisible();
-    await expect(card.locator("details.person-bio-fold")).toHaveCount(0);
-    const open = await card.getByTestId("person-bio").boundingBox();
-    // In a talk the controls of the talk sit under the card, so what the town says is folded to its heading: one line.
+    // In a talk the person has no card beside the sheet: what the town says is not on show until About is pressed.
     await fake.startTalk(page, "li_laotai");
-    const bio = card.getByTestId("person-bio");
-    await expect(bio).toHaveAttribute("data-folded", "true");
-    await expect(card.getByTestId("person-bio-title")).toHaveText(TITLE.en);
-    await expect(card.getByTestId("person-bio-text")).toBeHidden();
-    const folded = await bio.boundingBox();
-    if (open === null || folded === null) throw new Error("no box");
-    expect(folded.height).toBeLessThan(open.height / 2);
-    expect(folded.height).toBeLessThan(40);
-    await expect(card.getByTestId("person-leaves")).toBeVisible();
-    // A click on the heading opens it, in the words of the content, and another puts it away again.
-    await card.getByTestId("person-bio-title").click();
-    await expect(card.getByTestId("person-bio-text")).toHaveText(bioOf("li_laotai").en);
-    const leaves = await card.getByTestId("person-leaves").boundingBox();
-    const text = await card.getByTestId("person-bio-text").boundingBox();
+    await expect(page.getByTestId("talk-area")).toBeVisible();
+    await expect(card).toHaveCount(0);
+    await expect(page.getByTestId("person-bio")).toHaveCount(0);
+    await page.getByTestId("talk-about").click();
+    const about = page.getByTestId("talk-about-panel");
+    await expect(about.getByTestId("person-bio")).toHaveAttribute("data-folded", "false");
+    await expect(about.getByTestId("person-bio-title")).toHaveText(TITLE.en);
+    await expect(about.getByTestId("person-bio-text")).toHaveText(bioOf("li_laotai").en);
+    // The hour the person has to go is at the head of the sheet, over the words.
+    const leaves = await page.getByTestId("talk-head").getByTestId("talk-leaves").boundingBox();
+    const text = await about.getByTestId("person-bio-text").boundingBox();
     if (leaves === null || text === null) throw new Error("no box");
-    expect(leaves.y).toBeGreaterThanOrEqual(text.y + text.height - 1);
-    // The rest of what is known is still behind its fold.
-    await expect(page.getByTestId("person-wants")).toBeHidden();
+    expect(leaves.y + leaves.height).toBeLessThanOrEqual(text.y + 1);
+    // The same button puts the words away.
+    await page.getByTestId("talk-about").click();
+    await expect(about).toHaveCount(0);
     await lantern.setLang("zh");
-    await expect(card.getByTestId("person-bio-title")).toHaveText(TITLE.zh);
-    await expect(card.getByTestId("person-bio-text")).toHaveText(bioOf("li_laotai").zh);
-    await card.getByTestId("person-bio-title").click();
-    await expect(card.getByTestId("person-bio-text")).toBeHidden();
-    // When the talk is over the words are open again.
+    await page.getByTestId("talk-about").click();
+    await expect(about.getByTestId("person-bio-title")).toHaveText(TITLE.zh);
+    await expect(about.getByTestId("person-bio-text")).toHaveText(bioOf("li_laotai").zh);
+    // When the talk is over the card is there again, with the words open.
     await fake.feedFrame(page, { player: { ...(await fake.playerOf(page)), talk: null }, hud: { verbs: fake.FREE_VERBS } }, [{ kind: "talk_end", tick: 9, npc: "li_laotai", reason: "left" }]);
     await expect(card.getByTestId("person-bio")).toHaveAttribute("data-folded", "false");
     await expect(card.getByTestId("person-bio-text")).toBeVisible();

@@ -8,7 +8,7 @@ export function fromPreview(raw: string | null): LanternDays | null {
     if (!old?.lamp || !Array.isArray(old.seen) || !old.seen.every(isObject) || old.seen.length > 3) return null;
     const early = old.stage === "lighting" || old.stage === "closing";
     if (!early && old.night !== "child" && old.night !== "apprentice") return null;
-    let s = beginDays(early ? nextRoute() : old.night);
+    let s = beginDays(early ? nextRoute() : old.night, 1);
     const play = (...actions: Move[]) => { for (const m of actions) s = stepDays(s, m); };
     play("preview", "examine");
     if (old.stage === "lighting") return s;

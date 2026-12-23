@@ -41,6 +41,7 @@ kind = "ollama"
 # tiers and carry their price in yuan per million tokens (or take it from a price list given
 # with --prices). The prices below are the list prices of Alibaba Bailian. The game keeps its
 # budget from them, so they must be those of the model named, and they change: check them.
+# qwen-plus output costs 2 yuan without thinking and 8 with it. The game always asks without.
 # `local` is optional and free. The game uses it when the cloud is down or the budget has reached
 # 90 percent, and only after the server has found the model in the service's model list.
 
@@ -54,7 +55,7 @@ price_out = 1.5
 provider = "bailian"
 model = "qwen-plus"
 price_in = 0.8
-price_out = 8
+price_out = 2
 
 [tiers.local]
 provider = "ollama"
@@ -90,7 +91,9 @@ local = 2
 
 # The class of a request is looked up by its category. A category that is not listed gets
 # `default_class`, which is 3 unless [queue] says otherwise. The game asks under `reply` (what a
-# townsperson says to the manager), and the demo world m0 of the tests under `chatter`.
+# townsperson says to the manager) and `intent` (what a sentence the manager typed means), and
+# the demo world m0 of the tests under `chatter`.
 [classes]
 reply = 1
+intent = 1
 chatter = 3

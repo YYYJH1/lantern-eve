@@ -24,6 +24,7 @@ interface RawTask {
   state?: string;
   action?: Record<string, unknown> | null;
   window?: { day: number; from: number; to: number; place: string } | null;
+  aside?: true;
 }
 
 const task = (t: RawTask): Record<string, unknown> => ({
@@ -37,6 +38,7 @@ const task = (t: RawTask): Record<string, unknown> => ({
   blocker: null,
   action: t.action ?? null,
   window: t.window ?? null,
+  ...(t.aside === true ? { aside: true } : {}),
 });
 
 const FESTIVAL_RAW: RawTask = { id: "t_festival_night", kind: "venue", window: { day: 5, from: 18, to: 21, place: BRIDGE } };
@@ -44,6 +46,9 @@ const FESTIVAL = task(FESTIVAL_RAW);
 const WORK_3 = task({ id: "t_work_3", window: { day: 3, from: 8, to: 12, place: BRIDGE } });
 const TELL_TOWN = task({ id: "t_tell_town", window: { day: 2, from: 17, to: 19, place: TEAHOUSE } });
 const MAKE_PEACE = task({ id: "t_make_peace", window: { day: 2, from: 17, to: 19, place: TEAHOUSE } });
+/** The matter between the families: somebody to ask, whose hours at home are its window, and the evening at the teahouse it leads to. */
+const ASKS_GRANNY = task({ id: "t_old_account", aside: true, action: { verb: "ask", npc: "li_laotai", item: "quarrel" }, window: { day: 4, from: 12, to: 15, place: "p_li_house" } });
+const GOES_TO_SEE = task({ id: "t_old_account", aside: true, action: { verb: "move", place: TEAHOUSE }, window: { day: 4, from: 17, to: 19, place: TEAHOUSE } });
 /** An open task that waits for goods promised for seven in the morning of the second day. */
 const WAITS_FOR_BAMBOO = task({ id: "t_bamboo_rest", window: { day: 2, from: 6, to: 7, place: BRIDGE } });
 const PROMISED = { id: "c1", by: "li_da", what: { zh: "把四根竹料送到石桥", en: "Bring 4 poles of bamboo to the Stone Bridge" }, item: "bamboo", amount: 4, due: { day: 2, hour: 7 }, state: "promised", reason: null };
@@ -72,6 +77,15 @@ test.describe("when the button is offered", () => {
     expect(skipOffer(view([task({ id: "t_blocked", state: "blocked", action: { verb: "promise", npc: "li_da" } })], at(2, 9)))).toBeNull();
     // The festival's own button comes an hour before its window, and then the offer is gone.
     expect(skipOffer(view([task({ ...FESTIVAL_RAW, action: { verb: "move", place: BRIDGE } })], at(5, 17, 0)))).toBeNull();
+  });
+
+  test("is while a matter on the side has somebody to ask, whose hours are no time to stop at, and not once the evening it leads to has come", () => {
+    const evening = task({ id: "t_tell_town", window: { day: 4, from: 17, to: 19, place: TEAHOUSE } });
+    expect(skipOffer(view([evening, ASKS_GRANNY], at(4, 9)))).toEqual({ until: { day: 4, hour: 16, minute: 0 } });
+    expect(skipOffer(view([ASKS_GRANNY], at(3, 21, 30)))).toEqual({ until: null });
+    expect(skipOffer(view([evening, GOES_TO_SEE], at(4, 16, 30)))).toBeNull();
+    // Beside it another task with something to do holds the button back as ever.
+    expect(skipOffer(view([ASKS_GRANNY, task({ id: "t_face", action: { verb: "talk", npc: "old_he" } })], at(4, 9)))).toBeNull();
   });
 
   test("is when no task is open or blocked and the festival has not come, with no time to say", () => {
@@ -122,10 +136,11 @@ test.describe("the time the button says", () => {
       if (found.window === null) continue;
       for (const option of found.action) {
         const hours = option.when.find((term) => term.kind === "window" || term.kind === "hours");
-        if (option.verb === "move" && hours?.from !== undefined) gaps.set(found.id, found.window.from - hours.from);
+        if (option.verb === "move" && hours?.from !== undefined) gaps.set(found.id, Math.max(gaps.get(found.id) ?? Number.NEGATIVE_INFINITY, found.window.from - hours.from));
       }
     }
-    // Every occasion that has a window of its own sends the manager there an hour early, and the page counts on it.
+    // Every occasion that has a window of its own sends the manager there an hour early, and the page counts on it. Where the
+    // one it waits for comes later, there is another step for that, which comes later too, and a run goes on until it is there.
     expect([...gaps.keys()].sort()).toEqual(["t_clear_rumour", "t_festival_night", "t_make_peace", "t_tea_tonight", "t_tell_town", "t_work_3", "t_work_4"]);
     expect([...new Set(gaps.values())]).toEqual([LEAD_HOURS]);
   });
@@ -323,6 +338,18 @@ test.describe("a run that skips to the next thing", () => {
     expect(play.skip.ended).toBe("ready");
     expect(client.paces).toEqual([SKIP_PACE, 1]);
     expect(play.skip.state.offer).toBeNull();
+  });
+
+  test("goes past the people a matter on the side would ask, and ends when the evening it leads to has come", () => {
+    const { play, feed } = page();
+    const day4 = (hour: number, minute: number, side: Record<string, unknown>) => feed({ time: at(4, hour, minute), tasks: [FESTIVAL, side], tracked: "t_festival_night" });
+    day4(9, 0, ASKS_GRANNY);
+    play.skip.press();
+    day4(12, 0, ASKS_GRANNY);
+    expect(play.skip.running).toBe(true);
+    day4(16, 30, GOES_TO_SEE);
+    expect(play.skip.running).toBe(false);
+    expect(play.skip.ended).toBe("ready");
   });
 
   test("ends when the task that is followed is not the one it was, a task appearing included", () => {

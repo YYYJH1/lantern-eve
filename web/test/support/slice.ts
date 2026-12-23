@@ -31,7 +31,7 @@ export function tasks(tracked: string | null = "t_bamboo_first", done: string[] 
         id: "t_bamboo_first",
         kind: "obstacle",
         job: "bridge",
-        text: n("借到李家的第一批竹料", "Get the first load of bamboo from the Li family"),
+        text: n("借到李家的第一批竹子", "Get the first load of bamboo from the Li family"),
         why: n("镇上都在传李二毁了桥。李老太怪你这个总管一声不吭。", "The town is saying Li Er broke the bridge. Granny Li is angry that you, the manager, have said nothing."),
         next: n("问清这话是谁先说的。", "Find out who started that talk."),
         state: "blocked",
@@ -72,7 +72,7 @@ export function tasks(tracked: string | null = "t_bamboo_first", done: string[] 
         id: "t_promise",
         kind: "promise",
         job: "bridge",
-        text: n("李大答应的竹料", "The bamboo that Li Da promised"),
+        text: n("李大答应的竹子", "The bamboo that Li Da promised"),
         why: null,
         next: n("等李老太撤回阻拦，再请李大送料", "Once Granny Li lets go, ask Li Da to bring it"),
         state: "open",
@@ -122,7 +122,7 @@ export const COSTS = { ask: 10, ask_source: 10, tell: 15, entrust: 20, promise: 
 /** `player.costs` of every frame: the five acts of a talk, and speaking in public, which has no talk to show its cost in. */
 export const ALL_COSTS = { ...COSTS, speak: 30 } as const;
 
-const REQUEST = {
+export const REQUEST = {
   id: "ask_bamboo",
   label: n("请李老太把竹料送到桥边", "Ask Granny Li to bring the bamboo to the bridge"),
   body: { kind: "material" },
@@ -315,13 +315,15 @@ export function boardKey(over: Record<string, unknown> = {}): Record<string, unk
     helpers: [],
     need: 5,
     both: false,
+    willing: [],
+    called: false,
     hours: { done: 0, need: 10 },
     window: { day: 3, from: 8, to: 12, place: "p_bridge" },
     stop: null,
     deadline: { day: 4, hour: 18 },
     statement: null,
     truth: { state: "open", last: null },
-    peace: { state: "open", grudge: 70, acts: peaceActs(), witnessed: false },
+    peace: { state: "open", grudge: 70, goal: 30, acts: peaceActs(), witnessed: false },
     ...over,
   };
 }
@@ -383,7 +385,7 @@ export function moment(name: Moment): Record<string, unknown> {
           both: true,
           hours: { done: 2, need: 10 },
           window: { day: 4, from: 8, to: 12, place: "p_bridge" },
-          peace: { state: "open", grudge: 64, acts: peaceActs(["stop_blaming"]), witnessed: false },
+          peace: { state: "open", grudge: 64, goal: 30, acts: peaceActs(["stop_blaming"]), witnessed: false },
         }),
         hud: { bridge: { done: 3, need: 5, percent: 20, hours: 2, hours_need: 10, state: "repairing", lacking: "bamboo" } },
       };
@@ -407,7 +409,7 @@ export function moment(name: Moment): Record<string, unknown> {
           window: { day: 4, from: 13, to: 17, place: "p_bridge" },
           stop: RAIN_STOP,
           truth: { state: "open", last: FELL_SHORT },
-          peace: { state: "open", grudge: 55, acts: peaceActs(["stop_blaming", "work_together"]), witnessed: false },
+          peace: { state: "open", grudge: 55, goal: 30, acts: peaceActs(["stop_blaming", "work_together"]), witnessed: false },
         }),
         hud: { bridge: { done: 5, need: 5, percent: 40, hours: 4, hours_need: 10, state: "repairing", lacking: "bamboo" } },
       };
@@ -430,7 +432,7 @@ export function moment(name: Moment): Record<string, unknown> {
           hours: { done: 10, need: 10 },
           window: null,
           truth: { state: "done", last: CLEARED },
-          peace: { state: "done", grudge: 18, acts: peaceActs(PEACE_ACTS.map((a) => a.id)), witnessed: true },
+          peace: { state: "done", grudge: 18, goal: 30, acts: peaceActs(PEACE_ACTS.map((a) => a.id)), witnessed: true },
         }),
         hud: { bridge: { done: 6, need: 5, percent: 100, hours: 10, hours_need: 10, state: "mended" } },
       };
@@ -456,7 +458,7 @@ export function laterTasks(tracked: string | null = "t_bamboo_more", states: Rec
     laterTask("t_timber", "bridge", n("请周掌柜送木料", "Ask Shopkeeper Zhou for the timber"), { verb: "entrust", npc: "zhou_zhanggui", item: "timber", request: "material" }),
     laterTask("t_lend", "bridge", n("请李老太借出竹料", "Ask Granny Li to lend the bamboo"), { verb: "entrust", npc: "li_laotai", item: "bamboo", request: "lend" }),
     laterTask("t_helper_zhou", "bridge", n("请周家大郎来帮工", "Ask Zhou Dalang to help"), { verb: "entrust", npc: "zhou_dalang", request: "join" }),
-    laterTask("t_helper_chain", "bridge", n("请李小妹去劝周家二郎", "Ask Li Xiaomei to talk Zhou Erlang round"), { verb: "entrust", npc: "li_xiaomei", request: "persuade", target: "zhou_erlang" }),
+    laterTask("t_helper_chain", "bridge", n("请李小妹去劝周家二郎来帮忙", "Ask Li Xiaomei to talk Zhou Erlang into helping"), { verb: "entrust", npc: "li_xiaomei", request: "persuade", target: "zhou_erlang" }),
     laterTask("t_lane", "bridge", n("请庙祝开夹道", "Ask the temple keeper to open the lane"), { verb: "entrust", npc: "miaozhu", request: "lane" }),
     laterTask("t_witness", "truth", n("请更夫说说那晚的事", "Ask the watchman about that night"), { verb: "entrust", npc: "gengfu", request: "testify" }),
     laterTask("t_convene", "truth", n("请族长召集族人", "Ask the elder to call the clan"), { verb: "entrust", npc: "zuzhang", request: "convene" }),
@@ -493,8 +495,8 @@ export function entrustOffers(npc: string): Array<Record<string, unknown>> {
   const joiner = joiners[npc];
   if (joiner !== undefined) out.push(offer("join", `请${joiner[0]}加入帮工`, `Ask ${joiner[1]} to join the helpers`, { kind: "join" }));
   if (npc === "li_xiaomei") {
-    out.push(offer("persuade:zhou_dalang", "请李家小妹去劝周家大郎", "Ask Li Xiaomei to talk Zhou Dalang round", { kind: "persuade", target: "zhou_dalang" }));
-    out.push(offer("persuade:zhou_erlang", "请李家小妹去劝周家二郎", "Ask Li Xiaomei to talk Zhou Erlang round", { kind: "persuade", target: "zhou_erlang" }));
+    out.push(offer("persuade:zhou_dalang", "请李家小妹去劝周家大郎来帮忙", "Ask Li Xiaomei to talk Zhou Dalang into helping", { kind: "persuade", target: "zhou_dalang" }));
+    out.push(offer("persuade:zhou_erlang", "请李家小妹去劝周家二郎来帮忙", "Ask Li Xiaomei to talk Zhou Erlang into helping", { kind: "persuade", target: "zhou_erlang" }));
   }
   if (npc === "zuzhang") out.push(offer("convene", "请族长召集族里的人到祠堂", "Ask the Clan Elder to call the clan to the hall", { kind: "convene" }));
   return out;
@@ -787,7 +789,7 @@ export function gazetteBody(over: Record<string, unknown> = {}): Record<string, 
     ],
     today: {
       id: "t_bamboo_rest",
-      text: n("凑齐竹料", "The rest of the bamboo"),
+      text: n("凑齐竹子", "The rest of the bamboo"),
       state: "open",
       window: PAPER_WINDOW,
       next: n("按约好的时间去桥边，看竹料送到没有。", "Be at the bridge at the agreed time and see the bamboo arrive."),
@@ -820,7 +822,7 @@ export function nightBody(over: Record<string, unknown> = {}): Record<string, un
     day: 1,
     changed: { kind: "promise", text: n("李大答应送来四根竹料。", "Li Da promised to bring 4 poles of bamboo.") },
     blocked: { id: "t_timber", text: n("取得周家的木料", "Get the timber from the Zhou family"), blocker: n("周掌柜还没松口", "Shopkeeper Zhou has not agreed yet") },
-    step: { id: "t_bamboo_first", text: n("借到李家的第一批竹料", "Get the first load of bamboo from the Li family"), window: { day: 2, from: 6, to: 7, place: "p_bridge" } },
+    step: { id: "t_bamboo_first", text: n("借到李家的第一批竹子", "Get the first load of bamboo from the Li family"), window: { day: 2, from: 6, to: 7, place: "p_bridge" } },
     ...over,
   };
 }

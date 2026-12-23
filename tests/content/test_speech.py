@@ -9,6 +9,8 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
+import pytest
+
 import check_content as cc
 import speech_content as sp
 from lantern_core import canon
@@ -70,6 +72,21 @@ def test_a_mask_holds_a_word_of_its_class_and_none_is_a_word_itself():
                 assert any(word in mask for word in group[lang]), (cls, mask)
 
 
+def test_the_words_that_only_an_added_sentence_is_held_to_are_in_both_languages():
+    for name in ("night", "goods", sp.CONDITION):
+        assert name not in DOC["words"]
+        for lang in ("zh", "en"):
+            words = DOC[name][lang]
+            assert words and len(words) == len(set(words)), (name, lang)
+            assert all(bool(CJK.search(w)) is (lang == "zh") for w in words), (name, lang)
+            assert all(w == w.lower() for w in words), (name, lang)
+    known = {w for group in DOC["words"].values() for lang in ("zh", "en") for w in group[lang]}
+    assert not known & {w for lang in ("zh", "en") for w in DOC[sp.CONDITION][lang]}
+    for lang in ("zh", "en"):
+        for mask in DOC[sp.CONDITION]["mask"][lang]:
+            assert any(word in mask for word in DOC[sp.CONDITION][lang]), mask
+
+
 def test_the_moods_and_the_forms_of_address_have_a_plain_member_that_says_nothing():
     assert DOC["moods"][sp.PLAIN_MOOD] == {"en": "", "zh": ""}
     assert DOC["addresses"][sp.NO_ADDRESS] == {"en": "", "zh": ""}
@@ -120,6 +137,35 @@ def test_every_class_and_every_predicate_needs_words_in_both_languages():
     assert has(check(lambda s: s["words"]["seen"].update(en=[])), "words.seen", "both")
     assert has(check(lambda s: s["events"]["took"].update(en=[])), "events.took", "both")
     assert has(check(lambda s: s["motives"]["spite"].update(zh=[])), "motives.spite", "both")
+
+
+def test_the_goods_of_the_cast_are_among_the_words_for_the_goods():
+    for item in BASE.casts["bridge_v0"]["items"]:
+        assert item["zh"] in DOC["goods"]["zh"] and item["en"].lower() in DOC["goods"]["en"], item
+
+
+@pytest.mark.parametrize("name", ["night", "goods"])
+def test_the_words_that_are_never_used_are_checked(name):
+    assert has(check(lambda s: s.pop(name)), name)
+    assert has(check(lambda s: s[name].update(zh=[])), f"{name}: needs words in both languages")
+    assert has(check(lambda s: s[name]["en"].append("Timber!")), name, "lower case")
+
+
+def test_the_words_that_set_a_condition_are_held_to_the_same_rules():
+    def words(lang: str, *more: str) -> Callable[[dict[str, Any]], None]:
+        return lambda s: s["condition"][lang].extend(more)
+
+    assert has(check(lambda s: s.pop("condition")), "condition")
+    assert has(check(lambda s: s["condition"].update(en=[])), "condition: needs words in both")
+    assert has(check(words("zh", "unless")), "condition (zh) 'unless'", "must be Chinese")
+    assert has(check(words("en", "Unless he")), "condition (en) 'Unless he'", "lower case")
+    assert has(check(words("en", "unless")), "condition (en) 'unless'", "listed twice")
+    assert has(check(words("zh", "可能")), "condition (zh) '可能'", "also in the class hedge")
+    assert has(
+        check(lambda s: s["condition"]["mask"]["en"].append("a fine day")),
+        "condition.mask (en) 'a fine day'",
+        "holds no word of the class",
+    )
 
 
 def test_a_word_is_in_the_right_language_and_written_once():

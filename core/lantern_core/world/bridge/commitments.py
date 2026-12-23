@@ -513,6 +513,32 @@ def spoken_when(today: int, day: int, hour: int) -> dict[str, str]:
     return {"zh": zh, "en": f"by the {en_part} of {en_day}"}
 
 
+def spoken_after(today: int, day: int, hour: int) -> dict[str, str]:
+    """The hour from which a person says to come back, said on day ``today``: 今天下午三点以后 and
+    today after three in the afternoon, 明天下午三点以后 and after three tomorrow afternoon,
+    后天早上八点以后 and after eight in the morning the day after tomorrow, 第四天下午三点以后 and
+    after three in the afternoon on day 4."""
+    zh_part, en_part = next((zh, en) for start, zh, en in reversed(PARTS) if hour >= start)
+    zh_clock = numerals.zh_count(hour % 12 or 12) + "点"
+    en_clock = EN_CLOCK[hour % 12]
+    if en_part == "noon":
+        clock_words, tomorrow = "noon", "after noon tomorrow"
+    else:
+        clock_words = (
+            f"{en_clock} at night" if en_part == "night" else f"{en_clock} in the {en_part}"
+        )
+        tomorrow = f"after {en_clock} tomorrow {en_part}"
+    ahead = day - today
+    if ahead == 0:
+        return {"zh": f"今天{zh_part}{zh_clock}以后", "en": f"today after {clock_words}"}
+    if ahead == 1:
+        return {"zh": f"明天{zh_part}{zh_clock}以后", "en": tomorrow}
+    numeral = NUMERALS[day] if 0 < day < len(NUMERALS) else str(day)
+    zh_day = "后天" if ahead == 2 else f"第{numeral}天"
+    en_day = "the day after tomorrow" if ahead == 2 else f"on day {day}"
+    return {"zh": f"{zh_day}{zh_part}{zh_clock}以后", "en": f"after {clock_words} {en_day}"}
+
+
 def say_goods(
     world_state: dict[str, Any],
     said: dict[str, str],
@@ -779,18 +805,22 @@ def shown(state: dict[str, Any], section: dict[str, Any]) -> list[dict[str, Any]
 
 
 def frame(world: BridgeWorld, state: dict[str, Any], out: dict[str, Any]) -> None:
-    """``commitments``, ``site`` and ``recap``, and the word of whoever brought the bamboo."""
+    """``commitments``, ``site`` and ``recap``, and the word of whoever brought the bamboo. What
+    they say to the manager in a talk is on show before that word."""
     world_state = state["world"]
     section = world_state[SECTION]
     out["commitments"] = [wire(world, row) for row in section["list"]]
     out["site"] = site(world_state)
     out["recap"] = shown(state, section)
     now = state["tick"]
+    line = world_state["player"]["line"]  # what a person says to the manager
+    talking = line[0] if line and line[1] > now else None
     for row in section["list"]:
         if (
             row["state"] == DELIVERED
             and row["item"] == "bamboo"
             and now < row["ended"] + ARRIVAL_TICKS
+            and row["by"] != talking
         ):
             until = row["ended"] + ARRIVAL_TICKS
             out["bubbles"] = [b for b in out["bubbles"] if b["npc"] != row["by"]]

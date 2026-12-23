@@ -98,7 +98,7 @@ test.describe("the days after the first, on the real core, in Chinese on the lig
     const task = frame.tasks.find((t) => t.id === "t_bamboo_rest");
     expect(task).toMatchObject({ state: "open", action: null });
     expect(task?.window).toMatchObject({ day: 2, place: "p_bridge" });
-    await expect(page.getByTestId("topbar-task-text")).toHaveText("凑齐竹料");
+    await expect(page.getByTestId("topbar-task-text")).toHaveText("凑齐竹子");
     const card = page.getByTestId("task-card");
     await expect(card).toHaveAttribute("data-id", "t_bamboo_rest");
     await expect(page.getByTestId("task-why")).toHaveText("修桥共需十根竹料。桥边已有四根，另有四根等李大送来。");
@@ -236,8 +236,10 @@ test.describe("the days after the first, on the real core, in Chinese on the lig
     expect(frame.time).toMatchObject({ day: 3, hour: 8 });
     expect(frame.tracked).toBe("t_work_3");
     // the lead on how the bridge broke has been on since the second afternoon and the peace since six this morning: they wait for the days;
+    // the follower holds something that bears on what one of the town says of the night, so there is a task to put it to them;
+    // Granny Li is at the temple until nine and can be asked what the two families have against each other;
     // the promises that are not kept yet have the button on the day they fall due, and not before
-    expect(frame.tasks.filter((t) => t.state === "open" && !t.id.startsWith("t_keep_")).map((t) => t.id)).toEqual(["t_work_3", "t_how_broke", "t_tell_town", "t_make_peace"]);
+    expect(frame.tasks.filter((t) => t.state === "open" && !t.id.startsWith("t_keep_")).map((t) => t.id)).toEqual(["t_work_3", "t_how_broke", "t_face", "t_tell_town", "t_old_account", "t_make_peace"]);
     const owed = frame.tasks.filter((t) => t.id.startsWith("t_keep_") && t.state === "open");
     expect(owed.length).toBeGreaterThan(0);
     expect(owed.every((t) => (t.action === null) === (t.window?.day !== 3))).toBe(true);
@@ -264,7 +266,7 @@ test.describe("the days after the first, on the real core, in Chinese on the lig
     await expect(page.getByTestId("board-tab-truth")).toHaveAttribute("data-state", "open");
     await page.getByTestId("board-tab-peace").click();
     await expect(page.getByTestId("board-peace")).toHaveAttribute("data-state", "open");
-    await expect(page.getByTestId("peace-act")).toHaveCount(3);
+    await expect(page.getByTestId("peace-act")).toHaveCount(4);
     await expect(page.getByTestId("peace-act").nth(0)).toHaveAttribute("data-done", "true"); // the heads stopped accusing at the teahouse
     await expect(page.getByTestId("peace-act").nth(1)).toHaveAttribute("data-done", "false");
     await page.getByTestId("board-toggle").click();
@@ -382,6 +384,26 @@ test.describe("the paper and the night, on the real core, in Chinese on the ligh
     await page.keyboard.press("Escape");
     await expect(paper).toHaveCount(0);
     expect(await holdOn(page)).toBe(false);
+    expect(lantern.pageErrors).toEqual([]);
+  });
+
+  test("the third day: the step that looks under the bridge walks to where the water can be seen, and looks there", async ({ lantern }) => {
+    test.setTimeout(600_000);
+    const page = lantern.page;
+    await loadMoment(page, () => lantern.waitReady(), lantern.servers.app.origin, "under the bridge", recordFollower(3, 8, 5));
+    const act = page.getByTestId("task-do");
+    await page.getByTestId("task-more").locator("summary").click();
+    await page.locator('[data-testid="task-other"][data-id="t_how_broke"]').getByTestId("task-track").click();
+    await letGo(page);
+    await expect(page.getByTestId("task-card")).toHaveAttribute("data-id", "t_how_broke", { timeout: 60_000 });
+    await expect(act).toHaveText("去看桥下的水面");
+    await act.click();
+    const looks = (): Promise<readonly string[]> => page.evaluate(() => window.__lantern.play.view?.player?.look ?? []);
+    await expect.poll(looks, { timeout: 120_000 }).toContain("p_under_bridge");
+    await snap(page, "under-the-bridge", "zh-light-1280x760");
+    await act.click();
+    await expect.poll(looks, { timeout: 120_000 }).not.toContain("p_under_bridge");
+    await expect(page.getByTestId("host-notice")).toHaveCount(0);
     expect(lantern.pageErrors).toEqual([]);
   });
 

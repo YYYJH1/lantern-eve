@@ -427,6 +427,7 @@ class ServerHost:
             "python": platform.python_version(),
             "host": {"name": "server", "version": lantern_eve.__version__},
             "transport": self.options.transport_name,
+            "model": session.transport.has_model(),
         }
 
     def _on_text(self, conn: Connection, session: Session, text: str) -> None:

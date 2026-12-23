@@ -30,8 +30,9 @@ BASELINE = {chr(c) for c in range(0x20, 0x7F)} | set("，。、；：？！“�
 # Characters that stand for a broken text and are never drawn on purpose.
 NOT_DRAWN = {"\ufffd"}
 
-# The compiled files that are not text for the player: what the language models are asked.
-NOT_FOR_THE_PLAYER = {"prompts.json"}
+# The compiled files that are not text for the player: what the language models are asked, and the
+# core's own copy of it.
+NOT_FOR_THE_PLAYER = {"prompts.json", "prompt_data.py"}
 
 
 # ---------------------------------------------------------------- reading one kind of file
@@ -279,6 +280,9 @@ def game_chars() -> set[str]:
 TITLE_KEYS = re.compile(
     r"^(app\.title|gazette\.title|task\.job\.\w+|show\.\w+\.title|top\.task\.\w+)$"
 )
+# The title face draws these as another character (its 料 reads as 科). They are left out of its
+# subset, and the text face, which comes next in the stack of the page, draws them.
+MISDRAWN = frozenset("料")
 _MESSAGE = re.compile(r'^\s*"([\w.]+)":\s*"((?:[^"\\]|\\.)*)",?\s*$', re.M)
 
 
@@ -313,8 +317,9 @@ def title_text() -> list[str]:
 
 
 def title_chars() -> set[str]:
-    """The characters of the title face: those of the words above and the ASCII of a title."""
+    """The characters of the title face: those of the words above and the ASCII of a title, without
+    the ones it draws as another character."""
     chars = {c for c in BASELINE if ord(c) < 0x7F}
     for word in title_text():
         chars |= set(word)
-    return {c for c in chars if c.isprintable()}
+    return {c for c in chars if c.isprintable() and c not in MISDRAWN}

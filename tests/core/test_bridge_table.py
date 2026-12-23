@@ -22,7 +22,9 @@ from lantern_core.world.bridge.lore import lore
 
 VARIANTS = ("v_boat", "v_flood", "v_drunk")
 DAY = 1440
-ITEMS = {item["id"]: item for item in SCRIPT["evidence"]}
+# what can be had from someone or somewhere: an item of an owning up is not (``faces``)
+ITEMS = {item["id"]: item for item in SCRIPT["evidence"] if "acquire" in item}
+SETS = [row for row in SCRIPT["evidence_sets"] if set(row["items"]) <= set(ITEMS)]
 LO = lore()
 
 # the table as the script's comment gives it: item -> (first day, last day or None, hours from, to)
@@ -74,9 +76,7 @@ def completion_day(variant: str) -> int:
     """The first day on which a set that tells ``variant`` apart can be complete: the day the last
     of its items opens, for the quickest set."""
     return min(
-        max(first_day(item) for item in row["items"])
-        for row in SCRIPT["evidence_sets"]
-        if row["tells"] == variant
+        max(first_day(item) for item in row["items"]) for row in SETS if row["tells"] == variant
     )
 
 
@@ -84,7 +84,7 @@ def completion_day(variant: str) -> int:
 def test_no_story_can_be_told_apart_before_the_fourth_day_and_each_can_be_by_it(variant):
     assert completion_day(variant) == 4
     # and every set holds an item of the fourth day, so that no route round the table is left
-    for row in SCRIPT["evidence_sets"]:
+    for row in SETS:
         assert max(first_day(item) for item in row["items"]) >= 4, row["id"]
 
 
@@ -98,9 +98,7 @@ def test_the_places_of_the_lead_give_a_complete_set_in_each_story_by_the_evening
     lead = ("e_footprint", "e_boat_scratches", "e_flood_debris", "e_gengfu_boat", "e_gengfu_flood",
             "e_gengfu_dalang")  # fmt: skip
     got = {item for item in lead if variant in ITEMS[item]["real_in"]}
-    assert any(
-        set(row["items"]) <= got for row in SCRIPT["evidence_sets"] if row["tells"] == variant
-    )
+    assert any(set(row["items"]) <= got for row in SETS if row["tells"] == variant)
 
 
 def test_the_two_stories_of_the_clerk_and_the_ledger_are_only_for_those_who_look_further():

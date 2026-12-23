@@ -11,6 +11,8 @@ field changes nothing in it (``projection`` has the audit and the tests change t
                                                          the helpers of none after them if any
      "need": int,                                        the helpers the work takes
      "both": bool,                                       both families have at least one
+     "willing": [{"npc": id, "waits": int}],             said yes to the manager and is not in yet
+     "called": bool,                                     the manager has called for helpers
      "hours": {"done": int, "need": int},                work hours done and needed
      "window": {"day", "from", "to", "place"} | null,    the next time work is done at the bridge
      "stop": {"zh", "en"} | null,                        why the last work time did no work
@@ -21,7 +23,7 @@ field changes nothing in it (``projection`` has the audit and the tests change t
                "last": {"day", "hour", "venue", "named", "accepted", "percent",
                         "elder": "absent" | "refused" | "accepted",
                         "why": {"zh", "en"} | null} | null},
-     "peace": {"state": "open" | "done", "grudge": int | null,
+     "peace": {"state": "open" | "done", "grudge": int | null, "goal": int,
                "acts": [{"id", "text": {"zh", "en"}, "done": bool}], "witnessed": bool}}
 
 *The bridge.* ``helpers``, ``need``, ``both``, ``hours``, ``window`` and ``deadline`` are the
@@ -34,7 +36,11 @@ has gone or the game has ended, and then null. ``stop`` is why the last morning 
 no work, from the sky of that day and from who had joined by then: a heavy rain, too few helpers,
 or the deadline gone. It is null if the work was done, if there was no such morning yet, and once
 the work is complete. ``needs`` is the table ``goals_work.NEED``, the bamboo and the timber the
-bridge takes, to be set against the pile at the bridge (``site``).
+bridge takes, to be set against the pile at the bridge (``site``). ``willing`` are those who said
+yes when the manager asked them to help and are not helpers, in the order of the cast, with
+``waits``, how many acquaintances they still want to see there: the number the manager was told,
+less those of theirs who have joined since (``willing``). It is 0 for one who waits for nobody, and
+the list is empty once the crew is ready. ``called`` says whether the manager has called.
 
 *The truth.* ``state`` is ``done`` once the flag ``truth_told`` is up. ``last`` is the last
 full statement in public (``assembly.last_statement``), when it was, where, how many named
@@ -44,31 +50,36 @@ null if the manager has made none. ``statement`` is the card in short (``stateme
 for each part, in order, the notes for the option chosen and against it, and whether nothing held
 bears on any option of it (the counts are nothing before an option is chosen).
 
-*The peace.* ``grudge`` is the metric of that name, the grudge between the heads of the two
-families as the larger of what each holds, from 0 to 100, and the peace is done once the flag
-``reconciled`` is up. ``acts`` are the deeds that move it, in the order a player does them
-(``peace`` has them): a head of a family who stops accusing in public (when a clarification is
-taken in, or the truth is told), the helpers of both families at work at the bridge the same
-morning, and a meal for the two heads with witnesses, which takes off more once the truth is told.
-No one of them makes the peace. ``witnessed`` is whether a reconciliation was seen (the flag
-``reconcile_seen``).
+*The peace.* ``grudge`` is the metric of that name, the grudge between the heads of the two families
+as the larger of what each holds, from 0 to 100, ``goal`` the number it has to fall below for the
+peace, from the condition of the goal of the script that raises ``reconciled``, and the peace is
+done once the flag ``reconciled`` is up. ``acts`` are the deeds that move it, in the order a player
+does them (``peace`` has them): a head of a family who stops accusing in public (when a
+clarification is taken in, or the truth is told), the helpers of both families at work at the bridge
+the same morning, and a meal for the two heads with witnesses, which takes off more once the truth
+is told. No one of them makes the peace. ``witnessed`` is whether a reconciliation was seen (the
+flag ``reconcile_seen``).
 """
 
 from __future__ import annotations
 
+import functools
 from typing import Any
 
 from lantern_core.world.bridge import (
+    account,
     agenda_facts,
     assembly,
     clock,
     goals,
     goals_call,
+    goals_rules,
     goals_work,
     numerals,
     peace,
     statement,
     weather,
+    willing,
 )
 
 TRUTH_TOLD, RECONCILED, RECONCILE_SEEN = "truth_told", "reconciled", "reconcile_seen"
@@ -135,6 +146,7 @@ ACTS = (
             ),
         },
     },
+    {"id": peace.BOOK, "text": account.board_text()},
 )
 
 # why no work was done in a morning
@@ -189,6 +201,18 @@ def _helpers(world: Any, world_state: dict[str, Any]) -> tuple[list[dict[str, An
 # ---------------------------------------------------------------------------- truth and peace
 
 
+@functools.cache
+def _grudge_goal() -> int:
+    """The number the grudge has to fall below for the peace: the bound that the goal of the script
+    which raises ``reconciled`` sets on it."""
+    for goal in goals_rules.rules().goals:
+        if goal.sets == RECONCILED:
+            for cond in goal.done_when.get("all", [goal.done_when]):
+                if cond.get("metric") == "grudge" and cond.get("op") == "<":
+                    return cond["value"]
+    raise ValueError("the goal of the peace sets no bound that the grudge must fall below")
+
+
 def _last(world: Any, world_state: dict[str, Any], told: bool) -> dict[str, Any] | None:
     """The last full statement in public, as the board shows it."""
     last = assembly.last_statement(world_state)
@@ -227,6 +251,8 @@ def wire(world: Any, world_state: dict[str, Any], tick: int) -> dict[str, Any]:
         "helpers": helpers,
         "need": goals_call.CREW,
         "both": both,
+        "willing": willing.listed(world, world_state),
+        "called": g["call"]["open"] >= 0,
         "hours": {"done": agenda_facts.hours_done(world_state), "need": goals_work.BRIDGE_HOURS},
         "window": agenda_facts.next_work_window(world, world_state, now),
         "stop": _stop(world, world_state, now),
@@ -237,6 +263,7 @@ def wire(world: Any, world_state: dict[str, Any], tick: int) -> dict[str, Any]:
         "peace": {
             "state": "done" if RECONCILED in flags else "open",
             "grudge": g["metrics"].get("grudge"),
+            "goal": _grudge_goal(),
             "acts": _acts(world_state),
             "witnessed": RECONCILE_SEEN in flags,
         },

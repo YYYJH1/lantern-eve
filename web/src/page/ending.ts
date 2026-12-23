@@ -12,7 +12,9 @@
  *   ending.passage  mended | detour | none
  *   ending.promised, ending.turnout
  *   ending.festival {route: bridge | lane | none, together: bool, lighter: [person], bearers: {place: people},
- *                    named: [{npc, place}]}: what the last night is staged from (see `Festival`). In the whole ending and in the compact one.
+ *                    named: [{npc, place, spot?}], given, beside: [person], leader, gong, speaker, words, stalls: [{npc, row}],
+ *                    programme: [{npc, slot}], slighted}: what the last night is staged from (see `Festival`). In the whole ending and in
+ *                    the compact one.
  *   ending.epilogue [{npc, id, text: {zh, en}}]: one or two sentences about each person who carries the days, in the order of
  *                   the cast. Only the whole form of the ending has it (the compact one of the frames after it leaves it out).
  *   ending.reveal   {truth: {variant, label: {zh, en}, props}, chains: [chain],
@@ -21,7 +23,7 @@
  *   chain           {id, label: {zh, en}, texts: {prop: {zh, en}}, planted: [[prop, speaker, listener]],
  *                    true: [prop], told: [[claim, speaker, listener, prop, op, tick]], held, reached: [person]}
  *   player section  {spoke: {tellings, lies, ways, told: [[claim, listener, prop, way, lie, tick]], reached,
- *                    retold, furthest, caught: [[prop, person, tick]]},
+ *                    retold, furthest, caught: [[prop, person, tick]], words: [{zh, en} | null]},
  *                    said_of_me: [[claim, speaker, listener, prop, tick]], texts: {prop: {zh, en}}, ...}
  *
  * A label that arrives as a plain string, not as a text in both languages, is kept as a Chinese text
@@ -118,17 +120,43 @@ export interface Epilogue {
 /** The way the parade of the last night goes: over the mended bridge, along the lane behind the temple, or nowhere. */
 export type FestivalRoute = "bridge" | "lane" | "none";
 
+/** One end of the bridge, for a named person who stands there to watch it. */
+export type FestivalSpot = "west" | "east";
+
+/** The family that was given nothing while the other family lit the main lantern, or "" where nobody was slighted. */
+export type SlightedFamily = "fam_li" | "fam_zhou" | "";
+
 /**
  * What the core says the last night is to be staged from (`ending.festival`): the way the parade goes, whether the two families are
- * together (the peace was made), who lights the main lantern (both family heads, the elder alone, or nobody), the people of the picture by
- * the district they live in (the sum is the turnout, or 120 if that is more), and the place each named person is bound for.
+ * together (the peace was made), the people of the picture by the district they live in (the sum is the turnout, or 120 if that is more),
+ * the place each named person is bound for, and what the manager gave away: who lights the main lantern (`given` where it was promised to
+ * them), which heads of families stand by it, who walks at the head of the parade, who speaks and what, who has a stall and in which row, and
+ * who is on the programme. A key that is missing reads as `given` false, an empty list and no name.
  */
 export interface Festival {
   route: FestivalRoute;
   together: boolean;
+  /** Who lights the main lantern: both heads of the families, one person, or nobody. */
   lighter: string[];
   bearers: Record<string, number>;
-  named: Array<{ npc: string; place: string }>;
+  /** With a `spot` the place is the bridge and the person stands at that end of it. */
+  named: Array<{ npc: string; place: string; spot?: FestivalSpot }>;
+  given: boolean;
+  /** The heads of the families who stand by the main lantern while somebody else lights it. */
+  beside: string[];
+  /** Who walks at the head of the parade with the first lantern, or "". */
+  leader: string;
+  /** The watchman, where somebody else leads and the watchman walks behind with the gong, or "". */
+  gong: string;
+  /** Who speaks under the main lantern, or "". */
+  speaker: string;
+  /** What the speaker says, or null. */
+  words: Name | null;
+  /** The stalls of the market that were given, the front row first: at most two in front and four behind. */
+  stalls: Array<{ npc: string; row: "front" | "back" }>;
+  /** The programme in front of the hall, by the number in it: at most five. */
+  programme: Array<{ npc: string; slot: number }>;
+  slighted: SlightedFamily;
 }
 
 export interface EndingView {
@@ -235,7 +263,10 @@ function wordsIn(texts: unknown, prop: string): Name | null {
   return isRecord(texts) ? readLabel(texts[prop]) : null;
 }
 
-/** What the manager told, with the words of each telling and whether the listener caught it as a lie. */
+/**
+ * What the manager told, with the words of each telling and whether the listener caught it as a lie. `words` has an entry for each row of
+ * `told`: the words the telling passed on where they are not the sentence of the prop, and null where they are.
+ */
 function readMyTellings(mine: Record<string, unknown> | null): MyTelling[] | null {
   const spoke = mine !== null && isRecord(mine.spoke) ? mine.spoke : null;
   if (spoke === null || !Array.isArray(spoke.told)) return null;
@@ -243,8 +274,9 @@ function readMyTellings(mine: Record<string, unknown> | null): MyTelling[] | nul
   for (const row of Array.isArray(spoke.caught) ? spoke.caught : []) {
     if (Array.isArray(row) && typeof row[0] === "string" && typeof row[1] === "string") caught.add(`${row[0]}|${row[1]}`);
   }
+  const words = Array.isArray(spoke.words) ? spoke.words : [];
   const out: MyTelling[] = [];
-  for (const row of spoke.told) {
+  for (const [at, row] of spoke.told.entries()) {
     if (!Array.isArray(row)) continue;
     const [, listener, prop, way, lie, tick] = row as unknown[];
     if (typeof listener !== "string" || typeof prop !== "string") continue;
@@ -255,7 +287,7 @@ function readMyTellings(mine: Record<string, unknown> | null): MyTelling[] | nul
       lie: wasLie,
       caught: wasLie && caught.has(`${prop}|${listener}`),
       tick: int(tick) ?? 0,
-      text: wordsIn(mine?.texts, prop),
+      text: readLabel(words[at]) ?? wordsIn(mine?.texts, prop),
     });
   }
   return out.sort((a, b) => a.tick - b.tick);
@@ -288,6 +320,44 @@ export function readEpilogue(raw: unknown): Epilogue[] | null {
 }
 
 const ROUTES: readonly FestivalRoute[] = ["bridge", "lane", "none"];
+const SPOTS: readonly FestivalSpot[] = ["west", "east"];
+const STALL_ROWS = { front: 2, back: 4 } as const;
+const PROGRAMME_SLOTS = 5;
+
+const person = (value: unknown): string => (typeof value === "string" ? value : "");
+
+function readNamed(raw: unknown): Festival["named"] {
+  const named: Festival["named"] = [];
+  for (const row of Array.isArray(raw) ? raw : []) {
+    if (!isRecord(row) || typeof row.npc !== "string" || typeof row.place !== "string") continue;
+    const spot = SPOTS.find((each) => each === row.spot);
+    named.push(spot === undefined ? { npc: row.npc, place: row.place } : { npc: row.npc, place: row.place, spot });
+  }
+  return named;
+}
+
+/** The stalls, the front row first, no more than a row holds, each person once. */
+function readStalls(raw: unknown): Festival["stalls"] {
+  const out: Festival["stalls"] = [];
+  for (const row of ["front", "back"] as const) {
+    const taken = () => out.filter((each) => each.row === row).length;
+    for (const entry of Array.isArray(raw) ? raw : []) {
+      if (!isRecord(entry) || typeof entry.npc !== "string" || entry.row !== row || out.some((each) => each.npc === entry.npc)) continue;
+      if (taken() < STALL_ROWS[row]) out.push({ npc: entry.npc, row });
+    }
+  }
+  return out;
+}
+
+/** The programme in the order of its numbers, each person once. */
+function readProgramme(raw: unknown): Festival["programme"] {
+  const out: Festival["programme"] = [];
+  for (const entry of Array.isArray(raw) ? raw : []) {
+    if (!isRecord(entry) || typeof entry.npc !== "string" || int(entry.slot) === null || out.some((each) => each.npc === entry.npc)) continue;
+    out.push({ npc: entry.npc, slot: int(entry.slot) ?? 0 });
+  }
+  return out.sort((a, b) => a.slot - b.slot).slice(0, PROGRAMME_SLOTS);
+}
 
 /** The `festival` of an ending, or null where it is not one the page can stage. */
 export function readFestival(raw: unknown): Festival | null {
@@ -299,11 +369,22 @@ export function readFestival(raw: unknown): Festival | null {
       if (n !== null && n > 0) bearers[place] = n;
     }
   }
-  const named: Festival["named"] = [];
-  for (const row of Array.isArray(raw.named) ? raw.named : []) {
-    if (isRecord(row) && typeof row.npc === "string" && typeof row.place === "string") named.push({ npc: row.npc, place: row.place });
-  }
-  return { route: raw.route as FestivalRoute, together: raw.together === true, lighter: strings(raw.lighter), bearers, named };
+  return {
+    route: raw.route as FestivalRoute,
+    together: raw.together === true,
+    lighter: strings(raw.lighter),
+    bearers,
+    named: readNamed(raw.named),
+    given: raw.given === true,
+    beside: strings(raw.beside),
+    leader: person(raw.leader),
+    gong: person(raw.gong),
+    speaker: person(raw.speaker),
+    words: readLabel(raw.words),
+    stalls: readStalls(raw.stalls),
+    programme: readProgramme(raw.programme),
+    slighted: raw.slighted === "fam_li" || raw.slighted === "fam_zhou" ? raw.slighted : "",
+  };
 }
 
 /** The ending the `ending` event reports, or the `ending` key of a frame, which is the same object. */

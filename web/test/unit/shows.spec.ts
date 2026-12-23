@@ -32,10 +32,10 @@ test.describe("which flag is which job", () => {
     expect(jobsDone({ bridge: { state: "repairing" } }, null)).toEqual([]);
     expect(jobsDone({ bridge: { state: "detour" } }, null)).toEqual([]);
     expect(jobsDone({ bridge: { state: "mended" } }, null)).toEqual(["bridge"]);
-    const open = { truth: { state: "open" as const, last: null }, peace: { state: "open" as const, grudge: 60, acts: [], witnessed: false } };
+    const open = { truth: { state: "open" as const, last: null }, peace: { state: "open" as const, grudge: 60, goal: 30, acts: [], witnessed: false } };
     expect(jobsDone({}, open)).toEqual([]);
     expect(jobsDone({}, { ...open, truth: { state: "done", last: null } })).toEqual(["truth"]);
-    expect(jobsDone({ bridge: { state: "mended" } }, { truth: { state: "done", last: null }, peace: { state: "done", grudge: 10, acts: [], witnessed: true } })).toEqual(["bridge", "truth", "peace"]);
+    expect(jobsDone({ bridge: { state: "mended" } }, { truth: { state: "done", last: null }, peace: { state: "done", grudge: 10, goal: 30, acts: [], witnessed: true } })).toEqual(["bridge", "truth", "peace"]);
   });
 });
 

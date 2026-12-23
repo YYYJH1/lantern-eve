@@ -41,6 +41,8 @@ export interface Wants {
   request: AskItem;
   /** The promise they ask for. */
   offer: Offer;
+  /** Whether the manager has promised them the same thing before. */
+  again: boolean;
 }
 
 /**
@@ -109,7 +111,7 @@ function wantsOf(raw: unknown): Wants | null {
   const request = askOf(raw.request);
   const offer = offerOf(raw.offer);
   if (request === null || offer === null) return null;
-  return { key: text(raw.key), token: text(raw.token), asks: readName(raw.asks), request, offer };
+  return { key: text(raw.key), token: text(raw.token), asks: readName(raw.asks), request, offer, again: raw.again === true };
 }
 
 /**
@@ -185,14 +187,14 @@ export function taskSubjects(task: Task): { people: string[]; things: string[]; 
 function names(task: Task, topic: Topic, partner: string): boolean {
   const subjects = taskSubjects(task);
   if (topic.kind === "person") return topic.id !== partner && subjects.people.includes(topic.id);
-  if (topic.kind === "thing") return subjects.things.includes(topic.id);
+  if (topic.kind === "thing" || topic.kind === "matter") return subjects.things.includes(topic.id);
   if (topic.kind === "place") return subjects.places.includes(topic.id);
   return false;
 }
 
-/** The order of the kinds when nothing else tells them apart: a line of the notebook, then a thing, a place, a person, and last what a person likes. */
-const KIND_RANK: Readonly<Record<AskKind, number>> = { entry: 0, thing: 1, place: 2, person: 3, taste: 4 };
-const kindRank = (kind: string): number => KIND_RANK[kind as AskKind] ?? 5;
+/** The order of the kinds when nothing else tells them apart: a line of the notebook, then a thing, a matter, a place, a person, and last what a person likes. */
+const KIND_RANK: Readonly<Record<AskKind, number>> = { entry: 0, thing: 1, matter: 2, place: 3, person: 4, taste: 5 };
+const kindRank = (kind: string): number => KIND_RANK[kind as AskKind] ?? 6;
 
 export interface TopicContext {
   /** The person of the talk, who is no topic of their own talk. */
@@ -204,6 +206,8 @@ export interface TopicContext {
   fresh: readonly string[];
   /** The topics already asked of this person today. */
   asked: ReadonlySet<string>;
+  /** What a task's button asked about, where it names one: a matter between people that it names comes first. */
+  wanted?: string | null;
 }
 
 /** Whether any of these words say the name of the topic. A name of a single character is not looked for in running words. */
@@ -223,12 +227,14 @@ const wordsOf = (task: Task): Name[] => [task.text, task.why, task.next, task.bl
  * 1. a topic not yet asked of this person today comes before one already asked, since the answer would be the same;
  * 2. among those, the need of the day: a topic that the task in hand (the red slip) names by its action comes first, then one its words
  *    speak of, then one that another open task names or speaks of, or that a line of the notebook not yet looked at speaks of, then the rest;
- * 3. then a line of the notebook comes before a thing, a thing before a place, a place before a person, and a person before a taste, and a
- *    line not yet looked at before the others;
+ * 3. then a line of the notebook comes before a thing, a thing before a matter, a matter before a place, a place before a person, and a
+ *    person before a taste, and a line not yet looked at before the others;
  * 4. what remains keeps the order the core gave.
+ *
+ * A matter that the button of a task has just asked about (`wanted`) comes before everything, asked or not.
  */
 export function rankTopics(topics: readonly Topic[], context: TopicContext): Topic[] {
-  const { partner, slice, entries, fresh, asked } = context;
+  const { partner, slice, entries, fresh, asked, wanted = null } = context;
   const followed = slice.tasks?.list.find((task) => task.id === slice.tasks?.tracked && isLive(task)) ?? null;
   const others = (slice.tasks?.list ?? []).filter((task) => task !== followed && isLive(task));
   const hint = slice.hint;
@@ -242,7 +248,10 @@ export function rankTopics(topics: readonly Topic[], context: TopicContext): Top
   };
   const rows = topics
     .filter((topic) => !(topic.kind === "person" && topic.id === partner))
-    .map((topic, index) => ({ topic, key: [asked.has(topic.id) ? 1 : 0, -need(topic), kindRank(topic.kind), topic.kind === "entry" && fresh.includes(topic.id) ? 0 : 1, index] }));
+    .map((topic, index) => {
+      const sent = topic.kind === "matter" && topic.id === wanted;
+      return { topic, key: [sent ? 0 : 1, asked.has(topic.id) ? 1 : 0, -need(topic), kindRank(topic.kind), topic.kind === "entry" && fresh.includes(topic.id) ? 0 : 1, index] };
+    });
   rows.sort((a, b) => {
     for (let i = 0; i < a.key.length; i++) {
       const d = (a.key[i] ?? 0) - (b.key[i] ?? 0);

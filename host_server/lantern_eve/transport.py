@@ -78,6 +78,10 @@ class Transport(abc.ABC):
         """An outcome for a request that cannot be made at all, or None. No I/O."""
         return None
 
+    def has_model(self) -> bool:
+        """Whether a model can be asked, so that a page may let the player type. No I/O."""
+        return False
+
     @abc.abstractmethod
     def start(self, request: Mapping[str, Any], tick: int) -> None:
         """Begin a call for a request of the core. Must not block."""

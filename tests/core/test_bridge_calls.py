@@ -318,8 +318,15 @@ def walk(value: Any, path: tuple = ()) -> Iterator[tuple[str, str]]:
         yield ".".join(path), value
 
 
-# the places where a name may be a person's own: the words over a head, and what a model is asked
-SPOKEN = ("frame.bubbles.*.text.zh", "frame.bubbles.*.text.en", "requests.*.messages.*.content")
+# the places where a name may be a person's own: the words over a head, the same words in the signal
+# of an answer, and what a model is asked
+SPOKEN = (
+    "frame.bubbles.*.text.zh",
+    "frame.bubbles.*.text.en",
+    "replied.*.text.zh",
+    "replied.*.text.en",
+    "requests.*.messages.*.content",
+)
 
 
 def test_a_name_of_a_table_is_only_ever_in_the_words_of_a_person_and_in_the_prompt(calls):
@@ -332,7 +339,9 @@ def test_a_name_of_a_table_is_only_ever_in_the_words_of_a_person_and_in_the_prom
     spoken = 0
     while driver.game.tick < 2 * persuade_driver.DAY:
         _, out = driver.call()
-        for shape, text in walk(out):
+        answers = [event for event in out["events"] if event["kind"] == "replied"]
+        rest = [event for event in out["events"] if event["kind"] != "replied"]
+        for shape, text in walk({**out, "events": rest, "replied": answers}):
             if MARKER.search(text):
                 found[shape] = found.get(shape, 0) + 1
         world = state_of(driver.game)

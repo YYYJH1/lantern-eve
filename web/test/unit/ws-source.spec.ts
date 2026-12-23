@@ -51,8 +51,8 @@ test.afterEach(() => {
   globalThis.WebSocket = real;
 });
 
-/** A port that has said hello and been welcomed, with the messages it hands to the page collected. */
-function connected(): { port: WsHostPort; socket: FakeSocket; got: HostToPage[] } {
+/** A port that has said hello and been welcomed, with the messages it hands to the page collected. `more` is added to the welcome. */
+function connected(more: Record<string, unknown> = {}): { port: WsHostPort; socket: FakeSocket; got: HostToPage[] } {
   const port = new WsHostPort("ws://127.0.0.1:1/ws");
   const got: HostToPage[] = [];
   port.addEventListener("message", (event) => got.push(event.data));
@@ -60,7 +60,7 @@ function connected(): { port: WsHostPort; socket: FakeSocket; got: HostToPage[] 
   const socket = FakeSocket.last;
   if (socket === null) throw new Error("the port made no socket");
   socket.open();
-  socket.hear(WELCOME);
+  socket.hear({ ...WELCOME, ...more });
   return { port, socket, got };
 }
 
@@ -195,5 +195,17 @@ test.describe("a new game over the socket", () => {
     ]);
     // JSON leaves out what is not set, so the server sees no scenario, seed or story it was not given.
     expect(Object.keys(sent[1] ?? {}).sort()).toEqual(["preset", "type"]);
+  });
+});
+
+test.describe("the model of the server host", () => {
+  const ready = (got: HostToPage[]) => got.find((m) => m.type === "ready") as { model?: boolean } | undefined;
+
+  test("is said by the welcome and handed on with the ready, and a server that says nothing has none", async () => {
+    for (const [welcome, model] of [[{ model: true }, true], [{ model: false }, false], [{}, undefined]] as const) {
+      const { got } = connected(welcome);
+      await flush();
+      expect(ready(got)?.model).toBe(model);
+    }
   });
 });

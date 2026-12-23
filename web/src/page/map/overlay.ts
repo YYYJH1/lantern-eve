@@ -406,7 +406,7 @@ export class TalkMarks {
     return node;
   }
 
-  update(talkers: readonly string[], people: People, camera: Camera, viewW: number, viewH: number): void {
+  update(talkers: readonly string[], people: People, camera: Camera, viewW: number, viewH: number, buttons: readonly Box[] = []): void {
     let used = 0;
     for (const id of talkers) {
       if (used >= MAX_TALK_MARKS) break;
@@ -416,7 +416,11 @@ export class TalkMarks {
       const sx = p.x;
       const sy = p.y - at.top * camera.zoom;
       const node = this.pool[used] ?? this.make();
-      node.position.set(Math.round(clamp(sx - MARK_W / 2, 6, Math.max(6, viewW - MARK_W - 6))), Math.round(Math.max(4, sy - MARK_H - 8)));
+      const x = Math.round(clamp(sx - MARK_W / 2, 6, Math.max(6, viewW - MARK_W - 6)));
+      // A mark that a button over the map would be on goes over the button.
+      let y = sy - MARK_H - 8;
+      for (const button of buttons) if (overlaps({ x, y, w: MARK_W, h: MARK_H + 6 }, button, 2)) y = button.y - MARK_H - 8;
+      node.position.set(x, Math.round(Math.max(4, y)));
       node.visible = sx > -40 && sx < viewW + 40 && sy > -40 && sy < viewH + 60;
       used++;
     }

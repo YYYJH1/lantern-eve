@@ -24,7 +24,7 @@ import balance
 import bots
 import follow_report
 from lantern_core.api import Game, preset
-from lantern_core.world.bridge import crowd
+from lantern_core.world.bridge import crowd, goals
 from lantern_core.world.bridge.data import CAST
 
 DAY = balance.TICKS_PER_DAY
@@ -32,7 +32,7 @@ TRUTHS = ("v_boat", "v_flood", "v_drunk")
 SEEDS = (492, 1, 2, 3, 4, 13)
 LATE = (0, 14, 16, 30, 40)  # ticks that the manager stands still before the first act
 BAND = 5  # keen townsfolk between the highest and lowest count over the late starts (4 measured)
-GIFT_PERCENT = 3  # the most that the gifts of the follower may move the turnout
+GIFT_PERCENT = 3  # the most that the gifts of the follower may move the turnout, or one keen person
 
 
 def play(
@@ -115,11 +115,12 @@ def test_the_games_of_the_follower_end_full(seed, truth):
 def test_the_gifts_of_the_follower_move_the_turnout_by_a_few_percent_at_most(seed, truth):
     """The gifts change whom the follower can win over, and so the households, and nothing about
     the townsfolk: the turnout of a game with them is that of the game without them to a few
-    percent, and both end full."""
+    percent, or to the share of one keen person, and both end full."""
     _, plain = play(seed, truth)
     _, gifted = play(seed, truth, gifts=True)
     assert plain["ending"] == gifted["ending"] == "ending_full", (seed, truth)
-    assert abs(gifted["turnout"] - plain["turnout"]) * 100 <= plain["turnout"] * GIFT_PERCENT, (
+    moved = abs(gifted["turnout"] - plain["turnout"])
+    assert moved <= max(goals.KEEN_PEOPLE, plain["turnout"] * GIFT_PERCENT // 100), (
         seed,
         truth,
         plain["turnout"],

@@ -111,19 +111,6 @@
   margin-top: 0;
 }
 
-/* In a talk the bio is one line, the heading, and the words open on a click. */
-.person-bio-fold {
-  margin-bottom: 4px;
-}
-
-.person-bio-fold > summary {
-  cursor: pointer;
-}
-
-.person-bio-fold[open] > summary {
-  margin-bottom: 6px;
-}
-
 /* Under what the town says: what the person leans to and the other account they were told, if they said so. */
 .person-lean {
   margin: 0 0 8px;

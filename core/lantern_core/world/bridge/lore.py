@@ -222,7 +222,7 @@ class Lore:
             if who is not None and not prop.neg and prop.pred not in STATIC_PREDS:
                 see(who, prop_id, FIRST_HAND_CONFIDENCE)
         for ev in SCRIPT["evidence"]:
-            if variant.id in ev["real_in"]:
+            if "acquire" in ev and variant.id in ev["real_in"]:
                 for prop_id in ev["supports"]:
                     if prop_id in true:
                         see(ev["acquire"]["from"], prop_id, FIRST_HAND_CONFIDENCE)

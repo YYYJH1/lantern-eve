@@ -108,7 +108,7 @@ def test_a_bridge_game_gets_the_prices_and_the_cap_of_the_file_in_its_header(tmp
     # The rows of the example are the prices the core starts with, so the game is the same game.
     assert capsys.readouterr().out == plain
     header = replay_header(tmp_path / "a")
-    assert (header["price_cheap_in"], header["price_strong_out"]) == (150_000, 8_000_000)
+    assert (header["price_cheap_in"], header["price_strong_out"]) == (150_000, 2_000_000)
     assert header["budget_cap"] == 3_000_000
 
     prices = write_prices(tmp_path / "prices.yaml")

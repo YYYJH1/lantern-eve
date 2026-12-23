@@ -226,9 +226,9 @@ def test_the_run_judges_and_asks_for_a_hint_and_previews_what_it_asks(cpython):
     assert summary["costs"] == [10, 10, 15, 20, 20, 20]
     assert summary["odds"] == [None, None, None, None, "low", None]
     # the clerk is out with the Zhou carts until the third day, whichever way the bridge broke, so
-    # on the first day the answer is that it is not the time and not that he does not trust the
+    # on the first day the answer says when to come back, and not that the clerk does not trust the
     # manager yet
-    assert summary["blockers"][3] == ["Try again later"]
+    assert summary["blockers"][3] == ["Come back after eight in the morning the day after tomorrow"]
     assert summary["blockers"][:3] == [[], [], []] and summary["blockers"][4:] == [[], []]
     assert len(summary["previews"]) == 64  # a digest of them, which the hosts must agree on
     # the tellings out of earshot are bubbles without words, and the ones in earshot have them

@@ -82,8 +82,7 @@ def test_a_request_with_no_words_is_not_judged_and_is_answered_at_once():
     room = Room(WHO)
     trust(room.game, WHO, 40)
     out = room.act("entrust", kind="join")
-    (request,) = out["requests"]
-    assert request["interaction_id"].startswith("entrust:")  # the reply, not a judge
+    assert out["requests"] == [] and room.thinking(out) is None  # no judge, and no reply to word
     assert room.ack(out) == [("applied", None)]
     assert "wording" not in entrusted(out) and room.section["judge"]["asked"] == 0
 
@@ -113,7 +112,7 @@ def test_a_promise_with_words_is_answered_but_not_judged():
 
 def test_the_wording_is_added_to_the_score_and_the_answer_is_made_when_it_comes():
     room = Room(WHO)
-    total, need = at_total(room, -3)
+    total, need = at_total(room, 7)  # the words add 4, which makes it a yes to act on at once
     request = judge_of(room.act("entrust", kind="join", words=WORDS))
     out = room.result(request, "ok", '{"score": 4}')
     event = entrusted(out)
@@ -365,8 +364,9 @@ def test_a_game_restored_while_the_judge_is_out_goes_on_to_the_same_answer():
 
 def test_the_verdict_is_asked_for_after_the_judgement_and_lands_like_any_other():
     room = Room(WHO)
-    at_total(room, 0)
-    script = Script({"judge": ['{"score": 2}'], "entrust": [GOOD]})
+    at_total(room, 8)  # a yes that waits has no words asked for (``willing``)
+    sentence = say("今天风很大。", "Windy today.")  # all that is asked of the person afterwards
+    script = Script({"judge": ['{"score": 2}'], "entrust": [sentence]})
     out = script.play(room, room.act("entrust", kind="join", words=WORDS))
     assert [r["interaction_id"].split(":")[0] for r in script.asked] == ["judge", "entrust"]
     assert room.line()[2] == "said" and room.thinking(out) is None

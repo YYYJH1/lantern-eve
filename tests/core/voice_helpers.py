@@ -36,11 +36,18 @@ def says_pointing(out: dict[str, Any], person: str, code: str, who: str) -> None
 
 
 def claim_wordings(
-    prop: Prop, modality: str, source: str, speaker: str, pick: int = 0, lead: str = ""
+    prop: Prop,
+    modality: str,
+    source: str,
+    speaker: str,
+    pick: int = 0,
+    lead: str = "",
+    account: tuple[str, str] | None = None,
 ) -> list[dict[str, str]]:
     """Every way ``speaker`` can word a claim of ``prop``: one for each variant of their frame,
     and with a ``lead`` (a fixed line that opens the answer), each of the ways they say that. The
-    people in it are named as ``speaker`` names them."""
+    people in it are named as ``speaker`` names them. ``account`` is the clause it came down to
+    them in, if it is not the prop's (``retold.worded``)."""
     lo = lore()
     voice = VOICES[speaker]
     key = frame_key(modality, source, speaker, lo.lines.is_known(prop))
@@ -59,6 +66,7 @@ def claim_wordings(
             pick=pick,
             frame=variant,
             hedges=voice["hedges"],
+            told=account,
         )
         if lead:
             out += [phrases.joined(opener, said) for opener in voices.variants(speaker, lead)]

@@ -137,6 +137,19 @@ predicates:
       - {name: whom, type: person, required: true}
       - {name: what, type: thing, required: true}
       - {name: where, type: place, required: true}
+  # what a person owns up to the manager when enough has been put to them (`world/bridge/faces.py`):
+  # the prop is made in play, so no variant holds it
+  - id: owned_up
+    label: 当面认了
+    slots:
+      - {name: who, type: person, required: true}
+      - {name: what, type: thing, required: true}
+  # an entry about the last mending of the bridge, as a person tells it (`world/bridge/account.py`):
+  # the words of its note are the script's own, and only that table tells it
+  - id: recorded
+    label: 记了一笔
+    slots:
+      - {name: where, type: place, required: true}
   # what the town can come to say about the festival manager, a person who is not of the cast:
   # the manager is named in the slot by the id "player", and the props are made in play
   - id: lied

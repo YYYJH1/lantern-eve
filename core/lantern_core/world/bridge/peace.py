@@ -3,7 +3,7 @@
 The goal ``g_reconcile`` is met when the grudge between the heads of the two families (the metric
 ``grudge``, the larger of what each holds against the other, from 0 to 100) is under thirty and a
 reconciliation was seen (a table for both heads with witnesses, ``assembly``). No one deed does it.
-Three kinds lower the grudge, and the board lists them as ``peace.acts`` in the order a player
+Four kinds lower the grudge, and the board lists them as ``peace.acts`` in the order a player
 does them:
 
 ``stop_blaming``    a clarification that somebody took in is made in front of a head of a family
@@ -21,6 +21,9 @@ does them:
 ``witnessed_meal``  the table for both heads with at least three others there (``assembly``):
                     ``assembly.MEAL_DROP``, or ``assembly.MEAL_DROP_AFTER_TRUTH`` once the truth
                     is told. It raises the flag ``reconcile_seen``.
+``mend_book``       the clan book put right about the last mending of the bridge (``account``), by
+                    the amounts of its table. It is one more way and never needed: the goal is as
+                    it was without it.
 
 So a meal alone does not make the peace: with the grudge at 67 the table after the truth takes it to
 43, and it takes the clarification and a morning of work besides to bring it under thirty. The deeds
@@ -37,7 +40,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
-from lantern_core.world.bridge import bonds, clock, goals_call, goals_work, tasks
+from lantern_core.world.bridge import account, bonds, clock, goals_call, goals_work, tasks
 from lantern_core.world.bridge.lore import lore
 
 if TYPE_CHECKING:
@@ -45,7 +48,8 @@ if TYPE_CHECKING:
     from lantern_core.world.bridge.world import BridgeWorld
 
 STOP, WORK, MEAL = "stop_blaming", "work_together", "witnessed_meal"
-ACTS = (STOP, WORK, MEAL)  # in the order a player does them
+BOOK = "mend_book"
+ACTS = (STOP, WORK, MEAL, BOOK)  # in the order a player does them
 HEADS = goals_call.HEADS
 STOP_DROP = 8
 WORK_DROP = 10
@@ -171,4 +175,5 @@ def done(world_state: dict[str, Any]) -> dict[str, bool]:
         STOP: bool(record["stop"]) or "truth_told" in flags,
         WORK: bool(record["work"]),
         MEAL: "reconcile_seen" in flags,
+        BOOK: account.done(world_state),
     }

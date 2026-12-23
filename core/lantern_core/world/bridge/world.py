@@ -51,7 +51,7 @@ DEFAULT_CONFIG: dict[str, int] = {
     "price_cheap_in": 150_000,
     "price_cheap_out": 1_500_000,
     "price_strong_in": 800_000,
-    "price_strong_out": 8_000_000,
+    "price_strong_out": 2_000_000,
 }
 _CONFIG_RANGES = {
     "days": (1, 30),
@@ -98,13 +98,10 @@ PRESETS: dict[str, dict[str, Any]] = {
 }
 FRAME_KEYS = ("npcs", "time", "weather", "bubbles", "dots", "lanterns", "hud")
 
-# This revision changes cast introductions and wording, retaining the same case and rules.
-# Keep the published digest so the state, saved snapshots and replay checkpoints still agree.
-_COMPATIBLE_CONTENT_HASHES = {
-    "6ebf6cb86a1748edb77d5862f1d8f37214c0ccd3c1d279ebb5ed630587d573ce": (
-        "b15fc24032bd7d6b08c89a44c0b42543fefefc7c6599b692240bb91f656f8123"
-    ),
-}
+# A save carries the digest of the content it was made from and opens only where the content has
+# that digest. A later change of words that leaves the games of this version as they are maps the
+# digest of the new content to the one the saves already carry, so that they still open.
+_COMPATIBLE_CONTENT_HASHES: dict[str, str] = {}
 
 
 def preset(

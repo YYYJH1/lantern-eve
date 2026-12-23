@@ -63,6 +63,8 @@ def test_a_talk_plays_against_the_real_provider_within_eight_capped_calls():
     booked = report.ledger["cheap"]["ok"] + report.ledger["strong"]["ok"]
     assert booked >= 1
     # every reply that came was either shown after the gate or left to the rules
-    assert report.answers and all(a["result"] in ("line", "template") for a in report.answers)
+    assert report.answers
+    # (a sentence added to an answer may also be left out, when there is nothing to add)
+    assert all(a["result"] in ("line", "kept", "template") for a in report.answers)
     key = os.environ.get(KEY_VARIABLE or "", "")
     assert not key or key not in "\n".join(report.lines())

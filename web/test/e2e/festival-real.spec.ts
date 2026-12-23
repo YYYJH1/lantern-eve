@@ -2,7 +2,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import type { Page } from "@playwright/test";
 import { expect, type LanternPage, test } from "../support/fixtures.ts";
-import { advance, festival, frames, reasons, SHOTS, still } from "../support/festival.ts";
+import { advance, festival, frames, GIVEN_NIGHT, reasons, SHOTS, still } from "../support/festival.ts";
 import { steady } from "../support/steady.ts";
 
 // The festival night on the real core. A game of three days is played in the page (the helpers, the materials, the truth and the peace by the test
@@ -10,11 +10,29 @@ import { steady } from "../support/steady.ts";
 // takes a small picture for each while its show plays, and at the last night the festival night plays before the ending page, which has a row of
 // the moments at its foot. The game saves itself at its end, and that recording is then played on a page of a recording to its end: it has the same
 // night, the same moments with a picture each, and the same ending page. The shows play on a clock that the test moves by hand.
+// A second game gives out the lantern, the head of the parade, the blessings, the stalls and the programme, and the night is made of that.
 test.use({ map: true });
 
-const GAME = "scenario=bridge&seed=7&pace=60&config=dev_actions:1,days:3&director=on&festival=on&showclock=manual&autosave=on";
+const GIVING = "scenario=bridge&seed=7&pace=60&config=dev_actions:1,days:3&director=on&festival=on&showclock=manual";
+const GAME = `${GIVING}&autosave=on`;
 const HEADS = ["li_laotai", "zhou_zhanggui"];
 const JOINERS = ["cha_laoban", "li_da", "zhou_niangzi", "li_er", "li_xiaomei", "zhou_dalang", "zhou_erlang", "zhou_huoji", "old_he", "mujiang"];
+
+/** What the second game gives out, in the order it is promised: the night of `GIVEN_NIGHT`. */
+const PROMISES = [
+  ["li_er", "t_honor_light"],
+  ["shitou", "lead_lanterns"],
+  ["sishu_xiansheng", "stage_words"],
+  ["cha_laoban", "front"],
+  ["zhou_niangzi", "front"],
+  ["zhangfang", "back"],
+  ["mujiang", "back"],
+  ["miaozhu", "back"],
+  ["old_he", "back"],
+  ["zhou_erlang", "2"],
+  ["li_xiaomei", "1"],
+  ["xiao_man", "3"],
+] as const;
 
 const act = (page: Page, body: Record<string, unknown>) => page.evaluate((b) => window.__lantern.client.player(b), body);
 const showOf = (page: Page): Promise<string | null> => page.evaluate(() => document.querySelector('[data-testid="director"]')?.getAttribute("data-show") ?? null);
@@ -136,7 +154,9 @@ test.describe("the festival night on the real core", () => {
     expect(live.stage.lighters).toEqual(HEADS);
     expect(live.stage.bearers).toBeGreaterThan(0);
     expect(live.stage.bearers).toBeLessThanOrEqual(120);
-    expect(live.stage.named + live.stage.lighters.length).toBe(20);
+    // Nobody was promised the head of the parade, so the watchman leads it with the gong. Everybody has a part.
+    expect(live.stage.parts).toMatchObject({ li_laotai: "lighter", zhou_zhanggui: "lighter", gengfu: "leader" });
+    expect(Object.keys(live.stage.parts)).toHaveLength(20);
     const ending = await page.evaluate(() => window.__lantern.play.state.ending);
     expect(ending?.id).toBe("ending_full");
     expect(live.plan.seed).toBe(ending?.tick);
@@ -209,6 +229,91 @@ test.describe("the festival night on the real core", () => {
     await toTheRow(page);
     await snap(page, "sought-ending-cards");
     await expect.poll(() => reasons(page)).not.toContain("show");
+    expect(lantern.pageErrors).toEqual([]);
+  });
+
+  test("is made of what the manager gave out: the last day says who has what, everybody has the part they were promised, and the ending page begins with them", async ({ lantern }: { lantern: LanternPage }) => {
+    test.setTimeout(600_000);
+    const page = lantern.page;
+    await page.setViewportSize({ width: 1280, height: 760 });
+    await lantern.open(GIVING, { menu: false });
+    await page.waitForFunction(() => window.__lantern.play.director.port !== null, undefined, { timeout: 120_000 });
+    if (SHOTS !== "") await still(page);
+    for (const npc of JOINERS) await act(page, { type: "dev_goal", op: "join", npc });
+    for (const npc of ["li_da", "zhou_zhanggui"]) await act(page, { type: "dev_goal", op: "material", npc });
+    await act(page, { type: "dev_goal", op: "truth" });
+    await act(page, { type: "dev_goal", op: "reconcile" });
+    await act(page, { type: "dev_goal", op: "grudge", value: 12 });
+    for (const [npc, item] of PROMISES) await act(page, { type: "dev_goal", op: "promise", npc, item });
+
+    // The frames of the last day have it, and the bridge is mended on the morning of that day.
+    const settled = page.waitForFunction(
+      () => {
+        const frame = window.__lantern.client.state.frame as unknown as { time: { day: number }; player?: { tonight?: Record<string, unknown> } } | null;
+        const tonight = frame?.player?.tonight;
+        return frame === null || tonight === undefined || tonight.way === "none" ? null : { day: frame.time.day, tonight };
+      },
+      undefined,
+      { timeout: 420_000 },
+    );
+    await untilTheNight(page);
+    const { day, tonight } = (await (await settled).jsonValue()) as { day: number; tonight: Record<string, unknown> };
+    expect(day).toBe(3);
+    expect(tonight).toEqual({
+      way: "bridge",
+      together: true,
+      slighted: "",
+      light: { npc: "li_er", asked: [] },
+      lead: { npc: "shitou", asked: [] },
+      speak: { npc: "sishu_xiansheng", asked: [] },
+      front: { npcs: ["cha_laoban", "zhou_niangzi"], left: 0, asked: [] },
+      back: { npcs: ["zhangfang", "mujiang", "miaozhu", "old_he"], left: 0, asked: [] },
+      slots: { npcs: GIVEN_NIGHT.programme, left: 2, asked: [] },
+    });
+
+    // The night of the core is the one that the tests of the page are given by hand.
+    const block = await page.evaluate(() => (window.__lantern.client.state.frame as unknown as { ending: { festival: Record<string, unknown> } }).ending.festival);
+    expect(block).toMatchObject({ route: "bridge", together: true, ...GIVEN_NIGHT });
+    const { stage, timeline } = await festival(page);
+    expect(stage.lighters).toEqual(["li_er"]);
+    expect(stage.parts).toMatchObject({
+      li_laotai: "beside",
+      zhou_zhanggui: "beside",
+      shitou: "leader",
+      gengfu: "gong",
+      sishu_xiansheng: "speaker",
+      li_xiaomei: "programme",
+      zhou_erlang: "programme",
+      xiao_man: "programme",
+      ...Object.fromEntries(["cha_laoban", "zhou_niangzi", "zhangfang", "mujiang", "miaozhu", "old_he"].map((npc) => [npc, "stall"])),
+    });
+    expect(Object.keys(stage.parts)).toHaveLength(20);
+    await advance(page, ((timeline.lightAt as number) + 3) * 1000);
+    await expect(page.getByTestId("director-caption")).toContainText("Li Er");
+    await snap(page, "given-lantern-lit");
+    await advance(page, (timeline.duration - timeline.lightAt - 2) * 1000);
+    await expect(page.getByTestId("ending")).toBeVisible();
+
+    const rows = await page.getByTestId("epilogue-line").evaluateAll((lines) => lines.map((line) => [line.getAttribute("data-npc"), line.getAttribute("data-entry")]));
+    expect(rows).toHaveLength(20);
+    expect(rows.slice(0, 13)).toEqual([
+      ["li_er", "given:light"],
+      ["shitou", "given:lead"],
+      ["sishu_xiansheng", "given:speak"],
+      ["cha_laoban", "given:front"],
+      ["zhou_niangzi", "given:front"],
+      ["zhou_erlang", "given:slot"],
+      ["li_xiaomei", "given:slot"],
+      ["xiao_man", "given:slot"],
+      ["zhangfang", "given:back"],
+      ["mujiang", "given:back"],
+      ["miaozhu", "given:back"],
+      ["old_he", "given:back"],
+      ["li_laotai", expect.not.stringContaining("given:")],
+    ]);
+    // The rumour about Li Er was set straight, and the line about the one who lit the lantern says so.
+    await expect(page.getByTestId("epilogue-line").first()).toContainText("were cheering with the rest");
+    await snap(page, "given-ending");
     expect(lantern.pageErrors).toEqual([]);
   });
 });

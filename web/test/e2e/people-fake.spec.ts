@@ -139,6 +139,8 @@ test.describe("a first meeting", () => {
     const page = lantern.page;
     await fake.openFirstDay(lantern);
     await feedPeople(page);
+    // The page draws only the newest frame at each redraw, so it has to have drawn these people as known before the talk starts.
+    await lantern.settled();
     await fake.startTalk(page, "cha_laoban", { people: await peopleRows(page) });
     await expect(page.getByTestId("talk-strip")).toHaveAttribute("data-talking", "true");
     await expect(page.getByTestId("meeting-note")).toHaveCount(0);
@@ -377,10 +379,10 @@ test.describe("the people on the map", () => {
     expect(shown.li_laotai).toMatchObject({ text: "Granny Li", known: true, dot: true });
     expect(Object.entries(shown).filter(([, label]) => label.dot).map(([id]) => id)).toEqual(["li_laotai"]);
     // The two families have a line in their colour, the others none.
-    expect(shown.li_laotai?.edge).toBe(0xd0593a);
-    expect(shown.zhou_erlang?.edge).toBe(0x3f7fa6);
-    expect(shown.zhou_zhanggui?.edge).toBe(0x3f7fa6);
-    expect(shown.zhou_huoji?.edge).toBe(0x3f7fa6);
+    expect(shown.li_laotai?.edge).toBe(0x3f7fa6);
+    expect(shown.zhou_erlang?.edge).toBe(0xd0593a);
+    expect(shown.zhou_zhanggui?.edge).toBe(0xd0593a);
+    expect(shown.zhou_huoji?.edge).toBe(0xd0593a);
     expect(shown.cha_laoban?.edge).toBeNull();
     expect(shown.zuzhang?.edge).toBeNull();
     // In Chinese the words follow.

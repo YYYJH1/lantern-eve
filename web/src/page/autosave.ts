@@ -3,7 +3,7 @@
  * and when the ending comes. An autosave is a save like any other (a replay in IndexedDB, listed in the menu and in the gallery) that carries
  * a mark in the notes of the page (`page.auto`), which is how the page tells it from the player's own. The page keeps the last three
  * autosaves and deletes the one before, and never touches a save of the player's. The opening page's *Continue* loads the newest save of
- * all, whoever made it.
+ * this version of the game, whoever made it, unless the address names another (`?load=`).
  *
  * This module has the rules, as functions of the clock of a frame and of the list of saves, and the class that makes the save. It decides
  * nothing in the game and reads nothing from it but the clock.
@@ -78,11 +78,31 @@ export function excessSaves(saves: readonly SaveMeta[], keep = AUTOSAVES_KEPT): 
     .slice(keep);
 }
 
-/** The save that *Continue* loads: the newest of all, the player's own and the page's, which is the one with the highest number. Null where there is none. */
+/** The newest of the saves, the player's own and the page's, which is the one with the highest number. Null where there is none. */
 export function newestSave<T extends Pick<SaveMeta, "id">>(saves: readonly T[]): T | null {
   let newest: T | null = null;
   for (const save of saves) if (newest === null || save.id > newest.id) newest = save;
   return newest;
+}
+
+/** The number of the save that the address asks *Continue* for (`?load=12`), or null where it asks for none. */
+export function askedSave(search: string): number | null {
+  const raw = new URLSearchParams(search).get("load");
+  return raw !== null && /^\d{1,15}$/.test(raw) ? Number(raw) : null;
+}
+
+/** The query of the address without the `?load=`, which has done its work once *Continue* has been pressed. */
+export function withoutAsked(search: string): string {
+  const params = new URLSearchParams(search);
+  if (!params.has("load")) return search;
+  params.delete("load");
+  const rest = params.toString();
+  return rest === "" ? "" : `?${rest}`;
+}
+
+/** The save that *Continue* loads, of the saves of this version: the one the address asks for where it is among them, else the newest. */
+export function saveToContinue<T extends Pick<SaveMeta, "id">>(saves: readonly T[], asked: number | null): T | null {
+  return saves.find((save) => save.id === asked) ?? newestSave(saves);
 }
 
 /** "Day 3 07:00" for a morning, "the festival night" for the ending. */

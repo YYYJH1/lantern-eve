@@ -1,6 +1,8 @@
 import { type Lang, pick, t } from "../../i18n/index.ts";
 import { type ContextItem, contextLabel } from "../context-items.ts";
+import { pledgeName } from "../deals.ts";
 import type { Offer } from "../frame.ts";
+import type { Name } from "../scene.ts";
 import type { Give, GiveWay, Keeping, Wants } from "../talk-frame.ts";
 import { count } from "./paper-text.ts";
 import { CloseCorner, InkAct, Underline } from "./ink.tsx";
@@ -23,6 +25,12 @@ export interface ContextRowProps {
   signal?: (key: string) => string;
 }
 
+/** What a promise gives, from the action the offer sends: "10 coins in wages", 前排摊位. */
+function promised(offer: Offer): Name {
+  const { what, item, amount } = offer.body ?? {};
+  return pledgeName(typeof what === "string" ? what : "", typeof item === "string" ? item : "", typeof amount === "number" ? amount : 0);
+}
+
 /** The first item of the queue as a button, or as the question it is, and "N more" for the rest. */
 export function ContextRow({ items, name, lang, disabled, restOpen, onAccept, onDecline, onKeep, onGive, onRest, signal = () => "" }: ContextRowProps) {
   const first = items[0];
@@ -32,8 +40,8 @@ export function ContextRow({ items, name, lang, disabled, restOpen, onAccept, on
     <div class="talk-context" data-testid="talk-context" data-kind={first.kind} data-count={items.length}>
       {first.kind === "answer" ? (
         <div class={`answer-line${signal("talk-answer")}`} data-sig="talk-answer" data-testid="answer-line" data-key={first.wants.key} data-token={first.wants.token}>
-          <p class="answer-ask" data-testid="answer-ask">
-            {t("answer.ask", { name })}
+          <p class="answer-ask" data-testid="answer-ask" data-again={first.wants.again}>
+            {first.wants.again ? t("answer.again", { name, what: pick(promised(first.wants.offer), lang) }) : t("answer.ask", { name })}
           </p>
           <p class="answer-offer" data-testid="answer-offer">
             {pick(first.wants.offer.name, lang)}

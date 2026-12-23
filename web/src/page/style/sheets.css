@@ -188,6 +188,17 @@
   line-height: 1.45;
 }
 
+/* Where the masthead is set down the side, the headline begins at the top of the sheet, beside its close. */
+:root:lang(zh) .gazette-head {
+  padding-right: 28px;
+}
+
+/* The line of the clan book turns at its commas, so that the number and what it counts stay together. */
+.sheet-gazette [data-kind="book_mended"]:lang(zh) {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
 .gazette-news,
 .gazette-talk {
   grid-column: 2;
@@ -298,6 +309,11 @@
 
 .sheet-night {
   width: min(480px, calc(100% - 24px));
+}
+
+/* The button that goes on to the morning stands beside the one that puts the card away. */
+.sheet-night > .sheet-foot {
+  column-gap: 26px;
 }
 
 .night-issue {
@@ -471,6 +487,12 @@
   position: relative;
   padding: 4px 76px 8px 0;
   border-bottom: 2px solid var(--ink);
+}
+
+.stated-owned {
+  margin-bottom: 4px;
+  font-size: 18px;
+  font-weight: 500;
 }
 
 .stated-result {

@@ -7,17 +7,23 @@ bridge town: the script and its words (``script``), the speaker as the game stat
 (``land``). Whatever asks a model for a reply calls ``land`` when the result comes back. It is
 also the subsystem that owns the section ``speech`` (``init``, ``tick``, ``frame``, ``RESULTS``
 and ``CONDITIONS``): ``replies`` asks for the words of a person in a talk, and the result of the
-request lands here (``on_result``) and is shown or set aside (``deliver``).
+request lands here (``on_result``) and is shown or set aside (``deliver``). What ``heard`` asks of a
+sentence the manager typed, and ``tails`` of a sentence that goes after an answer, lands here too
+and is handed on to them.
 
 The flow of one reply
 ---------------------
 A result lands for a request of the category ``reply`` or ``prefetch``. ``land`` is given the
-request, the result, and who speaks to whom.
+request, the result, who speaks to whom, and the check of the text, which is ``contract.gate``
+unless the caller gives another.
 
 1. A result that is not ``ok`` (a timeout, an error, a request the budget turned away) has no text
    to judge. The core speaks a template line and nothing is repaired: whether to repair depends on
    what the check finds, and only on that.
-2. Otherwise the text goes through ``contract.gate``. If it passes, the line is the reply.
+2. Otherwise the text goes through ``contract.gate``, with what the request put before the model
+   (``prompts.offered``). If it passes, the line is the reply. A reply that only says over again
+   the plain words it was given passes too and has no line: the answer of the rules, which is in
+   the person's own voice, stays on show.
 3. If it fails and this was the first try, one repair goes out through ``Ctx.issue``: the same
    interaction, the same category, the same tier, the same ``max_tokens`` and the same conditions,
    with the messages of the request followed by the failed reply (as the model's own turn, which
@@ -36,22 +42,32 @@ In a talk with the manager the rules have answered already (``replies``), and th
 is on show. A line that passed replaces it, and what the person said is written down as the rules
 write down an answer: the claims as answers to the manager (``notebook.take_answer``), what the
 manager hears of them in the notebook, and the line itself (a line of the kind ``said``, see
-``converse.words``). Anything else (the template) leaves the answer of the rules where it is. In
-both cases the person has said the line they will say, and the signal ``replied`` tells the host so,
-unless the budget turned the request away in the very call of the action, when nothing was waiting.
-The event ``answered`` (``npc``, ``verb``, ``result``: ``line`` or ``template``, ``by``: ``core``,
-``model`` or ``template``, ``cause``: why a template, ``claims``: the ids of the answers written,
-``entries``: the ids of the entries of the notebook they are in) says what came of it.
+``converse.words``). Anything else (a reply that said it over again, the template) leaves the answer
+of the rules where it is. In every case the person has said the line they will say, and the signal
+``replied`` tells the host so, unless the budget turned the request away in the very call of the
+action, when nothing was waiting. The event ``answered`` (``npc``, ``verb``, ``result``: ``line``,
+``kept`` or ``template``, ``by``: ``core``, ``model``, ``rules`` or ``template``, ``cause``: why a
+template, ``claims``: the ids of the answers written, ``entries``: the ids of the entries of the
+notebook they are in) says what came of it. It has ``action``, the id of the action, when the
+action carried words of the manager's.
+
+A sentence after an answer (``tails``) lands in the same way, with ``contract.tail`` for its check
+and its row in ``tails``'s hands. A sentence that passed goes after the line of the rules, which
+stays in front of it, and writes nothing down; the event then has ``tail``, its two texts. A reply
+that said nothing, and a template, leave the line as it is. When the line on show is no longer the
+one the sentence was for, nothing is judged and the event says ``kept`` with an empty ``by``.
 
 Counting
 --------
 ``state["world"]["speech"]`` keeps the rates of the game::
 
     {"seq": int                    the number of results that were judged or templated,
-     "lines": int                  the replies judged, first tries and repairs,
+     "lines": int                  the replies and added sentences judged, first tries and repairs,
      "passed": int                 of those, the ones that passed,
-     "by": {"core", "model"}       who wrote the lines that passed,
-     "fixed": int                  the replies whose JSON needed a repair by the forgiving reader,
+     "by": {"core", "model", "rules"}   who wrote the lines that passed (``rules``: the reply
+                                   said the answer of the rules over again),
+     "fixed": int                  the replies the reader had to put right: the JSON, or an act
+                                   that was picked from the menu and not written out,
      "errors": {type: n}           the replies with an error of the type (``ERROR_TYPES``),
      "codes": {code: n}            the errors by code, such as the refusals of ``paths``,
      "paths": {path: n}            the acts refused at step 1, by the path they claimed,
@@ -60,7 +76,7 @@ Counting
      "templates": {cause: n}       the lines the core spoke itself, by cause: ``check`` (the repair
                                    failed), ``timeout``, ``error``, or why the budget refused,
      "turn": int                   the number of requests asked in talks (``replies``),
-     "pending": {interaction: row} the requests in flight, see ``replies``,
+     "pending": {interaction: row} the requests in flight, of the kinds of ``replies``,
      "judge": {"asked", "scored", "unscored"}   the judgements of the manager's words asked for,
                                    the ones that gave a score and the ones that did not}
 
@@ -71,7 +87,7 @@ from __future__ import annotations
 
 import dataclasses
 import functools
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
@@ -88,6 +104,7 @@ from lantern_core.world.bridge import (
     prompts,
     recall,
     retell,
+    retold,
     voices,
 )
 from lantern_core.world.bridge.lore import BLAME_PREDS, Lore, lore
@@ -139,13 +156,15 @@ def script() -> contract.Script:
 class BridgeVoice:
     """A townsperson's own words for what they say (``voices``) and for knowing nothing."""
 
-    __slots__ = ("pick", "speaker", "tick")
+    __slots__ = ("pick", "speaker", "tick", "world_state")
 
-    def __init__(self, speaker: str, tick: int, pick: int) -> None:
+    def __init__(self, world_state: Mapping[str, Any], speaker: str, tick: int, pick: int) -> None:
+        self.world_state = world_state
         self.speaker, self.tick, self.pick = speaker, tick, pick
 
     def claim(self, prop: Prop, modality: str, source: str) -> Mapping[str, str]:
-        return voices.claim_words(prop, modality, source, self.speaker, self.pick, self.tick)
+        said, told = retold.account(self.world_state, self.speaker, prop)
+        return voices.claim_words(said, modality, source, self.speaker, self.pick, self.tick, told)
 
     def unknown(self) -> Mapping[str, str]:
         return voices.phrase(self.speaker, TEMPLATE_CODE, self.tick)
@@ -197,7 +216,7 @@ def speaker_for(
         relation=bonds.grudge_check(social, lo),
         guards=lambda prop: lo.guards(speaker, prop),
         settle=lambda draft: _settle(lo, made, draft),
-        voice=BridgeVoice(speaker, tick, pick),
+        voice=BridgeVoice(world_state, speaker, tick, pick),
         calls=voices.calls(speaker),
     )
 
@@ -285,18 +304,24 @@ MAX_LISTED = 8  # errors named in the repair request
 MAX_ECHO = 2000  # characters of the failed reply that the repair request repeats
 
 
+AGAIN = (  # how the notice ends
+    "Answer again with one corrected JSON object that follows the same contract, and nothing "
+    "else. Change only what the reasons name."
+)
+
+
 def repair_messages(
-    messages: Sequence[Mapping[str, str]], text: str, errors: Sequence[contract.Error]
+    messages: Sequence[Mapping[str, str]],
+    text: str,
+    errors: Sequence[contract.Error],
+    again: str = AGAIN,
 ) -> list[dict[str, str]]:
     """The messages of the repair request: those of the request, then the reply that failed (as
-    the model's own turn), then the list of errors. The notice names ids and short quoted words
-    only, so nothing the player or the model wrote reaches the model again as an instruction."""
+    the model's own turn), then the list of errors and what to do (``again``). The notice names ids
+    and short quoted words only, so nothing the player or the model wrote reaches the model again
+    as an instruction."""
     listing = "\n".join(f"- {error.text()}" for error in errors[:MAX_LISTED])
-    notice = (
-        f"{REPAIR_MARK} Your reply was refused for these reasons:\n{listing}\n"
-        "Answer again with one corrected JSON object that follows the same contract, and nothing "
-        "else. Change only what the reasons name."
-    )
+    notice = f"{REPAIR_MARK} Your reply was refused for these reasons:\n{listing}\n{again}"
     return [
         *({"role": m["role"], "content": m["content"]} for m in messages),
         {"role": "assistant", "content": text[:MAX_ECHO]},
@@ -321,6 +346,8 @@ def is_repair(request: Mapping[str, Any]) -> bool:
 
 BUDGET_CAUSES = ("budget", "cloud_down", "local_down")  # why the budget gate turns a request away
 
+Check = Callable[[str, contract.Speaker, contract.Script], contract.Gated]
+
 
 @dataclass(frozen=True, slots=True)
 class Landed:
@@ -328,10 +355,11 @@ class Landed:
 
     ``kind`` is ``line`` (a reply passed: ``line`` is the words to show, ``by`` who wrote them,
     ``core`` or ``model``, and ``claims``, ``props`` and ``feigned`` what the world may write down
-    for it, see ``contract.Gated``), ``template`` (the core spoke its fixed line in the speaker's
-    voice: ``cause`` says why), ``repair`` (a repair was asked for, ``repair`` is its request id,
-    and nothing is shown yet) or ``none`` (the request was cancelled). ``errors`` are the errors
-    that led to a repair or a template.
+    for it, see ``contract.Gated``), ``kept`` (a reply passed that said the answer of the rules
+    over again: there is nothing to show or write down), ``template`` (the core spoke its fixed
+    line in the speaker's voice: ``cause`` says why), ``repair`` (a repair was asked for,
+    ``repair`` is its request id, and nothing is shown yet) or ``none`` (the request was
+    cancelled). ``errors`` are the errors that led to a repair or a template.
     """
 
     kind: str
@@ -356,7 +384,9 @@ def _template(
     return Landed("template", line, "template", errors=tuple(errors), cause=cause)
 
 
-def _cause(status: str, text: str) -> str:
+def cause_of(status: str, text: str) -> str:
+    """Why a result that is not ``ok`` came to nothing: ``timeout``, a reason of the budget gate
+    (``BUDGET_CAUSES``) or ``error``."""
     if status == "timeout":
         return "timeout"
     return text if text in BUDGET_CAUSES else "error"
@@ -398,23 +428,28 @@ def land(
     speaker: str,
     listeners: Sequence[str],
     about: Mapping[str, Any] | None = None,
+    check: Check | None = None,
+    again: str = AGAIN,
 ) -> Landed:
     """Take in a result for a reply of ``speaker`` to ``listeners`` (see the module docstring).
 
     Call it from the handler of the results of the categories ``reply`` and ``prefetch``, once for
     every result. The world is given what to show or write down in the ``Landed`` that comes back.
     ``about`` is what a question was about (``replies.about``): the reply is then held to saying at
-    most ``prompts.ASK_ACTS`` things, all of them about what was asked.
+    most ``prompts.ASK_ACTS`` things, all of them about what was asked. ``check`` judges the text in
+    place of ``contract.gate``, given the speaker and the script, and ``again`` ends the notice of
+    the repair.
     """
     counts = section(sim.state)
     if status == "cancelled":
         return Landed("none")
     if status != "ok":
-        return _template(sim, counts, speaker, _cause(status, text), ())
-    tick = sim.ctx.tick
-    gated = contract.gate(
-        text, speaker_for(sim.state, speaker, listeners, tick, counts["seq"]), script()
-    )
+        return _template(sim, counts, speaker, cause_of(status, text), ())
+    voice = speaker_for(sim.state, speaker, listeners, sim.ctx.tick, counts["seq"])
+    if check is None:
+        gated = contract.gate(text, voice, script(), prompts.offered(request["messages"]))
+    else:
+        gated = check(text, voice, script())
     if gated.ok and about is not None:
         problems = answer_problems(sim, gated, about)
         if problems:
@@ -426,7 +461,7 @@ def land(
         if repair:
             counts["mended"] += 1
         return Landed(
-            "line",
+            "kept" if gated.line is None else "line",
             gated.line,
             gated.by,
             gated.mood,
@@ -442,7 +477,7 @@ def land(
         interaction_id=request["interaction_id"],
         tier=request["tier"],
         category=request["category"],
-        messages=repair_messages(request["messages"], text, gated.errors),
+        messages=repair_messages(request["messages"], text, gated.errors, again),
         max_tokens=request["max_tokens"],
         valid_if=list(request["valid_if"]),
     )
@@ -466,11 +501,16 @@ def tick(sim: Sim) -> None:
 
 def frame(world: BridgeWorld, state: dict[str, Any], out: dict[str, Any]) -> None:
     """Say in the ``player`` of the frame who is thinking: the person of the talk, while a request
-    for their words is in flight (``replies.thinking``), else null."""
+    for their words is in flight (``replies.thinking``), else null. While somebody listens to a
+    typed sentence (``replies.listening``) it names them in ``listening``, a key that the frame has
+    at no other time."""
     from lantern_core.world.bridge import replies
 
     if "player" in out:
         out["player"]["thinking"] = replies.thinking(state["world"])
+        listening = replies.listening(state["world"])
+        if listening is not None:
+            out["player"]["listening"] = listening
 
 
 def talk_open(world: BridgeWorld, state: dict[str, Any], condition: dict[str, Any]) -> bool:
@@ -482,11 +522,22 @@ def talk_open(world: BridgeWorld, state: dict[str, Any], condition: dict[str, An
 
 def on_result(sim: Sim, request: dict[str, Any], status: str, text: str) -> None:
     """Take in the result of a request of ``replies``: a reply goes through the gate and is shown
-    or set aside, and a judgement of the manager's words lets the action that waited go on."""
+    or set aside, a judgement of the manager's words lets the action that waited go on, what a
+    typed sentence means is handed to ``heard.landed``, and a sentence that goes after an answer to
+    ``tails.landed``."""
+    from lantern_core.world.bridge import heard, replies, tails  # not at the top: they read this
+
     pending = section(sim.state)["pending"]
     interaction = request["interaction_id"]
     row = pending.get(interaction)
     if row is None:
+        return
+    if row["kind"] == heard.KIND:
+        del pending[interaction]
+        heard.landed(sim, row, status, text)
+        return
+    if row["kind"] == replies.TAIL:
+        tails.landed(sim, row, request, status, text)
         return
     if row["kind"] == "judge":
         del pending[interaction]
@@ -533,18 +584,43 @@ def deliver(sim: Sim, row: dict[str, Any], landed: Landed) -> None:
             if twin is not None and twin not in claims:
                 notebook.unpair_rival(section_, claim_id)
         converse.say(section_, npc, talk["until"], "said", landed.line["zh"], landed.line["en"])
+    answered(
+        sim, row, landed.kind, by=landed.by, cause=landed.cause, claims=claims, entries=entries
+    )
+
+
+def answered(
+    sim: Sim,
+    row: Mapping[str, Any],
+    result: str,
+    *,
+    by: str = "",
+    cause: str = "",
+    claims: Sequence[str] = (),
+    entries: Sequence[str] = (),
+    tail: Mapping[str, str] | None = None,
+) -> None:
+    """Say what has come of the request of ``row``: the signal ``replied`` and the event
+    ``answered``. A request that the budget turned away in the very call of the action says
+    nothing, since the action has said it all."""
     if row["sync"]:
-        return  # asked and answered in the call of the action, which has said it all
-    converse.replied(sim, npc)
+        return
+    converse.replied(sim, row["npc"])
+    extra: dict[str, Any] = {}
+    if "action" in row:
+        extra["action"] = row["action"]
+    if tail is not None:
+        extra["tail"] = dict(tail)
     sim.emit(
         "answered",
-        npc=npc,
+        npc=row["npc"],
         verb=row["verb"],
-        result=landed.kind,
-        by=landed.by,
-        cause=landed.cause,
-        claims=claims,
-        entries=entries,
+        result=result,
+        by=by,
+        cause=cause,
+        claims=list(claims),
+        entries=list(entries),
+        **extra,
     )
 
 
@@ -577,5 +653,5 @@ def judged(sim: Sim, row: dict[str, Any], status: str, text: str) -> None:
     entrust.resume(sim, row, score or 0, judged=score is not None)
 
 
-RESULTS = {"reply": on_result, "prefetch": on_result}
+RESULTS = {"reply": on_result, "intent": on_result, "prefetch": on_result}
 CONDITIONS = {"talk_open": talk_open}

@@ -11,28 +11,32 @@ import { readSite } from "../slice.ts";
 import { Sheet, loadSheetData } from "./atlas.ts";
 import { paintBuildings } from "./buildings.ts";
 import { Camera, type CameraPort } from "./camera.ts";
-import { type Box, boxesOver, OVER_THE_MAP, stampOf } from "./clear.ts";
+import { type Box, boxesOver, BUTTONS_ON_THE_MAP, OF_THE_MAP, OVER_THE_MAP, stampOf } from "./clear.ts";
 import type { Deck } from "./people.ts";
 import { Rain, RumourDots, rainLevel, Shimmer } from "./effects.ts";
-import { CELL, CELL_DEPTH, DEPTH_RATIO, faster, LIVELY, type Motion, STILL } from "./geometry.ts";
+import { CELL, CELL_DEPTH, DEPTH_RATIO, faster, LIVELY, type Motion, PULSE, STILL } from "./geometry.ts";
 import { Lights, lightState } from "./light.ts";
 import { DestinationMarker } from "./marker.ts";
 import { type HeadItem, HeadLabels } from "./headlabels.ts";
-import { NameTags } from "./nametag.ts";
+import { NameTags, type TagItem } from "./nametag.ts";
 import { Bubbles, PlaceLabels, TalkMarks } from "./overlay.ts";
 import { familyColour, pieceColour } from "./palette.ts";
 import { MIN_SCREEN_R, People, PLAYER_ID } from "./people.ts";
 import { type Pickable, pickFront } from "./pick.ts";
 import { Places } from "./places.ts";
-import { cellAtWorld } from "./projection.ts";
+import { cellAtWorld, inTown } from "./projection.ts";
 import { RiddleLantern } from "./riddle.ts";
 import { StageCamera } from "./stage-camera.ts";
 import { Silhouettes } from "./silhouette-layer.ts";
 import { bridgeIsWhole } from "./sprites.ts";
 import { cellsOf, paintBackdrop, paintBarriers, paintGround, paintPlainBlocks, paintTrees } from "./terrain.ts";
 import { glintTexture, glowTexture, rainTexture } from "./textures.ts";
+import { WheelRest } from "./wheel-rest.ts";
 
 const BACKGROUND = "#0f141c";
+/** How far over its feet the head of a figure of a picture left on the map is, in pixels of the map, and how far to each side it reaches. */
+const STAYING_HEAD = 44;
+const STAYING_SIDE = 11;
 
 /**
  * Whether WebGL here is drawn by the CPU (SwiftShader, llvmpipe or another software rasterizer): the renderer names itself when the browser lets it,
@@ -71,6 +75,8 @@ const BAKE_SHARPNESS = 1.25;
 /** How far from a figure, in pixels of the screen, a pointer still has it under it: a mouse, and a finger. */
 const REACH_MOUSE = 6;
 const REACH_TOUCH = 14;
+/** How far in the camera is at the least when it goes to a person from the book, in times of the zoom that shows the whole town. */
+const VISIT_ZOOM = 1.5;
 
 /** Where the ground was clicked: the cell, and the place if the click was on a building or a name plate. */
 export interface GroundHit {
@@ -89,8 +95,21 @@ export interface MapEvents {
   ground?(hit: GroundHit): void;
   /** The camera moved, or the map was resized. */
   camera?(): void;
+  /** The map was pressed: the start of a click or of a drag. */
+  press?(): void;
   /** The riddle lantern at the door of the workshop was clicked. Returns whether the page took the click: where it did not, the click is a click on the ground. */
   riddle?(): boolean;
+}
+
+/**
+ * A picture that a show has left on the map after it: what the map brings up to date as it draws, and the people in it who have a name. While it is
+ * there the town's own people stay put away, and a person of the picture has their name over them while the pointer is on them.
+ */
+export interface Staying {
+  /** Brings the picture up to date at `seconds` of the map's clock, and says whether it moves, so that the map goes on drawing. */
+  tick(seconds: number): boolean;
+  /** The people of the picture with a name: the id of the person of the cast, and the point they stand on. */
+  people(): ReadonlyArray<{ id: string; x: number; y: number }>;
 }
 
 /**
@@ -105,6 +124,8 @@ export interface StageHost {
   readonly sheet: Sheet | null;
   readonly deck: Deck | null;
   setStaged(on: boolean): void;
+  /** Leaves a picture on the map after its show, with the names of the places back, or takes it away (null). */
+  stay(picture: Staying | null): void;
 }
 
 /** The numbers the tests read from the map, without looking at pixels. */
@@ -192,8 +213,15 @@ export class MapView {
   /** The boxes of the page that lie over the map, in the pixels of its canvas, the stamp of them and when they were read. */
   private over: Box[] = [];
   private overStamp = "";
+  private buttonStamp = "";
+  /** The person whose tag over the head the pointer is on: the tag stays while the pointer is on it, though the person is picked or outlined. */
+  private heldTag: string | null = null;
+  /** Where the camera was at the last frame. */
+  private lens = "";
   private overAt = Number.NEGATIVE_INFINITY;
   private overTimer: number | null = null;
+  /** How to stop watching the page for sheets that close or scroll under the pointer. */
+  private stopWatching: (() => void) | null = null;
   private selectedId: string | null = null;
 
   private readonly world = new Container();
@@ -241,6 +269,12 @@ export class MapView {
   private hidden = false;
   private nightLabels = false;
   private showing = false;
+  /** The person whose words are not drawn over their head. */
+  private hushed: string | null = null;
+  /** The picture a show left on the map, the person of it under the pointer, and whether a page of the page covers the map. */
+  private staying: Staying | null = null;
+  private stayingHover: string | null = null;
+  private covered = false;
   /** Whether the picture is multisampled: not on a machine with a software renderer (see `softwareRenderer`). */
   private multisampled = true;
 
@@ -276,17 +310,37 @@ export class MapView {
   /** What a show draws on, or null where the map is not up or has no town yet. */
   stageHost(): StageHost | null {
     if (this.app === null || this.scene === null) return null;
-    return { actors: this.actors, lights: this.bright, sheet: this.sheet, deck: this.places.deck(), setStaged: (on) => this.setStaged(on) };
+    return { actors: this.actors, lights: this.bright, sheet: this.sheet, deck: this.places.deck(), setStaged: (on) => this.setStaged(on), stay: (picture) => this.stay(picture) };
   }
 
   /** Puts away what the game draws on the map of its own, or brings it back, for a show that tells the town's story in its own pictures. */
   private setStaged(on: boolean): void {
+    this.staying = null;
+    this.stayingHover = null;
     this.people.setAway(on);
     for (const layer of [this.labels.layer, this.nameTags.layer, this.bubbles.layer, this.pageBubbles.layer, this.talkMarks.layer, this.marker.layer, this.dots?.layer ?? null]) {
       if (layer !== null) layer.visible = !on;
     }
     this.people.link.visible = !on;
     this.refresh();
+  }
+
+  /** Keeps a picture on the map after its show, with the town's own people still put away, or takes it away and brings them back. */
+  private stay(picture: Staying | null): void {
+    if (this.app === null) return;
+    this.setStaged(picture !== null);
+    if (picture === null) return;
+    this.staying = picture;
+    this.labels.layer.visible = true;
+    this.nameTags.layer.visible = true;
+    this.refresh();
+  }
+
+  /** Whether a page of the page covers the whole map, which then has no need to move what a show left on it. */
+  setCovered(covered: boolean): void {
+    if (covered === this.covered) return;
+    this.covered = covered;
+    this.request(true);
   }
 
   /**
@@ -449,6 +503,15 @@ export class MapView {
     this.refresh();
   }
 
+  /** Turns the camera to a person: they are in the middle, and the map is not further off than `VISIT_ZOOM` times the zoom that shows it all. */
+  visit(id: string): void {
+    const at = this.people.positionOf(id);
+    if (at === null) return;
+    this.camera.lookAt(at.x, at.y - at.mid, Math.max(this.camera.zoom, this.camera.fitScale * VISIT_ZOOM));
+    this.events.camera?.();
+    this.request(true);
+  }
+
   /** Marks the cell the player was told to walk to, or takes the mark away. */
   setDestination(cell: { x: number; y: number } | null): void {
     this.marker.set(cell);
@@ -458,6 +521,13 @@ export class MapView {
   /** Puts a halo round the person the player is talking to. */
   setTalking(id: string | null): void {
     this.people.talking = id;
+    this.refresh();
+  }
+
+  /** The words of one person are not drawn over their head: the person talked to has them on the sheet of the talk. */
+  setHushed(id: string | null): void {
+    if (this.hushed === id) return;
+    this.hushed = id;
     this.refresh();
   }
 
@@ -489,7 +559,8 @@ export class MapView {
     const w = this.camera.unproject(sx, sy);
     const slack = reach / this.camera.zoom;
     // A person hidden by a building is under the pointer where the shape of them is drawn over it.
-    const people = [...this.people.pickables(), ...this.silhouettes.pickables()];
+    // People who are put away for a picture that a show left are not under the pointer.
+    const people = this.staying === null ? [...this.people.pickables(), ...this.silhouettes.pickables()] : [];
     const items: Pickable[] = [...people, ...this.places.pickables()];
     // What is exactly under the pointer comes first: a finger that is a little off one person is not taken from the person it is on.
     const hit = pickFront(items, w.x, w.y, 0) ?? pickFront(items, w.x, w.y, slack);
@@ -511,6 +582,18 @@ export class MapView {
     if (scene === null || scene.plain) return null;
     const building = scene.buildings.find((b) => cell.x >= b.x && cell.x < b.x + b.w && cell.y >= b.y && cell.y < b.y + b.h);
     return building === undefined || building.place === "" ? null : building.place;
+  }
+
+  /**
+   * What a click that is on nobody is on: a cell of the town, and the place whose plate, picture or footprint is there. Null off the
+   * town. A click on the player's own figure is a click on the ground where they stand.
+   */
+  private groundAt(sx: number, sy: number, hit: { kind: string; id: string } | null): { x: number; y: number; place: string | null } | null {
+    const own = hit !== null && hit.id === PLAYER_ID ? this.people.playerCell : null;
+    const cell = own ?? this.cellAt(sx, sy);
+    const place = own === null ? this.placeAt(sx, sy, cell, hit) : null;
+    if (place === null && (this.scene === null || !inTown(cell, this.scene))) return null;
+    return { x: cell.x, y: cell.y, place };
   }
 
   fit(): void {
@@ -552,8 +635,11 @@ export class MapView {
     headLabels: ReturnType<HeadLabels["describe"]>;
     silhouettes: ReturnType<Silhouettes["describe"]>;
     occluders: ReturnType<Places["describeOccluders"]>;
+    /** Whether the town's own people are put away, and whether a show has left its picture on the map. */
+    away: boolean;
+    staying: boolean;
   } {
-    return { ...this.places.describe(), people: this.people.describe(), nameTags: this.nameTags.describe(), headLabels: this.headLabels.describe(), silhouettes: this.silhouettes.describe(), occluders: this.places.describeOccluders() };
+    return { ...this.places.describe(), people: this.people.describe(), nameTags: this.nameTags.describe(), headLabels: this.headLabels.describe(), silhouettes: this.silhouettes.describe(), occluders: this.places.describeOccluders(), away: this.people.isAway, staying: this.staying !== null };
   }
 
   /** The colour of one pixel of the rendered map, `[r, g, b, a]`, at a point of the map's own element. For the tests. */
@@ -772,6 +858,8 @@ export class MapView {
     motion = faster(motion, this.places.update(this.lastGlow, seconds, calm));
     motion = faster(motion, this.riddle.update(this.lastGlow, seconds, calm));
     motion = faster(motion, this.dots?.update(this.frame?.dots ?? [], this.people, this.camera.zoom, seconds, calm) ?? STILL);
+    // What a show left on the map moves unless the player asked for less motion, and not while a page covers the map.
+    if (this.staying !== null && !this.covered && !calm && this.staying.tick(seconds)) motion = faster(motion, PULSE);
 
     this.sampleOver(app.canvas);
     const stamp = `${this.camera.x.toFixed(1)},${this.camera.y.toFixed(1)},${this.camera.zoom.toFixed(4)},${app.screen.width},${app.screen.height},${this.lang},${this.labels.version},${this.overStamp}`;
@@ -785,29 +873,35 @@ export class MapView {
     const youAt = you === null ? null : this.camera.project(you.x, you.y - you.mid);
     this.labels.dodge(youAt === null ? null : youAt.x, youAt === null ? 0 : youAt.y, you === null ? 0 : Math.max(you.radius, you.mid) * this.camera.zoom);
     // The actions by the manager's feet can sit just under the slip, where a
-    // speaker's line would otherwise go. Both layers share one measurement.
-    const lines = this.frame?.bubbles ?? [];
-    const chips = lines.length || this.pageLines.length ? this.chipBoxes(app.canvas) : [];
+    // speaker's line would otherwise go. Names and lines of speech keep clear of the buttons that hang over the map, by one measurement.
+    const lines = (this.frame?.bubbles ?? []).filter((line) => line.npc !== this.hushed);
+    const chips = this.chipBoxes(app.canvas);
     this.bubbles.update(lines, this.frameTick, this.lang, this.people, this.camera, app.screen.width, app.screen.height, this.over, chips);
     this.pageBubbles.update(this.pageLines, this.frameTick, this.lang, this.people, this.camera, app.screen.width, app.screen.height, this.over, this.pageLines.length === 0 ? [] : [...this.bubbles.boxes, ...chips]);
-    this.talkMarks.update(this.frame?.talkers ?? [], this.people, this.camera, app.screen.width, app.screen.height);
-    this.nameTags.update(this.tagItems(scene), this.nightLabels, app.screen.width, app.screen.height);
-    this.headLabels.update(this.headItems(), this.nightLabels, app.screen.width, app.screen.height, this.over, this.labels.boxes());
+    this.talkMarks.update(this.frame?.talkers ?? [], this.people, this.camera, app.screen.width, app.screen.height, chips);
+    this.nameTags.update(this.tagItems(scene), this.nightLabels, app.screen.width, app.screen.height, chips);
+    const lens = `${this.camera.zoom}|${this.camera.x}|${this.camera.y}`;
+    if (lens !== this.lens) this.headLabels.forget();
+    this.lens = lens;
+    this.headLabels.update(this.headItems(), this.nightLabels, app.screen.width, app.screen.height, this.over, this.labels.boxes(), chips, seconds);
     this.publish(app.canvas);
     return motion;
   }
 
   /**
    * Reads the boxes of the page that lie over the map, a few times a second, since they change with the window and with the sheets that come and
-   * go. Place names, tags and speech bubbles use these same boxes.
+   * go. Place names, tags and speech bubbles use these same boxes. Says whether they, or the buttons over the map, have moved.
    */
   private sampleOver(canvas: HTMLCanvasElement, force = false): boolean {
     const now = performance.now();
     if (!force && now - this.overAt < 200) return false;
     this.overAt = now;
     const boxes = boxesOver(canvas.getBoundingClientRect(), Array.from(document.querySelectorAll(OVER_THE_MAP), (element) => element.getBoundingClientRect()));
+    const buttons = stampOf(this.chipBoxes(canvas));
+    const moved = buttons !== this.buttonStamp;
+    this.buttonStamp = buttons;
     const stamp = stampOf(boxes);
-    if (stamp === this.overStamp) return false;
+    if (stamp === this.overStamp) return moved;
     this.overStamp = stamp;
     this.over = boxes;
     return true;
@@ -815,25 +909,44 @@ export class MapView {
 
   /** The anchor (.map-chip) is a point. Its stack holds the visible buttons. */
   private chipBoxes(canvas: HTMLCanvasElement): Box[] {
-    return boxesOver(canvas.getBoundingClientRect(), Array.from(document.querySelectorAll(".map-chip .chip-stack"), (element) => element.getBoundingClientRect()));
+    // A button whose person is not on the map is hidden where it was last.
+    const shown = Array.from(document.querySelectorAll<HTMLElement>(BUTTONS_ON_THE_MAP)).filter((element) => element.closest<HTMLElement>(".map-chip")?.style.visibility !== "hidden");
+    return boxesOver(canvas.getBoundingClientRect(), shown.map((element) => element.getBoundingClientRect()));
   }
 
   /** What the name tags say: the people who are picked or under the pointer, with their names and the badges of their families. */
-  private tagItems(scene: Scene): Array<{ key: string; name: string; badge: { char: string; colour: number } | null; x: number; y: number; picked: boolean }> {
-    return this.people.marked().map((m) => {
-      const family = m.person.family;
+  private tagItems(scene: Scene): TagItem[] {
+    const tagOf = (id: string, person: Scene["cast"][number], x: number, y: number, picked: boolean): TagItem => {
+      const family = person.family;
       const familyName = family === null ? undefined : scene.families.get(family);
       const char = familyName === undefined ? undefined : Array.from(pick(familyName, this.lang))[0];
-      const at = this.camera.project(m.x, m.y);
+      const at = this.camera.project(x, y);
+      const head = this.headPositionOf(id);
       return {
-        key: `${m.id}|${this.lang}`,
-        name: pick(m.person.name, this.lang),
+        id,
+        key: `${id}|${this.lang}`,
+        name: pick(person.name, this.lang),
         badge: family === null || char === undefined ? null : { char, colour: pieceColour(family, family) },
         x: at.x,
         y: at.y,
-        picked: m.picked,
+        head: head === null ? at.y : head.y,
+        picked,
       };
-    });
+    };
+    if (this.staying === null) return this.people.marked().map((m) => tagOf(m.id, m.person, m.x, m.y, m.picked));
+    const who = this.staying.people().find((p) => p.id === this.stayingHover);
+    const person = who === undefined ? undefined : scene.cast.find((p) => p.id === who.id);
+    const tag = who === undefined || person === undefined ? null : tagOf(who.id, person, who.x, who.y - STAYING_HEAD, false);
+    return tag === null ? [] : [{ ...tag, head: tag.y, over: true }];
+  }
+
+  /** The person of the picture a show left that is under a point of the map's own element, the one drawn in front where two are. */
+  private stayingAt(at: { x: number; y: number }, reach: number): string | null {
+    if (this.staying === null) return null;
+    const w = this.camera.unproject(at.x, at.y);
+    const slack = reach / this.camera.zoom;
+    const under = this.staying.people().filter((p) => Math.abs(w.x - p.x) <= STAYING_SIDE + slack && w.y >= p.y - STAYING_HEAD - slack && w.y <= p.y + 3 + slack);
+    return under.sort((a, b) => b.y - a.y)[0]?.id ?? null;
   }
 
   /**
@@ -843,11 +956,11 @@ export class MapView {
    */
   private headItems(): HeadItem[] {
     const frame = this.frame;
-    if (frame === null || !this.headTags || this.showing) return [];
+    if (frame === null || !this.headTags || this.showing || this.staying !== null) return [];
     const quiet = new Set<string>(frame.talkers);
     for (const bubble of frame.bubbles) if (this.frameTick < bubble.until) quiet.add(bubble.npc);
     for (const line of this.pageLines) if (this.frameTick < line.until) quiet.add(line.npc);
-    for (const marked of this.people.marked()) quiet.add(marked.id);
+    for (const marked of this.people.marked()) if (marked.id !== this.heldTag) quiet.add(marked.id);
     const out: HeadItem[] = [];
     for (const head of this.people.heads()) {
       if (quiet.has(head.id)) continue;
@@ -862,6 +975,7 @@ export class MapView {
         text,
         known,
         edge,
+        foot: this.camera.project(head.x, head.foot).y,
         dot: frame.pointed === head.id && this.people.talking !== head.id,
         x: at.x,
         y: at.y,
@@ -1041,6 +1155,20 @@ export class MapView {
     return this.riddle.hits(w.x, w.y, reach / this.camera.zoom);
   }
 
+  /**
+   * The person whose tag is under a point of the map's own element, and whether it is the one over their head. Tags lie over the figures and the
+   * town, and under the lines of speech. The tags on a picture that a show left are not of the people of the map.
+   */
+  private tagAt(sx: number, sy: number): { id: string; overHead: boolean } | null {
+    if (this.staying !== null) return null;
+    const spoken = [...this.bubbles.boxes, ...this.pageBubbles.boxes];
+    if (spoken.some((box) => sx >= box.x && sx <= box.x + box.w && sy >= box.y && sy <= box.y + box.h)) return null;
+    const below = this.nameTags.hit(sx, sy);
+    if (below !== null) return { id: below, overHead: false };
+    const above = this.headLabels.hit(sx, sy);
+    return above === null ? null : { id: above, overHead: true };
+  }
+
   private attachInput(canvas: HTMLCanvasElement): void {
     const pointers = new Map<number, { x: number; y: number }>();
     let moved = false;
@@ -1053,12 +1181,19 @@ export class MapView {
     };
     // A finger is less exact than a mouse.
     let reach = REACH_MOUSE;
-    const personAt = (p: { x: number; y: number }): string | null => {
-      const hit = this.pickAt(p.x, p.y, reach);
-      return hit !== null && hit.kind === "person" && hit.id !== PLAYER_ID ? hit.id : null;
+    /** What is under the pointer: the person whose tag is there, else what `pickAt` finds. A tag over a head is held where it is. */
+    const under = (p: { x: number; y: number }): { kind: "person" | "place"; id: string } | null => {
+      const tag = this.tagAt(p.x, p.y);
+      const held = tag?.overHead === true ? tag.id : null;
+      if (held !== this.heldTag) {
+        this.heldTag = held;
+        this.request(true);
+      }
+      return tag === null ? this.pickAt(p.x, p.y, reach) : { kind: "person", id: tag.id };
     };
 
     canvas.addEventListener("pointerdown", (event) => {
+      this.events.press?.();
       reach = event.pointerType === "touch" ? REACH_TOUCH : REACH_MOUSE;
       try {
         canvas.setPointerCapture(event.pointerId);
@@ -1085,9 +1220,13 @@ export class MapView {
       if (previous === undefined) {
         // No button held: only the hover changes.
         reach = event.pointerType === "touch" ? REACH_TOUCH : REACH_MOUSE;
-        const id = personAt(p);
+        const hit = under(p);
+        const id = hit !== null && hit.kind === "person" && hit.id !== PLAYER_ID ? hit.id : null;
         if (id !== this.people.hover) this.request(true);
         this.people.hover = id;
+        const staying = this.stayingAt(p, reach);
+        if (staying !== this.stayingHover) this.request(true);
+        this.stayingHover = staying;
         canvas.style.cursor = id === null && !this.onRiddle(p, reach) ? "" : "pointer";
         this.events.hover?.(id, p.x, p.y);
         return;
@@ -1098,6 +1237,8 @@ export class MapView {
         moved = true;
         pointers.set(event.pointerId, p);
         this.people.hover = null;
+        this.stayingHover = null;
+        this.heldTag = null;
         this.events.hover?.(null, p.x, p.y);
         this.camera.panBy(p.x - previous.x, p.y - previous.y);
         this.events.camera?.();
@@ -1123,17 +1264,23 @@ export class MapView {
       const wasDown = pointers.delete(event.pointerId);
       if (pointers.size === 0) canvas.classList.remove("is-dragging");
       if (wasDown && pointers.size === 0 && !moved && event.type === "pointerup") {
-        const hit = this.pickAt(p.x, p.y, reach);
-        const id = hit !== null && hit.kind === "person" && hit.id !== PLAYER_ID ? hit.id : null;
+        const hit = under(p);
+        let id = hit !== null && hit.kind === "person" && hit.id !== PLAYER_ID ? hit.id : null;
+        // A tag that has just moved off the point, with its person or out of the way of another, is still the one that was clicked.
+        if (this.staying === null && (hit === null || hit.kind === "place")) id = this.headLabels.leftAt(p.x, p.y, this.clock());
         // The riddle lantern hangs in front of the workshop. A person who stands in front of it is the one who is picked, and the page says whether the lantern opens.
         const lantern = id === null && this.onRiddle(p, reach) && this.events.riddle?.() === true;
-        if (!lantern) this.select(id);
-        if (!lantern) this.events.select?.(id);
-        if (id === null && !lantern) {
-          // A click on the player's own figure is a click on the ground where they stand.
-          const own = hit !== null && hit.id === PLAYER_ID ? this.people.playerCell : null;
-          const cell = own ?? this.cellAt(p.x, p.y);
-          this.events.ground?.({ x: cell.x, y: cell.y, place: own === null ? this.placeAt(p.x, p.y, cell, hit) : null });
+        // Somebody who has just walked on is still picked where they were, if nothing else is under the pointer.
+        if (id === null && hit === null && !lantern && this.labels.hit(p.x, p.y) === null) {
+          const w = this.camera.unproject(p.x, p.y);
+          id = this.people.walkerAt(w.x, w.y, reach / this.camera.zoom, this.clock());
+        }
+        const ground = id !== null || lantern ? null : this.groundAt(p.x, p.y, hit);
+        // A click on the margin round the town is on no person and no ground, and does nothing at all.
+        if (!lantern && (id !== null || ground !== null)) {
+          this.select(id);
+          this.events.select?.(id);
+          if (ground !== null) this.events.ground?.(ground);
         }
       }
       if (pointers.size < 2) pinch = null;
@@ -1142,16 +1289,20 @@ export class MapView {
     canvas.addEventListener("pointercancel", end);
     canvas.addEventListener("pointerleave", () => {
       if (pointers.size > 0) return;
-      if (this.people.hover !== null) this.request(true);
+      if (this.people.hover !== null || this.stayingHover !== null || this.heldTag !== null) this.request(true);
       this.people.hover = null;
+      this.stayingHover = null;
+      this.heldTag = null;
       canvas.style.cursor = "";
       this.events.hover?.(null, 0, 0);
     });
 
+    const rest = this.watchLists(canvas);
     canvas.addEventListener(
       "wheel",
       (event) => {
         event.preventDefault();
+        if (rest.resting(performance.now())) return;
         const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 400 : 1;
         // A pinch on a trackpad arrives as a wheel with ctrl held, and in smaller steps.
         const speed = event.ctrlKey ? 0.01 : 0.0016;
@@ -1210,9 +1361,44 @@ export class MapView {
     });
   }
 
+  /**
+   * Watches the page for a sheet or a list that closes or scrolls under the pointer, after which the wheel over the map is let be for a moment
+   * (see WheelRest). The whole page is watched, since those are the page's and not the map's.
+   */
+  private watchLists(canvas: HTMLCanvasElement): WheelRest {
+    const ofTheMap = (element: Element): boolean => element === canvas || element.closest(OF_THE_MAP) !== null;
+    const rest = new WheelRest((x, y) => {
+      const under = document.elementFromPoint(x, y);
+      return under !== null && !ofTheMap(under);
+    });
+    let at: { x: number; y: number } | null = null;
+    const pointer = (event: Event): void => {
+      const { clientX, clientY, target } = event as MouseEvent;
+      at = { x: clientX, y: clientY };
+      rest.pointer(clientX, clientY, target instanceof Element && !ofTheMap(target), performance.now());
+    };
+    const scroll = (event: Event): void => {
+      const under = at === null ? null : document.elementFromPoint(at.x, at.y);
+      rest.scrolled(under !== null && !ofTheMap(under) && event.target instanceof Node && event.target.contains(under), performance.now());
+    };
+    const options = { capture: true, passive: true };
+    const moves = ["pointermove", "pointerdown", "wheel"] as const;
+    for (const type of moves) document.addEventListener(type, pointer, options);
+    document.addEventListener("scroll", scroll, options);
+    // A sheet closes without an event of its own: it is looked for.
+    const timer = window.setInterval(() => rest.look(performance.now()), 100);
+    this.stopWatching = () => {
+      for (const type of moves) document.removeEventListener(type, pointer, options);
+      document.removeEventListener("scroll", scroll, options);
+      window.clearInterval(timer);
+    };
+    return rest;
+  }
+
   /** Takes the map apart: for a page that goes away, and for the tests. */
   destroy(): void {
     this.gone = true;
+    this.staying = null;
     this.cancelFrame();
     if (this.overTimer !== null) window.clearInterval(this.overTimer);
     this.overTimer = null;
@@ -1221,6 +1407,8 @@ export class MapView {
     this.unsubscribeLang?.();
     this.unsubscribeLang = null;
     document.removeEventListener("visibilitychange", this.onVisibility);
+    this.stopWatching?.();
+    this.stopWatching = null;
     this.calmQuery?.removeEventListener("change", this.onCalm);
     this.calmQuery = null;
     this.observer?.disconnect();

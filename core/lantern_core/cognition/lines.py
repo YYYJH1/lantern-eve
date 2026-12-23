@@ -43,6 +43,10 @@ the frame that applies (``frame_key``) and of the hedges passes them to ``say``,
 them in place of the table's. Choosing among a speaker's variants is the caller's business, so
 that the words stay a function of what the caller hands in.
 
+Where a thing is told in somebody's own words and not in the table's, the caller passes those as
+``told``, a clause in each language with the slots of a template, and the frames, the names and the
+motive go with it as with a statement of the table.
+
 Names come from the entities (``Lines.names``): the Chinese label, and the English one with the
 article an English sentence wants ("the Stone Bridge", "the Night Watchman", and none for
 "Old He's Boat" or "Boatman He").
@@ -213,6 +217,7 @@ class Lines:
         *,
         motive: bool = True,
         teller: str | None = None,
+        told: tuple[str, str] | None = None,
     ) -> dict[str, str]:
         """The prop alone in both languages, in lower case and without a full stop.
 
@@ -222,6 +227,7 @@ class Lines:
         the form the predicate gives it (``predicate_forms``).
         A ``speaker`` who is named in the prop says "I" and "me" (我) for themselves, and the
         ``teller`` whose words the sentence passes on is 自己 in it ("they" in English).
+        ``told`` is a clause in Chinese and in English to say instead of the table's words.
         """
         entry = self._data["predicates"].get(prop.pred)
         if entry is None:
@@ -232,14 +238,14 @@ class Lines:
         if own:
             forms = {**forms, **own}
         out: dict[str, str] = {}
-        for lang in LANGUAGES:
+        for number, lang in enumerate(LANGUAGES):
             values = {slot: names[entity][lang] for slot, entity in prop.args if entity in names}
             for slot, entity in prop.args:
                 if entity in forms:
                     values[slot] = forms[entity][lang]
             values["when"] = "" if key is None else self._data["when"][key][lang]
             line = entry["home"] if "home" in entry and self._at_home(prop) else entry
-            template = (line["neg"] if prop.neg else line)[lang]
+            template = (line["neg"] if prop.neg else line)[lang] if told is None else told[number]
             for slot, entity in prop.args:
                 subject = template.startswith("{" + slot + "}")
                 if entity == speaker:
@@ -299,6 +305,7 @@ class Lines:
         pick: int = 0,
         frame: Mapping[str, str] | None = None,
         hedges: Mapping[str, Sequence[str]] | None = None,
+        told: tuple[str, str] | None = None,
     ) -> dict[str, str]:
         """What ``speaker`` says in saying ``prop`` in ``modality``, naming ``claimed_source``.
 
@@ -307,6 +314,7 @@ class Lines:
         the statement and inside the frame. ``pick`` chooses the hedge of a guess among the words
         listed. ``frame`` is the speaker's own wording of the frame ``frame_key`` names, and
         ``hedges`` their own hedge words in each language. Without them the table's are used.
+        ``told`` is a clause to say instead of the table's words for the prop (``statement``).
         """
         key = frame_key(modality, claimed_source, speaker, self.is_known(prop))
         template = frame or self._data["frames"][key]
@@ -319,7 +327,7 @@ class Lines:
         # guess the speaker hedges is the speaker's own sentence, and names them)
         reported = key == "heard" or (key == "guess_heard" and not hedged)
         teller_id = claimed_source if reported else None
-        bare = self.statement(prop, names, speaker, motive=False, teller=teller_id)
+        bare = self.statement(prop, names, speaker, motive=False, teller=teller_id, told=told)
         statement = self._apart(prop, way, bare, other if hedged else None)
         out: dict[str, str] = {}
         for lang in LANGUAGES:
@@ -343,12 +351,14 @@ class Lines:
         teller: str,
         speaker: str,
         frame: Mapping[str, str] | None = None,
+        told: tuple[str, str] | None = None,
     ) -> dict[str, str]:
         """What ``speaker`` adds, after the belief they hold, of the account ``prop`` that
         ``teller`` told them and they did not take in. ``frame`` is the speaker's own wording of
-        the frame ``rival``; without it the table's is used. The sentence is complete."""
+        the frame ``rival``; without it the table's is used. ``told`` is as in ``say``. The sentence
+        is complete."""
         template = frame or self._data["frames"]["rival"]
-        bare = self.statement(prop, names, speaker, motive=False, teller=teller)
+        bare = self.statement(prop, names, speaker, motive=False, teller=teller, told=told)
         statement = self._apart(prop, "told", bare)
         out: dict[str, str] = {}
         for lang in LANGUAGES:

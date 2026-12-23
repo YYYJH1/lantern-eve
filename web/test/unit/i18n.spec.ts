@@ -4,7 +4,8 @@ import { detectLanguage, getLang, hasMessage, htmlLang, pick, setLang, subscribe
 import { zh } from "../../src/i18n/zh.ts";
 import { ordinal, zhNumeral } from "../../src/page/ui/format.ts";
 
-const placeholders = (text: string): string[] => [...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1] ?? "").sort();
+// the names of the placeholders of a text: one language may say a name twice where the other says it once
+const placeholders = (text: string): string[] => [...new Set([...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1] ?? ""))].sort();
 
 test.describe("the two message tables", () => {
   test("each change to a rumour reads as a sentence with the speaker as its subject", () => {

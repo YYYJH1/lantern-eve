@@ -1,6 +1,6 @@
-"""The lists of the ten people who carry the days: their content, their compiled form, and what the
-checker refuses (a condition it does not know, a list with no last resort, a text that breaks the
-rules of the words of the game, a belief read for a person whom a story blames)."""
+"""The lists of the twenty people who speak for themselves: their content, their compiled form, and
+what the checker refuses (a condition it does not know, a list with no last resort, a text that
+breaks the rules of the words of the game, a belief read for a person whom a story blames)."""
 
 from __future__ import annotations
 
@@ -21,15 +21,25 @@ ROOT = Path(__file__).resolve().parents[2]
 COMPILED = ROOT / "content" / "compiled"
 BASE = cc.load_sources(ROOT)
 DOC = canon.loads((COMPILED / "voices.json").read_bytes())
-TEN = [
+TWENTY = [
     "cha_laoban",
     "gengfu",
     "li_da",
     "li_er",
     "li_laotai",
+    "li_xiaomei",
+    "miaozhu",
+    "mujiang",
     "old_he",
+    "shitou",
+    "sishu_xiansheng",
+    "xiao_man",
+    "zhadeng_shifu",
+    "zhangfang",
     "zhou_dalang",
+    "zhou_erlang",
     "zhou_huoji",
+    "zhou_niangzi",
     "zhou_zhanggui",
     "zuzhang",
 ]
@@ -50,30 +60,42 @@ def greet(src: cc.Sources, person: str = "li_laotai") -> list[dict[str, Any]]:
     return src.voices[person]["greet"]
 
 
+def epilogue(src: cc.Sources, person: str, entry_id: str) -> dict[str, Any]:
+    (entry,) = [e for e in src.voices[person]["epilogue"] if e["id"] == entry_id]
+    return entry
+
+
 # ------------------------------------------------------------------------------ the content
 
 
-def test_the_content_passes_the_checker_and_the_ten_are_those_who_have_the_lists():
+def test_the_content_passes_the_checker_and_the_twenty_are_those_who_have_the_lists():
     assert check(lambda src: None) == []
     carrying = sorted(p for p, voice in DOC.items() if "epilogue" in voice)
-    assert carrying == TEN
+    assert carrying == TWENTY
     for person, voice in DOC.items():
         assert voice_data.VOICES[person] == voice
-        assert ("greet" in voice) == ("chat" in voice) == (person in TEN)
+        for kind in ("greet", "chat"):
+            assert (kind in voice) == (person in TWENTY), (person, kind)
 
 
-@pytest.mark.parametrize("person", TEN)
+@pytest.mark.parametrize("person", TWENTY)
 def test_each_list_is_compiled_with_its_ids_conditions_and_words(person):
     voice = DOC[person]
     for kind in ("greet", "chat"):
         for entry in voice[kind]:
-            assert sorted(entry) == ["id", "lines", "when"]
+            if entry["id"] == "book":  # said once, in the words of the table of the matter
+                assert sorted(entry) == ["id", "lines", "once", "when", "words"]
+                assert entry["once"] and entry["words"] == "account" and not entry["lines"]
+                continue
+            assert sorted(set(entry) - {"once"}) == ["id", "lines", "when"]
+            assert entry.get("once", True) is True
             assert entry["lines"] and all(sorted(pair) == ["en", "zh"] for pair in entry["lines"])
     for entry in voice["epilogue"]:
-        assert sorted(entry) == ["id", "text", "when"] and sorted(entry["text"]) == ["en", "zh"]
+        assert sorted(set(entry) - {"at"}) == ["id", "text", "when"]
+        assert sorted(entry["text"]) == ["en", "zh"]
 
 
-@pytest.mark.parametrize("person", TEN)
+@pytest.mark.parametrize("person", TWENTY)
 def test_no_text_of_the_lists_has_a_semicolon_a_dash_a_pronoun_or_a_slot(person):
     texts = []
     for kind in ("greet", "chat"):
@@ -215,10 +237,10 @@ def test_a_text_that_breaks_the_rules_of_the_words_of_the_game_is_refused():
         greet(src)[0]["lines"][0]["en"] = "Hello — Manager."
 
     def pronoun(src):
-        src.voices["li_er"]["epilogue"][0]["text"]["en"] = "Li Er held his head up."
+        epilogue(src, "li_er", "full")["text"]["en"] = "Li Er held his head up."
 
     def pronoun_zh(src):
-        src.voices["li_er"]["epilogue"][0]["text"]["zh"] = "李二抬起了头，他笑了。"
+        epilogue(src, "li_er", "full")["text"]["zh"] = "李二抬起了头，他笑了。"
 
     def slot(src):
         greet(src)[0]["lines"][0]["en"] = "Hello, {name}."
@@ -230,7 +252,7 @@ def test_a_text_that_breaks_the_rules_of_the_words_of_the_game_is_refused():
         greet(src)[0]["lines"][0]["en"] = "So you are the Manager!"
 
     def three(src):
-        src.voices["li_er"]["epilogue"][0]["text"] = {
+        epilogue(src, "li_er", "full")["text"] = {
             "zh": "甲来了。乙来了。丙来了。",
             "en": "A came. B came. C came.",
         }

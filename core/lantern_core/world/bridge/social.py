@@ -47,7 +47,8 @@ The frame: ``dots`` are the tellings in flight, ``{"id": claim id, "from", "to",
 ``clear`` for a denial or a cause that is nobody's doing (the flood), and ``other``; it is made
 from what the telling says and never from which story is true (``Lore.topic``). The progress is in
 thousandths over the ticks a telling takes. ``bubbles`` are ``{"npc", "until", "text": {"zh",
-"en"}}``, the line the speaker said, made from the prop by ``cognition.lines``, for a telling
+"en"}}``, the line the speaker said, made from the prop by ``cognition.lines`` or in the words of
+the one who saw it (``retold``), for a telling
 that the manager is near enough to hear (``overhear.HEARING`` cells from either of the two); any
 other telling shows as ``{"npc", "until", "text": null, "talking": true}``, which says that they
 are talking and not what about.
@@ -71,6 +72,7 @@ from lantern_core.world.bridge import (
     notes,
     opening,
     overhear,
+    retold,
     telling,
     voices,
 )
@@ -312,6 +314,7 @@ def frame(world: BridgeWorld, state: dict[str, Any], out: dict[str, Any]) -> Non
                 far = {"npc": npc_id, "until": until, "text": None, "talking": True}
                 out["bubbles"].append(far)
                 continue
+            prop, told = retold.account(state["world"], claim.speaker, prop)
             said = voices.claim_words(
                 prop,
                 claim.modality,
@@ -319,5 +322,6 @@ def frame(world: BridgeWorld, state: dict[str, Any], out: dict[str, Any]) -> Non
                 claim.speaker,
                 int(claim_id[1:]),
                 claim.tick,
+                told,
             )
             out["bubbles"].append({"npc": npc_id, "until": until, "text": dict(said)})

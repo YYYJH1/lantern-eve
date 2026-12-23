@@ -178,13 +178,14 @@ test.describe("the player in the frame", () => {
         promise: [],
       },
       topics: [],
+      listening: null,
     });
   });
 
   test("is none in the demo frame, and one that stands still has no talk and nothing to look at", () => {
     expect(readFrame({ npcs: [] }).player).toBeNull();
     expect(readFrame({ npcs: [], player: { x: "1", y: 2 } } as unknown as Frame).player).toBeNull();
-    expect(readFrame({ npcs: [], player: { x: 1, y: 2, activity: "rest", talk: null, look: [] } } as unknown as Frame).player).toEqual({ x: 1, y: 2, activity: "rest", talk: null, costs: null, look: [], offers: {}, topics: [] });
+    expect(readFrame({ npcs: [], player: { x: 1, y: 2, activity: "rest", talk: null, look: [] } } as unknown as Frame).player).toEqual({ x: 1, y: 2, activity: "rest", talk: null, costs: null, look: [], offers: {}, topics: [], listening: null });
   });
 });
 
@@ -431,6 +432,33 @@ test.describe("the topics of a question", () => {
     expect(readFrame(player([])).player?.topics).toEqual([]);
     expect(readFrame(player(undefined)).player?.topics).toEqual([]);
     expect(readFrame(player("nope")).player?.topics).toEqual([]);
+  });
+});
+
+test.describe("what was said of the night, what was told, and the matter between the families", () => {
+  const player = (talk: Record<string, unknown>, offers: Record<string, unknown> = {}, topics: unknown = []) =>
+    readFrame({ npcs: [], player: { x: 1, y: 2, activity: "chat", talk: { npc: "old_he", ...talk }, look: [], offers, topics } } as unknown as Frame).player;
+
+  test("keeps what the person said of the night, and none where the core has none", () => {
+    expect(player({ account: { zh: "甲", en: "A" } })?.talk?.account).toEqual({ zh: "甲", en: "A" });
+    expect(player({})?.talk).not.toHaveProperty("account");
+    expect(player({ account: null })?.talk).not.toHaveProperty("account");
+    expect(player({ account: 3 })?.talk).not.toHaveProperty("account");
+  });
+
+  test("marks the offers of telling that the core says were told, and no other", () => {
+    const tell = [
+      { id: "n1", label: "x", body: { entry: "n1", how: "faithful" }, told: true },
+      { id: "n2", label: "y", body: { entry: "n2", how: "faithful" } },
+      { id: "n3", label: "z", body: { entry: "n3", how: "faithful" }, told: "yes" },
+    ];
+    expect((player({}, { tell })?.offers.tell ?? []).map((offer) => offer.told)).toEqual([true, undefined, undefined]);
+    expect(player({}, { tell })?.offers.tell?.[1]).not.toHaveProperty("told");
+  });
+
+  test("keeps the topic of the matter between the families", () => {
+    const topics = [{ id: "quarrel", kind: "matter", label: { zh: "两家的旧怨", en: "the old quarrel between the families" } }];
+    expect(player({}, {}, topics)?.topics).toEqual([{ id: "quarrel", kind: "matter", name: { zh: "两家的旧怨", en: "the old quarrel between the families" } }]);
   });
 });
 

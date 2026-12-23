@@ -12,16 +12,19 @@ const GAME = "pace=3&map=off";
 /** Ten times the common pace, for the test that waits two days. */
 const FAST = "pace=10&map=off";
 
-/** The result card of the request that was confirmed, and whether the core said yes. */
+/** Confirms the request whose preview is up, waits for its answer under the words, and says whether the core said yes. */
 async function confirmed(page: Page): Promise<boolean> {
+  const results = page.getByTestId("request-result");
+  const before = await results.count();
   await page.getByTestId("request-confirm").click();
-  await expect(page.getByTestId("request-card")).toHaveAttribute("data-phase", "result", { timeout: 90_000 });
-  const ok = (await page.getByTestId("request-result").getAttribute("data-ok")) === "true";
+  await expect(results).toHaveCount(before + 1, { timeout: 90_000 });
+  await expect(page.getByTestId("request-card")).toHaveCount(0);
+  const ok = (await results.last().getAttribute("data-ok")) === "true";
   await untilSettled(page);
   return ok;
 }
 
-/** Puts the result card away, so that the next act has its place. */
+/** Puts away the sheet of a person who has had to go, where they have; a talk that is on needs nothing. */
 async function putAway(page: Page): Promise<void> {
   await closeElder(page);
   if ((await page.getByTestId("request-close").count()) > 0) await page.getByTestId("request-close").click();
@@ -59,7 +62,7 @@ test.describe("what a person asks in return, on the real core", () => {
     await expect(page.getByTestId("request-confirm")).toHaveText("Go ahead");
     await expect(page.getByTestId("request-odds").locator("dd")).toHaveText(/Likely|Hard to say|Unlikely/);
     expect(await confirmed(page)).toBe(false);
-    await expect(page.getByTestId("request-result")).toHaveText("×Clan Elder turned you down.");
+    await expect(page.getByTestId("request-result").last()).toHaveText("×Clan Elder turned you down.");
 
     // The elder asks something in return: the question is under the acts, with the promise they want and the request it is for.
     await expect(page.getByTestId("answer-line")).toBeVisible();
@@ -67,13 +70,11 @@ test.describe("what a person asks in return, on the real core", () => {
     await expect(page.getByTestId("answer-for")).toContainText("join the helpers");
     await expect(page.getByTestId("talk-context")).toHaveAttribute("data-kind", "answer");
     expect(await page.getByTestId("answer-line").getAttribute("data-token")).toMatch(/^[0-9a-f]{8}$/);
-    await page.getByTestId("request-close").click();
 
     // Yes: the promise is made as the core previewed it, with no second press.
     await page.getByTestId("answer-yes").click();
-    await expect(card).toHaveAttribute("data-verb", "promise");
-    await expect(card).toHaveAttribute("data-phase", "result", { timeout: 90_000 });
-    await expect(page.getByTestId("request-result")).toHaveText("You've given Clan Elder your word. Keep an eye on the due date.");
+    await expect(page.getByTestId("request-result")).toHaveCount(2, { timeout: 90_000 });
+    await expect(page.getByTestId("request-result").last()).toHaveText("You've given Clan Elder your word. Keep an eye on the due date.");
     await untilSettled(page);
     expect((await promisesOf(lantern)).map((a) => [a.what, a.item])).toEqual([["role", "lead_lanterns"]]);
     await expect(page.getByTestId("answer-line")).toHaveCount(0);
@@ -85,7 +86,10 @@ test.describe("what a person asks in return, on the real core", () => {
     await expect(card).toHaveAttribute("data-phase", "preview");
     expect((await appliedActions(lantern)).filter((a) => a.type === "entrust")).toHaveLength(1);
     expect(await confirmed(page)).toBe(true);
-    await expect(page.getByTestId("request-result")).toHaveText("Clan Elder agreed.");
+    // a yes, from somebody who waits for the call and for people they know to go first
+    const result = page.getByTestId("request-result").last();
+    await expect(result).toContainText("Clan Elder is willing, and will come once you have called for helpers");
+    await expect(result).toHaveAttribute("data-ok", "true");
     expect((await appliedActions(lantern)).filter((a) => a.type === "entrust").map((a) => a.kind)).toEqual(["join", "join"]);
     expect(lantern.pageErrors).toEqual([]);
   });
@@ -103,7 +107,6 @@ test.describe("what a person asks in return, on the real core", () => {
     await expect(first).toBeVisible();
     await expect(page.getByTestId("answer-offer")).toHaveText("Promise the Temple Keeper a back-row stall");
     const token = await first.getAttribute("data-token");
-    await page.getByTestId("request-close").click();
 
     // No: nothing is sent. The question is put away, and what is left behind it is the promise that can be made.
     await page.getByTestId("answer-no").click();
@@ -114,7 +117,7 @@ test.describe("what a person asks in return, on the real core", () => {
 
     // The request is turned down today: it is in the list with where it stands.
     await page.getByTestId("verb-entrust").click();
-    await expect(page.getByTestId("picker-entrust").locator('[data-id="join"] .picker-badge')).toHaveText("Turned down today");
+    await expect(page.getByTestId("picker-entrust").locator('[data-id="join"] .picker-badge')).toHaveText("said no earlier today");
     await page.keyboard.press("Escape");
 
     // The promise from the button: the one they wanted first, and the others under it.
@@ -124,7 +127,7 @@ test.describe("what a person asks in return, on the real core", () => {
     await give.locator('[data-id="stall:back"]').click();
     await expect(card(page)).toHaveAttribute("data-verb", "promise");
     expect(await confirmed(page)).toBe(true);
-    await expect(page.getByTestId("request-result")).toHaveText("You've given Temple Keeper your word. Keep an eye on the due date.");
+    await expect(page.getByTestId("request-result").last()).toHaveText("You've given Temple Keeper your word. Keep an eye on the due date.");
     expect((await promisesOf(lantern)).map((a) => [a.what, a.item])).toEqual([["stall", "back"]]);
     await putAway(page);
 
@@ -153,9 +156,8 @@ test.describe("what a person asks in return, on the real core", () => {
     await openRequest(page, "join");
     expect(await confirmed(page)).toBe(false);
     await expect(page.getByTestId("answer-offer")).toHaveText("Promise the Teahouse Keeper a front-row stall");
-    await page.getByTestId("request-close").click();
     await page.getByTestId("answer-yes").click();
-    await expect(page.getByTestId("request-card")).toHaveAttribute("data-phase", "result", { timeout: 90_000 });
+    await expect(page.getByTestId("request-result")).toHaveCount(2, { timeout: 90_000 });
     await untilSettled(page);
     await page.getByTestId("request-follow").click();
     expect(await confirmed(page)).toBe(true);
@@ -177,7 +179,6 @@ test.describe("what a person asks in return, on the real core", () => {
     await openRequest(page, "material");
     expect(await confirmed(page)).toBe(false);
     await expect(page.getByTestId("answer-line")).toHaveCount(0);
-    await page.getByTestId("request-close").click();
     await expect(page.getByTestId("talk-context")).toHaveAttribute("data-kind", "give");
     await page.getByTestId("verb-context").click();
     const give = page.getByTestId("picker-promise");

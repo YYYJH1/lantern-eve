@@ -15,15 +15,15 @@ test.use({ map: true, locale: "zh-CN", actionTimeout: 20_000 });
 // The people of the first day are where the player can talk to them for a few hours of the game: Granny Li is at home for the last half hour before seven, Li Da for the three evening hours
 // before he sleeps. A page that is slow takes seconds between two calls of this test, and the game goes on meanwhile, so the game runs at a pace at which three hours are some forty seconds.
 const GAME = "pace=1";
-const FOUR = ["verb-ask", "verb-entrust", "verb-tell", "verb-leave"] as const;
+const ROW = ["verb-ask", "verb-entrust", "verb-tell", "gift-open", "verb-leave"] as const;
 
-/** What a talk looks like at any moment: the four buttons, one more at most for what is waiting, no minutes on any of them and no count of hands. */
+/** What a talk looks like at any moment: the five buttons of the row, one more at most for what is waiting, no minutes on any of them and no count of hands. */
 async function theFaceOfTheTalk(page: Page): Promise<void> {
   const area = page.getByTestId("talk-area");
   await expect(area).toBeVisible();
-  for (const id of FOUR) await expect(area.getByTestId(id), id).toHaveCount(1);
+  for (const id of ROW) await expect(area.getByTestId("talk-verbs").getByTestId(id), id).toHaveCount(1);
   expect(await area.getByTestId("verb-context").count()).toBeLessThanOrEqual(1);
-  expect(await area.locator("button.verb").count()).toBeLessThanOrEqual(FOUR.length + 1);
+  expect(await area.locator("button.verb").count()).toBeLessThanOrEqual(ROW.length + 1);
   await expect(page.locator('[data-testid^="cost-"]')).toHaveCount(0);
   const text = (await page.locator("body").innerText()).replace(/\s+/g, "");
   expect(text).not.toMatch(/第[一二三四五六七八九十\d]+手|[一二三四五六七八九十\d]+手$/);
@@ -81,7 +81,9 @@ async function followTheSlip(page: Page): Promise<string> {
     .not.toBeNull();
   await untilHeld(page);
   const partner = (await page.evaluate(() => window.__lantern.play.state.talk?.npc ?? null)) ?? "";
-  await expect(page.getByTestId("person-card")).toHaveAttribute("data-person", partner);
+  // The talk is on the sheet, which is the partner's, and there is no card of the partner beside it.
+  await expect(page.getByTestId("talk-strip")).toHaveAttribute("data-npc", partner);
+  await expect(page.locator(`[data-testid="person-card"][data-person="${partner}"]`)).toHaveCount(0);
   return partner;
 }
 
@@ -92,22 +94,25 @@ async function askFor(page: Page, offer: string): Promise<void> {
 }
 
 /**
- * Presses the button of the card of the request until the person has answered. If the town moved on between the look and the press, the card says so and looks
- * again, as it does for a player, who then presses the button once more.
+ * Presses the button of the card of the request until the person has answered: the card goes and the answer is in the log. If the town moved on between
+ * the look and the press, the card says so and looks again, as it does for a player, who then presses the button once more.
  */
 async function goAhead(page: Page): Promise<void> {
   const card = page.getByTestId("request-card");
   const confirm = page.getByTestId("request-confirm");
+  const results = page.getByTestId("request-result");
+  const before = await results.count();
   await expect
     .poll(
       async () => {
-        const phase = await card.getAttribute("data-phase", { timeout: 2000 }).catch(() => null);
+        const phase = await card.evaluateAll((cards) => cards[0]?.getAttribute("data-phase") ?? null);
         if (phase === "preview" && (await confirm.isEnabled().catch(() => false))) await confirm.click({ timeout: 4000 }).catch(() => undefined);
-        return phase;
+        return results.count();
       },
       { timeout: 60_000, intervals: [300] },
     )
-    .toBe("result");
+    .toBeGreaterThan(before);
+  await expect(card).toHaveCount(0);
 }
 
 /** The people book, opened from the notebook and read: who is in it, in the order they were met. */
@@ -145,11 +150,9 @@ async function theFirstEvening(lantern: LanternPage): Promise<void> {
   await page.getByTestId("tutorial-next").click();
   await expect(card).toHaveCount(0);
 
-  // --- 2. Granny Li, by the red slip: the four buttons, her name and what she is on the first meeting, the request on the button
+  // --- 2. Granny Li, by the red slip: the buttons of the row, who she is at the head of the sheet, the request on the button
   expect(await followTheSlip(page)).toBe("li_laotai");
   await theFaceOfTheTalk(page);
-  await expect(page.getByTestId("meeting-note")).toBeVisible();
-  await expect(page.getByTestId("meeting-name")).toHaveText("李老太");
   await expect(page.getByTestId("hearts").first()).toBeVisible();
   await expect(page.getByTestId("verb-entrust")).toHaveClass(/is-signal/);
   await askFor(page, "lend");
@@ -163,7 +166,10 @@ async function theFirstEvening(lantern: LanternPage): Promise<void> {
   );
   await page.getByTestId("tutorial-next").click();
   await expect(card).toHaveCount(0);
-  await page.getByTestId("request-close").click();
+  // The slip opened the preview of the request as the talk began, and that had the body of the sheet. With it gone the talk is there from its beginning,
+  // and at the top of it is who she is, as on every first meeting.
+  await expect(page.getByTestId("meeting-name")).toHaveText("李老太");
+  await expect(page.getByTestId("meeting-note")).toBeInViewport({ ratio: 0.9 });
   // What stands behind the hearts opens from the hearts, and the world waits while it is open.
   await page.getByTestId("hearts").first().click();
   await expect(page.getByTestId("hearts-sheet")).toBeVisible();
@@ -342,7 +348,7 @@ test.describe("a new player's first day", () => {
     await expect(page.getByTestId("end-reached")).toHaveText(zh["firstday.reached"]);
     await page.getByTestId("end-close").click();
     await expect(end).toHaveCount(0);
-    await expect(page.getByTestId("topbar-task-text")).toHaveText("凑齐竹料");
+    await expect(page.getByTestId("topbar-task-text")).toHaveText("凑齐竹子");
     // Li Da's hearts moved with what he did, and the book of the people says when and where the player met him.
     expect(await peopleBook(page)).toContain("li_da");
     expect(await page.evaluate(() => window.__lantern.play.state.clerk)).toMatchObject({ heard: 1, way: "present", decision: null });

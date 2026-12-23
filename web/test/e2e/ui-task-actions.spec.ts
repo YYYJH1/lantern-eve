@@ -22,7 +22,7 @@ const REQUESTS: Request[] = [
   { task: "t_timber", npc: "zhou_zhanggui", en: "Ask Shopkeeper Zhou to send a batch of timber", zh: "请周掌柜送一批木料", asked: { verb: "entrust", npc: "zhou_zhanggui", kind: "material" } },
   { task: "t_lend", npc: "li_laotai", en: "Ask Granny Li to lend the bamboo", zh: "请李老太借出竹料", asked: { verb: "entrust", npc: "li_laotai", kind: "lend" } },
   { task: "t_helper_zhou", npc: "zhou_dalang", en: "Ask Zhou Dalang to help out", zh: "请周家大郎来帮忙", asked: { verb: "entrust", npc: "zhou_dalang", kind: "join" } },
-  { task: "t_helper_chain", npc: "li_xiaomei", en: "Ask Li Xiaomei to talk Zhou Erlang round", zh: "请李家小妹去劝周家二郎", asked: { verb: "entrust", npc: "li_xiaomei", kind: "persuade", target: "zhou_erlang" } },
+  { task: "t_helper_chain", npc: "li_xiaomei", en: "Ask Li Xiaomei to talk Zhou Erlang into helping", zh: "请李家小妹去劝周家二郎来帮忙", asked: { verb: "entrust", npc: "li_xiaomei", kind: "persuade", target: "zhou_erlang" } },
   { task: "t_lane", npc: "miaozhu", en: "Ask Temple Keeper to open the lane behind the temple", zh: "请庙祝打开庙后的夹道", asked: { verb: "entrust", npc: "miaozhu", kind: "lane" } },
   { task: "t_witness", npc: "gengfu", en: "Ask Night Watchman to testify", zh: "请更夫作证", asked: { verb: "entrust", npc: "gengfu", kind: "testify" } },
   { task: "t_convene", npc: "zuzhang", en: "Ask Clan Elder to call the clan", zh: "请族长召集族人", asked: { verb: "entrust", npc: "zuzhang", kind: "convene" } },
@@ -194,23 +194,27 @@ test.describe("the button of a task that speaks in public", () => {
     // Nothing is sent until the player picks, and what is sent is the speech with the evidence.
     expect((await fake.sentSoFar(page)).filter((s) => s.type === "speak")).toEqual([]);
     await page.locator('[data-testid="picker-option"][data-id="all"]').click();
-    expect((await fake.sentSoFar(page)).at(-1)).toMatchObject({ type: "speak", kind: "evidence" });
     await expect(page.getByTestId("picker-speak")).toHaveCount(0);
+    // Laying everything out asks first.
+    await page.getByTestId("act-confirm").getByTestId("request-confirm").click();
+    expect((await fake.sentSoFar(page)).at(-1)).toMatchObject({ type: "speak", kind: "evidence" });
     // The list the player opens with the verb's own button has all of it.
     await page.getByTestId("verb-speak").click();
     await expect(page.getByTestId("picker-speak").getByTestId("picker-option")).toHaveCount(3);
     expect(lantern.pageErrors).toEqual([]);
   });
 
-  test("lays a table for the two families: the words in both languages, and the list has the table and nothing else", async ({ lantern }) => {
+  test("lays a table for the two families: the words in both languages, and the confirm of the meal itself", async ({ lantern }) => {
     const page = await atTheTeahouse(lantern, "t_meal");
     await expect(page.getByTestId("task-do")).toHaveText("Host a reconciliation meal");
     await lantern.setLang("zh");
     await expect(page.getByTestId("task-do")).toHaveText("摆一桌和解饭");
     await lantern.setLang("en");
     await page.getByTestId("task-do").click();
-    await expect(page.getByTestId("picker-speak").getByTestId("picker-option")).toHaveText(["Host a reconciliation meal"]);
-    await page.getByTestId("picker-option").click();
+    const confirm = page.getByTestId("act-confirm");
+    await expect(confirm).toContainText("Host a reconciliation meal");
+    await expect(page.getByTestId("picker-speak")).toHaveCount(0);
+    await confirm.getByTestId("request-confirm").click();
     expect((await fake.sentSoFar(page)).at(-1)).toMatchObject({ type: "speak", kind: "meal" });
   });
 
@@ -222,15 +226,15 @@ test.describe("the button of a task that speaks in public", () => {
     await expect(page.getByTestId("picker-option")).toHaveCount(0);
   });
 
-  test("waits for the manager to stand where they may speak, and then opens the list", async ({ lantern }) => {
+  test("waits for the manager to stand where they may speak, and then asks about the meal", async ({ lantern }) => {
     const page = await open(lantern, "t_meal");
     await page.getByTestId("task-do").click();
     // The act is there and grey while the manager is not where they may speak.
     await expect(page.getByTestId("verb-speak")).toHaveAttribute("aria-disabled", "true");
     await expect(page.getByTestId("picker-speak")).toHaveCount(0);
-    // The manager gets there: the town offers to speak, and the list that was asked for opens by itself.
+    // The manager gets there: the town offers to speak, and the confirm of the meal that was asked for opens by itself.
     await fake.feedFrame(page, fake.speakingFrame(await fake.playerOf(page)));
-    await expect(page.getByTestId("picker-speak").getByTestId("picker-option")).toHaveText(["Host a reconciliation meal"]);
+    await expect(page.getByTestId("act-confirm")).toContainText("Host a reconciliation meal");
   });
 
   test("clears a claim up from the notebook, where the lines the player judged are", async ({ lantern }) => {
@@ -260,13 +264,13 @@ test.describe("the card of a person", () => {
     const page = await open(lantern, "t_bamboo_more");
     // Granny Li has two things asked of her by two tasks: lending, and (in this list) nothing else; Li Xiaomei has two requests to talk round.
     const both = fake.laterTasks("t_bamboo_more");
-    (both.tasks as Array<Record<string, unknown>>).push({ ...(both.tasks as Array<Record<string, unknown>>)[4], id: "t_helper_chain_2", text: { zh: "请李小妹去劝周家大郎", en: "Ask Li Xiaomei to talk Zhou Dalang round" }, action: { verb: "entrust", npc: "li_xiaomei", request: "persuade", target: "zhou_dalang" } });
+    (both.tasks as Array<Record<string, unknown>>).push({ ...(both.tasks as Array<Record<string, unknown>>)[4], id: "t_helper_chain_2", text: { zh: "请李小妹去劝周家大郎来帮忙", en: "Ask Li Xiaomei to talk Zhou Dalang into helping" }, action: { verb: "entrust", npc: "li_xiaomei", request: "persuade", target: "zhou_dalang" } });
     await fake.feedFrame(page, both);
     await pickOnMap(page, "li_xiaomei");
     const card = page.getByTestId("person-card");
-    await expect(card.getByTestId("person-task")).toHaveText(["Ask Li Xiaomei to talk Zhou Erlang round", "Ask Li Xiaomei to talk Zhou Dalang round"]);
+    await expect(card.getByTestId("person-task")).toHaveText(["Ask Li Xiaomei to talk Zhou Erlang into helping", "Ask Li Xiaomei to talk Zhou Dalang into helping"]);
     await lantern.setLang("zh");
-    await expect(card.getByTestId("person-task")).toHaveText(["请李家小妹去劝周家二郎", "请李家小妹去劝周家大郎"]);
+    await expect(card.getByTestId("person-task")).toHaveText(["请李家小妹去劝周家二郎来帮忙", "请李家小妹去劝周家大郎来帮忙"]);
     await lantern.setLang("en");
     // A click on the second asks for that one.
     await card.getByTestId("person-task").nth(1).click();

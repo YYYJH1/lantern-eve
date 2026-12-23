@@ -35,6 +35,7 @@ test.describe("the acts around the manager, in the real game", () => {
     await expect(page.getByTestId("around-why")).toHaveText(en["act.off.listen.far"]);
     // The call is made, and the core has nothing more to ask of it.
     await page.getByTestId("verb-rally").click();
+    await page.getByTestId("request-confirm").click();
     await expect(notes(page).first()).toHaveText(en["note.rally"]);
     await expect(page.getByTestId("verb-rally")).toHaveAttribute("data-off", "done");
     expect((await reasonsOf(page)).rally).toBe("done");
@@ -61,7 +62,7 @@ test.describe("the acts around the manager, in the real game", () => {
     await page.getByTestId("verb-look").click({ force: true });
     await expect(page.getByTestId("around-why")).toHaveText(en["act.off.busy"]);
     await run(page);
-    await expect(notes(page).filter({ hasText: /^(New clues in your notebook: \d+|You found no further clues)\.$/ })).toHaveCount(1, { timeout: 30_000 });
+    await expect(notes(page).filter({ hasText: /^(New clues in your notebook: \d+|You looked closely and found no clues)\.$/ })).toHaveCount(1, { timeout: 30_000 });
     await expect(page.getByTestId("verb-rally")).toHaveAttribute("aria-disabled", "false");
     expect(lantern.pageErrors).toEqual([]);
   });

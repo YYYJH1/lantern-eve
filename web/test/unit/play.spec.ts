@@ -22,8 +22,14 @@ class FakeClient {
   touch(): void {
     this.touched++;
   }
-  pause(): void {
+  /** What the page asked of the clock, and why. */
+  readonly held: string[] = [];
+  pause(reason?: string): void {
     this.paused++;
+    this.held.push(`pause ${reason ?? ""}`);
+  }
+  resume(reason?: string): void {
+    this.held.push(`resume ${reason ?? ""}`);
   }
   player(body: Record<string, unknown>): string {
     const id = typeof body.action_id === "string" ? body.action_id : `a${this.sent.length + 1}`;
@@ -234,7 +240,7 @@ test.describe("talking", () => {
     expect(play.state.talk?.opening).toEqual(greeting);
     expect(play.state.talk?.lines).toHaveLength(2);
     expect(play.state.talk?.lines[0]).toMatchObject({ who: "you" });
-    expect(play.state.talk?.lines[1]).toEqual({ who: "them", text: both });
+    expect(play.state.talk?.lines[1]).toEqual({ who: "them", text: both, action: client.last.action_id, verb: "ask", waits: false });
   });
 
   test("asking Li Er about the bridge sounds different from asking his neighbours about him", () => {
@@ -276,7 +282,7 @@ test.describe("talking", () => {
     ]);
     expect(play.state.talk?.lines).toEqual([
       { who: "you", how: "ask", subject: { zh: "老何的船", en: "Boatman He's Boat" } },
-      { who: "them", text: { zh: "船是老何的。", en: "The boat is Boatman He's." } },
+      { who: "them", text: { zh: "船是老何的。", en: "The boat is Boatman He's." }, action: client.last.action_id, verb: "ask", waits: false },
     ]);
     play.askSource("n1", { zh: "船是老何的。", en: "The boat is Boatman He's." });
     expect(client.last).toMatchObject({ type: "ask_source", entry: "n1" });
@@ -299,7 +305,7 @@ test.describe("talking", () => {
     expect(play.state.talk?.lines.map((l) => (l.who === "you" ? l.how : "them"))).toEqual(["tell", "them", "promise"]);
   });
 
-  test("a question that is refused leaves no line, and the end of the talk clears it", () => {
+  test("a question that is refused leaves no line, and a person who has to go is kept on the sheet and not noted over the map", () => {
     const { client, play } = setup({ me: { x: 31, y: 10, activity: "chat", talk: { npc: "cha", leaves_at: { hour: 9, minute: 30 } } } });
     play.ask("shitou", { zh: "石头", en: "Shitou" });
     step(client, { me: { x: 31, y: 10, activity: "chat", talk: { npc: "cha", leaves_at: { hour: 9, minute: 30 } } } }, [ack(String(client.last.action_id), "rejected", "unknown_topic")]);
@@ -307,7 +313,64 @@ test.describe("talking", () => {
     expect(play.state.notes[0]).toMatchObject({ key: "ack.ask.unknown_topic" });
     step(client, { me: { x: 31, y: 10 } }, [{ kind: "talk_end", tick: tickNo, npc: "cha", reason: "timeout" }]);
     expect(play.state.talk).toBeNull();
-    expect(play.state.notes[1]).toMatchObject({ key: "note.talkTimeout", values: { name: { zh: "茶馆老板娘", en: "Teahouse Keeper" } } });
+    expect(play.state.gone).toMatchObject({ npc: "cha", lines: [] });
+    expect(play.state.notes).toHaveLength(1);
+  });
+
+  test("when the person has to go the talk is kept with what they said on the way out, and the world is held until it is put away", () => {
+    const talking = { me: { x: 31, y: 10, activity: "chat", talk: { npc: "cha", leaves_at: { hour: 9, minute: 30 } } } };
+    const { client, play } = setup(talking);
+    play.ask("t_boat", { zh: "老何的船", en: "Boatman He's Boat" });
+    step(client, { ...talking, bubbles: [{ npc: "cha", until: 330, text: { zh: "船是老何的。", en: "The boat is Boatman He's." } }] }, [ack(String(client.last.action_id), "applied")]);
+    step(client, { me: { x: 31, y: 10 }, bubbles: [{ npc: "cha", until: 330, text: { zh: "我得走了。", en: "I have to go." } }] }, [{ kind: "talk_end", tick: tickNo, npc: "cha", reason: "timeout" }]);
+    expect(play.state.talk).toBeNull();
+    expect(play.state.gone?.lines.map((l) => (l.who === "you" ? "you" : l.parting === true ? "parting" : "them"))).toEqual(["you", "them", "parting"]);
+    expect(client.held).toEqual(["pause page"]);
+    play.putAway();
+    expect(play.state.gone).toBeNull();
+    expect(client.held).toEqual(["pause page", "resume page"]);
+  });
+
+  test("a person whose hour comes in the frame of the answer has both on the sheet, the answer first", () => {
+    const talking = { me: { x: 31, y: 10, activity: "chat", talk: { npc: "cha", leaves_at: { hour: 9, minute: 30 } } } };
+    const { client, play } = setup(talking);
+    const answer = { zh: "船是老何的。", en: "The boat is Boatman He's." };
+    const parting = { zh: "我得走了。", en: "I have to go." };
+    play.ask("t_boat", { zh: "老何的船", en: "Boatman He's Boat" });
+    // Over the head are the parting words, which came after the answer, and the answer is in the signal.
+    step(client, { me: { x: 31, y: 10 }, bubbles: [{ npc: "cha", until: 330, text: parting }] }, [
+      { kind: "replied", tick: tickNo, npc: "cha", text: answer },
+      { kind: "asked", tick: tickNo, npc: "cha", topic: "t_boat", answer: "claim" },
+      ack(String(client.last.action_id), "applied"),
+      { kind: "talk_end", tick: tickNo, npc: "cha", reason: "timeout" },
+    ]);
+    expect(play.state.gone?.lines).toEqual([
+      { who: "you", how: "ask", subject: { zh: "老何的船", en: "Boatman He's Boat" } },
+      { who: "them", text: answer, action: client.last.action_id, verb: "ask", waits: false },
+      { who: "them", text: parting, action: "", verb: "leave", waits: false, parting: true },
+    ]);
+  });
+
+  test("two acts that are answered in one frame have the words of each", () => {
+    const talking = { me: { x: 31, y: 10, activity: "chat", talk: { npc: "cha", leaves_at: { hour: 9, minute: 30 } } } };
+    const { client, play } = setup(talking);
+    const [first, second] = [{ zh: "船是老何的。", en: "The boat is Boatman He's." }, { zh: "没听说过。", en: "Not a word of it reached me." }];
+    play.ask("t_boat", { zh: "老何的船", en: "Boatman He's Boat" });
+    const one = String(client.last.action_id);
+    play.ask("shitou", { zh: "石头", en: "Shitou" });
+    const two = String(client.last.action_id);
+    step(client, { ...talking, bubbles: [{ npc: "cha", until: 330, text: second }] }, [{ kind: "replied", tick: tickNo, npc: "cha", text: first }, ack(one, "applied"), { kind: "replied", tick: tickNo, npc: "cha", text: second }, ack(two, "applied")]);
+    expect(play.state.talk?.lines.map((l) => (l.who === "you" ? l.subject.en : l.text.en))).toEqual(["Boatman He's Boat", first.en, "Shitou", second.en]);
+  });
+
+  test("a talk the player takes leave of is not kept", () => {
+    const talking = { me: { x: 31, y: 10, activity: "chat", talk: { npc: "cha", leaves_at: { hour: 9, minute: 30 } } } };
+    const { client, play } = setup(talking);
+    play.leave();
+    step(client, { me: { x: 31, y: 10 } }, [{ kind: "talk_end", tick: tickNo, npc: "cha", reason: "leave" }, ack(String(client.last.action_id), "applied")]);
+    expect(play.state.talk).toBeNull();
+    expect(play.state.gone).toBeNull();
+    expect(client.held).toEqual([]);
   });
 
   test("a person who will not talk is one note, not two", () => {

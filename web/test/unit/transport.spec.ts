@@ -74,6 +74,17 @@ test.describe("request bodies", () => {
     expect(spec.baseUrl).toBe("http://localhost:11434/v1");
     expect(buildRequestBody(spec, request("a", "whatever")).model).toBe(spec.models.cheap);
   });
+
+  test("a typed sentence is asked for at temperature 0, which the provider's own fields may override", () => {
+    const spec = PROVIDERS.bailian;
+    const typed = { ...request("a", "cheap"), category: "intent" };
+    expect(buildRequestBody(spec, typed).temperature).toBe(0);
+    for (const other of [request("a", "cheap"), { ...request("a", "cheap"), category: "reply" }]) {
+      expect(buildRequestBody(spec, other)).not.toHaveProperty("temperature");
+    }
+    const own = { ...spec, extraBody: { ...spec.extraBody, temperature: 1 } };
+    expect(buildRequestBody(own, typed).temperature).toBe(1);
+  });
 });
 
 test.describe("StreamingTransport against the mock", () => {

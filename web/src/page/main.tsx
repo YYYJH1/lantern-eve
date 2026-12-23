@@ -18,6 +18,7 @@ import "./style/cards.css";
 import "./style/hearts.css";
 import "./style/notebook.css";
 import "./style/boat-inspection.css";
+import "./style/tonight.css";
 import "./style/menu.css";
 import "./style/calls.css";
 import "./style/budget.css";

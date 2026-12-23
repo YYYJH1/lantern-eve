@@ -948,8 +948,8 @@ def wants(src: cc.Sources) -> list[dict[str, Any]]:
 def test_the_tasks_of_the_script_pass_are_counted_and_compile_to_lists_of_options() -> None:
     report = cc.validate(copy.deepcopy(BASE))
     assert report.errors == []
-    line = next(line for line in report.coverage if line.strip().startswith("tasks 38"))
-    assert "lead 3, need 8, obstacle 3, promise 21, venue 3" in line and "wants 10" in line
+    line = next(line for line in report.coverage if line.strip().startswith("tasks 40"))
+    assert "lead 5, need 8, obstacle 3, promise 21, venue 3" in line and "wants 10" in line
     assert "t_bamboo_first" not in line and "t_what_proves" not in line  # every term is read now
     data = json.loads((ROOT / "content" / "compiled" / "broken_bridge.json").read_text("utf-8"))
     assert [t["id"] for t in data["tasks"]] == [
@@ -968,10 +968,12 @@ def test_the_tasks_of_the_script_pass_are_counted_and_compile_to_lists_of_option
         "t_how_broke",  # the truth and the peace, days 2 to 5
         "t_tell_town",
         "t_make_peace",
+        "t_old_account",  # what came between the two families
         "t_festival_night",
         *[f"t_keep_{n}" for n in range(1, 21)],  # the manager's promises, one task each
         "t_see_for_yourself",  # a game with no opening, the first days
         "t_call_clan",  # the elder's call, days 4 and 5
+        "t_face",  # what is in hand to put to those the deed can be laid on
     ]
     promise = data["tasks"][5]
     assert promise["again"] is True and data["tasks"][0].get("again") is None
@@ -1547,3 +1549,195 @@ def test_a_bio_of_exactly_the_longest_length_passes() -> None:
         person_entry(src, "li_er")["bio"].update(zh="忙" * 70, en="x" * 320)
 
     assert check(longest) == []
+
+
+# --- the words of the people who saw something -------------------------------------------------
+
+
+def witnesses_of(src: cc.Sources) -> dict[str, Any]:
+    return src.scripts["broken_bridge"]["witnesses"]
+
+
+def _said(zh: str = "看见了。", en: str = "I saw it.") -> dict[str, str]:
+    return {"zh": zh, "en": en}
+
+
+@pytest.mark.parametrize(
+    ("mutate", "needles"),
+    [
+        (
+            lambda w: w["say"].update(e_footprint=_said()),
+            ("witnesses say e_footprint", "not an item of evidence that a person tells"),
+        ),
+        (
+            lambda w: w["none"].update(e_liner_testimony=_said()),
+            ("witnesses none e_liner_testimony", "every story has it"),
+        ),
+        (
+            lambda w: w["say"]["e_gengfu_boat"].update(en="I saw it {when}."),
+            ("witnesses say e_gengfu_boat", "the line has no slots"),
+        ),
+        (
+            lambda w: w["later"].update(cha_laoban=_said("{when}再来。", "Come {when}.")),
+            ("witnesses later cha_laoban", "tells no item of evidence and keeps none"),
+        ),
+        (
+            lambda w: w["later"]["gengfu"].update(en="Come back later."),
+            ("witnesses later gengfu", "must have the slot {when}, once"),
+        ),
+        (
+            lambda w: w["later"]["zhangfang"]["days"].update(zh="{when}来，{when}再来。"),
+            ("witnesses later zhangfang", "must have the slot {when}, once"),
+        ),
+        (
+            lambda w: w["seen"].append(dict(w["seen"][0])),
+            ("witnesses seen xiao_man pr_boat_damaged", "said twice"),
+        ),
+        (
+            lambda w: w["seen"][0].update(prop="pr_flood_damaged"),
+            ("witnesses seen xiao_man pr_flood_damaged", "no item of theirs shows that"),
+        ),
+    ],
+    ids=["say", "none", "slots", "later-person", "later-when", "later-twice", "seen-twice", "seen"],
+)
+def test_the_words_of_a_witness_are_held_to_the_evidence(mutate, needles) -> None:
+    assert has(check(lambda s: mutate(witnesses_of(s))), *needles)
+
+
+# --- the people a story can lay the deed on ----------------------------------------------------
+
+
+def _faces(script: dict[str, Any], person: str) -> dict[str, Any]:
+    return script["faces"][person]
+
+
+def _item(script: dict[str, Any], item_id: str) -> dict[str, Any]:
+    return next(item for item in script["evidence"] if item["id"] == item_id)
+
+
+BOATMAN, SON, CHILD = "old_he", "zhou_dalang", "li_er"
+FACE_RULES = {
+    "not-a-person": (
+        lambda s: s["faces"].update(p_teahouse=copy.deepcopy(_faces(s, CHILD))),
+        ("faces p_teahouse", "expected a person"),
+    ),
+    "note-unknown": (
+        lambda s: _faces(s, CHILD)["own_when_note"].append("pr_nothing"),
+        ("faces li_er own_when_note", "pr_nothing"),
+    ),
+    "adds-about": (
+        lambda s: _faces(s, CHILD).update(adds="pr_rail_broken"),
+        ("faces li_er adds", "is not about li_er"),
+    ),
+    "adds-true": (
+        lambda s: _faces(s, CHILD).update(adds="pr_liner_damaged"),
+        ("faces li_er adds", "must hold in every story"),
+    ),
+    "own-slots": (
+        lambda s: _faces(s, CHILD)["own"].update(en="I was {when} there."),
+        ("faces li_er own", "the line has no slots"),
+    ),
+    "line-slots": (
+        lambda s: _faces(s, BOATMAN)["account_again"].update(zh="{when}说过了。"),
+        ("faces old_he account_again", "the line has no slots"),
+    ),
+    "row-slots": (
+        lambda s: _faces(s, BOATMAN)["shown"][0].update(en="Ask me {when}."),
+        ("faces old_he", "the line has no slots"),
+    ),
+    "thing-slots": (
+        lambda s: _faces(s, BOATMAN)["thing"].update(en="{when}."),
+        ("faces old_he thing", "the line has no slots"),
+    ),
+    "topic": (
+        lambda s: _faces(s, BOATMAN)["about"].append("t_nothing"),
+        ("faces old_he", "'t_nothing' is neither a prop nor an entity"),
+    ),
+    "deed-about": (
+        lambda s: _faces(s, BOATMAN).update(deed="pr_dalang_damaged"),
+        ("faces old_he deed", "is not about old_he"),
+    ),
+    "deed-unblamed": (
+        lambda s: _faces(s, BOATMAN).update(deed="pr_he_owns_up"),
+        ("faces old_he deed", "no story lays"),
+    ),
+    "night-kind": (
+        lambda s: _faces(s, BOATMAN).update(night="pr_boat_damaged"),
+        ("faces old_he night", "of where they were"),
+    ),
+    "night-lie": (
+        lambda s: _faces(s, BOATMAN).update(night="pr_he_under_bridge"),
+        ("faces old_he night", "no lie of theirs claims"),
+    ),
+    "row-both": (
+        lambda s: _faces(s, BOATMAN)["shown"][0].update(note=["pr_dalang_drank"]),
+        ("faces old_he shown 0", "one of the two"),
+    ),
+    "row-item": (
+        lambda s: _faces(s, BOATMAN)["shown"][0].update(items=["e_he_owns"]),
+        ("faces old_he shown 0", "'e_he_owns' is not an item that can be had"),
+    ),
+    "row-note": (
+        lambda s: _faces(s, SON)["shown"][2].update(note=["pr_nothing"]),
+        ("faces zhou_dalang shown 2", "pr_nothing"),
+    ),
+    "set-empty": (
+        lambda s: _faces(s, BOATMAN)["own_when"][0].update(items=["account"]),
+        ("faces old_he own_when 0", "a set holds an item of evidence"),
+    ),
+    "set-item": (
+        lambda s: _faces(s, BOATMAN)["own_when"][0].update(items=["e_he_owns"]),
+        ("faces old_he own_when 0", "cannot be had"),
+    ),
+    "set-story": (
+        lambda s: _faces(s, BOATMAN)["own_when"][0].update(items=["e_boat_scratches"]),
+        ("faces old_he own_when 0", "in a story that does not blame old_he"),
+    ),
+    "set-early": (
+        lambda s: _faces(s, SON)["own_when"][0].update(items=["e_footprint"]),
+        ("faces zhou_dalang own_when 0", "it can be complete before day 4"),
+    ),
+    "row-of-its-own": (
+        lambda s: _faces(s, BOATMAN)["shown"].pop(),
+        ("faces old_he", "'e_repair_record' has no row of its own"),
+    ),
+    "cleared": (
+        lambda s: _faces(s, BOATMAN)["cleared"].update(item="e_boat_scratches"),
+        ("faces old_he cleared", "does not bear out the account"),
+    ),
+    "item-unhad": (
+        lambda s: _faces(s, BOATMAN)["yields"].update(item="e_footprint"),
+        ("evidence e_he_owns", "no one of `faces` yields it"),
+    ),
+    "yields-acquired": (
+        lambda s: _faces(s, BOATMAN)["yields"].update(item="e_footprint"),
+        ("faces old_he yields", "must be an item with no `acquire`"),
+    ),
+    "yields-supports": (
+        lambda s: _item(s, "e_he_owns")["supports"].remove("pr_boat_damaged"),
+        ("faces old_he yields", "e_he_owns must support pr_boat_damaged"),
+    ),
+    "yields-set": (
+        lambda s: s["evidence_sets"].remove(
+            next(e for e in s["evidence_sets"] if e["id"] == "es_boat_4")
+        ),
+        ("faces old_he yields", "must be a set by itself"),
+    ),
+    "yields-prop": (
+        lambda s: _faces(s, BOATMAN)["yields"].update(prop="pr_boat_damaged"),
+        ("faces old_he yields", "is made in play"),
+    ),
+    "appears-place": (
+        lambda s: _faces(s, SON)["appears"].update(place="li_er"),
+        ("faces zhou_dalang appears", "expected a place"),
+    ),
+    "appears-hours": (
+        lambda s: _faces(s, SON)["appears"].update({"from": 19, "to": 17}),
+        ("faces zhou_dalang appears", "the hours must run forward"),
+    ),
+}
+
+
+@pytest.mark.parametrize(("mutate", "needles"), FACE_RULES.values(), ids=FACE_RULES)
+def test_the_table_of_those_the_deed_can_be_laid_on_is_held_to(mutate, needles) -> None:
+    assert has(check(lambda s: mutate(s.scripts["broken_bridge"])), *needles)

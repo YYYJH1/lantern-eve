@@ -1,10 +1,11 @@
 /**
  * The festival night on the map: the figures of the plan (`plan.ts`) drawn from the sprite kit, with their lanterns and the light round them, the
- * main lantern before the hall, the lanterns on the river and the storyteller's listeners. It puts what the town draws of its own away while it
- * plays (the town's people, the plates with the names of places, the speech bubbles), puts its own people in their place among the buildings, so that
- * a person behind a building is hidden by it, and takes everything away again when it ends.
+ * main lantern before the hall, the lamps of the stalls, the lanterns on the river and the storyteller's listeners. It puts its own people among the
+ * buildings, so that a person behind a building is hidden by it, and takes everything away again when it is destroyed. What the town draws of its own
+ * is put away by whoever plays it (`show.ts`).
  *
- * Everything on screen is a function of the second of the night (`update`), so the stage can be taken to any second.
+ * Everything on screen is a function of the second of the night (`update`), so the stage can be taken to any second. After the night the stage can stay
+ * (`stay`): the people stand where they are at its last second while the river and the flames go on.
  */
 import { Container, Sprite, type Texture } from "pixi.js";
 import { poseOf } from "../map/animate.ts";
@@ -17,7 +18,7 @@ import { figureFor, PLAYER_SPRITE } from "../map/sprites.ts";
 import { glowTexture } from "../map/textures.ts";
 import type { Scene } from "../scene.ts";
 import { ART_SCALE, handLantern, LIGHT, mainLantern, MAIN_LANTERN_MIDDLE, riverLantern, spark } from "./art.ts";
-import { type Bearer, type Glow, KIND_SPRITE, type Plan, type Pt, riverAt, type RiverBed, type RiverLantern, riverLanterns, riverCount, type Standing, storyScene, type StoryScene, walkOf } from "./plan.ts";
+import { actorAt, type Actor, type Bearer, type Glow, KIND_SPRITE, type Part, type Plan, type Pt, riverAt, type RiverBed, type RiverLantern, riverLanterns, riverCount, type Standing, storyScene, type StoryScene, walkOf } from "./plan.ts";
 import { Rng } from "./rng.ts";
 import { FLARE_SECONDS, type Timeline } from "./timeline.ts";
 
@@ -31,6 +32,10 @@ const MAIN_LIGHT = { scale: 2.1, alpha: 0.85 };
 /** How much of its light the lantern of a person has who stands in a crowd. */
 const STANDING_LIGHT = 0.45;
 const SPARKS = 20;
+/** How much larger the first lantern is than the others, which the one who leads the parade carries. */
+const FIRST_LANTERN = 1.6;
+/** The lamp under the awning of a stall: its size as a share of a hand lantern, and the light round it. */
+const STALL_LAMP = { size: 0.85, scale: 0.55, alpha: 0.6 };
 
 interface Rig {
   node: Container;
@@ -42,10 +47,11 @@ interface Rig {
   /** How far the figure is lifted over the ground, which is the arch of the bridge under it. */
   lift: number;
   phase: number;
-  /** The hand lantern, its light, and the size it is carried at (a child carries a smaller one). */
+  /** The hand lantern, its light, the size of the figure (a child is smaller) and how large the lantern is beside the others. */
   lantern: Sprite | null;
   light: Sprite | null;
   size: number;
+  carry: number;
   shown: boolean;
 }
 
@@ -71,6 +77,15 @@ export interface StageStats {
   storyteller: boolean;
   listeners: number;
   manager: boolean;
+  /** The second of the night the people are at. */
+  seconds: number;
+  /** Which part each of the cast is drawn with, by the id of the person. */
+  parts: Record<string, Part>;
+  /** The people of the cast who are talking. */
+  talking: string[];
+  /** The lamps of the stalls, and the passers-by who mind a stall. */
+  lamps: number;
+  minders: number;
 }
 
 export interface StageInit {
@@ -103,7 +118,12 @@ export class FestivalStage {
   private readonly textures: Texture[] = [];
   private readonly hands = new Map<Glow, Texture>();
   private readonly bearers: Array<{ who: Bearer; rig: Rig }> = [];
+  private readonly cast: Array<{ who: Actor; rig: Rig }> = [];
   private readonly standing: Array<{ who: Standing; rig: Rig; talking: boolean }> = [];
+  private readonly lamps: Array<{ light: Sprite; phase: number }> = [];
+  private talking: string[] = [];
+  private walking = 0;
+  private minders = 0;
   private readonly listeners: Array<{ rig: Rig; x: number; y: number; dir: Dir }> = [];
   private readonly floating: Floating[] = [];
   private readonly sparks: Array<{ sprite: Sprite; born: number; dx: number; rise: number; sway: number }> = [];
@@ -144,9 +164,15 @@ export class FestivalStage {
       const rig = this.makeRig(KIND_SPRITE[who.kind], who.phase, peopleTint, this.hands.get(who.glow) ?? null, who.glow, who.kind === "child" ? 0.82 : 1);
       if (rig !== null) this.bearers.push({ who, rig });
     }
-    // The named people, the people who light the main lantern, and the manager at the bridgehead.
-    for (const who of this.plan.named) this.addStanding(who, figureFor(who.id, (id) => this.sheet.has(id)), peopleTint, false);
-    for (const who of this.plan.lighters) this.addStanding(who, figureFor(who.id, (id) => this.sheet.has(id)), peopleTint, false);
+    // The cast, each once. The one who leads carries the first lantern.
+    for (const [i, who] of this.plan.cast.entries()) {
+      const colour = who.march?.lantern ?? null;
+      const rig = this.makeRig(figureFor(who.id, (id) => this.sheet.has(id)), (i * 0.137) % 1, peopleTint, colour === null ? null : (this.hands.get(colour) ?? null), colour, 1, FIRST_LANTERN);
+      if (rig !== null) this.cast.push({ who, rig });
+    }
+    for (const who of this.plan.minders) {
+      if (this.addStanding(who, KIND_SPRITE[who.kind], peopleTint, false)) this.minders++;
+    }
     const managerRig = this.makeRig(PLAYER_SPRITE, 0.31, peopleTint, null, null, 1);
     if (managerRig !== null) {
       this.managerRig = managerRig;
@@ -155,6 +181,7 @@ export class FestivalStage {
     if (init.storyteller) this.buildStory(storyScene(init.scene, this.plan.seed), peopleTint);
 
     this.buildMainLantern();
+    this.buildLamps();
     this.buildRiver();
     this.update(0);
   }
@@ -166,7 +193,7 @@ export class FestivalStage {
   }
 
   /** A figure of the kit that stands on the map among the buildings. Null if the kit has no such sprite. */
-  private makeRig(spriteId: string | null, phase: number, tint: number, lantern: Texture | null, colour: Glow | null, size: number): Rig | null {
+  private makeRig(spriteId: string | null, phase: number, tint: number, lantern: Texture | null, colour: Glow | null, size: number, carry = 1): Rig | null {
     const def = spriteId === null ? undefined : this.sheet.sprite(spriteId);
     if (def === undefined) return null;
     const node = new Container();
@@ -179,24 +206,49 @@ export class FestivalStage {
     if (lantern !== null && colour !== null) {
       held = new Sprite(lantern);
       held.anchor.set(0.5, 1);
-      held.scale.set(size / ART_SCALE);
+      held.scale.set((size * carry) / ART_SCALE);
       node.addChild(held);
       light = new Sprite(this.glow);
       light.anchor.set(0.5);
       // Many of these lie over one another in a crowd, and added they would all go to white: screened, they go no further than the brightest.
       light.blendMode = "screen";
       light.tint = LIGHT[colour];
-      light.scale.set(HAND_LIGHT.scale * size);
+      light.scale.set(HAND_LIGHT.scale * size * carry);
       this.lights.addChild(light);
     }
     this.host.actors.addChild(node);
     this.nodes.push(node);
-    return { node, body, def, index: -1, dir: null, lift: 0, phase, lantern: held, light, size, shown: true };
+    return { node, body, def, index: -1, dir: null, lift: 0, phase, lantern: held, light, size, carry, shown: true };
   }
 
-  private addStanding(who: Standing, spriteId: string | null, tint: number, talking: boolean): void {
+  private addStanding(who: Standing, spriteId: string | null, tint: number, talking: boolean): boolean {
     const rig = this.makeRig(spriteId, (this.standing.length * 0.137) % 1, tint, null, null, 1);
     if (rig !== null) this.standing.push({ who, rig, talking });
+    return rig !== null;
+  }
+
+  /** A lamp under the awning of each stall that was given, drawn over the stall and lit for the whole night. */
+  private buildLamps(): void {
+    const texture = this.hands.get("gold");
+    if (texture === undefined) return;
+    for (const [i, lamp] of this.plan.lamps.entries()) {
+      const sprite = new Sprite(texture);
+      sprite.anchor.set(0.5, 0);
+      sprite.scale.set(STALL_LAMP.size / ART_SCALE);
+      sprite.position.set(lamp.x, lamp.y);
+      // over the stall, whose ground is the line 30 pixels under the lamp, and under anybody who stands in front of it
+      sprite.zIndex = lamp.y + 30.5;
+      this.host.actors.addChild(sprite);
+      this.nodes.push(sprite);
+      const light = new Sprite(this.glow);
+      light.anchor.set(0.5);
+      light.blendMode = "screen";
+      light.tint = LIGHT.gold;
+      light.scale.set(STALL_LAMP.scale);
+      light.position.set(lamp.x, lamp.y + 12);
+      this.lights.addChild(light);
+      this.lamps.push({ light, phase: i * 0.29 });
+    }
   }
 
   private buildStory(scene: StoryScene, tint: number): void {
@@ -290,31 +342,73 @@ export class FestivalStage {
 
   // --- A second of the night -----------------------------------------------------------------------------------------
 
-  /** Brings everything on the map to where and how it is `seconds` into the night. */
-  update(seconds: number): void {
+  /**
+   * Brings everything on the map to where and how it is `seconds` into the night. `alive` is the time that the river, the flames and the breathing
+   * go by, which is the same while the night plays. `still` is for the night that stays: nobody takes a step or talks.
+   */
+  update(seconds: number, alive = seconds, still = false): void {
     if (this.gone) return;
     this.seconds = seconds;
-    const flicker = (phase: number): number => (this.calm ? 1 : 0.92 + 0.08 * Math.sin(seconds * 3.1 + phase * 6.28));
+    const flicker = (phase: number): number => (this.calm ? 1 : 0.92 + 0.08 * Math.sin(alive * 3.1 + phase * 6.28));
     const strength = this.glowStrength;
+    this.walking = 0;
+    this.talking = still ? [] : this.talkingAt(seconds);
     for (const { who, rig } of this.bearers) {
       const walk = walkOf(this.plan, who, seconds);
       this.show(rig, walk.visible);
       if (!walk.visible) continue;
-      this.pose(rig, walk.moving, false, walk.dir, walk.walked, seconds);
+      const moving = walk.moving && !still;
+      if (moving) this.walking++;
+      this.pose(rig, moving, false, walk.dir, walk.walked, alive);
       this.place(rig, walk.x, walk.y, walk.dir);
       // People who stand in a crowd lie over one another's light, which would be too much: their lamps are a little dimmer than those of a line that walks.
       this.hold(rig, walk.x, walk.y, strength * flicker(who.phase) * (walk.moving ? 1 : STANDING_LIGHT));
     }
+    for (const { who, rig } of this.cast) {
+      const walk = actorAt(this.plan, who, seconds);
+      this.show(rig, walk.visible);
+      if (!walk.visible) continue;
+      const moving = walk.moving && !still;
+      const talking = this.talking.includes(who.id);
+      // A speaker who stands elsewhere than the speaker's place turns to the crowd for the words.
+      const dir = talking && who.id === this.plan.speaker && who.part !== "speaker" && !moving ? (this.plan.crowd < 0 ? "left" : "right") : walk.dir;
+      this.pose(rig, moving, talking && !moving, dir, walk.walked, alive);
+      this.place(rig, walk.x, walk.y, dir);
+      this.hold(rig, walk.x, walk.y, strength * flicker(rig.phase));
+    }
     for (const { who, rig, talking } of this.standing) {
-      this.pose(rig, false, talking, who.dir, 0, seconds);
+      this.pose(rig, false, talking && !still, who.dir, 0, alive);
       this.place(rig, who.x, who.y, who.dir);
     }
     for (const l of this.listeners) {
-      this.pose(l.rig, false, false, l.dir, 0, seconds);
+      this.pose(l.rig, false, false, l.dir, 0, alive);
       this.place(l.rig, l.x, l.y, l.dir);
     }
-    this.updateMain(seconds, strength);
-    this.updateRiver(seconds, strength);
+    for (const lamp of this.lamps) lamp.light.alpha = STALL_LAMP.alpha * strength * flicker(lamp.phase);
+    this.updateMain(seconds, alive, strength);
+    this.updateRiver(alive, strength);
+  }
+
+  /** The night that stays, `since` seconds after it was over: the people as at its last second, the river and the flames going on. */
+  stay(since: number): void {
+    const end = this.timeline.duration;
+    this.update(end, end + since, true);
+  }
+
+  /** Who of the cast talks at a second: the speaker while the words are over the map, and the first of the programme while the act is told. */
+  private talkingAt(seconds: number): string[] {
+    const out: string[] = [];
+    for (const span of this.timeline.captions) {
+      if (seconds < span.from || seconds >= span.until) continue;
+      if (span.kind === "words" && this.plan.speaker !== "") out.push(this.plan.speaker);
+      if (span.kind === "act" && this.plan.performer !== "") out.push(this.plan.performer);
+    }
+    return out;
+  }
+
+  /** Where the people of the cast stand now, for the name that is shown over the one under the pointer. */
+  people(): Array<{ id: string; x: number; y: number }> {
+    return this.cast.filter(({ rig }) => rig.shown).map(({ who, rig }) => ({ id: who.id, x: rig.node.position.x, y: rig.node.position.y }));
   }
 
   private show(rig: Rig, visible: boolean): void {
@@ -355,11 +449,11 @@ export class FestivalStage {
   private hold(rig: Rig, x: number, y: number, strength: number): void {
     if (rig.light === null || rig.dir === null) return;
     const hand = HAND[rig.dir];
-    rig.light.position.set(x + hand.x * rig.size, y - rig.lift + (hand.y - PAPER_RISE) * rig.size);
+    rig.light.position.set(x + hand.x * rig.size, y - rig.lift + (hand.y - PAPER_RISE * rig.carry) * rig.size);
     rig.light.alpha = HAND_LIGHT.alpha * strength;
   }
 
-  private updateMain(seconds: number, strength: number): void {
+  private updateMain(seconds: number, alive: number, strength: number): void {
     const lightAt = this.timeline.lightAt;
     const post = this.mainPost;
     const light = this.mainLight;
@@ -375,7 +469,7 @@ export class FestivalStage {
     }
     this.flare = lightAt === null ? 0 : clamp01((seconds - lightAt) / FLARE_SECONDS);
     const f = this.flare * this.flare * (3 - 2 * this.flare);
-    const flicker = this.calm ? 1 : 0.93 + 0.07 * Math.sin(seconds * 2.3);
+    const flicker = this.calm ? 1 : 0.93 + 0.07 * Math.sin(alive * 2.3);
     // Unlit, the lantern still has a little of the light of the town on it.
     light.alpha = (0.05 + (MAIN_LIGHT.alpha - 0.05) * f) * strength * flicker;
     const since = lightAt === null ? -1 : seconds - lightAt;
@@ -417,17 +511,14 @@ export class FestivalStage {
   describe(): StageStats {
     const colours: Record<Glow, number> = { red: 0, blue: 0, gold: 0 };
     let visible = 0;
-    let walking = 0;
     for (const { who, rig } of this.bearers) {
       colours[who.glow]++;
-      if (!rig.shown) continue;
-      visible++;
-      if (walkOf(this.plan, who, this.seconds).moving) walking++;
+      if (rig.shown) visible++;
     }
     return {
       bearers: this.bearers.length,
       visible,
-      walking,
+      walking: this.walking,
       colours,
       named: this.plan.named.length,
       lighters: this.plan.lighters.map((l) => l.id),
@@ -436,6 +527,11 @@ export class FestivalStage {
       storyteller: this.tellerRig !== null,
       listeners: this.listeners.length,
       manager: this.managerRig !== null,
+      seconds: this.seconds,
+      parts: Object.fromEntries(this.cast.map(({ who }) => [who.id, who.part])),
+      talking: [...this.talking],
+      lamps: this.lamps.length,
+      minders: this.minders,
     };
   }
 
@@ -465,6 +561,8 @@ export class FestivalStage {
     this.nodes.length = 0;
     this.textures.length = 0;
     this.bearers.length = 0;
+    this.cast.length = 0;
+    this.lamps.length = 0;
     this.standing.length = 0;
     this.listeners.length = 0;
     this.floating.length = 0;

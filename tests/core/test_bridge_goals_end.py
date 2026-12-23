@@ -908,6 +908,9 @@ def test_the_rally_action_takes_no_fields_and_is_always_there():
         ({"op": "grudge", "value": 101}, "value must be an int in"),
         ({"op": "grudge", "value": -1}, "value must be an int in"),
         ({"op": "grudge", "value": "5"}, "value must be an int in"),
+        ({"op": "promise", "item": "front"}, "unknown npc"),
+        ({"op": "promise", "npc": "li_da"}, "the manager holds no None"),
+        ({"op": "promise", "npc": "li_da", "item": "6"}, "the manager holds no '6'"),
     ],
 )
 def test_a_dev_action_that_is_not_well_formed_is_refused(fields, message):
@@ -915,6 +918,31 @@ def test_a_dev_action_that_is_not_well_formed_is_refused(fields, message):
     with pytest.raises(InputError, match=message):
         h.send(body("dev_goal", **fields))
     assert h.game.tick == 0
+
+
+def test_a_dev_promise_is_one_of_the_manager_and_no_more_can_be_given_than_there_is():
+    h = hand(3)
+    given = [("old_he", "t_honor_light"), ("li_da", "front"), ("zhou_zhanggui", "front")]
+    for person, item in [*given, ("shitou", "2")]:
+        assert h.acks(h.send(dev("promise", npc=person, item=item))) == [("applied", None)]
+    assert h.game.last_inputs[0]["body"] == {
+        "action_id": h.game.last_inputs[0]["body"]["action_id"],
+        "type": "dev_goal",
+        "op": "promise",
+        "npc": "shitou",
+        "value": 0,
+        "item": "2",
+    }
+    rows = h.state["player"]["pledges"]
+    assert [(p["id"], p["to"], p["what"], p["item"], p["due"], p["state"]) for p in rows] == [
+        ("k1", "old_he", "role", "t_honor_light", 5, "open"),
+        ("k2", "li_da", "stall", "front", 5, "open"),
+        ("k3", "zhou_zhanggui", "stall", "front", 5, "open"),
+        ("k4", "shitou", "slot", "2", 5, "open"),
+    ]
+    for person, item in (("li_da", "t_honor_light"), ("li_er", "front"), ("li_er", "2")):
+        assert h.acks(h.send(dev("promise", npc=person, item=item))) == [("rejected", "no_change")]
+    assert len(rows) == 4 and not [e for e in h.events if e["kind"] == "pledged"]
 
 
 def test_a_dev_action_is_normalized_and_a_resent_action_acts_once():

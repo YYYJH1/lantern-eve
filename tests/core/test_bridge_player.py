@@ -14,7 +14,7 @@ from lantern_core.api import Game
 from lantern_core.inputs import InputError
 from lantern_core.kernel import Kernel
 from lantern_core.replay import Recorder, rebuild
-from lantern_core.world.bridge import clock, notebook, player, voices
+from lantern_core.world.bridge import clock, evidence, notebook, player, voices
 
 COSTS = {"ask": 10, "ask_source": 10, "tell": 15, "entrust": 20, "promise": 20}
 
@@ -181,7 +181,8 @@ def test_a_conversation_holds_the_world_and_the_person_where_they_are_until_the_
         "leaves_at": leaves,
     }
     assert set(talk) == {
-        "npc", "costs", "leaves_at", "ask_for", "asks_more", "wants", "keep", "give", "queue",
+        "npc", "costs", "leaves_at", "account", "ask_for", "asks_more", "wants", "keep", "give",
+        "queue",
     }  # fmt: skip
     assert out["frame"]["player"]["activity"] == "chat"
     seen = {n["id"]: n for n in out["frame"]["npcs"]}
@@ -636,6 +637,17 @@ def sane(game):
         assert all(hop[0] in CAST.index for hop in entry["trail"])
     assert all(player.STRANGER_TRUST <= t <= player.RAPPORT_CEILING for t in section["trust"])
     plain(section)
+
+
+def test_what_lies_where_there_is_no_door_is_in_reach_of_a_spot_that_people_stand_on():
+    # the page walks the manager to such a spot (web/src/page/flows.ts), and the core lets them look
+    world = bridge(1)._kernel.world
+    spots = [spot for place in TOWN.places.values() for spot in place.cells[1:]]  # past the door
+    shut = [h for h in evidence.holders() if TOWN.places[evidence.place_of(world, h)].door is None]
+    assert shut == ["p_under_bridge"]
+    for holder in shut:
+        near = [s for s in spots if evidence.within_reach(world, {"x": s[0], "y": s[1]}, holder)]
+        assert {s[0] < 26 for s in near} == {True, False}, holder  # on both banks
 
 
 def random_action(rng, game, topics):

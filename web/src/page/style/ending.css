@@ -119,6 +119,48 @@
   line-height: 1.55;
 }
 
+/* The ring round a name is laid over it, a little wider than the word. */
+.epilogue-given {
+  position: relative;
+  display: inline-block;
+}
+
+.epilogue-given svg.circle {
+  position: absolute;
+  top: -3px;
+  left: -8px;
+  width: calc(100% + 16px);
+  height: calc(100% + 6px);
+  pointer-events: none;
+}
+
+/* With 1000 px of width or more the rows run in two columns, down the first and then down the second, and no row is broken between them. */
+@media (min-width: 1000px) {
+  .ending-epilogue {
+    display: block;
+    columns: 2;
+    column-gap: 32px;
+  }
+
+  .ending-epilogue li {
+    break-inside: avoid;
+  }
+
+  /* In the narrower lines of half a page, the last is not left with a character or two. */
+  .ending-epilogue .epilogue-text {
+    text-wrap: pretty;
+  }
+
+  .ending-epilogue li:first-child {
+    border-top: 1px solid var(--rule);
+  }
+
+  /* A Chinese name is short: in a column of half the page its words get the room. */
+  :root:lang(zh) .ending-epilogue li {
+    grid-template-columns: 6.5em minmax(0, 1fr);
+  }
+}
+
 /* The numbers of the night, as lines of a ledger. */
 
 .ending-numbers {

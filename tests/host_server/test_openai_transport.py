@@ -81,6 +81,24 @@ def test_a_request_the_host_cannot_make_is_refused_before_any_io_at_zero_cost():
     run(main())
 
 
+def test_there_is_a_model_to_ask_when_the_cheap_tier_has_its_provider_and_its_key():
+    async def main():
+        async with running() as rig:
+            assert rig.transport.has_model()
+        async with running(key=None) as rig:
+            assert not rig.transport.has_model()
+        async with running(key=None, cloud_key=False) as rig:
+            assert rig.transport.has_model()
+        # A limit of calls that is used up does not take the model away.
+        async with running(queue={"max_calls": 1}) as rig:
+            rig.transport.start(req(1, "ok a"), 0)
+            await outcomes(rig.transport, 1)
+            assert rig.transport.precheck(req(2)).code == "call_cap"
+            assert rig.transport.has_model()
+
+    run(main())
+
+
 def test_a_provider_that_needs_no_key_is_called_without_one():
     async def main():
         async with running(key=None, cloud_key=False) as rig:

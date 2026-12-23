@@ -17,11 +17,12 @@
               and he has to be asked himself (``material``).
 ``join``      the person joins the helpers (``goals.join``) if the score is ``JOIN_MARGIN`` over
               the price, and otherwise waits for one acquaintance fewer
-              (``goals.lower_threshold``).
+              (``goals.lower_threshold``). Once the crew is ready there is nobody to wait for, and
+              any yes brings them in.
 ``persuade``  the person talks ``target``, whom they know, round: the target joins if they trust
-              the person as far as ``JOIN_REACH`` (ten more for kin), and waits for one
-              acquaintance fewer otherwise. Granny Li asked this way by the elder is her third way
-              to the bamboo.
+              the person as far as ``JOIN_REACH`` (ten more for kin) or the crew is ready, and
+              waits for one acquaintance fewer otherwise. Granny Li asked this way by the elder is
+              her third way to the bamboo.
 ``convene``   the elder calls the clan to the hall before 17:00 (``assembly.convene``), for a
               reason: the manager holds some evidence (else ``needs``), and the elder weighs the
               request like any other, at a price of 30 (``persuade.NEED``) that the trust a talk a
@@ -48,8 +49,9 @@ already", so a task that waits on a person is blocked exactly as long as the pre
 and any number that moves (a promise of the manager's, a friend who joined) opens it again.
 
 A request that is granted is a favour the person did the manager: the deed ``asked:<key>`` goes
-into the ledger of favours against the manager, once (``pledges``). Everyone who agrees to
-anything but to testify is counted as won over (``section["won"]``).
+into the ledger of favours against the manager, once (``pledges``). Where that uses up a favour the
+person owed, their hearts go down and say ``favour`` (``hearts``). Everyone who agrees to anything
+but to testify is counted as won over (``section["won"]``).
 
 Words. The manager may say something of their own with a request (the field ``words``, up to 200
 characters). The rules weigh the request first, as they always did, and then a model is asked, on
@@ -66,15 +68,25 @@ Won by a lie. If the manager told the person, in the last ``TAINT_WINDOW`` ticks
 took in and have not caught, the yes is kept *pending* for ``PENDING_TICKS`` ticks instead of
 acted on. If the person comes to believe, before it is due, that the manager lied (they caught it,
 or heard it from a neighbour), they withdraw it: nothing is done, and the deed is struck from the
-ledger. Otherwise it is acted on when it falls due. Testimony is never pending, and a yes that is
-waiting is not asked for again.
+ledger. An earlier yes of theirs to the same request stands, with its deed. Otherwise the yes is
+acted on when it falls due. Testimony is never pending, and a yes that is waiting is not asked for
+again.
+
+A yes to ``join`` does not always make a helper: the person may still wait for acquaintances to go
+first, or for the manager to call (``willing``), and then the line over their head says so. That
+yes stands: asked again where the score now falls short (the first yes was a favour), they say the
+same again, with the number as it is now, and the answer is ``said_already`` and not a no. Asked
+again once the crew is ready, they come.
 
 Events: ``entrusted`` (``npc``, ``request``, ``detail``, ``result``: agreed, refused, hard,
-said_already, ``total``, ``need``, ``way``, ``pending``), ``entrust_done`` and
-``entrust_withdrawn`` (for a pending one), ``testified`` (``npc``, ``items``, ``entries``) and
-``convened``. Rejected: ``not_talking``, ``no_request``, ``no_entry``, ``cannot``,
-``nothing_to_say``, ``said_already``, ``needs_nod``, ``unaware``, ``distrust``, ``too_late``,
-``closed``, ``needs``, ``refused``, ``hard``.
+said_already, ``total``, ``need``, ``way``, ``pending``; a ``join`` or ``persuade`` that is agreed
+to also says, of the person who would help (the one asked, or the ``detail``), ``joined``,
+``called``, whether the call is out, and ``waits``, how many acquaintances they still want to see
+there, and a ``join`` also ``friends``, up to three of their acquaintances who could be asked, none
+if they joined), ``entrust_done`` and ``entrust_withdrawn`` (for a pending one), ``testified``
+(``npc``, ``items``, ``entries``) and ``convened``. Rejected: ``not_talking``, ``no_request``,
+``no_entry``, ``cannot``, ``nothing_to_say``, ``said_already``, ``needs_nod``, ``unaware``,
+``distrust``, ``too_late``, ``closed``, ``needs``, ``refused``, ``hard``.
 """
 
 from __future__ import annotations
@@ -95,6 +107,7 @@ from lantern_core.world.bridge import (
     goals,
     goals_call,
     goals_work,
+    hearts,
     lies,
     notebook,
     notes,
@@ -106,6 +119,8 @@ from lantern_core.world.bridge import (
     prompts,
     replies,
     repute,
+    willing,
+    witnesses,
 )
 from lantern_core.world.bridge.data import SCRIPT
 from lantern_core.world.bridge.lore import lore
@@ -226,7 +241,8 @@ def remember_no(section: dict[str, Any], key: str, day: int, why: str, sign: str
     or the reason an action was turned down for), with the situation it was weighed in (``sign``,
     which has no citations) if it was. The row is ``[day, why, sign, number]``: the number counts
     the refusals that are kept, so that the newest has the greatest (a row from a game from before
-    the number was kept has none, and counts as the oldest). ``context`` reads it; no rule does."""
+    the number was kept has none, and counts as the oldest). ``context`` and the term
+    ``nothing_to_tell`` of the tasks read it; no rule does."""
     rows = section.setdefault("said_no", {})
     newest = max((row[3] if len(row) > 3 else 0 for row in rows.values()), default=0)
     rows[key] = [day, why, sign, newest + 1]
@@ -262,11 +278,7 @@ def validate(world: BridgeWorld, body: dict[str, Any]) -> dict[str, Any]:
 
 def testimony(person: str, variant: str) -> list[dict[str, Any]]:
     """The items the script gives ``person`` to testify to that are real in this game."""
-    return [
-        item
-        for item in SCRIPT["evidence"]
-        if item["acquire"]["from"] == person and variant in item["real_in"]
-    ]
+    return [item for item in witnesses.told_items(person) if variant in item["real_in"]]
 
 
 def has_a_reason(section: dict[str, Any]) -> bool:
@@ -282,11 +294,7 @@ def shut_to_the_manager(sim: Sim, person: str) -> str | None:
     story that is true and a person who has something both say "not now" at a time that is shut to
     the manager."""
     section = sim.state["player"]
-    items = [
-        item
-        for item in SCRIPT["evidence"]
-        if item["acquire"]["from"] == person and item["id"] not in section["evidence"]
-    ]
+    items = [item for item in witnesses.told_items(person) if item["id"] not in section["evidence"]]
     why = [evidence.gate(sim.world, section, item, sim.now) for item in items]
     if not items or any(found is None for found in why):
         return None
@@ -350,11 +358,7 @@ def prepare(sim: Sim, person: str, body: dict[str, Any]) -> Ask | str:
 def opens_later(person: str) -> bool:
     """Whether something the person can testify to opens on a day of its own (``since`` in the
     script's table of opportunities)."""
-    return any(
-        item["acquire"].get("since") is not None
-        for item in SCRIPT["evidence"]
-        if item["acquire"]["from"] == person
-    )
+    return any(item["acquire"].get("since") is not None for item in witnesses.told_items(person))
 
 
 def situation(world_state: dict[str, Any], person: str, kind: str, closed: bool) -> str:
@@ -469,14 +473,22 @@ def _testify(sim: Sim, ask: Ask, items: list[dict[str, Any]]) -> None:
     sim.emit("testified", npc=ask.person, items=[item["id"] for item in items], entries=written)
 
 
-def _persuade(sim: Sim, person: str, target: str) -> bool:
-    """``person`` speaks to ``target``: they join if they trust ``person`` enough, else wait for
-    one acquaintance fewer."""
+def _reaches(sim: Sim, person: str, target: str) -> bool:
+    """Whether ``target`` joins on the word of ``person``: the crew is ready and there is nobody to
+    wait for, or they trust ``person`` far enough."""
+    if goals.crew_ready(sim.world, sim.state):
+        return True
     lo, social = lore(), sim.state["social"]
     reach = bonds.value(social, lo, target, person, bonds.TRUST)
     if lo.family[target] is not None and lo.family[target] == lo.family[person]:
         reach += KIN_REACH
-    if reach >= JOIN_REACH:
+    return reach >= JOIN_REACH
+
+
+def _persuade(sim: Sim, person: str, target: str) -> bool:
+    """``person`` speaks to ``target``: they join if ``_reaches`` says so, else wait for one
+    acquaintance fewer."""
+    if _reaches(sim, person, target):
         return goals.join(sim, target)
     return goals.lower_threshold(sim, target, 1) >= 0
 
@@ -502,6 +514,13 @@ def commit(sim: Sim, ask: Ask, strong: bool) -> str | None:
     if ask.kind == "convene":
         return None if assembly.convene(sim) else "cannot"
     return "no_request"
+
+
+def comes_now(world: BridgeWorld, world_state: dict[str, Any], person: str, kind: str) -> bool:
+    """Whether ``person``, who said yes to ``join`` before and still waits, comes if they are asked
+    again: the crew is ready, so nobody is left to wait for."""
+    waits = person in world_state["player"].get("willing", {})
+    return kind == "join" and waits and goals.crew_ready(world, world_state)
 
 
 def tainted(sim: Sim, person: str) -> list[str]:
@@ -538,6 +557,12 @@ SAYS = {
 }
 
 
+def _turned_away(sim: Sim, person: str, reason: str) -> tuple[str, tuple[str, str, str] | None]:
+    """``witnesses.turned_away`` for the request of this game."""
+    section, variant = sim.state["player"], sim.state["social"]["variant"]
+    return witnesses.turned_away(sim.world, section, person, variant, sim.now, reason)
+
+
 def apply(sim: Sim, body: dict[str, Any]) -> None:
     section, lo = sim.state["player"], lore()
     found = converse.partner(sim)
@@ -553,10 +578,16 @@ def apply(sim: Sim, body: dict[str, Any]) -> None:
     if isinstance(ask, str):
         if ask in STANDING:
             return answer_standing(sim, body, person)
+        line = None
+        if body["kind"] == "testify":
+            ask, line = _turned_away(sim, person, ask)
         if ask not in ("said_already", "cannot"):
             asked = key_of(person, body["kind"], detail_of(person, body))
             remember_no(section, asked, sim.now.day, ask)
-        converse.reply(sim, SAYS.get(ask, "cannot"))
+        if line is None:
+            converse.reply(sim, SAYS.get(ask, "cannot"))
+        else:
+            converse.reply_line(sim, *line)
         return converse.ack(sim, body, ask)
     items: list[dict[str, Any]] = []
     if ask.kind == "testify":
@@ -570,7 +601,11 @@ def apply(sim: Sim, body: dict[str, Any]) -> None:
                 TRUST_GATE if blocked == "refused" else blocked,
                 f"t{trust}" if blocked == "refused" else "",
             )
-            converse.reply(sim, "closed" if blocked == "closed" else "turned_down")
+            line = _turned_away(sim, person, blocked)[1] if blocked == "closed" else None
+            if line is None:
+                converse.reply(sim, "closed" if blocked == "closed" else "turned_down")
+            else:
+                converse.reply_line(sim, *line)
             return converse.ack(sim, body, blocked)
     weighed, hard_id, way, closed, sign = weigh_request(
         sim.world, sim.state, person, ask.kind, ask.detail, cites
@@ -587,10 +622,9 @@ def apply(sim: Sim, body: dict[str, Any]) -> None:
         row["npc"] == person and row["kind"] == ask.kind and row["detail"] == ask.detail
         for row in section["pending"]
     )
-    if waiting or section["asked"].get(ask.key) == sign:
-        converse.reply(sim, "said_already")
-        sim.emit("entrusted", result="said_already", pending=False, **fields)
-        return converse.ack(sim, body, "said_already")
+    comes = comes_now(sim.world, sim.state, person, ask.kind)
+    if waiting or (section["asked"].get(ask.key) == sign and not comes):
+        return _said_already(sim, body, ask, fields)
     before = section["asked"].get(ask.key)
     section["asked"][ask.key] = sign
     if closed:
@@ -631,7 +665,10 @@ def finish(sim: Sim, body: dict[str, Any], deal: Deal, wording: int, judged: boo
     }
     if judged:
         fields["wording"] = dict(weighed.parts)["wording"]
-    if not weighed.agrees:
+    comes = comes_now(sim.world, sim.state, person, ask.kind)
+    if not (weighed.agrees or comes):
+        if ask.kind == "join" and person in section.get("willing", {}):
+            return _said_already(sim, body, ask, fields)  # a yes of theirs stands: it is not a no
         short = weigh_request(sim.world, sim.state, person, ask.kind, ask.detail).sign
         remember_no(section, ask.key, sim.now.day, SCORE_SHORT, short)
         context.note_ask(sim.world, sim.state, person, ask.kind, ask.detail, sim.now.day, tick)
@@ -639,6 +676,8 @@ def finish(sim: Sim, body: dict[str, Any], deal: Deal, wording: int, judged: boo
         sim.emit("entrusted", result="refused", pending=False, **fields)
         return converse.ack(sim, body, "refused")
     strong = weighed.total >= weighed.need + JOIN_MARGIN
+    if ask.kind == "join" and goals.crew_ready(sim.world, sim.state):
+        strong = True  # nobody is left to wait for
     via = [] if ask.kind == "testify" else tainted(sim, person)
     if not via:
         if ask.kind == "testify":
@@ -659,11 +698,71 @@ def finish(sim: Sim, body: dict[str, Any], deal: Deal, wording: int, judged: boo
         row |= {"strong": strong, "due": tick + PENDING_TICKS, "via": via}
         section["pending"].append(row)
     forget_no(section, ask.key)
+    stood = hearts.of(section, person)
     pledges.add_deed(section, f"asked:{ask.key}", person, DEED_SIZE[ask.kind], -1, tick)
+    # a favour that uses up one the person owed takes hearts with it: the hearts say why
+    if hearts.of(section, person) != stood and person not in section.get("why", {}):
+        repute.note(section, lore().index[person], "favour")
     batch = commitments.thanks(sim) if ask.kind == "material" and not via else ""
-    converse.reply(sim, batch or _thanks(ask.kind))
-    sim.emit("entrusted", result="agreed", pending=bool(via), **fields)
+    helper, waiting_line = _helper_said(sim, ask, strong, bool(via))
+    if ask.kind == "testify" and any(item in witnesses.TABLE.get("say", {}) for item in deal.items):
+        converse.reply_line(sim, witnesses.WITNESS, ",".join(deal.items))
+    elif waiting_line is not None:
+        converse.reply_line(sim, willing.LINE, *waiting_line)
+    else:
+        converse.reply(sim, batch or _thanks(ask.kind))
+    sim.emit("entrusted", result="agreed", pending=bool(via), **fields, **helper)
     converse.ack(sim, body)
+
+
+def _said_already(sim: Sim, body: dict[str, Any], ask: Ask, fields: dict[str, Any]) -> None:
+    """The answer to a request that the person has answered already. Somebody who said yes to
+    ``join`` and waits (``willing``) says again what they wait for, with the number as it is now."""
+    line = _still_waits(sim, ask.person) if ask.kind == "join" else None
+    if line is None:
+        converse.reply(sim, "said_already")
+    else:
+        converse.reply_line(sim, willing.LINE, *line)
+    sim.emit("entrusted", result="said_already", pending=False, **fields)
+    converse.ack(sim, body, "said_already")
+
+
+def _still_waits(sim: Sim, person: str) -> tuple[str, str] | None:
+    """The line of ``person``, who said yes to ``join`` before and still waits, or None. The number
+    in it is kept, as that of the yes was."""
+    section = sim.state["player"]
+    if person not in section.get("willing", {}):
+        return None
+    held = [row for row in section["pending"] if row["npc"] == person and row["kind"] == "join"]
+    sure = any(row["strong"] for row in held)
+    said = willing.outcome(sim.world, sim.state, person, sure, bool(held))
+    line = willing.line(said, sure)
+    if line is not None:
+        willing.keep(sim.world, sim.state, person, said["waits"])
+    return line
+
+
+def _helper_said(
+    sim: Sim, ask: Ask, strong: bool, pending: bool
+) -> tuple[dict[str, Any], tuple[str, str] | None]:
+    """For a yes to ``join`` or ``persuade``, what the event ``entrusted`` says of the person who
+    would help (``willing.outcome``, and for ``join`` also their ``friends``), and the line of a yes
+    to ``join`` that leaves them waiting (``willing.line``). Nothing for any other request."""
+    if ask.kind not in ("join", "persuade"):
+        return {}, None
+    section = sim.state["player"]
+    helper = ask.person if ask.kind == "join" else ask.detail
+    sure = strong if ask.kind == "join" else _reaches(sim, ask.person, ask.detail)
+    said = willing.outcome(sim.world, sim.state, helper, sure, pending)
+    # the number of somebody who said yes themself is kept, and a friend's news of them updates it
+    if not said["joined"] and (ask.kind == "join" or helper in section.get("willing", {})):
+        willing.keep(sim.world, sim.state, helper, said["waits"])
+    if ask.kind == "persuade":
+        return said, None
+    friends = []
+    if not said["joined"]:
+        friends = willing.friends(sim.world, sim.state, helper, sim.now.day)
+    return said | {"friends": friends}, willing.line(said, sure)
 
 
 def resume(sim: Sim, row: dict[str, Any], wording: int, judged: bool) -> None:
@@ -747,6 +846,15 @@ def _turned_down(env: agenda_terms.Env, cond: dict[str, Any]) -> bool:
     return sign == weigh_request(env.world, state, person, kind, detail).sign
 
 
+@agenda_terms.term("nothing_to_tell", {"npc": "person"})
+def _nothing_to_tell(env: agenda_terms.Env, cond: dict[str, Any]) -> bool:
+    """``nothing_to_tell``: ``npc`` was asked to testify and saw nothing in this story. It is kept
+    with the refusals (``remember_no``), under the person who said it."""
+    key = key_of(cond["npc"], "testify", "")
+    row = env.state["player"].get("said_no", {}).get(key)
+    return row is not None and row[1] == "nothing_to_say"
+
+
 def look_turned_down(world_state: dict[str, Any], person: str) -> bool:
     """The last look at a thing of ``person`` was refused, and since then the manager has neither
     promised them anything nor had a first talk with them on a later day. The section ``agenda``
@@ -781,7 +889,15 @@ def watch(sim: Sim) -> None:
         key = f"{person}|{row['kind']}|{row['detail']}"
         if repute.believes(social, person, repute.LIED):
             section["pending"].remove(row)
-            section["deeds"].pop(f"asked:{key}", None)
+            deed = section["deeds"].get(f"asked:{key}")
+            earlier = deed is not None and deed[3] < row["due"] - PENDING_TICKS
+            if not earlier:  # the deed is that of this yes
+                section["deeds"].pop(f"asked:{key}", None)
+            if row["kind"] == "join" and earlier:  # they wait as after their first yes
+                waits = goals_call.waiting_for(sim.world, sim.state, person)
+                willing.keep(sim.world, sim.state, person, waits)
+            elif row["kind"] == "join":
+                willing.forget(section, person)
             sim.emit("entrust_withdrawn", npc=person, request=row["kind"], detail=row["detail"])
         elif tick >= row["due"]:
             section["pending"].remove(row)

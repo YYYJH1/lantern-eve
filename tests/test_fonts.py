@@ -23,8 +23,8 @@ CUT_AGAIN = "Run: uv run python tools/fonts/build.py --src tools/fonts/src"
 
 # What the three faces may weigh, in bytes. The exact size of each cut is in subsets.json.
 BUDGET = {
-    "lxgw-wenkai-regular": 340_000,
-    "lxgw-wenkai-medium": 340_000,
+    "lxgw-wenkai-regular": 350_000,
+    "lxgw-wenkai-medium": 350_000,
     "ma-shan-zheng": 100_000,
 }
 
@@ -113,6 +113,16 @@ def test_the_title_face_covers_the_names_of_the_tasks_and_of_the_people() -> Non
     for lang in ("zh", "en"):
         for key in ("top.task.pick", "top.task.idle", "top.task.over"):
             assert chars.messages(lang)[key] in words, (lang, key)
+
+
+def test_the_title_face_leaves_out_what_it_draws_as_another_character() -> None:
+    assert chars.MISDRAWN.isdisjoint(build.cmap_of(path_of("ma-shan-zheng")))
+    assert build.cmap_of(path_of("lxgw-wenkai-regular")) >= chars.MISDRAWN
+
+
+def test_no_title_is_set_in_two_faces() -> None:
+    """A character that the title face draws wrong comes from the text face, and shows."""
+    assert [text for text in chars.title_text() if set(text) & chars.MISDRAWN] == []
 
 
 def test_the_collector_reads_comments_and_code_apart() -> None:

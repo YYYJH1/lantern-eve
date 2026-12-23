@@ -7,7 +7,8 @@
 
    Brush is Ma Shan Zheng, a brush face, for the titles only: the name of the game, the masthead of the gazette, the
    names of the tasks on the slips (and what a slip says while there is no task), the names of the jobs on the ledger
-   and the titles of the cards that say a job is done. */
+   and the titles of the cards that say a job is done. A character it lacks, or draws as another one, is drawn by
+   WenKai, the next of its stack (tools/fonts/chars.py, MISDRAWN). */
 
 @font-face {
   font-family: "WenKai";

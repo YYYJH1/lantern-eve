@@ -74,3 +74,24 @@ export function pickFront(items: readonly Pickable[], wx: number, wy: number, sl
   }
   return best;
 }
+
+/** Where somebody walking has just been: where their feet were, in the pixels of the world, and until when, in seconds of the map's clock. */
+export interface Left {
+  x: number;
+  y: number;
+  at: number;
+}
+
+/** How long after somebody has walked on a click still picks them where they were, in seconds. */
+export const LEFT_SECONDS = 0.5;
+
+/** Notes that somebody left a point now, and forgets what is too old to count. */
+export function leave(trail: Left[], x: number, y: number, now: number): void {
+  while (trail.length > 0 && now - (trail[0] as Left).at > LEFT_SECONDS) trail.shift();
+  trail.push({ x, y, at: now });
+}
+
+/** The points of a trail that still count, the one left last first. */
+export function stillThere(trail: readonly Left[], now: number): Left[] {
+  return trail.filter((point) => now - point.at <= LEFT_SECONDS).reverse();
+}

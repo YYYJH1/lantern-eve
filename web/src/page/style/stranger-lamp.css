@@ -40,7 +40,6 @@
 .stranger-lamp .sample-rib { top: 37%; left: 61%; width: 6.8%; height: 16%; }
 .stranger-lamp .sample-knot { top: 74%; left: 50%; width: 12%; height: 15%; }
 
-.stranger .days-calendar { gap: 4px; }
 .stranger .lost-spread { grid-template-columns: minmax(0, 10fr) minmax(0, 12fr); }
 .stranger-journal {
   align-self: start;
@@ -70,6 +69,85 @@
 }
 .stranger strong { font-weight: 500; }
 .stranger .lost-items [aria-pressed="true"] { border-bottom: 2px solid var(--rouge); }
+/* A note that the question chosen turned away. */
+.stranger-journal button.refused { opacity: .45; }
+
+/* Day six: the question first, then the two notes that back it. The three questions are framed choices of the book, each with a radio laid over it. */
+.stranger-queries, .stranger-slots, .stranger-after { width: 100%; }
+.stranger .stranger-step { font-weight: 500; }
+.stranger-queries, .stranger-slots { display: grid; gap: 6px; }
+.stranger-query.ink-frame { display: flex; align-items: center; min-height: 40px; }
+.stranger-query input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.stranger-query.ink-frame:has(input:checked) {
+  border-color: var(--rouge);
+  background: color-mix(in srgb, var(--rouge) 10%, var(--paper));
+  box-shadow: inset 4px 0 var(--rouge);
+}
+.stranger-query.ink-frame:has(input:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
+/* Two places that hold two lines each, so that a note put there moves nothing below. */
+.stranger .stranger-slot {
+  box-sizing: content-box;
+  min-height: 2.8em;
+  padding: 3px 10px;
+  border: 1px dashed var(--structure);
+  font-size: .93em;
+  line-height: 1.4;
+}
+.stranger .stranger-slot.filled { border-style: solid; box-shadow: inset 4px 0 var(--rouge); }
+/* What the page has to say has a place of its own, three lines tall, filled or not. */
+.stranger-say {
+  box-sizing: content-box;
+  justify-self: stretch;
+  min-height: 4.2em;
+  padding-left: 10px;
+  border-left: 2px solid transparent;
+  line-height: 1.4;
+}
+.stranger-say:not(:empty) { border-left-color: var(--rouge); }
+/* English runs longer: a note can take three lines of its place, and what the page says four. */
+:root:lang(en) .stranger .stranger-slot { min-height: 4.2em; }
+:root:lang(en) .stranger-say { min-height: 5.6em; }
+
+.stranger-call { display: grid; gap: 2px; }
+.stranger .stranger-hint { margin: 0 2px 4px; font-size: .86em; line-height: 1.45; }
+
+/* The end of a story, set apart between two rules. */
+.stranger .stranger-fin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  width: 100%;
+  margin: 6px 0;
+  font-size: 1.15em;
+  letter-spacing: .3em;
+}
+.stranger-fin::before, .stranger-fin::after { content: ""; width: 80px; border-top: 1px solid var(--structure); }
+.stranger-after { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.stranger .stranger-after p { flex: 1; min-width: 12em; }
+
+/* Where the page is longer than the window, the phrase that turns it lies at its foot. It keeps whole every line that has a box, so what a closed notebook holds has none. */
+.stranger.case-book { padding-bottom: 0; scroll-padding-bottom: 52px; }
+.stranger .lost-spread { padding-bottom: 18px; }
+.stranger .days-ledger:not([open]) > :not(summary) { display: none; }
+/* Where the notebook is read beside the story, the two are two pages: the head of the case stays, each runs on by itself and has its own phrase. */
+.stranger.case-book.facing { display: flex; flex-direction: column; overflow: hidden; padding-bottom: 12px; }
+.stranger.facing .lost-spread { min-height: 0; grid-template-rows: minmax(0, 1fr); padding-bottom: 0; }
+.stranger.facing .stranger-leaf { min-height: 0; overflow: auto; scroll-padding-bottom: 52px; }
+
 @media (max-height: 680px) {
   .stranger-journal button, .stranger-journal p { padding: 4px 6px; }
+  .stranger-query.ink-frame { min-height: 34px; padding-block: 4px; }
+  .stranger:not(.facing) .lost-spread { padding-bottom: 10px; }
+  .stranger.case-book.facing { padding-bottom: 6px; }
+  /* In a low window the type is smaller, and three lines hold it. */
+  :root:lang(en) .stranger-say { min-height: 4.2em; }
 }

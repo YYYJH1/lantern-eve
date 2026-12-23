@@ -1,0 +1,115 @@
+/* Tonight's arrangements: a sheet over the map. The title, the corner that puts it away and the note under the rows are always there, and the rows
+   scroll between them where the window is too low for all of them. */
+
+.tonight-sheet {
+  width: min(700px, calc(100vw - 36px));
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  line-height: 1.5;
+}
+
+/* the English names of the rows and the lines beside them are longer */
+:root:lang(en) .tonight-sheet {
+  width: min(780px, calc(100vw - 36px));
+}
+
+.tonight-sheet[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.tonight-sheet::backdrop {
+  background: color-mix(in srgb, var(--wuhei) 55%, transparent);
+}
+
+.tonight-head {
+  flex: none;
+  padding: 4px 44px 6px 10px;
+}
+
+.tonight-head p {
+  margin: 4px 0 0;
+  text-wrap: pretty;
+}
+
+.tonight-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 0 10px 6px;
+  overflow-y: auto;
+}
+
+.tonight-rows {
+  margin: 0;
+}
+
+.tonight-row {
+  display: grid;
+  grid-template-columns: 13em minmax(0, 1fr);
+  gap: 0 16px;
+  padding: 5px 0;
+  border-top: 1px solid var(--rule);
+}
+
+:root:lang(zh) .tonight-row {
+  grid-template-columns: 7.5em minmax(0, 1fr);
+}
+
+.tonight-row dt {
+  font-weight: 500;
+}
+
+.tonight-row dd {
+  min-width: 0;
+  margin: 0;
+}
+
+.tonight-row p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+.tonight-left {
+  display: inline-block;
+  font-size: 0.9em;
+}
+
+.tonight-row p > span + .tonight-left {
+  margin-left: 1em;
+}
+
+.tonight-slot {
+  display: inline-block;
+  margin-right: 1em;
+}
+
+.tonight-row p > .tonight-slot + .tonight-left {
+  margin-left: 0;
+}
+
+.tonight-asked {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tonight-asked li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 14px;
+  align-items: baseline;
+}
+
+.tonight-asked .phrase {
+  font-size: 16.5px;
+}
+
+.tonight-note {
+  flex: none;
+  margin: 0 10px;
+  padding: 6px 0 6px 12px;
+  border-top: 2px solid var(--ink);
+  text-wrap: pretty;
+}

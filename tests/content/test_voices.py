@@ -61,7 +61,10 @@ def test_every_person_of_the_cast_has_a_voice_and_nobody_else():
 def test_a_person_has_at_least_two_variants_of_every_line_and_frame_in_both_languages(person):
     voice = DOC[person]
     own = ["chat", "epilogue", "frames", "greet", "hedges", "lines"]  # the ten who carry the days
-    assert sorted(k for k in voice if k != "call") in (["frames", "hedges", "lines"], own)
+    once = ["frames", "greet", "hedges", "lines"]  # another with a greeting that is said once
+    assert sorted(k for k in voice if k not in ("call", "helping")) in (
+        (["frames", "hedges", "lines"], once, own)
+    )
     assert sorted(voice["lines"]) == CODES and sorted(voice["frames"]) == FRAMES
     for table in ("lines", "frames"):
         for kind, variants in voice[table].items():
@@ -210,9 +213,10 @@ def test_the_compiled_file_the_module_and_the_tool_agree():
 
 def test_the_note_on_how_a_person_talks_stays_out_of_the_compiled_document():
     assert all(
-        set(v) - {"call"}
+        set(v) - {"call", "helping"}
         in (
             {"frames", "hedges", "lines"},
+            {"frames", "hedges", "lines", "greet"},
             {"frames", "hedges", "lines", "greet", "chat", "epilogue"},
         )
         for v in DOC.values()

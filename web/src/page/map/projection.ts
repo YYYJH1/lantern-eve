@@ -46,6 +46,11 @@ export function cellAtWorld(wx: number, wy: number): { x: number; y: number } {
   return { x: Math.floor(at.x), y: Math.floor(at.y) };
 }
 
+/** Whether a cell is one of the town, which is `width` by `height` cells: the map draws a margin round it, whose cells are not. */
+export function inTown(cell: { x: number; y: number }, town: { width: number; height: number }): boolean {
+  return cell.x >= 0 && cell.y >= 0 && cell.x < town.width && cell.y < town.height;
+}
+
 /** A length measured along the ground, from a step in cells, in screen pixels. A step of one cell down is 25.22 pixels, not 32. */
 export function groundDistance(dxCells: number, dyCells: number): number {
   return Math.hypot(dxCells * CELL, dyCells * CELL_DEPTH);

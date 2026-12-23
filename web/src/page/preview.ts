@@ -26,8 +26,11 @@ export interface Preview {
   reasons: Reason[];
 }
 
-/** The verbs that have a preview here: the ones that ask something of a person or promise them something. */
-export type PreviewVerb = "entrust" | "promise";
+/**
+ * The verbs that have a preview here: the ones that ask something of a person or promise them something, and asking a question or
+ * telling something, which the page previews for a sentence the player typed.
+ */
+export type PreviewVerb = "ask" | "ask_source" | "tell" | "entrust" | "promise";
 
 /** The action a preview is asked for: the fields of the action to come, and `verb` in place of `type`. */
 export interface PreviewAction {

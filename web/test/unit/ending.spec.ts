@@ -340,6 +340,15 @@ test.describe("the ending as the core writes it now", () => {
     // The words of a telling the section has no text for are left out.
     const bare = readEnding({ kind: "ending", reveal: { player: { spoke: { tellings: 1, told: [["c", "x", "pz", "faithful", 0, 1]], caught: [] }, texts: {} } } }).reveal?.tellings;
     expect(bare?.[0]?.text).toBeNull();
+    // Where the core gives the words that were passed on, they are the ones quoted, each with its own row, whatever row cannot be read.
+    const passedOn = { zh: "老何的船撞上了栏杆", en: "Boatman He's boat hit the railing" };
+    const player = LIVE.reveal.player;
+    const quoted = readEnding({ ...LIVE, reveal: { ...LIVE.reveal, player: { ...player, spoke: { ...player.spoke, told: ["?", ...player.spoke.told], words: [null, null, passedOn, null] } } } });
+    expect(quoted.reveal?.tellings?.map((t) => [t.tick, t.text])).toEqual([
+      [80, passedOn],
+      [400, WORDS.damaged],
+      [520, WORDS.atBridge],
+    ]);
     // Without the section, or without its list, there is nothing to show.
     expect(readEnding({ kind: "ending", reveal: {} }).reveal?.tellings).toBeNull();
     expect(readEnding({ kind: "ending", reveal: { player: { spoke: { tellings: 0 } } } }).reveal?.tellings).toBeNull();

@@ -5,19 +5,23 @@ import { serverUrlFor } from "../ws-source.ts";
 import { sessionOf, type Soundscape } from "../audio/index.ts";
 import type { MapView } from "../map/map-view.ts";
 import type { NotebookEntry } from "../notebook.ts";
-import { newestSave } from "../autosave.ts";
+import { askedSave, saveToContinue, withoutAsked } from "../autosave.ts";
 import { type LoadFailure, loadFailureOf } from "../load-failure.ts";
+import { isNewestOfAll, moveToFront, type OldSave } from "../old-saves.ts";
 import { Play } from "../play.ts";
 import { readFinished } from "../truths.ts";
 import { type GalleryEntry, loadReplay, parseReplayHash, type ReplayLink, ReplayLoadError, refOf, replayHash } from "../replays.ts";
 import type { ThemeChoice } from "../prefs.ts";
 import type { Remembered } from "../storage.ts";
+import { versionOfReady } from "../../shared/version.ts";
+import { addressOf } from "../versions.ts";
 import { App } from "./app.tsx";
 import { tickText } from "./format.ts";
 import { GalleryView } from "./gallery.tsx";
 import { OpeningPage } from "./opening.tsx";
 import { PeopleGate } from "./opening-people.tsx";
 import { useClientState, useLang, useTheme } from "./hooks.ts";
+import { useKeptVersions, useOldSaves } from "./use-old-saves.ts";
 
 /** The live game: the host client, the map and the player's side of it. */
 export interface LiveGame {
@@ -104,12 +108,52 @@ function OpeningGate({ client, lang, theme, failed, onStart, onContinue, onAnoth
   const canContinue = serverUrlFor(location.search, location) === null;
   const ready = host.phase === "ready" && host.frame !== null && host.scene !== null;
   // The saves that Continue can pick up are listed once the host is there to ask.
+  const [listed, setListed] = useState(false);
   useEffect(() => {
-    if (ready && canContinue) void client.refreshSaves().catch(() => undefined);
+    if (ready && canContinue) void client.refreshSaves().then(() => setListed(true), () => undefined);
   }, [ready, canContinue, client]);
+  // The newest save of all, where it was made by an older version of the game, has a line of its own and goes on in that version.
+  const old = useOldSaves(versionOfReady(host.ready), ready && canContinue);
+  const newest = old.saves[0];
+  const older = listed && newest !== undefined && isNewestOfAll(newest, host.saves) ? newest : null;
+  const versions = useKeptVersions(older !== null);
+  /** A save of the versions before is moved to the front of their store first, and then the page goes to its version. */
+  const follow = useCallback(
+    (event: MouseEvent, save: OldSave, link: string): void => {
+      if (save.store !== "before") return;
+      // A press that opens the link somewhere else leaves this page where it is, and the move starts with it.
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+        void moveToFront(save.id).then(old.refresh, () => undefined);
+        return;
+      }
+      event.preventDefault();
+      // The page goes there even where the save could not be moved: the version opens its own newest.
+      void moveToFront(save.id)
+        .catch(() => null)
+        .then(() => location.assign(link));
+    },
+    [old.refresh],
+  );
   // Another truth is offered to a viewer who has played a game to its end before, and only where the page began with a named game.
   const another = host.preset !== null && readFinished() !== null;
-  return <OpeningPage s={host} lang={lang} theme={theme} canContinue={canContinue} ready={ready} failed={failed} another={another} onStart={onStart} onContinue={onContinue} onAnother={onAnother} onGallery={onGallery} />;
+  return (
+    <OpeningPage
+      s={host}
+      lang={lang}
+      theme={theme}
+      canContinue={canContinue}
+      ready={ready}
+      failed={failed}
+      next={saveToContinue(host.saves, askedSave(location.search))}
+      older={older === null ? null : { save: older, address: versions === null ? undefined : addressOf(versions, older.version, document.baseURI) }}
+      onOlder={follow}
+      another={another}
+      onStart={onStart}
+      onContinue={onContinue}
+      onAnother={onAnother}
+      onGallery={onGallery}
+    />
+  );
 }
 
 /**
@@ -204,14 +248,20 @@ export function Root({ live, remembered, sampleNotebook, spawnWorker, makeView, 
     onBegin?.();
   }, [live, onBegin]);
 
-  /** Continue: the newest save takes the place of the game behind the page, whether the player made it or the page did by itself. */
+  /**
+   * Continue: a save takes the place of the game behind the page, whether the player made it or the page did by itself: the newest, or the one
+   * that the address names (`?load=`).
+   */
   const pickUp = useCallback(async (): Promise<void> => {
     if (live.client.state.loadingSave) return;
-    const newest = newestSave(live.client.state.saves);
-    if (newest === null) return;
+    const save = saveToContinue(live.client.state.saves, askedSave(location.search));
+    // The name in the address has done its work with the first press.
+    const search = withoutAsked(location.search);
+    if (search !== location.search) history.replaceState(null, "", `${location.pathname}${search}${location.hash}`);
+    if (save === null) return;
     setContinueFailed(null);
     try {
-      await live.client.load(newest.id);
+      await live.client.load(save.id);
     } catch (err) {
       setContinueFailed(loadFailureOf(err));
       return;
@@ -339,7 +389,7 @@ export function Root({ live, remembered, sampleNotebook, spawnWorker, makeView, 
       </div>
       {gallery ? (
         <div class="layer" ref={galleryRoot} data-testid="gallery-layer">
-          <GalleryView lang={lang} theme={theme} opening={opening} failure={failure} onWatch={watch} onClose={leaveGallery} covered={open !== null} />
+          <GalleryView client={live.client} lang={lang} theme={theme} opening={opening} failure={failure} onWatch={watch} onClose={leaveGallery} covered={open !== null} />
         </div>
       ) : null}
       {open === null ? null : <ReplayLayer open={open} onClose={back} />}

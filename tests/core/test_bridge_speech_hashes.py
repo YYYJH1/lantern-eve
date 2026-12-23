@@ -11,13 +11,15 @@ Four games are pinned:
   (``SLICE_STATES``, the digest of all state hashes in ``slice_driver``);
 - the scripted game of ``m0_driver`` (``M0_LAST_HASH`` and ``M0_OUTPUTS``).
 
-Changes to ``content/`` can move these values through the content hash that the state carries.
-The revised wording keeps the published content hash so existing saves still open.
+Changes to ``content/`` can move these values through the content hash that the state carries,
+unless the hash of the new content is mapped to the one the saves already carry
+(``_COMPATIBLE_CONTENT_HASHES`` in the world).
 Changes to the core's outputs can also move the scripted output digest.
 After verifying an intended change, run this file as a script from the root of the repository
 and paste the lines it prints over the constants below:
 
-    PYTHONPATH=tests/cross_host:tests/core uv run python tests/core/test_bridge_speech_hashes.py
+    PYTHONPATH=tests/cross_host:tests/core:tools \
+        uv run python tests/core/test_bridge_speech_hashes.py
 
 The other tests of the file hold what must stay as it is whatever the content says: a game in which
 nobody talks asks no model, and the gate gives the same answers under any string hash seed and
@@ -53,15 +55,15 @@ TESTS = Path(__file__).resolve().parents[1]
 # The state hashes of scripted games, pinned. The content hash is that of the town, the cast, the
 # script and the clock, and also of the prompts and the words they quote.
 BRIDGE_HASHES = {
-    1: "f95f559e50a5fe1d6aac69182b4244a43c1003f197de7b6b21fcd5c5db7dd665",
-    7: "02f13691d9cf52c88048d9a24dd69476de4f059ea4b3f2c5f5d9fd1e661223bc",
-    2015: "6a14a464199802b3be3f344f88ff1176a8c93970f41606ccdee1ac8324bb6811",
+    1: "83a1e3f07608073a0797872d6e398f626e05002412de161966ca2dab6326ecbe",
+    7: "77475b9285c8ec0f8a771b254591de6a41e14d35434cd28d8d3ab30967578dd0",
+    2015: "5ef3990849bffa7de531a3e921938f09aa0bccd6748e2e619de89ecc5e3dcad2",
 }
-CONTENT_HASH = "b15fc24032bd7d6b08c89a44c0b42543fefefc7c6599b692240bb91f656f8123"
-DRIVER_LAST_HASH = "136e0ef3da8c1a4a767c05fe41f4e9f9aeee5c8999f5ee57c9eb216fac2a47c6"
-DRIVER_OUTPUTS = "740fe36610ff329521d4f2958019a2d0b36de9238a6f6a36a057848b6a3b0a18"
+CONTENT_HASH = "14e7026a43c78789ba2e7b0626d63c30c22fa76d319aaaede694d73736d25186"
+DRIVER_LAST_HASH = "45d7b449b9f2e756ebb977394784c494638eca6f473e0f3fd804d31d0703b1e3"
+DRIVER_OUTPUTS = "f4f268bd279169f1503f7ae8cdb4b385a00acdb44bde8170ce34cee13404c518"
 DRIVER_CALLS = 2071  # 2,070 ticks, and the one call in which the world stood still (a talk opens)
-SLICE_STATES = "d5b926e59a0f91cd4e54836a489fc5316935b73a9787b2c58cebc62e43bee091"
+SLICE_STATES = "9efe73c84803cb96c4a7720c5c736b26db9c7682231440327471268f6d5dc09b"
 M0_LAST_HASH = "79b0a8997a3fbc5b560fe73e2981665415f06615d2d5b456b4e7fe3b0a73cf0d"
 M0_OUTPUTS = "70853215b3f57b0a82b4cb9976d16a607be3160150b27fa48e804f0c6f27e610"
 
@@ -273,7 +275,7 @@ def test_the_gate_gives_the_same_answers_in_the_same_process_every_time():
     assert speech_driver.digest() == speech_driver.digest()
     batch = speech_driver.results()
     assert any(row[1] for row in batch) and any(not row[1] for row in batch)
-    assert {row[2] for row in batch} == {"", "core", "model"}
+    assert {row[2] for row in batch} == {"", "core", "model", "rules"}
 
 
 def test_the_game_of_replies_goes_the_way_the_script_says():

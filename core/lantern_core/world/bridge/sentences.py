@@ -166,10 +166,23 @@ _SENTENCES = r"""
       "neg": {"en": "{what} is still there", "zh": "{what}还在"},
       "zh": "{what}不见了"
     },
+    "owned_up": {
+      "en": "{who} has owned up to breaking {what}",
+      "neg": {
+        "en": "{who} has not owned up to breaking {what}",
+        "zh": "{who}没有认过弄断{what}"
+      },
+      "zh": "{who}认了{what}是自己弄断的"
+    },
     "owns": {
       "en": "{what} belongs to {who}",
       "neg": {"en": "{what} does not belong to {who}", "zh": "{what}不是{who}的"},
       "zh": "{what}是{who}的"
+    },
+    "recorded": {
+      "en": "there is an entry at {where}",
+      "neg": {"en": "there is no entry at {where}", "zh": "{where}那边没记过这一笔"},
+      "zh": "{where}那边记过一笔"
     },
     "refused": {
       "en": "{who} turned {whom} down[ {when}]",

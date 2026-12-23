@@ -46,6 +46,18 @@
   pointer-events: none;
 }
 
+/* A list of names breaks between two names, never inside one. */
+.director-caption[data-key="festival.stalls_many"]:lang(zh) {
+  word-break: keep-all;
+}
+
+/* A line somebody says breaks between two clauses, so that no word and no number is cut in two. A clause too long for the slip breaks where it must. */
+.director-caption[data-key="dialogue.says"]:lang(zh),
+.director-caption[data-key="festival.words"]:lang(zh) {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
 /* A framed word is positioned in its own sheet (paper.css); here it is put in the bottom right corner, above what the corner keeps (the burner, the
    notebook), and on paper of its own, since it lies over the map. The rule is a step more specific than the one of the frame. */
 .director .director-skip {

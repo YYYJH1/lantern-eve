@@ -43,6 +43,8 @@ term                holds when                                         arguments
                     refused and the manager has not promised them
                     anything or had a first talk with them on a
                     later day since
+``nothing_to_tell`` ``npc`` was asked to testify and had nothing to    ``npc``
+                    say of that night
 ``can_promise``     the manager has something left to promise and      ``npc``
                     has made ``npc`` fewer than three promises
                     since first asking them for anything
@@ -100,6 +102,21 @@ term                holds when                                         arguments
 ``called``          the elder has called the clan and the hours of      (none)
                     the meeting have not gone by, whether the clan
                     has come to the hall yet or not
+``face_waiting``    the manager holds an item that a row of           (none)
+                    ``shown`` of the table ``faces`` names and has
+                    not put it to that person, who has not owned up
+``face_next``       ``npc`` is the one of those with the most such    ``npc``
+                    items, the first of the table among equals
+``owned``           ``npc`` has owned up to the manager               ``npc``
+``book``            the elder has agreed to put the clan book right   ``is``
+                    and has not done it yet (``agreed``), or the
+                    same and it can be done today (``today``)
+                    (``account``)
+``minutes``         the time of day is from ``from`` up to ``to``,    ``from``, ``to``
+                    in minutes from midnight, on any day
+``role_asked``      somebody has asked the manager for a role that     (none)
+                    nobody has, in return for a request (``festival``)
+``roles_free``      one of the three roles of the night is not given   (none)
 ==================  =================================================  ========================
 
 ``judged``, ``clarified`` and ``commitment`` were in the vocabulary before the parts of the state
@@ -124,8 +141,10 @@ from typing import Any, NamedTuple
 
 from lantern_core.cognition.beliefs import SELF_SEEN
 from lantern_core.world.bridge import (
+    account,
     clock,
     evidence,
+    faces,
     goals,
     goals_call,
     notebook,
@@ -492,6 +511,20 @@ PLEDGE_STATES = (pledges.OPEN, pledges.KEPT, pledges.BROKEN)
 PLEDGE_DUE = ("today", "ahead")
 
 
+@term("role_asked", {})
+def _role_asked(env: Env, cond: dict[str, Any]) -> bool:
+    from lantern_core.world.bridge import festival  # not at the top: cycle
+
+    return festival.asker(env.state["player"]) is not None
+
+
+@term("roles_free", {})
+def _roles_free(env: Env, cond: dict[str, Any]) -> bool:
+    from lantern_core.world.bridge import festival  # not at the top: cycle
+
+    return bool(festival.free_roles(env.state["player"]))
+
+
 @term("pledge", {"n": "slot", "state?": "pledge_state", "due?": "pledge_due"})
 def _pledge(env: Env, cond: dict[str, Any]) -> bool:
     row = pledges.card_of(env.state["player"], cond["n"])
@@ -518,3 +551,36 @@ def _called(env: Env, cond: dict[str, Any]) -> bool:
     from lantern_core.world.bridge import assembly  # not at the top: assembly reads this module
 
     return assembly.clan_called(env.state["player"], env.now.tick)
+
+
+# ----------------------------------------------------------------- the people a story can blame
+# What the manager holds and has not put to them, and who has owned up to the manager (``faces``).
+
+
+@term("face_waiting", {})
+def _face_waiting(env: Env, cond: dict[str, Any]) -> bool:
+    return faces.to_face(env.state["player"]) is not None
+
+
+@term("face_next", {"npc": "person"})
+def _face_next(env: Env, cond: dict[str, Any]) -> bool:
+    return faces.to_face(env.state["player"]) == cond["npc"]
+
+
+@term("owned", {"npc": "person"})
+def _owned(env: Env, cond: dict[str, Any]) -> bool:
+    return faces.owned(env.state["player"], cond["npc"])
+
+
+# ------------------------------------------------------------ the matter between the families
+
+
+@term("book", {"is": "book_state"})
+def _book(env: Env, cond: dict[str, Any]) -> bool:
+    return account.state_is(env.state, cond["is"], env.now.day)
+
+
+@term("minutes", {"from": "minute", "to": "minute"})
+def _minutes(env: Env, cond: dict[str, Any]) -> bool:
+    # a card that reads it is looked at again at each quarter of an hour (``account.watch``)
+    return cond["from"] <= evidence.minute_of_day(env.now) < cond["to"]

@@ -139,6 +139,11 @@ lines:
   gift_dislike:
     - {zh: "{item}我不会喝……你送别人吧。", en: "I don't drink {item}... give it to someone else."}
     - {zh: "{item}啊，这个我真用不上。还是谢谢你。", en: "Oh, {item}. I really can't use it. Thank you anyway."}
+helping:
+  will_wait:
+    - {zh: "好呀，我想去。可我怕生，再有{n}个熟人先去了，我就去。", en: "I'd love to, but I'm shy. Once I see {faces} there, I'll come."}
+  will_call:
+    - {zh: "好呀，我想去。你一招呼，我就放下剪刀跑过来。", en: "I'd love to. As soon as you put out the call, I'll drop my scissors and run over."}
 frames:
   seen:
     - {zh: "{line}。我当时离得很近，看清了。", en: "{line}. I was close enough to see quite clearly."}
@@ -170,3 +175,73 @@ frames:
 hedges:
   - {zh: 我想, en: I suppose}
   - {zh: 说不定是, en: I'd imagine}
+greet:
+  - id: new
+    when: [{kind: acquainted, is: new}]
+    lines:
+      - {zh: "你就是总管吧？我在扎灯坊帮忙，灯纸都是我裁的。……我是不是说多了？", en: "You must be the Manager? I help out at the lantern workshop. I cut all the paper... Am I talking too much?"}
+  - id: broken
+    when: [{kind: promised, state: broken}]
+    lines:
+      - {zh: "你答应的事，是不是……忘了？", en: "That thing you promised... did you forget?"}
+  - id: tonight
+    when: [{kind: after, day: 5, hour: 6}, {kind: wish_granted}]
+    once: true
+    lines:
+      - {zh: "今晚我要上去唱一支，词都背熟了。应该……背熟了。", en: "I'm singing tonight. I know all the words. I think... I know all the words."}
+  # once, at the first talk after they know of the clan book: the words are `account.after`
+  - {id: book, when: [{kind: book_mended}], once: true, words: account}
+  - id: festival
+    when: [{kind: after, day: 5, hour: 15}]
+    lines:
+      - {zh: "灯都糊好了！你晚上可要从头看到尾。", en: "The lanterns are all done! You have to watch the whole parade tonight."}
+  - id: truth
+    when: [{kind: flag, flag: truth_told}]
+    once: true
+    lines:
+      - {zh: "事情说清了，二叔总算能睡个踏实觉了。", en: "Now it's all cleared up, Uncle can finally sleep."}
+  - id: peace
+    when: [{kind: flag, flag: reconcile_seen}]
+    once: true
+    lines:
+      - {zh: "两家总算坐到一张桌上了，我到现在还像做梦似的。", en: "Both families at one table. It still feels like a dream."}
+  - id: bridge
+    when: [{kind: flag, flag: bridge_fixed}]
+    once: true
+    lines:
+      - {zh: "桥通了！往后想去对岸……就是随便走走，也方便。", en: "The bridge is open! So if I ever want to cross over... just for a walk, I mean... I can."}
+  - id: kept
+    when: [{kind: promised, state: kept}]
+    once: true
+    lines:
+      - {zh: "你还真记得呀，谢谢你！", en: "You remembered! Thank you!"}
+  - id: again
+    when: [{kind: acquainted, is: today}]
+    lines:
+      - {zh: "你又来啦，还想问什么？", en: "You're back. What else would you like to know?"}
+  - id: plain
+    lines:
+      - {zh: "你问吧，我知道的都告诉你。", en: "Ask away. I'll tell you whatever I know."}
+      - {zh: "我嘴快，说多了你别见怪。", en: "I talk too fast. Don't mind me if I run on."}
+chat:
+  - id: festival
+    when: [{kind: after, day: 5, hour: 15}]
+    lines:
+      - {zh: "天一黑我就去占地方。你也早点来！", en: "I'm going to find a good spot as soon as it gets dark. Come early!"}
+  - id: plain
+    lines:
+      - {zh: "那我去忙啦，你慢走。", en: "Back to work, then. Goodbye."}
+      - {zh: "改天来看我糊的灯呀。", en: "Come and see the lanterns I've made some time."}
+epilogue:
+  - id: peace
+    when: [{kind: flag, flag: reconciled}]
+    text: {zh: "李家小妹糊灯的时候，常听见河对岸有人吹笛子。问是谁，小妹只说吹得还行。", en: "While pasting lanterns, Li Xiaomei often heard a flute from across the river. Asked who it was, Xiaomei would say only that the playing wasn't bad."}
+  - id: slighted
+    when: [{kind: slighted}]
+    text: {zh: "李家小妹那晚没出门，在窗台上放了一盏小灯，对着河那边。", en: "Li Xiaomei stayed in that night, and set a little lantern on the windowsill, facing across the river."}
+  - id: bridge_apart
+    when: [{kind: flag, flag: bridge_fixed}, {not: {kind: flag, flag: reconciled}}, {not: {kind: busy, who: zhou_erlang}}, {not: {kind: slighted, family: fam_li}}, {not: {kind: slighted, family: fam_zhou}}]
+    at: west
+    text: {zh: "李家小妹在桥这头看灯，周家二郎在桥那头。两个人都没过桥。", en: "Li Xiaomei watched the lanterns from one end of the bridge and Zhou Erlang from the other. Neither of them crossed."}
+  - id: plain
+    text: {zh: "李家小妹把剩下的灯纸裁成小花，分给了街上的孩子。", en: "Li Xiaomei cut the leftover lantern paper into little flowers and handed them out to the children in the street."}

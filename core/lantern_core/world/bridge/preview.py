@@ -25,11 +25,19 @@ the rules the action will be settled by and the state of the manager's own deali
 else: the variant that is true, what the people believe and what is between them stay out of it.
 What it says stands on what the person would say aloud or what the manager already knows.
 
+A promise of the main lantern to somebody of one of the two families, while they have not made
+peace and nobody of the other family has a role, a stall or a place in the programme, has a reason
+against it: that family may stay away (``festival.slighted``).
+
 The ``odds`` are those of the score a request is weighed by (``persuade``), without the worth of a
 citation and without a judge of the manager's words. They are ``high`` if the sum is five over the
 price, ``low`` if it is five short of it or the way is shut, and ``mid`` between. A request to join
 the helpers is ``high`` only if it is ten over (``entrust.JOIN_MARGIN``), since less only moves the
-person. A question, a telling and a promise have no odds.
+person, until the crew is ready and any yes brings them in. A question, a telling and a promise
+have no odds. A request to join that would be agreed to with less, by a person who would then
+still wait for acquaintances to go first, has a reason that says so, and the answer is a line of
+the same (``willing``). So does one that would fall short, to a person who said yes before and
+still waits, since that yes stands.
 
 A request to testify is previewed from what the script gives the person to tell, and not from what
 is real in this game: whether they saw anything is for them to say, and the preview does not say.
@@ -44,6 +52,8 @@ of bamboo, by 7 tomorrow morning``), and when the bridge has all it needs of the
 Those are the two things the person says to the request, which is rejected as ``said_already`` all
 the same. For Li Da the blockers are all that stands in the way of his yes, in the order of
 ``objection.GAPS``: his mother's objection, his not knowing of the clarification, his distrust.
+Before the rumour has been cleared in public in this game there is no clarification to have missed
+(``objection.gaps``).
 
 Versions. ``version`` is one more than the tick and the number of events so far. Both only grow, so
 it changes whenever time passes or anything happens, and stays the same while nothing does: a
@@ -71,6 +81,7 @@ from typing import TYPE_CHECKING, Any
 from lantern_core.cognition.lines import capitalise
 from lantern_core.inputs import InputError, int_field
 from lantern_core.world.bridge import (
+    account,
     agenda,
     agenda_facts,
     answers,
@@ -79,7 +90,10 @@ from lantern_core.world.bridge import (
     converse,
     entrust,
     evidence,
+    festival,
     gifts,
+    goals,
+    goals_call,
     goals_work,
     notebook,
     numerals,
@@ -90,8 +104,8 @@ from lantern_core.world.bridge import (
     pledges,
     repute,
     speak,
+    witnesses,
 )
-from lantern_core.world.bridge.data import SCRIPT
 from lantern_core.world.bridge.lore import lore
 from lantern_core.world.bridge.prompts import promise_text, request_text
 
@@ -241,6 +255,10 @@ BLOCKS: dict[str, tuple[str, str]] = {
         "{n} is waiting for Granny Li's approval. "
         "First set the talk about Li Er straight in public",
     ),
+    "not_cleared": (
+        "还没有人当众替李二说清，{n}不肯动竹子",
+        "{n} won't move the bamboo until the talk about Li Er has been set straight in public",
+    ),
     "unaware": (
         "{n}还不知道公议的结果。把当众核实的原话转告{n}",
         "{n} missed the public clarification. Tell {n} what the witnesses said",
@@ -305,6 +323,8 @@ def _topic_text(world_state: Mapping[str, Any], topic: str) -> Words:
     props = notebook.view(world_state["social"])
     if topic in props:
         return notebook.record_text(props[topic], notebook.by_prop(world_state["player"], topic))
+    if topic == account.topic_id():
+        return account.topic_label()
     return dict(lore().names.get(topic) or {"zh": topic, "en": topic})
 
 
@@ -375,7 +395,7 @@ def _ask(state: Mapping[str, Any], body: dict[str, Any], person: str) -> dict[st
     elif taste:
         if gifts.target_of(topic) not in lore().index or gifts.target_of(topic) == person:
             blockers.append(_blocker("unknown_topic", person))
-    elif not answers.topic_known(topic, notebook.view(ws["social"])):
+    elif not answers.topic_known(topic, notebook.view(ws["social"]), person):
         blockers.append(_blocker("unknown_topic", person))
     quoted = False  # a note is a sentence, and is quoted: 向李大打听「李二昨晚在桥边」
     if blockers:
@@ -459,7 +479,8 @@ def _tell(state: Mapping[str, Any], body: dict[str, Any], person: str) -> dict[s
         elif how == "sharpen" and not offers.sharpenable(prop):
             blockers.append(_blocker("no_sharpen", person))
     saw = entry is not None and notebook.belief_of(entry).source == "saw"
-    for sign, zh, en in TELLING.get(how, ()):
+    plain = prop is not None and account.is_note(prop.id)  # told as it is, whichever way
+    for sign, zh, en in () if plain else TELLING.get(how, ()):
         if not (how == "as_seen" and saw and sign < 0):  # what the manager saw is no lie
             reasons.append(_reason(sign, zh, en, person))
     if prop is not None and speak.blames(lo, prop, person):
@@ -526,10 +547,13 @@ def _score_reasons(person: str, weighed: persuade.Weighed) -> list[dict[str, Any
     return reasons
 
 
-def _odds(weighed: persuade.Weighed, kind: str) -> str:
+def _odds(weighed: persuade.Weighed, kind: str, ready: bool, comes: bool) -> str:
+    """``ready`` is whether the crew of the bridge is ready, and ``comes`` whether the person comes
+    whatever the score (``entrust.comes_now``)."""
     over = weighed.total - weighed.need
     if kind == "join":
-        return "high" if over >= entrust.JOIN_MARGIN else "mid" if over >= 0 else "low"
+        sure = comes or over >= (0 if ready else entrust.JOIN_MARGIN)
+        return "high" if sure else "mid" if over >= 0 else "low"
     if over >= ODDS_MARGIN:
         return "high"
     return "low" if over <= -ODDS_MARGIN else "mid"
@@ -539,7 +563,7 @@ def _testify_blocker(view: View, person: str) -> str | None:
     """Why none of what the person could testify to can be had now, whichever story is the true
     one (this looks at what the script gives them and not at what is real in the game)."""
     section = view.state["player"]
-    items = [item for item in SCRIPT["evidence"] if item["acquire"]["from"] == person]
+    items = witnesses.told_items(person)
     if not items:
         return "nothing_to_say"
     unheld = [item for item in items if item["id"] not in section["evidence"]]
@@ -549,6 +573,20 @@ def _testify_blocker(view: View, person: str) -> str | None:
     if all(found is not None for found in why):
         return next(reason for reason in ("closed", "refused", "needs") if reason in why)
     return None
+
+
+def _would_wait(world: BridgeWorld, ws: dict[str, Any], person: str, over: int) -> int:
+    """How many acquaintances the person would say they want to see there first, asked to join with
+    a score ``over`` the price: after a yes that does not bring them in at once, or where a yes of
+    theirs from before stands (``willing``). None after a no, or a yes that brings them in, as any
+    does once the crew is ready."""
+    if goals_call.crew_ready(world, ws["goals"]["call"]):
+        return 0
+    if 0 <= over < entrust.JOIN_MARGIN:
+        return goals_call.waiting_once_asked(world, ws, person)
+    if over < 0 and person in ws["player"].get("willing", {}):
+        return goals_call.waiting_for(world, ws, person)
+    return 0
 
 
 def _entrust(
@@ -592,7 +630,15 @@ def _entrust(
         elif refusal in entrust.STANDING:  # a promise of theirs is open, or no more is needed
             blockers.append(_standing_blocker(view, person))
         else:
-            blockers.append(_blocker(refusal, person))
+            when = None
+            if kind == "testify" and refusal == "closed":  # the hour the person would say
+                items = witnesses.told_items(person)
+                when = witnesses.when_words(section, items, view.now)
+            if when is None:
+                blockers.append(_blocker(refusal, person))
+            else:
+                said = _sentence(f"{when['zh']}再来", f"come back {when['en']}", person)
+                blockers.append(said)
         return _out(state, "entrust", asks, gives, blockers)
     weighed, _, _, closed, sign = entrust.weigh_request(world, ws, person, kind, detail)
     waiting = any(
@@ -601,13 +647,14 @@ def _entrust(
     )
     reasons = _score_reasons(person, weighed)
     known = _tasks_blocked_for(world, ws, person)  # what the manager already knows is in the way
-    if waiting or section["asked"].get(f"{person}|{kind}|{detail}") == sign:
+    comes = entrust.comes_now(world, ws, person, kind)
+    if waiting or (section["asked"].get(f"{person}|{kind}|{detail}") == sign and not comes):
         blockers += [*known, _blocker("said_already", person)]
         return _out(state, "entrust", asks, gives, blockers, None, reasons)
     if closed:
         blockers += known or [_blocker("closed_way", person)]
         return _out(state, "entrust", asks, gives, blockers, "low", reasons)
-    if kind == "join" and 0 <= weighed.total - weighed.need < entrust.JOIN_MARGIN:
+    if kind == "join" and _would_wait(world, ws, person, weighed.total - weighed.need) > 0:
         reasons.append(
             _reason(
                 -1,
@@ -623,7 +670,34 @@ def _entrust(
                 state, "entrust", asks, gives, [_blocker("said_already", person)], None, reasons
             )
         asks = _then(asks, arrival)
-    return _out(state, "entrust", asks, gives, blockers, _odds(weighed, kind), reasons)
+    ready = goals_call.crew_ready(world, ws["goals"]["call"])
+    odds = _odds(weighed, kind, ready, comes)
+    return _out(state, "entrust", asks, gives, blockers, odds, reasons)
+
+
+def _left_out(
+    world: BridgeWorld, ws: Mapping[str, Any], what: str, item: str, person: str, day: int
+) -> list[dict[str, Any]]:
+    """The reason against a promise of the main lantern that would leave the other family with
+    nothing on the night: the families have not made peace and nobody of the other has a role, a
+    stall or a place in the programme (``festival.slighted``)."""
+    if what != "role" or item != "t_honor_light":
+        return []
+    section = ws["player"]
+    promise = {"to": person, "what": what, "item": item, "state": pledges.OPEN}
+    together = goals.RECONCILED in ws.get("goals", {}).get("flags", {})
+    family = festival.slighted({**section, "pledges": [*section["pledges"], promise]}, together)
+    if not family:
+        return []
+    other, when = lore().names[family], "今晚" if day == world.config["days"] else "灯会当晚"
+    text = _w(
+        f"两家还没和好，{other['zh']}{when}要是什么也没有，未必肯来",
+        capitalise(
+            f"the families haven't made peace, and {other['en']} may stay away if they have "
+            "nothing to do that night"
+        ),
+    )
+    return [{"sign": -1, "text": text}]
 
 
 def _promise(
@@ -676,6 +750,7 @@ def _promise(
                 person,
             )
         )
+        reasons += _left_out(world, ws, what, item, person, clock.at(state["tick"]).day)
     return _out(state, "promise", text, text, blockers, None, reasons)
 
 

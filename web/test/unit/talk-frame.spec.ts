@@ -63,6 +63,11 @@ test.describe("the keys of a talk", () => {
     expect(more?.queue.map((q) => q.kind)).toEqual(["answer", "give"]);
   });
 
+  test("say whether what is asked in return was promised to them before, and a core that does not say so means no", () => {
+    expect(readTalkMore(AFTER_REFUSAL)?.wants?.again).toBe(false);
+    expect(readTalkMore({ ...AFTER_REFUSAL, wants: { ...AFTER_REFUSAL.wants, again: true } })?.wants?.again).toBe(true);
+  });
+
   test("have none of it in a talk of an older shape, and the reader says so", () => {
     expect(readTalkMore({ npc: "li_laotai", costs: fake.COSTS, leaves_at: { hour: 15, minute: 30 } })).toBeNull();
   });
@@ -159,6 +164,7 @@ test.describe("the people of the frame", () => {
     expect(readRelations({ people: [{ id: "x", hearts: 99 }] }).get("x")?.hearts).toBe(10);
     expect(readRelations({ people: [{ id: "x", hearts: -4 }] }).get("x")?.hearts).toBe(0);
     expect(whyOf("kept")).toBe("kept");
+    expect(whyOf("favour")).toBe("favour");
     expect(whyOf("gremlins")).toBe("other");
   });
 
@@ -231,6 +237,20 @@ test.describe("which topic comes first", () => {
     const order = ids(rankTopics(TOPICS, context({ slice })));
     expect(order.indexOf("li_er")).toBeLessThan(order.indexOf("t_rail"));
     expect(order[0]).toBe("li_er");
+  });
+
+  test("the matter between the families goes after the things, and first where a task in hand or its button asks about it", () => {
+    const list = [...TOPICS, topic("quarrel", "matter", "两家的旧怨", "the old quarrel between the families")];
+    expect(ids(rankTopics(list, context())).slice(0, 4)).toEqual(["t_rail", "t_he_boat", "quarrel", "p_bridge"]);
+    const task = {
+      tracked: "t1",
+      tasks: [{ id: "t1", kind: "lead", job: "peace", text: n("某事", "Something"), why: null, next: null, state: "open", blocker: null, action: { verb: "ask", npc: "li_laotai", item: "quarrel" }, window: null }],
+    };
+    expect(ids(rankTopics(list, context({ slice: readSlice(task) })))[0]).toBe("quarrel");
+    expect(ids(rankTopics(list, context({ wanted: "quarrel" })))[0]).toBe("quarrel");
+    expect(ids(rankTopics(list, context({ wanted: "quarrel", asked: new Set(["quarrel"]) })))[0]).toBe("quarrel");
+    // What a button asks about is the matter; a thing it names keeps the place its weight gives it.
+    expect(ids(rankTopics(list, context({ wanted: "t_he_boat" })))[0]).toBe("t_rail");
   });
 
   test("a topic already asked of this person today goes after those that were not, whatever its weight", () => {

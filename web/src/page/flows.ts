@@ -10,19 +10,29 @@ import type { CoreEvent, PageNotes } from "../shared/protocol.ts";
 import { hasMessage, type MessageKey, translate } from "../i18n/index.ts";
 import { type Dealing, dealingNote } from "./deals.ts";
 import type { Offer } from "./frame.ts";
+import { readVerbs } from "./hud.ts";
+import { readNotebook } from "./notebook.ts";
 import type { Play } from "./play.ts";
 import { askPreview, type Preview, type PreviewAction, type PreviewVerb } from "./preview.ts";
-import { type Name, readName } from "./scene.ts";
+import { type Cell, type Name, type Place, readName, type Rect } from "./scene.ts";
 import { proposalId, type Wants } from "./talk-frame.ts";
+import { type MeantAct, meantOffer, readMeant, sentWords, type Typing, type TypingOutcome, wordingOf } from "./typing.ts";
 import { type Clarified, type Gazette, type Night, type RecapLine, type Relation, readClarified, readGazette, readNight, readRecapLines, readSlice, type SliceFrame, STATEMENT_PARTS, type StatementLast, type StatementPart, type Task, type TaskAction } from "./slice.ts";
 import { readNightOn, writeNightOn } from "./guide-prefs.ts";
 import type { NoteValues } from "./play.ts";
 import { countName } from "./ui/paper-text.ts";
 
+/** Whether a cell is within a cell of a rectangle of the town. */
+const beside = (rect: Rect, x: number, y: number): boolean => x >= rect.x - 1 && x <= rect.x + rect.w && y >= rect.y - 1 && y <= rect.y + rect.h;
+
 /** One thing the core did for a request, in the words of the page. */
 export interface Fact {
   key: MessageKey;
   values: NoteValues;
+  /** It is the answer itself, and stands where the plain yes would. */
+  answer?: true;
+  /** A sentence of it that names people who can be gone to: their names are buttons (`deals.ts`). */
+  named?: Dealing["named"];
 }
 
 /**
@@ -33,15 +43,22 @@ export interface Fact {
 interface Carry {
   auto?: boolean;
   follow?: Offer | null;
+  /** The words the player typed, for a request that stands for them. */
+  words?: string;
 }
+
+/** What a request is for: an act the core previews, or taking leave, which a typed sentence can mean and which has no preview. */
+export type RequestVerb = PreviewVerb | "leave";
 
 export type RequestState =
   | ({ phase: "loading"; verb: PreviewVerb; npc: string; offer: Offer; token: number; stale: boolean } & Carry)
   /** The host gave no preview: it did not answer in time, refused the call or has none. The player may ask again. */
   | ({ phase: "failed"; verb: PreviewVerb; npc: string; offer: Offer } & Carry)
-  | ({ phase: "preview"; verb: PreviewVerb; npc: string; offer: Offer; preview: Preview; actionId: string; stale: boolean } & Carry)
+  /** `preview` is null for taking leave alone. */
+  | ({ phase: "preview"; verb: RequestVerb; npc: string; offer: Offer; preview: Preview | null; actionId: string; stale: boolean } & Carry)
   | ({ phase: "sending"; verb: PreviewVerb; npc: string; offer: Offer; preview: Preview; actionId: string } & Carry)
-  | ({ phase: "result"; verb: PreviewVerb; npc: string; offer: Offer; ok: boolean; reason: string | null; facts: Fact[]; reply: Name | null; cost: number | null } & Carry);
+  /** `wording` is what the player's words did to the answer (the event `entrusted`), null where nothing was weighed. */
+  | ({ phase: "result"; verb: PreviewVerb; npc: string; offer: Offer; ok: boolean; reason: string | null; facts: Fact[]; reply: Name | null; cost: number | null; actionId: string; wording: number | null } & Carry);
 
 /** What the core made of the last judgement, for the pair it was about. */
 export interface JudgeOutcome {
@@ -128,6 +145,8 @@ export interface Stated {
   last: StatementLast | null;
   /** What the people who were there made of it, as for a clarification. Its audience is empty where the core does not say who stood where. */
   heard: Clarified;
+  /** Who stood up in it and owned to what had been laid on them, or null. */
+  owned?: string | null;
 }
 
 /** The inputs of the statement card that wait for the core, and what the manager has been asked. */
@@ -183,6 +202,8 @@ export interface FlowState {
   citation: Citation | null;
   returnPart: StatementPart | null;
   speeches: Speech[];
+  /** The box a sentence is typed into, in a talk. */
+  typing: Typing | null;
 }
 
 /** How long a task's button waits for the talk it asked for, in ticks: a minute of the common pace. */
@@ -214,6 +235,7 @@ const fresh = (): FlowState => ({
   citation: null,
   returnPart: null,
   speeches: [],
+  typing: null,
 });
 
 /** How long the note that the statement card pointed to stays marked, in milliseconds. */
@@ -236,6 +258,15 @@ export function keepOffer(offers: readonly Offer[], pledge: string): Offer | nul
  */
 export function requestOffer(offers: readonly Offer[], request: string, target: string | null): Offer | null {
   return offers.find((offer) => offer.body?.kind === request && (request !== "persuade" || offer.body?.target === target)) ?? null;
+}
+
+/**
+ * Whether the act of a task asks for the request that the town puts forward to this person (`ask_for`): it names no request, which comes to asking
+ * for that one, or it names the same. The sheet of the talk has a button for it already.
+ */
+export function asksFor(act: TaskAction | null, putForward: Offer | null): boolean {
+  if (act === null || act.verb !== "entrust" || putForward === null) return false;
+  return act.request == null || requestOffer([putForward], act.request, act.target ?? null) !== null;
 }
 
 /**
@@ -270,6 +301,15 @@ export class Flows {
   nightOn = readNightOn();
   /** Opens the notebook at its statement card. Set by the page. */
   onCard: (() => void) | null = null;
+  /**
+   * The words of the sentence that waits for the core, and whether the core has taken it: `now` in the frame that acknowledged it,
+   * `before` in the frames after that, where a sentence nobody is listening to any more has no answer to come.
+   */
+  private said: { id: string; words: string; ack: "no" | "now" | "before" } | null = null;
+  /** Set when the card of a sentence is put away for another try: the box takes the caret back (`takeCaret`). */
+  private caret = false;
+  /** The id of the last request whose result was read with its frame, which the talk has written under its line by then. */
+  private settled = "";
 
   constructor(private readonly play: Play) {}
 
@@ -285,6 +325,9 @@ export class Flows {
   reset(): void {
     this.state = fresh();
     this.seq++;
+    this.said = null;
+    this.caret = false;
+    this.settled = "";
   }
 
   // --- Leads --------------------------------------------------------------------------------------
@@ -329,7 +372,8 @@ export class Flows {
         if (at === null) break;
         // A thing that lies elsewhere is walked to first, to the place the card names: the click goes there, and the next one looks.
         const place = action.place === null || play.view?.player?.look.includes(at) === true ? undefined : play.scene?.places.find((p) => p.id === action.place);
-        if (place?.door != null) play.goTo({ x: place.door[0], y: place.door[1], place: place.id });
+        const spot = place === undefined ? null : this.spotFor(place);
+        if (spot !== null) play.goTo(spot);
         else play.look(at);
         break;
       }
@@ -345,7 +389,7 @@ export class Flows {
         play.listen();
         break;
       case "rally":
-        play.rally();
+        play.askRally();
         break;
       case "speak":
         // Clearing up a claim is done from the notebook, where the lines the player judged are, each with its button: the sheet is opened.
@@ -392,10 +436,22 @@ export class Flows {
   }
 
   /** Whether the manager stands within a cell of a rectangle of the town, which is how close the core wants them to be to speak at a place. */
-  private near(rect: { x: number; y: number; w: number; h: number }): boolean {
+  private near(rect: Rect): boolean {
     const me = this.play.view?.player;
-    if (me == null) return false;
-    return me.x >= rect.x - 1 && me.x <= rect.x + rect.w && me.y >= rect.y - 1 && me.y <= rect.y + rect.h;
+    return me != null && beside(rect, me.x, me.y);
+  }
+
+  /**
+   * Where to walk to look at a place: its door, and for a place without one (the water under the bridge) the nearest spot people stand on in the town
+   * that is within a cell of it, which is how close the core wants the manager to be. Null where the town has no such spot.
+   */
+  private spotFor(place: Place): { x: number; y: number; place: string | null } | null {
+    if (place.door !== null) return { x: place.door[0], y: place.door[1], place: place.id };
+    const me = this.play.view?.player ?? place.rect;
+    const far = ([x, y]: Cell): number => Math.abs(x - me.x) + Math.abs(y - me.y);
+    const spots = (this.play.scene?.places ?? []).flatMap((p) => p.stands).filter(([x, y]) => beside(place.rect, x, y));
+    const nearest = spots.sort((a, b) => far(a) - far(b))[0];
+    return nearest === undefined ? null : { x: nearest[0], y: nearest[1], place: null };
   }
 
   /** Asks the talk with this person to open the list of small things to give, as the card of their hearts can. */
@@ -423,6 +479,8 @@ export class Flows {
    * had moved on.
    */
   begin(verb: PreviewVerb, npc: string, offer: Offer, stale = false, carry: Carry = {}): void {
+    // A card that a button opens: the player went on without the sentence that was waiting.
+    if (carry.words === undefined) this.forgetSentence();
     const token = ++this.seq;
     this.state.request = { phase: "loading", verb, npc, offer, token, stale, ...carry };
     this.touch();
@@ -441,7 +499,12 @@ export class Flows {
       },
       () => {
         if (!current()) return;
-        this.state.request = { phase: "failed", verb, npc, offer, ...carry };
+        if (carry.words === undefined) this.state.request = { phase: "failed", verb, npc, offer, ...carry };
+        else {
+          // There is no card to try again from for what was typed: the box says it was not heard.
+          this.state.request = null;
+          this.answerSentence(npc, "unheard");
+        }
         this.touch();
       },
     );
@@ -457,11 +520,48 @@ export class Flows {
   confirm(): void {
     const now = this.state.request;
     if (now === null || now.phase !== "preview") return;
-    const body: Record<string, unknown> = { ...this.bodyOf(now.offer), type: now.verb, action_id: now.actionId, version: now.preview.version };
-    this.state.request = { phase: "sending", verb: now.verb, npc: now.npc, offer: now.offer, preview: now.preview, actionId: now.actionId, auto: now.auto, follow: now.follow };
-    const speech = now.verb !== "entrust" ? undefined : body.kind === "lend" ? "talk.you.borrow" : body.kind === "material" ? "talk.you.deliver" : undefined;
-    this.play.send(body, { subject: now.offer.name, npc: now.npc, flow: "request", ...(speech === undefined ? {} : { speech }) });
+    if (now.verb === "leave") {
+      // Taking leave has no preview and takes no words.
+      this.state.request = null;
+      this.seq++;
+      this.play.leave();
+      this.touch();
+      return;
+    }
+    if (now.preview === null) return;
+    const { verb, npc, offer, preview, actionId, words } = now;
+    const typed = words === undefined ? {} : { words };
+    const body: Record<string, unknown> = { ...this.bodyOf(offer), type: verb, action_id: actionId, version: preview.version, ...typed };
+    this.state.request = { phase: "sending", verb, npc, offer, preview, actionId, auto: now.auto, follow: now.follow, ...typed };
+    // The player's own words are their line of the talk, so the line that some buttons say is left out.
+    const speech = words !== undefined || verb !== "entrust" ? undefined : body.kind === "lend" ? "talk.you.borrow" : body.kind === "material" ? "talk.you.deliver" : undefined;
+    // As the list of topics does when a question is picked from it.
+    if (words !== undefined && verb === "ask") this.noteAsked(npc, offer.id);
+    this.play.send(body, { subject: offer.name, npc, flow: "request", ...(speech === undefined ? {} : { speech }), ...typed });
     this.touch();
+  }
+
+  /** Escape, or the corner of the card, on a request that waits for the player: a card of a sentence goes back to the box, any other is put away. */
+  dismiss(): void {
+    const now = this.state.request;
+    if (now === null || now.phase === "sending" || now.phase === "result" || (now.phase === "loading" && now.words !== undefined)) return;
+    if (now.words === undefined) this.cancel();
+    else this.reword();
+  }
+
+  /** "Reword": the card of a sentence goes, what was typed stays in the box, and the caret goes back to it. */
+  reword(): void {
+    const now = this.state.request;
+    if (now === null || now.phase !== "preview" || now.words === undefined) return;
+    this.caret = true;
+    this.cancel();
+  }
+
+  /** Whether the box has been asked to take the caret. It is asked once. */
+  takeCaret(): boolean {
+    const wanted = this.caret;
+    this.caret = false;
+    return wanted;
   }
 
   cancel(): void {
@@ -522,7 +622,7 @@ export class Flows {
     const note = dealingNote(event, { nameOf: (id) => this.play.nameOf(id), playerId: this.play.scene?.player?.id ?? "player" });
     const request = this.state.request;
     if (note?.key === "note.entrust.agreed" && request?.verb === "entrust" && request.npc === event.npc &&
-        (request.phase === "sending" || (request.phase === "result" && request.ok))) return null;
+        (request.phase === "sending" || (request.phase === "result" && request.ok && request.actionId !== this.settled))) return null;
     return note;
   }
 
@@ -530,13 +630,18 @@ export class Flows {
     const facts: Fact[] = [];
     for (const event of events) {
       const dealing = this.dealingFor(event);
-      if (dealing !== null && dealing.kind === "info") facts.push({ key: dealing.key, values: dealing.values });
+      if (dealing !== null && dealing.kind === "info") facts.push({ key: dealing.key, values: dealing.values, ...(dealing.answer === true ? { answer: true as const } : {}), ...(dealing.named === undefined ? {} : { named: dealing.named }) });
     }
     return facts;
   }
 
   /** The core took the action of a flow. What it made of it is in the events of the same frame. */
   onApplied(flow: string, actionId: string): void {
+    if (flow === "say") {
+      // The sentence is being listened to: `meant` says what it was, maybe in this same frame.
+      if (this.said?.id === actionId) this.said.ack = "now";
+      return;
+    }
     if (flow === "judge") {
       const pair = this.state.pair;
       if (pair.waiting === actionId && pair.a !== null && pair.b !== null && pair.relation !== null) {
@@ -574,6 +679,15 @@ export class Flows {
     }
     const now = this.state.request;
     if (now === null || now.phase !== "sending" || now.actionId !== actionId) return;
+    // The core took what the player typed: the box is empty again.
+    if (now.words !== undefined) this.emptyDraft(now.npc);
+    if (now.verb !== "entrust" && now.verb !== "promise") {
+      // A question and something told have no result card: the card goes, and the answer is in the log of the talk.
+      this.state.request = null;
+      this.seq++;
+      this.touch();
+      return;
+    }
     const events = this.play.frameEvents;
     // A request the core took but that the person turned down says so in an event, and is not a yes.
     const refused = events.find((e) => e.kind === "entrusted" && e.result !== "agreed" && e.result !== undefined);
@@ -587,25 +701,37 @@ export class Flows {
       facts: this.factsOf(events),
       reply: this.replyOf(now.npc),
       cost: now.preview.cost,
+      actionId,
+      wording: wordingOf(events, now.npc),
       follow: now.follow ?? null,
+      ...(now.words === undefined ? {} : { words: now.words }),
     };
     this.touch();
   }
 
-  /** The core turned the action of a flow down. */
-  onRejected(flow: string, actionId: string, reason: string | null): void {
+  /** The core turned the action of a flow down. False where the refusal is still to be said over the map, as for a button. */
+  onRejected(flow: string, actionId: string, reason: string | null): boolean {
+    if (flow === "say") {
+      // The box says it was not heard, and nothing is said over the map.
+      const typing = this.state.typing;
+      if (typing !== null && typing.waiting === actionId) {
+        this.answerSentence(typing.npc, "unheard");
+        this.touch();
+      }
+      return true;
+    }
     if (flow === "judge") {
       const pair = this.state.pair;
       if (pair.waiting === actionId && pair.a !== null && pair.b !== null && pair.relation !== null) {
         this.state.pair = { ...pair, waiting: null, outcome: { a: pair.a, b: pair.b, relation: pair.relation, ok: false, reason } };
         this.touch();
       }
-      return;
+      return true;
     }
     if (flow === "hint") {
       if (this.state.hintWaiting === actionId) this.state.hintWaiting = null;
       this.touch();
-      return;
+      return true;
     }
     if (flow === "clarify") {
       const said = this.state.clarify;
@@ -613,24 +739,33 @@ export class Flows {
         this.state.clarify = { ...said, waiting: null, ok: false, reason: reason ?? "unknown" };
         this.touch();
       }
-      return;
+      return true;
     }
     if (flow === "statement") {
       const mine = this.state.statement;
       const speech = mine.waiting === actionId;
       this.state.statement = { ...mine, waiting: speech ? null : mine.waiting, refused: { type: speech ? "speak" : "statement", reason: reason ?? "unknown" } };
       this.touch();
-      return;
+      return true;
     }
     const now = this.state.request;
-    if (now === null || now.phase !== "sending" || now.actionId !== actionId) return;
+    if (now === null || now.phase !== "sending" || now.actionId !== actionId) return true;
+    const typed = now.words === undefined ? {} : { words: now.words };
     if (reason === STALE) {
       // The state moved on since the preview: look again, and say why.
-      this.begin(now.verb, now.npc, now.offer, true, { auto: now.auto, follow: now.follow });
-      return;
+      this.begin(now.verb, now.npc, now.offer, true, { auto: now.auto, follow: now.follow, ...typed });
+      return true;
     }
     // A person who answered with a no took the minutes of the act as much as one who said yes: the signal `replied` of the same call says so.
     const answered = this.play.frameEvents.some((e) => e.kind === "replied" && e.npc === now.npc);
+    // The person answered what was typed: the box is empty again. Else the words stay, to be tried again.
+    if (now.words !== undefined && answered) this.emptyDraft(now.npc);
+    if (now.verb !== "entrust" && now.verb !== "promise") {
+      this.state.request = null;
+      this.seq++;
+      this.touch();
+      return false;
+    }
     this.state.request = {
       phase: "result",
       verb: now.verb,
@@ -641,9 +776,142 @@ export class Flows {
       facts: [],
       reply: this.replyOf(now.npc),
       cost: answered ? now.preview.cost : null,
+      actionId,
+      wording: wordingOf(this.play.frameEvents, now.npc),
       follow: now.follow ?? null,
+      ...typed,
     };
     this.touch();
+    return true;
+  }
+
+  // --- A typed sentence ---------------------------------------------------------------------------
+
+  /** Keeps what is in the box. A change of it takes away what was said over the box. */
+  type(npc: string, text: string): void {
+    const now = this.state.typing;
+    this.state.typing = now === null || now.npc !== npc ? { npc, draft: text, waiting: null, outcome: null } : { ...now, draft: text, outcome: text === now.draft ? now.outcome : null };
+    this.touch();
+  }
+
+  /** Whether a sentence is being listened to: it has no answer yet, or the card it became waits for its first preview. */
+  get listeningForWords(): boolean {
+    const request = this.state.request;
+    return (this.state.typing?.waiting ?? null) !== null || (request !== null && request.phase === "loading" && request.words !== undefined && !request.stale);
+  }
+
+  /** Sends what is in the box for the core to say which act it means. */
+  speak(): void {
+    const typing = this.state.typing;
+    const player = this.play.view?.player;
+    if (typing === null || typing.draft.trim() === "" || this.listeningForWords || player?.listening || player?.thinking || this.play.owing) return;
+    if (this.state.request !== null && this.state.request.phase !== "sending") this.cancel();
+    const words = sentWords(typing.draft);
+    const id = this.play.send({ type: "say", words }, { flow: "say" });
+    if (id === "") return;
+    this.said = { id, words, ack: "no" };
+    this.state.typing = { ...typing, waiting: id, outcome: null };
+    this.touch();
+  }
+
+  /** An act of the talk went out some other way: the player went on without the sentence. What is in the box stays. */
+  forgetSentence(): void {
+    this.said = null;
+    if (!this.listeningForWords) return;
+    const request = this.state.request;
+    if (request !== null && request.phase === "loading" && request.words !== undefined && !request.stale) {
+      this.state.request = null;
+      this.seq++;
+    }
+    if (this.state.typing !== null) this.state.typing = { ...this.state.typing, waiting: null };
+    this.touch();
+  }
+
+  /** Whether an act sent to a person who has since had to go still waits for the core: its answer goes under its line. */
+  private answering(request: RequestState): boolean {
+    return request.phase === "sending" && this.play.state.gone?.npc === request.npc;
+  }
+
+  /** The sentence that was waiting has its answer, or will have none. */
+  private answerSentence(npc: string, outcome: TypingOutcome | null): void {
+    const typing = this.state.typing;
+    if (typing === null || typing.npc !== npc) return;
+    this.said = null;
+    this.state.typing = { ...typing, waiting: null, outcome };
+  }
+
+  private emptyDraft(npc: string): void {
+    const typing = this.state.typing;
+    if (typing !== null && typing.npc === npc) this.state.typing = { ...typing, draft: "" };
+  }
+
+  /** What the core made of the sentence that waits: what it means, or why there is no card. Any other sentence is over. */
+  private onMeant(event: CoreEvent): void {
+    const typing = this.state.typing;
+    const meant = readMeant(event);
+    if (typing === null || meant === null || meant.say !== typing.waiting) return;
+    const words = this.said?.words ?? sentWords(typing.draft);
+    this.answerSentence(typing.npc, meant.result === "act" ? null : meant.result);
+    if (meant.result === "act") this.takeMeaning(typing.npc, meant.act, meant.id, words);
+    this.touch();
+  }
+
+  /** Puts before the player what a sentence means: the card of the act, or for a gift the list of the small things to give. */
+  private takeMeaning(npc: string, act: MeantAct, id: string | null, words: string): void {
+    const view = this.play.view;
+    if (act === "gift") {
+      if (view !== null && readVerbs(view.hud).has("gift")) {
+        this.emptyDraft(npc);
+        this.suggestGift(npc);
+      } else {
+        // The talk says why a gift cannot be given now, and the words stay.
+        this.state.suggest = { verb: "gift_off", npc, since: this.play.now };
+      }
+      return;
+    }
+    if (act === "leave") {
+      const name = { zh: translate("zh", "talk.btn.leave"), en: translate("en", "talk.btn.leave") };
+      this.seq++;
+      this.state.request = { phase: "preview", verb: "leave", npc, offer: { id: "leave", name, body: null }, preview: null, actionId: this.play.hostClient.newActionId(), stale: false, words };
+      return;
+    }
+    const offer = meantOffer(act, id, view?.player ?? null, view === null ? [] : (readNotebook(view.raw) ?? []));
+    if (offer === null) {
+      this.answerSentence(npc, "unclear");
+      return;
+    }
+    // A promise the person is waiting for goes on to their request, as when the player says yes to what they asked in return.
+    const wants = act === "promise" ? view?.player?.talk?.more?.wants : undefined;
+    const follow = wants != null && wants.offer.id === offer.id ? { follow: wants.request } : {};
+    this.begin(act, npc, offer, false, { words, ...follow });
+  }
+
+  /**
+   * After the talk is read from the frame: the box and the card of a sentence are for one talk with one person, and a sentence that
+   * the core has taken and that nobody is listening to any more, with no word of what it meant, was not heard.
+   */
+  afterTalk(): void {
+    const here = this.play.state.talk;
+    const request = this.state.request;
+    if (request !== null && request.phase !== "result" && request.words !== undefined && here?.npc !== request.npc && !this.answering(request)) {
+      this.state.request = null;
+      this.seq++;
+    }
+    const typing = this.state.typing;
+    if (typing === null) return;
+    if (here?.npc !== typing.npc) {
+      this.state.typing = null;
+      this.said = null;
+      this.caret = false;
+      return;
+    }
+    const said = this.said;
+    if (said === null || said.id !== typing.waiting || said.ack === "no") return;
+    if (said.ack === "now") said.ack = "before";
+    else if (this.play.view?.player?.listening == null) {
+      this.answerSentence(typing.npc, "unheard");
+      this.touch();
+    }
   }
 
   // --- The notebook: pairing two lines and judging how they stand -----------------------------------------
@@ -767,7 +1035,7 @@ export class Flows {
       this.state.speeches = [...this.state.speeches.filter(s => s.result.day < record.result.day), record].slice(-2);
     }
     const nobody: Clarified = { key, venue: last?.venue ?? null, claim: null, basis: [], accepted: last?.accepted ?? null, audience: [] };
-    this.state.stated = { key, last, heard: (event === undefined ? null : readClarified(event, key)) ?? nobody };
+    this.state.stated = { key, last, heard: (event === undefined ? null : readClarified(event, key)) ?? nobody, owned: typeof event?.owned === "string" ? event.owned : null };
   }
 
   /** The player puts the result of the statement away. */
@@ -891,6 +1159,18 @@ export class Flows {
   onEvent(event: CoreEvent): void {
     const play = this.play;
     switch (event.kind) {
+      case "meant":
+        this.onMeant(event);
+        break;
+      case "answered": {
+        // The reply of a model to what the result card on show asked for has come: the card has both sentences.
+        const request = this.state.request;
+        if (request?.phase === "result" && event.result === "line" && event.action === request.actionId) {
+          this.state.request = { ...request, reply: this.replyOf(request.npc) ?? request.reply };
+          this.touch();
+        }
+        break;
+      }
       case "clarified": {
         // The people of a full statement are shown with the statement (`keepStated`), in the same frame.
         if (this.state.stated?.key === `statement:${play.now}`) break;
@@ -933,8 +1213,10 @@ export class Flows {
         const name = play.nameOf(found.by);
         // The core says why in both languages, in the commitment of the same frame.
         const why = found.reason;
-        if (event.state === "promised") play.note("info", "note.commitment.promised", { name, what: found.what });
-        else if (event.state === "broken") play.note("bad", why === null ? "note.commitment.broken" : "note.commitment.broken.why", { name, what: found.what, ...(why === null ? {} : { reason: why }) });
+        if (event.state === "promised") {
+          // A request made in this talk has its yes under the person's words.
+          if (!play.requested(found.by)) play.note("info", "note.commitment.promised", { name, what: found.what });
+        } else if (event.state === "broken") play.note("bad", why === null ? "note.commitment.broken" : "note.commitment.broken.why", { name, what: found.what, ...(why === null ? {} : { reason: why }) });
         else if (event.state === "withdrawn") play.note("bad", why === null ? "note.commitment.withdrawn" : "note.commitment.withdrawn.why", { name, what: found.what, ...(why === null ? {} : { reason: why }) });
         break;
       }
@@ -1017,10 +1299,12 @@ export class Flows {
     this.keepNight();
     const request = this.state.request;
     const here = this.play.state.talk;
-    if (request !== null && (request.phase === "result" ? here !== null && here.npc !== request.npc : here === null)) {
+    if (request !== null && (request.phase === "result" ? here !== null && here.npc !== request.npc : here === null && !this.answering(request))) {
       this.state.request = null;
       this.seq++;
     }
+    // A result has been written under its line once its frame is read: a yes of the person after it is news again.
+    if (this.state.request?.phase === "result") this.settled = this.state.request.actionId;
     const p = this.state.pair;
     if (ids !== null && ((p.a !== null && !ids.has(p.a)) || (p.b !== null && !ids.has(p.b)))) this.state.pair = freshPair();
     // A confirmation asked for on one frame is not carried to a frame where the statement can no longer be made.

@@ -389,7 +389,7 @@ export class Guide {
     if (!this.active || this.restarting || !this.primed) return false;
     const flows = this.play.flows.state;
     const over = this.play.state.ending !== null;
-    const covered = this.tutorial.card !== null || this.elder.open || this.endUp || flows.recap !== null || flows.night !== null || flows.clarified !== null || flows.stated !== null || over;
+    const covered = this.tutorial.card !== null || this.elder.open || this.endUp || flows.recap !== null || flows.night !== null || flows.clarified !== null || flows.stated !== null || this.play.director.speaking || over;
     if (!this.shows.step(covered, over)) return false;
     this.clearGlowTimer();
     this.glow = this.shows.up === null ? null : { job: this.shows.up, fading: false };

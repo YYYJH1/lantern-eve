@@ -12,6 +12,7 @@
  */
 import { IdbSaveStore } from "../shared/idb-saves.ts";
 import type { SaveMeta } from "../shared/protocol.ts";
+import { type GameVersion, sameVersion } from "../shared/version.ts";
 
 /** A name that may be in a link: letters and digits, then those and `._-`. No slash, no dot first. */
 const ID = /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/;
@@ -114,10 +115,13 @@ export interface Gallery {
 
 const endpoint = (path: string): URL => new URL(path, document.baseURI);
 
-/** Every recording the page can reach, the newest first in each place. A place that cannot be read is left empty. */
-export async function listGallery(): Promise<Gallery> {
+/**
+ * Every recording the page can reach, the newest first in each place. A place that cannot be read is left empty. Of the saves of this browser, these
+ * are the ones of the version `own`, which this page can play (`old-saves.ts` lists the others), or all of them where the version is not known.
+ */
+export async function listGallery(own: GameVersion | null = null): Promise<Gallery> {
   const browser = await new IdbSaveStore().list().then(
-    (saves) => saves.map(browserEntry),
+    (saves) => saves.filter((save) => own === null || sameVersion(save.made, own)).map(browserEntry),
     () => [],
   );
   let server: GalleryEntry[] | null = null;

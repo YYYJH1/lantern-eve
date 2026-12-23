@@ -2,9 +2,17 @@
 
 # Models
 
-The game rules determine what a townsperson knows, what they will share and whether they will agree to a request. A model can put a reply in the character's voice. When a player writes their own appeal, a model can also rate the wording. The game weighs that score alongside conditions such as trust and promises. The whole game can be played with written lines and the models switched off.
+The game rules determine what a townsperson knows, what they will share and whether they will agree to a request. When you ask a question or pass on some news, a model can word the reply in the character's voice. Requests and promises are answered with written lines. With a model available you can also [type a sentence of your own](#typing-in-a-conversation). The whole game can be played with written lines and the models switched off.
 
 Browser players choose a provider in the model source menu. On the server host, `lantern-eve play` supports OpenAI-compatible chat completions, including Alibaba Bailian, DeepSeek, local vLLM and Ollama. The provider file assigns a service and model to each tier and sets cloud prices, queue priorities and timeouts.
+
+## Typing in a conversation
+
+When a model is available, a conversation has a box for a sentence of up to 200 characters. The economy tier picks the action the sentence means from those open to you at that moment. The page shows the action, and it happens only after you confirm it. Typing takes no game time. When the model cannot tell what you mean, or no answer comes, the page says so and keeps your words in the box.
+
+The townsperson then answers what you said. A request or a promise is first answered with a written line that agrees, refuses or sets a condition, and a model may add one sentence about what you said. How you put a request matters too. The economy tier scores it, and a request put well is a little easier to agree to, one put badly a little harder.
+
+What you type goes to the model service you choose and is kept in saves and replays.
 
 ## In the browser
 
@@ -30,7 +38,7 @@ export DASHSCOPE_API_KEY=...        # the key never goes in a file
 uv run lantern-eve play --provider-config configs/providers.toml --open
 ```
 
-`play` prints the server address and shows each tier's model, provider, endpoint and price. With a provider file, the `welcome` message reports `openai` as its transport. Pass `--transport mock` to use the mock with prices from the file. Update the file when provider prices change.
+`play` prints the server address and shows each tier's model, provider, endpoint and price. With a provider file, the `welcome` message reports `openai` as its transport. Its `model` field is true when the economy tier has a provider and any key it needs. Pass `--transport mock` to use the mock with prices from the file. Update the file when provider prices change.
 
 A game that uses only a model on this machine needs no key and costs nothing. Put both cloud tiers on the local provider and give them the price 0, since a cloud tier must have a price:
 
@@ -104,7 +112,9 @@ A matching model in the price list overrides the price in the provider file. The
 
 Queues run from priority 1 (first) to 4 (last). Each free slot goes to the oldest waiting call in the highest-priority nonempty queue. Calls already in progress keep their slots. Each tier has its own concurrency limit.
 
-Assign priorities in `[classes]`. Unlisted classes use `default_class`. The example assigns priority 1 to `reply`, the townspeople’s answers to the manager. The `m0` demo uses `chatter`.
+Assign priorities in `[classes]`. Unlisted classes use `default_class`. The example assigns priority 1 to `reply`, the townspeople’s answers to the manager, and to `intent`, the meaning of a typed sentence. The `m0` demo uses `chatter`.
+
+Requests of the class `intent` ask for a temperature of 0. If a provider refuses that value, set `temperature` in its `extra_body`.
 
 | key | default | meaning |
 |---|---|---|
@@ -118,7 +128,7 @@ Assign priorities in `[classes]`. Unlisted classes use `default_class`. The exam
 | `[queue] max_calls` | 0 | a hard cap on the calls of one game, 0 for none |
 | `[queue] default_class` | 3 | the class of a category that is not listed |
 | `[queue.concurrency]` | cheap 8, strong 3, local 2 | calls in flight per tier |
-| `[classes]` | empty | a class from 1 to 4 for each category of request. The example file lists `reply = 1` and `chatter = 3` |
+| `[classes]` | empty | a class from 1 to 4 for each category of request. The example file lists `reply = 1`, `intent = 1` and `chatter = 3` |
 
 The timeout covers time spent in the queue and in flight. A request still in the queue is recorded at zero tokens. A request already sent is recorded with unknown usage, and the core charges the amount reserved for it.
 

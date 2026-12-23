@@ -11,7 +11,8 @@ something to write, so that a game in which nobody was talked to has the state i
              them, oldest first. A talk at the place and on the day of the one before it is not
              written again, since the book says where and when they met and not how often.
 ``wanted``   ``{person id: [tick, what, item, amount, kind, target]}``: the return the person last
-             asked, and for which request. It is written when a person turns a request down for want
+             asked, and for which request, with ``true`` after them where the manager had promised
+             them the same thing by then. It is written when a person turns a request down for want
              of weight and the talk then puts a return forward (``context.wants``), and not before,
              so that the book holds what the manager has been told and not the script's answer.
              ``what``, ``item`` and ``amount`` are the promise (``pledges``), ``kind`` and
@@ -82,11 +83,13 @@ def record_ask(
     promise: dict[str, Any],
     kind: str,
     target: str,
+    again: bool = False,
 ) -> None:
     """Write down that ``person`` asked the return ``promise`` (the body of an offer of
     ``promise``: ``what`` and perhaps ``item`` and ``amount``) for the request ``kind``, naming
-    ``target`` for the one that is about a third person."""
-    section.setdefault("wanted", {})[person] = [
+    ``target`` for the one that is about a third person. ``again``: the manager had promised them
+    the same thing before they asked."""
+    row = [
         tick,
         promise["what"],
         promise.get("item", ""),
@@ -94,6 +97,7 @@ def record_ask(
         kind,
         target,
     ]
+    section.setdefault("wanted", {})[person] = [*row, True] if again else row
 
 
 def time_of(tick: int) -> dict[str, int]:

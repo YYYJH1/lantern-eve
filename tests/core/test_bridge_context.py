@@ -216,7 +216,7 @@ def test_a_testimony_is_done_once_the_one_this_game_gives_is_in_hand(variant):
     game = talking("gengfu", seed=seed_of(variant), hour=16, day=4)
     trust(game, "gengfu", 60)
     assert acks(act(game, "entrust", kind="testify")) == [("applied", None)]
-    held = [i["id"] for i in SCRIPT["evidence"] if i["acquire"]["from"] == "gengfu"]
+    held = [i["id"] for i in SCRIPT["evidence"] if i.get("acquire", {}).get("from") == "gengfu"]
     assert len([i for i in held if i in me(game)["evidence"]]) == 1  # one of the three, not all
     talk = talk_of(game)
     shown = ([talk["ask_for"]] if talk["ask_for"] else []) + talk["asks_more"]
@@ -538,6 +538,6 @@ def test_the_named_words_of_the_requests_say_who_and_what():
         "Ask the Clan Elder to call the clan to the hall"
     )
     assert offers.request_label("li_laotai", {"kind": "persuade", "target": "li_er"})["zh"] == (
-        "请李老太去劝李二"
+        "请李老太去劝李二来帮忙"
     )
     assert commitments.OPEN == "promised"

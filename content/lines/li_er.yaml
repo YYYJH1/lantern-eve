@@ -138,6 +138,11 @@ lines:
   gift_dislike:
     - {zh: "{item}我用不上，不过谢谢你啊。", en: "I've no use for {item}, but thanks all the same."}
     - {zh: "{item}啊……我留着也是浪费，你送别人吧。", en: "Ah, {item}... it'd be wasted on me. Give it to someone else."}
+helping:
+  will_wait:
+    - {zh: "行啊，我愿意去。不过去早了太扎眼，再有{n}个熟人到了，我就来。", en: "Sure, I'm willing. But I'd stand out if I turned up too early. I'll come when I see {faces} there."}
+  will_call:
+    - {zh: "行啊，我愿意去。等您招呼大伙，我就一起来。", en: "Sure, I'm willing. When you call everyone together, I'll come along."}
 frames:
   seen:
     - {zh: "我当时就在那儿，{line}。", en: "I was there myself and saw that {line}."}
@@ -182,24 +187,35 @@ greet:
     when: [{kind: promised, state: broken}]
     lines:
       - {zh: "总管，上回您说的那件事……我还等着呢。", en: "About that promise, Manager... I'm still waiting."}
+  - id: tonight
+    when: [{kind: after, day: 5, hour: 6}, {kind: wish_granted}]
+    once: true
+    lines:
+      - {zh: "我晚上在后排支个修灯摊。灯烧了洞，您就拿来。", en: "I'll be mending lanterns in the back row tonight. If yours gets a hole burnt in it, bring it over."}
+  # once, at the first talk after they know of the clan book: the words are `account.after`
+  - {id: book, when: [{kind: book_mended}], once: true, words: account}
   - id: festival
     when: [{kind: after, day: 5, hour: 15}]
     lines:
       - {zh: "今晚游灯，您数数看。我糊的就有十二盏。", en: "Count the lanterns in the parade tonight. I pasted the paper on twelve of them myself."}
   - id: truth
     when: [{kind: flag, flag: truth_told}]
+    once: true
     lines:
       - {zh: "现在桥的事说清了，我也能抬头见人了。", en: "Now that people know what happened to the bridge, I can look them in the eye again."}
   - id: peace
     when: [{kind: flag, flag: reconcile_seen}]
+    once: true
     lines:
       - {zh: "两家总算吃上了这桌饭。我这下放心了。", en: "The two families finally sat down to eat. I can stop worrying now."}
   - id: kept
     when: [{kind: promised, state: kept}]
+    once: true
     lines:
       - {zh: "你真把答应我的事办了，我这回可欠你个人情。", en: "You came through for me. I owe you one this time."}
   - id: cleared
     when: [{kind: cleared}]
+    once: true
     lines:
       - {zh: "街坊还问我那晚去桥边做什么。这回倒肯听我说完了。", en: "People still ask why I went to the bridge that night. This time they let me finish."}
   - id: again
@@ -222,10 +238,12 @@ chat:
       - {zh: "晚上来看灯啊。", en: "Come and see the lanterns tonight."}
   - id: truth
     when: [{kind: flag, flag: truth_told}]
+    once: true
     lines:
       - {zh: "总管，往后街坊再问，我自己也能说清楚了。", en: "If the neighbours ask again, Manager, I can tell them myself now."}
   - id: cleared
     when: [{kind: cleared}]
+    once: true
     lines:
       - {zh: "肯听我说完，多谢您了。", en: "Thank you for hearing me out."}
   - id: plain
@@ -233,17 +251,25 @@ chat:
       - {zh: "那我先回去了，总管。", en: "I'd better be going, Manager."}
       - {zh: "我回工坊了，灯还没糊完。", en: "I'm off to the workshop. The lanterns aren't done."}
 epilogue:
+  - id: slighted
+    when: [{kind: slighted}]
+    text: {zh: "李二糊的灯都在游灯队里，人却没去。外头锣声响起来的时候，李二还在心里数，哪一盏是哪天糊的。", en: "Li Er's lanterns were all in the parade, but Li Er wasn't. When the gong started up outside, Li Er was still going over which of them had been made on which day."}
   - id: full
     when: [{kind: cleared}, {kind: flag, flag: bridge_fixed}, {kind: flag, flag: truth_told}]
+    at: p_clan_hall
     text: {zh: "李二糊的灯排在游灯队前头。一路上，没人再提李二弄断栏杆的闲话。", en: "Li Er's lanterns led the parade. All along the route, nobody repeated the rumour that Li Er had broken the railing."}
   - id: cleared_bridge
     when: [{kind: cleared}, {kind: flag, flag: bridge_fixed}]
+    at: p_clan_hall
     text: {zh: "李二提着自己糊的灯过了桥。街坊看见了，都点头打招呼。", en: "Li Er crossed the bridge with a lantern from the workshop. The neighbours saw and nodded hello."}
   - id: cleared_detour
     when: [{kind: cleared}, {kind: flag, flag: detour_done}]
+    at: p_clan_hall
     text: {zh: "李二举着灯走进夹道，一路都有人打招呼。", en: "Li Er walked into the lane with a lantern raised, and people called out greetings all the way."}
   - id: blamed
     when: [{any: [{kind: flag, flag: bridge_fixed}, {kind: flag, flag: detour_done}]}]
+    at: p_clan_hall
     text: {zh: "李二提着灯走过人群。听见背后有人提起断栏，李二停了停，还是没有回头。", en: "Li Er carried a lantern through the crowd. At the sound of voices discussing the broken railing, Li Er paused but never turned round."}
   - id: apart
+    at: p_workshop
     text: {zh: "李二守在扎灯坊里，把没点的灯一盏盏收了起来。", en: "Li Er stayed in the workshop and put away the unlit lanterns one by one."}

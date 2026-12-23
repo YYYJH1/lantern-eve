@@ -137,6 +137,11 @@ lines:
   gift_dislike:
     - {zh: "{item}我不吃甜的。给石头吧。", en: "I don't eat sweet things. Give the {item} to Shitou."}
     - {zh: "{item}我不爱吃，心意领了。", en: "I'm not fond of {item}. Thanks for the thought."}
+helping:
+  will_wait:
+    - {zh: "成，我愿意去。再有{n}个熟人先去，我就跟着来。", en: "All right, I'm willing. I'll come as soon as I see {faces} there."}
+  will_call:
+    - {zh: "成，我愿意去。您一招呼，我就来。", en: "All right, I'm willing. Put out the call and I'll come."}
 frames:
   seen:
     - {zh: "{line}，我亲眼看见的。", en: "{line}. I saw that myself."}
@@ -181,20 +186,25 @@ greet:
     when: [{kind: promised, state: broken}]
     lines:
       - {zh: "娘已经问过我两回了。总管，上回您应下的事，我回去怎么答？", en: "Mother's asked me twice now, Manager. What shall I say about your promise?"}
+  # once, at the first talk after they know of the clan book: the words are `account.after`
+  - {id: book, when: [{kind: book_mended}], once: true, words: account}
   - id: festival
     when: [{kind: after, day: 5, hour: 15}]
     lines:
       - {zh: "今晚游灯。我家门口那盏是老二糊的。", en: "The lanterns go round tonight. The one at our door is my brother's work."}
   - id: truth
     when: [{kind: flag, flag: truth_told}]
+    once: true
     lines:
       - {zh: "断栏的事说清了。往后娘见着街坊，不用再绕道走了。", en: "Now everyone knows how the railing broke, Mother won't have to cross the street to avoid the neighbours."}
   - id: bridge
     when: [{kind: flag, flag: bridge_fixed}]
+    once: true
     lines:
       - {zh: "你看新栏杆，里头就有我送来的竹子。", en: "Have a look at the new railing. Some of the bamboo I brought over is in there."}
   - id: kept
     when: [{kind: promised, state: kept}]
+    once: true
     lines:
       - {zh: "您没失信。回去我就告诉娘。", en: "You kept your word. I'll tell Mother when I get home."}
   - id: bamboo
@@ -203,6 +213,7 @@ greet:
       - {zh: "上批竹子我点过数才卸的。总管，还缺几根？", en: "I counted the last load before I put it down. How many more poles do you need, Manager?"}
   - id: cleared
     when: [{kind: knows, props: [pr_set_straight]}]
+    once: true
     lines:
       - {zh: "听说您当众问清了老二的事。我娘也能宽心些了。", en: "I hear you cleared up that story about my brother in front of everyone. Mother will be relieved."}
   - id: again
@@ -225,10 +236,11 @@ chat:
       - {zh: "灯会上见。", en: "See you at the lanterns."}
   - id: truth
     when: [{kind: flag, flag: truth_told}]
+    once: true
     lines:
       - {zh: "这回话都说开了，我回去也好跟娘说。", en: "Now that it's out in the open, I can go home and tell Mother."}
   - id: bamboo
-    when: [{kind: commitment, by: li_da, item: bamboo, state: delivered}]
+    when: [{kind: commitment, by: li_da, item: bamboo, state: delivered}, {not: {kind: flag, flag: bridge_fixed}}]
     lines:
       - {zh: "桥边那批先用着，还要竹料就来找我。", en: "Use what's at the bridge for now. If you need more, come to me."}
   - id: plain
@@ -239,20 +251,28 @@ epilogue:
   - id: word_broken
     when: [{kind: promised, state: broken}]
     text: {zh: "李大照旧点竹料，没再提起总管答应过的事。", en: "Li Da went on counting the bamboo and didn't bring up the Manager's promise again."}
+  - id: slighted
+    when: [{kind: slighted}]
+    text: {zh: "那晚李大没出门，坐在院里劈竹篾，一直劈到外头没了锣声。", en: "Li Da stayed in that night and sat in the yard splitting bamboo until the gong had died away outside."}
   - id: full_kept
     when: [{kind: flag, flag: bridge_fixed}, {kind: flag, flag: truth_told}, {kind: flag, flag: reconciled}, {kind: promised, state: kept}]
+    at: west
     text: {zh: "李大扛着最后一根竹竿上了桥。总管许李大的，灯会上都兑现了。", en: "Li Da carried the last pole onto the bridge. Everything the Manager promised Li Da was made good at the festival."}
   - id: full
     when: [{kind: flag, flag: bridge_fixed}, {kind: flag, flag: truth_told}, {kind: flag, flag: reconciled}]
-    text: {zh: "李大扛着最后一根竹竿上了桥。栏杆立起来了，李家的灯挂在最前头。", en: "Li Da carried the last pole onto the bridge. The railing went up, and the Li family's lantern hung at the very front."}
+    at: west
+    text: {zh: "李大扛着最后一根竹竿上了桥。栏杆立起来了，李家的灯就挂在新栏杆上。", en: "Li Da carried the last pole onto the bridge. The railing went up, and one of the Li family's lanterns was hung from it."}
   - id: bridge_peace
     when: [{kind: flag, flag: bridge_fixed}, {kind: flag, flag: reconciled}]
+    at: p_clan_hall
     text: {zh: "李大跟周家的人一起过了桥，谁也没提旧账。", en: "Li Da crossed the bridge side by side with the Zhou family, and nobody brought up the old quarrel."}
   - id: bridge
     when: [{kind: flag, flag: bridge_fixed}]
+    at: west
     text: {zh: "李大守着桥头的竹料垛，看着灯从新栏杆边过去。", en: "Li Da stayed by the bamboo stack at the bridgehead and watched the lanterns pass the new railing."}
   - id: detour
     when: [{kind: flag, flag: detour_done}]
+    at: p_temple_lane
     text: {zh: "桥没修成。李大把剩下的竹料挑到夹道，给灯搭了架子。", en: "The bridge was not mended, so Li Da carried the spare bamboo to the lane and built stands for the lanterns."}
   - id: apart
     text: {zh: "李大把竹料锁回了库里。李家的灯只在自家院里亮着。", en: "Li Da locked the bamboo back in the store. The Li family's lanterns burned only in their own yard."}

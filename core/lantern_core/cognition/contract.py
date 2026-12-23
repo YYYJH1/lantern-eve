@@ -4,7 +4,8 @@ What a townsperson says to a listener is never a model's alone. A model is asked
 object, the *reply*. The core reads it (``parse``), judges every act in it with the same
 ``paths.authorize`` that judges the talk between neighbours, and then either writes the sentence
 itself or checks the model's. ``gate`` does all of it and is a pure function of the reply text, the
-speaker's state (``Speaker``) and the script (``Script``). It changes nothing and asks nothing.
+speaker's state (``Speaker``), the script (``Script``) and what the request put before the model
+(``Offer``). It changes nothing and asks nothing.
 What to do with its answer (ask once more, speak a template, write the claims down) is for the
 world, see ``world.bridge.speech``.
 
@@ -32,7 +33,11 @@ An *act* is one thing said, by one of the four paths of ``paths``::
      "op": "level" | "sharpen" | "assimilate" | "fill",       mutation
      "template": lie template id}             lie
 
-and the basis of an act is what the path asks for: the belief it repeats (the prop itself for
+An act may also be *picked* from the menu of facts of the request (``Offer.acts``): the id of an
+entry, the id with a ``source``, or the whole entry given back stands for the act the entry carries,
+and is judged like one written out.
+
+The basis of an act is what the path asks for: the belief it repeats (the prop itself for
 ``belief``, the parent for ``mutation``), the rule and its premises, the operator, or the lie
 template. The ``source`` is one the path allows: what the belief gives (or ``unknown``, which
 hides it), the speaker's own id for a guess, what the template names for a lie.
@@ -63,7 +68,11 @@ model adds only its mood, as an interjection that opens the sentence, and its fo
 the end of it.
 
 *The model writes it* when every act is plain (and when there is no act, in a chat that says
-nothing about the town). Its line is held to three more steps, each in both languages:
+nothing about the town), and when the line is its own. A line that says over again the plain words
+the request gave it (``Offer.line``, see ``repeats``) is not: the core says the acts in the
+speaker's voice, and with no act there is nothing to add, so the answer the speaker has given
+stands (``Gated.by`` is ``rules`` and there is no line). A line of the model's own is held to three
+more steps, each in both languages:
 
 2. Every name of a person, a place, a thing and every word that says an act or a motive must be
    one that an act (or the talk itself: the speaker, the listeners, the sources named) covers.
@@ -72,11 +81,35 @@ nothing about the town). Its line is held to three more steps, each in both lang
 3. Every word of the classes of ``lexicon`` (connective, negation, hedge, certain, hearsay, seen)
    needs an act that carries it. A connective is carried by a causal act, a negation by a
    negative one, a hedge by a modal one, hearsay by an act whose source is someone else's word,
-   and seen by one whose source is ``self_seen``. Nothing carries ``certain``. The lists are
-   closed (``content/tables/speech.yaml``), so the step stops the usual ways of putting it and
-   not every way.
+   and seen by one whose source is ``self_seen``. No act carries ``certain``. In a reply with no
+   act, a word that the plain words of the request have too is allowed: "I can't agree to that"
+   may be said another way with *can't* in it. Next to an act it is not, since "the rail is not
+   broken" would turn the act round. The lists are closed (``content/tables/speech.yaml``), so the
+   step stops the usual ways of putting it and not every way.
 4. The words the speaker keeps back must not be in the line: the secrets written for them, and the
    names and words of the props they guard, except those the town knows or an act covers.
+
+The sentence added to an answer
+-------------------------------
+When the manager says something of their own with a request or a promise, the answer is the line
+that the rules have written, and a model writes only one sentence to go after it (``tail``). Its
+object is ``{"line": {"zh": str, "en": str}}``, and no other key is read. A line that is missing or
+blank adds nothing (``Gated.by`` is ``rules``), and so does one that says over again the answer or a
+part of it, in either language. A line that writes the answer out first and goes on says only what
+comes after it. What is left is held to ``line_errors``, to ``MAX_TAIL`` characters, to Chinese
+with no English word in it, to words of its own (none of the sentences of other talks that the model
+was shown, ``others``), and to the steps 2 to 4 with no act: it may name the speaker, the listeners
+and the entities that the caller allows (``named``), it says no act and no motive, it uses a word of
+a class only if the answer has it, and it keeps back what a reply keeps back. An English answer with
+*can't* in it lends *won't* and *not* too (``LENDERS``), as a Chinese one with 不 lends every word
+made with it. The words that set a condition, say who decides or open the answer up again
+(``CONDITION``) are one more class of step 3 here: the manager would act on a condition, or on a
+change of mind, that the rules do not know. In Chinese the line says 您 or 你 to the manager as the
+answer does. The words of the night of the accident (``Lexicon.night``) and those for the goods
+(``Lexicon.goods``) are refused, whether the answer has them or not, as an error of the type
+``entity`` with the code ``night`` or ``goods``.
+``mentioned`` tells which entities a text names, which is how a caller learns what the manager spoke
+of.
 
 Errors
 ------
@@ -101,6 +134,7 @@ from lantern_core.cognition._fields import ShapeError
 from lantern_core.cognition.beliefs import PATHS, UNKNOWN, BeliefStore, Claim
 from lantern_core.cognition.lexicon import (
     CLASSES,
+    CONDITION,
     EVENT,
     LANGUAGES,
     MOTIVE,
@@ -109,6 +143,7 @@ from lantern_core.cognition.lexicon import (
     TermSet,
     Vocabulary,
     blank,
+    holds,
     normalise,
     scan,
 )
@@ -124,6 +159,7 @@ MAX_ACTS = 3
 MAX_PREMISES = 4
 MAX_ARGS = 6
 MAX_LINE = 240  # characters of a line, in each language
+MAX_TAIL = {"zh": 40, "en": 160}  # characters of the sentence added to an answer
 MAX_TEXT = 20_000  # characters of a reply
 MAX_SPAN = 10**6
 MAX_TRIES = 8  # braces tried as the start of the object
@@ -135,8 +171,21 @@ LATIN = re.compile("[A-Za-z]")
 ACT_KEYS = ("path", "prop", "modality", "source", "rule", "premises", "op", "template")
 REPLY_KEYS = ("acts", "line", "mood", "address")
 PROP_KEYS = ("pred", "args", "span", "neg", "motive", "parent", "op")
+ENTRY_KEYS = ("id", "zh", "en", "known", "act", "source")  # an entry of the menu, and a source
+PICKED = "picked"  # the repair that reads an entry of the menu as its act
 END_PUNCTUATION = {"zh": "。！？", "en": ".!?"}
+# what does not count when two lines are compared, in the normal form
+STOPS = frozenset(" .,!?;:'\"()[]-~…—。、·「」『』《》")
+# what a sentence that goes on after another may open with, as written: it goes with the first
+AFTER_ANSWER = " \t\n　.,!?;:~…—-。，、！？；：．）)]」』》】”’"
 VOCATIVE = {"zh": "，", "en": ", "}
+# The English words for 不 and for 没, each with the words of an answer that lend it. The two are
+# kept apart: "I can't" and "No" lend "I won't" and not "I didn't", which would say what happened.
+_NOT = ("not", "cannot", "can't", "won't", "don't", "doesn't", "isn't", "aren't", "wouldn't")
+_NOT += ("couldn't", "shouldn't", "mustn't")
+_DID_NOT = ("didn't", "hasn't", "haven't", "hadn't", "wasn't", "weren't")
+LENDERS = {**dict.fromkeys(_NOT, (*_NOT, "no")), **dict.fromkeys(_DID_NOT, _DID_NOT)}
+YOU = re.compile("你(?!们)")
 
 
 # ----------------------------------------------------------------------------- errors
@@ -195,9 +244,23 @@ class Act:
 
 
 @dataclass(frozen=True, slots=True)
+class Offer:
+    """What the request put before the model: ``acts``, the act of each entry of the menu of facts
+    by its id, and ``line``, the answer the speaker has given by the rules, in the plain words of
+    the town (``None`` if the request has none)."""
+
+    acts: Mapping[str, Mapping[str, str]] = field(default_factory=dict)
+    line: Mapping[str, str] | None = None
+
+
+NOTHING = Offer()
+
+
+@dataclass(frozen=True, slots=True)
 class Reply:
     """A reply that has the shape the contract asks for. ``fixes`` are the repairs the forgiving
-    reader of ``text.jsonish`` had to make to the JSON."""
+    reader of ``text.jsonish`` had to make to the JSON, and ``PICKED`` if an act was picked from
+    the menu and not written out."""
 
     acts: tuple[Act, ...]
     line: Mapping[str, str] | None
@@ -292,6 +355,22 @@ def _draft(raw: Any, where: str, errors: list[Error]) -> Prop | None:
         return None
 
 
+def _picked(raw: Any, menu: Mapping[str, Mapping[str, str]]) -> Any:
+    """The act that ``raw`` picks from the menu, or ``raw`` itself if it picks none: the id of an
+    entry, the id with a source, or the entry given back."""
+    if isinstance(raw, str):
+        return dict(menu[raw]) if raw in menu else raw
+    if not isinstance(raw, dict) or not set(raw) <= set(ENTRY_KEYS):
+        return raw
+    ident = raw.get("id")
+    if not isinstance(ident, str) or ident not in menu:
+        return raw
+    act = raw.get("act", menu[ident])
+    if not isinstance(act, dict):
+        return raw
+    return {**act, "source": raw["source"]} if "source" in raw else dict(act)
+
+
 def _act(index: int, raw: Any, errors: list[Error]) -> Act | None:
     where = f"acts[{index}]"
     if not isinstance(raw, dict):
@@ -382,13 +461,8 @@ def line_errors(line: Mapping[str, str]) -> list[Error]:
     return errors
 
 
-def parse(text: str, lexicon: Lexicon) -> Reply:
-    """The reply in ``text``, or ``ContractError`` with every way it is not what the contract asks.
-
-    The first JSON object in the text is read forgivingly (``text.jsonish``), and what it holds is
-    judged strictly: the keys, the types, the ids, the lengths and the closed lists. Whether an act
-    is allowed is not judged here, only whether it is well formed.
-    """
+def _object(text: str) -> tuple[dict[str, Any], tuple[str, ...]]:
+    """The first object of the text of a model and the repairs it needed, or ``ContractError``."""
     if not isinstance(text, str) or len(text) > MAX_TEXT:
         raise ContractError(
             [
@@ -400,7 +474,18 @@ def parse(text: str, lexicon: Lexicon) -> Reply:
     found = _read(text)
     if found is None:
         raise ContractError([Error("format", "$", "no_object", "no JSON object found")])
-    obj, fixes = found
+    return found
+
+
+def parse(text: str, lexicon: Lexicon, offer: Offer = NOTHING) -> Reply:
+    """The reply in ``text``, or ``ContractError`` with every way it is not what the contract asks.
+
+    The first JSON object in the text is read forgivingly (``text.jsonish``), an act picked from
+    the menu of ``offer`` is read as that act, and what there is then is judged strictly: the keys,
+    the types, the ids, the lengths and the closed lists. Whether an act is allowed is not judged
+    here, only whether it is well formed.
+    """
+    obj, fixes = _object(text)
     errors: list[Error] = []
     _unknown_keys(obj, REPLY_KEYS, "$", errors)
     raw_acts = obj.get("acts")
@@ -411,7 +496,10 @@ def parse(text: str, lexicon: Lexicon) -> Reply:
         _fail(errors, "acts", "too_many_acts", f"at most {MAX_ACTS} acts")
     else:
         for i, raw in enumerate(raw_acts):
-            act = _act(i, raw, errors)
+            given = _picked(raw, offer.acts)
+            if given is not raw and PICKED not in fixes:
+                fixes = (*fixes, PICKED)
+            act = _act(i, given, errors)
             if act is not None:
                 acts.append(act)
     line = _line(obj.get("line"), errors)
@@ -567,12 +655,13 @@ def carried(word_class: str, acts: Sequence[Features], speaker: str) -> bool:
 class Gated:
     """What the gate makes of a reply.
 
-    ``ok`` says it passed. Then ``by`` is ``core`` when the core wrote the sentence and ``model``
-    when the model's was kept; ``line`` is the sentence in both languages, ``claims`` the acts as
-    claims the world may write down (the id of each is ``"_"``), ``props`` the props they made
-    that the book did not have, and ``feigned`` the templates of a feigned ignorance. When it
-    did not pass, ``errors`` lists every way. ``fixes`` are the repairs made to the JSON, and
-    ``paths`` the path each act claimed, in order, which an error at ``acts[i]`` refers to.
+    ``ok`` says it passed. Then ``by`` is ``core`` when the core wrote the sentence, ``model``
+    when the model's was kept, and ``rules`` when the reply only said the answer of the rules
+    over again and there is no sentence. ``line`` is the sentence in both languages, ``claims``
+    the acts as claims the world may write down (the id of each is ``"_"``), ``props`` the props
+    they made that the book did not have, and ``feigned`` the templates of a feigned ignorance.
+    When it did not pass, ``errors`` lists every way. ``fixes`` are the repairs made to the reply,
+    and ``paths`` the path each act claimed, in order, which an error at ``acts[i]`` refers to.
     """
 
     ok: bool
@@ -706,8 +795,12 @@ def _vocabulary(speaker: Speaker, script: Script) -> Vocabulary:
     return script.vocabulary.calling(speaker.calls)
 
 
-def _cover(resolved: Sequence[_Resolved], speaker: Speaker, script: Script) -> _Cover:
-    entities = {speaker.id, *speaker.listeners}
+def _cover(
+    resolved: Sequence[_Resolved], speaker: Speaker, script: Script, named: Sequence[str] = ()
+) -> _Cover:
+    """What the acts of ``resolved`` and the talk cover. ``named`` are entities that may be named
+    besides the speaker and the listeners without an act."""
+    entities = {speaker.id, *speaker.listeners, *named}
     preds: set[str] = set()
     motives: set[str] = set()
     for r in resolved:
@@ -756,15 +849,35 @@ def _private_terms(speaker: Speaker, script: Script, cover: _Cover) -> TermSet:
     return TermSet([(form, code, whole) for (form, whole), code in sorted(terms.items())])
 
 
+def _letters(text: str) -> str:
+    """``text`` in the normal form without its spaces and stops."""
+    return "".join(char for char in normalise(text) if char not in STOPS)
+
+
+def repeats(line: Mapping[str, str], given: Mapping[str, str]) -> bool:
+    """Whether ``line`` says ``given`` over again in either language. Capitals, spaces and stops do
+    not count."""
+    return any(_letters(line[lang]) == _letters(given[lang]) != "" for lang in LANGUAGES)
+
+
 def _scan_line(
     lang: str,
     line: str,
+    given: str,
     private: TermSet,
     cover: _Cover,
     acts: Sequence[Features],
     speaker: Speaker,
     script: Script,
+    *,
+    classes: Sequence[str] = CLASSES,
+    lent_by: Callable[[str, str], bool] = holds,
+    missing: tuple[str, str] = ("no act covers", "no act carries"),
 ) -> list[Error]:
+    """What is wrong with ``line`` by the steps 2 to 4. A word of one of the ``classes`` is allowed
+    if an act carries it, or if ``given``, the plain words that a reply with no act may borrow
+    from, lends it (``lent_by``). ``missing`` is what an error says of a name or an act, and of a
+    word of a class."""
     where = f"line.{lang}"
     errors: list[Error] = []
     text = normalise(line)
@@ -789,18 +902,20 @@ def _scan_line(
         if not licensed and (kind, form) not in seen:
             seen.add((kind, form))
             errors.append(
-                Error("entity", where, kind, f"{_quote(form)} {said}, which no act covers")
+                Error("entity", where, kind, f"{_quote(form)} {said}, which {missing[0]}")
             )
-    for word_class in CLASSES:
-        masked = blank(text, scan(text, lexicon.masks[word_class]))
+    borrowed = normalise(given)
+    for word_class in classes:
+        masks = lexicon.masks[word_class]
+        masked, lent = blank(text, scan(text, masks)), blank(borrowed, scan(borrowed, masks))
         for _, form, _ in scan(masked, lexicon.classes[word_class]):
-            if not carried(word_class, acts, speaker.id):
+            if not carried(word_class, acts, speaker.id) and not lent_by(lent, form):
                 errors.append(
                     Error(
                         "connective",
                         where,
                         word_class,
-                        f"{_quote(form)} is a {word_class} word, which no act carries",
+                        f"{_quote(form)} is a {word_class} word, which {missing[1]}",
                     )
                 )
     return errors
@@ -841,23 +956,27 @@ def _write(
 # ----------------------------------------------------------------------------- the gate
 
 
-def gate(text: str, speaker: Speaker, script: Script) -> Gated:
-    """Judge the reply in ``text`` for ``speaker`` against ``script`` (see the module docstring).
+def gate(text: str, speaker: Speaker, script: Script, offer: Offer = NOTHING) -> Gated:
+    """Judge the reply in ``text`` for ``speaker`` against ``script`` and what the request had on
+    ``offer`` (see the module docstring).
 
     The result is the same every time for the same arguments, and nothing is changed.
     """
     try:
-        reply = parse(text, script.lexicon)
+        reply = parse(text, script.lexicon, offer)
     except ContractError as exc:
         return Gated(False, exc.errors)
     errors: list[Error] = []
     made: dict[str, Prop] = {}
     resolved = [_resolve(i, act, speaker, script, made, errors) for i, act in enumerate(reply.acts)]
     acts = [r.features for r in resolved if r.features is not None]
-    core = any(f.sensitive for f in acts)
+    given = offer.line
+    copied = given is not None and reply.line is not None and repeats(reply.line, given)
+    core = any(f.sensitive for f in acts) or (copied and bool(acts))
+    stands = copied and not resolved  # nothing is said but what the rules have said
     # an act that could not be read says nothing of who writes the sentence
     undecided = len(acts) < len(resolved)
-    if not core and not undecided:
+    if not core and not undecided and not stands:
         line = reply.line
         if line is None:
             _fail(
@@ -872,11 +991,16 @@ def gate(text: str, speaker: Speaker, script: Script) -> Gated:
             cover = _cover(resolved, speaker, script)
             private = _private_terms(speaker, script, cover)
             for lang in LANGUAGES:
-                errors += _scan_line(lang, line[lang], private, cover, acts, speaker, script)
+                lent = given[lang] if given is not None and not acts else ""
+                errors += _scan_line(lang, line[lang], lent, private, cover, acts, speaker, script)
     errors.sort(key=lambda e: (ERROR_TYPES.index(e.type), e.where, e.code, e.detail))
     paths = tuple(act.path for act in reply.acts)
     if errors:
         return Gated(False, tuple(errors), fixes=reply.fixes, paths=paths)
+    if stands:
+        return Gated(
+            True, (), "rules", None, reply.mood, reply.address, fixes=reply.fixes, paths=paths
+        )
     if core:
         try:
             said = _write(resolved, speaker, reply, script.lexicon)
@@ -900,3 +1024,134 @@ def gate(text: str, speaker: Speaker, script: Script) -> Gated:
         reply.fixes,
         paths,
     )
+
+
+# ----------------------------------------------------------------------------- the added sentence
+
+
+def mentioned(text: str, speaker: Speaker, script: Script) -> frozenset[str]:
+    """The entities that ``text`` names, in the vocabulary of ``speaker``: the names the town gives
+    them, and those the speaker has of their own for people."""
+    vocab = _vocabulary(speaker, script)
+    return frozenset(
+        ident for _, _, (kind, ident) in scan(normalise(text), vocab.terms) if kind == NAME
+    )
+
+
+def _says_again(line: Mapping[str, str], given: Mapping[str, str]) -> bool:
+    """Whether ``line``, in either language, says over again ``given`` or a part of it. Capitals,
+    spaces and stops do not count."""
+    for lang in LANGUAGES:
+        letters = _letters(line[lang])
+        if letters and letters in _letters(given[lang]):
+            return True
+    return False
+
+
+def _goes_on(line: str, answer: str) -> str:
+    """What ``line`` says after ``answer``, if it writes the answer out first: it begins with the
+    answer without its last stops, and a stop or a space follows. Else ``line`` as it is."""
+    head = normalise(answer).rstrip("".join(STOPS))
+    flat = normalise(line)
+    if not head or not flat.startswith(head) or flat[len(head) : len(head) + 1] not in STOPS:
+        return line
+    left = len(_letters(head))
+    for at, char in enumerate(line):
+        left -= len(_letters(char))
+        if left <= 0:
+            return line[at + 1 :].lstrip(AFTER_ANSWER)
+    return line
+
+
+def _same_you(line: str, given: str) -> str:
+    """The Chinese ``line`` with the *you* of ``given``, if that has only one of 您 and 你."""
+    polite, plain = "您" in given, YOU.search(given) is not None
+    if polite and not plain:
+        return YOU.sub("您", line)
+    if plain and not polite:
+        return line.replace("您", "你")
+    return line
+
+
+def _lends(answer: str, form: str) -> bool:
+    """Whether ``answer`` has ``form`` or another word that lends it (``LENDERS``)."""
+    return any(holds(answer, word) for word in LENDERS.get(form, (form,)))
+
+
+def _never_errors(lang: str, line: str, private: TermSet, lexicon: Lexicon) -> list[Error]:
+    """An error for each word of the night and each word for the goods in ``line``, looked for where
+    no private word is."""
+    text = normalise(line)
+    text = blank(text, scan(text, private))
+    return [
+        Error("entity", f"line.{lang}", code, f"{_quote(form)} {why}")
+        for code, terms, why in (
+            ("night", lexicon.night, "points to the night of the accident"),
+            ("goods", lexicon.goods, "is one of the goods, which the sentence may not speak of"),
+        )
+        for form in dict.fromkeys(form for _, form, _ in scan(text, terms))
+    ]
+
+
+def tail(
+    text: str,
+    speaker: Speaker,
+    script: Script,
+    given: Mapping[str, str],
+    named: Sequence[str] = (),
+    others: Sequence[Mapping[str, str]] = (),
+) -> Gated:
+    """Judge the sentence that ``speaker`` adds to the answer they have given (see the module
+    docstring). ``given`` is that answer as it is on show, in both languages, ``named`` are the
+    entities that the sentence may name besides the speaker and the listeners, and ``others`` are
+    the sentences of other talks that the model was shown.
+
+    A sentence that passes is ``line``, by ``model``. With nothing to add, ``line`` is ``None`` and
+    ``by`` is ``rules``. The result is the same every time for the same arguments, and nothing is
+    changed.
+    """
+    try:
+        obj, fixes = _object(text)
+    except ContractError as exc:
+        return Gated(False, exc.errors)
+    errors: list[Error] = []
+    line = _line(obj.get("line"), errors)
+    if errors:
+        return Gated(False, tuple(errors), fixes=fixes)
+    if line is None or _says_again(line, given):
+        return Gated(True, by="rules", fixes=fixes)
+    line = {lang: _goes_on(line[lang], given[lang]) for lang in LANGUAGES}
+    if _says_again(line, given):
+        return Gated(True, by="rules", fixes=fixes)
+    copied = any(_says_again(line, other) or _says_again(other, line) for other in others)
+    line["zh"] = _same_you(line["zh"], given["zh"])
+    errors = line_errors(line)
+    if copied:
+        errors.append(Error("format", "line", "copied", "a sentence of another talk"))
+    for lang in LANGUAGES:
+        if len(line[lang]) > MAX_TAIL[lang]:
+            detail = f"at most {MAX_TAIL[lang]} characters"
+            errors.append(Error("format", f"line.{lang}", "too_long", detail))
+    if HAN.search(line["zh"]) and LATIN.search(line["zh"]):
+        errors.append(Error("format", "line.zh", "latin", "no English word in the Chinese line"))
+    cover = _cover((), speaker, script, named)
+    private = _private_terms(speaker, script, cover)
+    for lang in LANGUAGES:
+        errors += _scan_line(
+            lang,
+            line[lang],
+            given[lang],
+            private,
+            cover,
+            (),
+            speaker,
+            script,
+            classes=(*CLASSES, CONDITION),
+            lent_by=_lends,
+            missing=("the sentence may not say", "your answer does not have"),
+        )
+        errors += _never_errors(lang, line[lang], private, script.lexicon)
+    errors.sort(key=lambda e: (ERROR_TYPES.index(e.type), e.where, e.code, e.detail))
+    if errors:
+        return Gated(False, tuple(errors), fixes=fixes)
+    return Gated(True, by="model", line=line, fixes=fixes)

@@ -1,16 +1,18 @@
 import { ClerkRequest } from "./clerk.tsx";
+import { Fragment } from "preact";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import { type Lang, pick, t } from "../../i18n/index.ts";
 import { refusalKey } from "../deals.ts";
-import { type Flows, keepOffer, type RequestState, requestOffer } from "../flows.ts";
+import { asksFor, type Flows, keepOffer, type RequestState, requestOffer } from "../flows.ts";
+import type { Preview as PreviewData } from "../preview.ts";
 import { type FrameTalk, type Offer, runsPastLeaving, type ViewFrame } from "../frame.ts";
 import { isOffReason, readVerbsOffAny } from "../hud.ts";
 import { followedEntry, frontierEntries, readGiftHud, type TopicContext } from "../talk-frame.ts";
 import type { NotebookEntry } from "../notebook.ts";
-import type { Play, TalkLine } from "../play.ts";
-import type { Name, Scene } from "../scene.ts";
+import type { Came, CameFact, Play, TalkLine, TalkRecord } from "../play.ts";
+import type { Name, Person, Scene } from "../scene.ts";
 import { personName, resolveValues } from "./common.tsx";
-import { bare, lowerFirst } from "./format.ts";
+import { bare, lowerFirst, roleText } from "./format.ts";
 import { AskPanel } from "./ask-panel.tsx";
 import { contextItems } from "../context-items.ts";
 import { ContextRow, GivePanel, RestPanel } from "./context.tsx";
@@ -19,20 +21,43 @@ import { signalClass } from "./guide.tsx";
 import { HeartPop, Hearts } from "./hearts.tsx";
 import { count } from "./paper-text.ts";
 import { LinkedText } from "./pointers.tsx";
-import { InkAct, Tick, Underline } from "./ink.tsx";
-import { Picker, type PickerGroup, type PickerOption, sourceGroups } from "./picker.tsx";
+import { CloseCorner, InkAct, Tick, Underline } from "./ink.tsx";
+import { MeetingNote, useFirstMeeting } from "./meeting.tsx";
+import { TurnBar, useMoreBelow } from "./more-below.tsx";
+import { PersonAbout, personTasks } from "./person.tsx";
+import { Picker, type PickerGroup, type PickerOption, sourceGroups, useDismiss } from "./picker.tsx";
 import { SayPanel } from "./say-panel.tsx";
+import { TalkBadge } from "./stage.tsx";
+import { currentLine } from "./strip.tsx";
+import { actionLabel } from "./taskcard.tsx";
+import { TypedBox } from "./typed.tsx";
 
 /**
- * What the player can do once they are talking: four acts, and the one thing the talk puts forward besides them. Asking is a list of
- * topics, asking a favour is one request named on its button, telling is a line of the notebook and how to tell it, and leaving ends the talk.
- * An act the town cannot offer now is there all the same, greyed, and says why when it is pressed.
+ * What the player can do once they are talking: the acts in a row at the foot of the sheet, and what the talk puts forward besides them.
+ * Asking is a list of topics, asking a favour is one request named on its button, telling is a line of the notebook and how to tell it, giving
+ * is one of the small things of the day, and leaving ends the talk. An act the town cannot offer now is there all the same, greyed, and says
+ * why when it is pressed.
  */
 const MAIN = ["ask", "entrust", "tell", "leave"] as const;
 type Main = (typeof MAIN)[number];
 
-/** The lists a talk opens above its strip. */
-type Panel = "ask" | "entrust" | "tell" | "give" | "rest" | "gift" | "askSource";
+/** What a talk can show in place of its log: a list to choose from, or what there is of the person. */
+type Panel = "ask" | "entrust" | "tell" | "give" | "rest" | "gift" | "askSource" | "about";
+
+/** The button that each list is opened with, which takes the keyboard back when it closes. */
+const OPENER: Readonly<Record<Panel, string>> = {
+  ask: "verb-ask",
+  askSource: "verb-ask",
+  entrust: "entrust-more",
+  tell: "verb-tell",
+  give: "verb-context",
+  rest: "context-more",
+  gift: "gift-open",
+  about: "talk-about",
+};
+
+/** The list that the button of a task opens, for the acts whose button does nothing else. */
+const TASK_LIST: Readonly<Record<string, Panel>> = { ask_source: "askSource", tell: "tell", gift: "gift" };
 
 const LABEL = {
   ask: "talk.btn.ask",
@@ -60,7 +85,9 @@ const YOU = {
   gift: "talk.you.gift",
 } as const;
 
-function Line({ line, partner, lang, scene, onPoint, followUp, signal }: { line: TalkLine; partner: string; lang: Lang; scene: Scene | null; onPoint(npc: string): void; followUp: (() => void) | null; signal: (key: string) => string }) {
+// --- The log ------------------------------------------------------------------------------------
+
+function Line({ line, partner, last, lang, scene, onPoint }: { line: TalkLine; partner: string; last: boolean; lang: Lang; scene: Scene | null; onPoint(npc: string): void }) {
   if (line.who === "you") {
     // A request or a promise is named by its offer, which says the act from the manager's side and names the person already ("请李大把竹料送到桥边",
     // "Ask Li Da to bring the bamboo to the bridge"), so its line is the offer after "you", lower-cased in English.
@@ -69,111 +96,247 @@ function Line({ line, partner, lang, scene, onPoint, followUp, signal }: { line:
     const offered = line.how === "entrust" || line.how === "promise";
     return (
       <li class="talk-you" data-testid="talk-line" data-who="you" data-how={line.how}>
-        {t(line.speech ?? YOU[line.how], { subject: offered && lang === "en" ? lowerFirst(subject) : subject })}
+        {line.words ?? t(line.speech ?? YOU[line.how], { subject: offered && lang === "en" ? lowerFirst(subject) : subject })}
       </li>
     );
   }
+  const words = <LinkedText text={pick(line.text, lang)} points={line.points ?? []} scene={scene} lang={lang} onPoint={onPoint} />;
   return (
-    <li class="talk-them" data-testid="talk-line" data-who="them" data-npc={partner}>
-      <LinkedText text={pick(line.text, lang)} points={line.points ?? []} scene={scene} lang={lang} onPoint={onPoint} />
-      {followUp === null ? null : (
-        <InkAct seed={`follow-${line.entry ?? "x"}`} class={`talk-follow${signal("verb-askSource")}`} data-sig="verb-askSource" data-testid="talk-follow" data-entry={line.entry} onClick={followUp}>
-          {t("talk.follow")}
+    <li class={`talk-them${last ? " is-last-said" : ""}`} data-testid="talk-line" data-who="them" data-npc={partner}>
+      <span class="talk-words">
+        {line.came?.result === undefined ? words : <span data-testid="request-reply">{words}</span>}
+        {line.tail === undefined ? null : (
+          <span class="talk-tail" data-testid="talk-tail">
+            {pick(line.tail, lang)}
+          </span>
+        )}
+      </span>
+    </li>
+  );
+}
+
+/** The words of a fact. Where a sentence of them names people who can be gone to, their names are buttons. */
+function FactWords({ fact, lang, scene, onSeek }: { fact: CameFact; lang: Lang; scene: Scene | null; onSeek(npc: string): void }) {
+  const words = t(fact.key, resolveValues(fact.values, lang));
+  const sentence = fact.named === undefined ? "" : pick(fact.named.sentence, lang);
+  const at = sentence === "" ? -1 : words.lastIndexOf(sentence);
+  if (fact.named === undefined || at < 0) return <>{words}</>;
+  return (
+    <>
+      {words.slice(0, at)}
+      <LinkedText text={sentence} points={fact.named.people} scene={scene} lang={lang} onPoint={onSeek} />
+      {words.slice(at + sentence.length)}
+    </>
+  );
+}
+
+/**
+ * The small line under the words an act led to: the answer to a request and what the core did for it, the minutes, the hearts that moved, and
+ * what can be done about it. An answer that was passed on to the person (they heard it from somebody) has a phrase that asks who told them. A
+ * promise they asked for in return does not settle the favour, which is asked again: the line says so, also when they have had to go.
+ */
+function CameRow({ came, name, lang, scene, onSeek, onFollowUp, source }: { came: Came | undefined; name: string; lang: Lang; scene: Scene | null; onSeek(npc: string): void; onFollowUp: ((follow: Offer) => void) | null; source: preact.JSX.Element | null }) {
+  if (came === undefined && source === null) return null;
+  const result = came?.result;
+  // A yes from somebody who is still waiting for others is said in full where the plain yes would stand.
+  const answer = result?.ok === true ? came?.facts?.find((fact) => fact.answer === true) : undefined;
+  const facts = (came?.facts ?? []).filter((fact) => fact !== answer);
+  const minutes = came?.minutes;
+  const follow = result?.follow ?? null;
+  return (
+    <li class="talk-came" data-testid="talk-came">
+      {result === undefined ? null : (
+        <span class={`request-result ${result.ok ? "is-ok" : "is-no"}`} data-testid="request-result" data-ok={result.ok} data-waits={answer !== undefined} role="status">
+          <span class="result-mark" aria-hidden="true">
+            {answer !== undefined ? "…" : result.ok ? <Tick seed={result.verb} /> : "×"}
+          </span>
+          <span>
+            {answer !== undefined
+              ? <FactWords fact={answer} lang={lang} scene={scene} onSeek={onSeek} />
+              : result.ok
+              ? t(result.verb === "promise" ? "request.result.promised" : "request.result.agreed", { name })
+              : t(refusalKey(result.verb, result.reason ?? "unknown"), { name, reason: result.reason ?? "" })}
+          </span>
+        </span>
+      )}
+      {result === undefined || result.wording === null || result.wording === 0 ? null : (
+        <span class="request-wording" data-testid="request-wording">
+          {t(result.wording > 0 ? "typed.moved" : "typed.offended", { name })}
+        </span>
+      )}
+      {facts.length === 0 ? null : (
+        <ul class={result === undefined ? "talk-facts" : "request-facts-list"} data-testid={result === undefined ? "talk-facts" : "request-facts"}>
+          {facts.map((fact, i) => (
+            <li key={i} class={fact.bad === true ? "is-bad" : undefined}>
+              <FactWords fact={fact} lang={lang} scene={scene} onSeek={onSeek} />
+            </li>
+          ))}
+        </ul>
+      )}
+      {minutes === undefined ? null : (
+        <span class={result === undefined ? "talk-spent" : "request-spent"} data-testid={result === undefined ? "talk-spent" : "request-spent"}>
+          {t("request.spent", { n: count(lang, minutes) })}
+        </span>
+      )}
+      {(came?.hearts ?? []).map((heart, i) => (
+        <HeartPop key={i} delta={heart.delta} why={heart.why} name={name} />
+      ))}
+      {follow === null ? null : (
+        <span class="request-still" data-testid="request-still">
+          {t("request.still", { asks: pick(follow.name, lang) })}
+        </span>
+      )}
+      {follow === null || onFollowUp === null ? null : (
+        <InkAct seed="request-follow" data-testid="request-follow" onClick={() => onFollowUp(follow)}>
+          {t("request.follow")}
         </InkAct>
       )}
+      {source}
     </li>
   );
 }
 
 /**
- * What has been said in the talk so far, the newest at the bottom. It begins with what the person said as the talk opened, their greeting,
- * when they said one: the bar has the same words. The greeting is not a line of the talk (it
- * answers nothing the player did), so it has a test id of its own. An answer that was passed on to the person (they heard it from somebody)
- * has a phrase beside it that asks who told them.
+ * What has been said in the talk, the newest at the bottom: who the person is where they are met for the first time, what they said as the talk
+ * opened, and the lines of the acts with what came of each. The greeting is not a line of the talk (it answers nothing the player did), so it
+ * has a test id of its own.
  */
-export function TalkLog({ lines, opening, partner, lang, scene, onPoint, entries, onFollow, signal = () => "" }: { lines: readonly TalkLine[]; opening?: Name; partner: string; lang: Lang; scene: Scene | null; onPoint(npc: string): void; entries?: readonly NotebookEntry[]; onFollow?: (entry: string, name: Name) => void; signal?: (key: string) => string }) {
-  const list = useRef<HTMLOListElement>(null);
-  useEffect(() => {
-    const element = list.current;
-    if (element !== null) element.scrollTop = element.scrollHeight;
-  }, [lines.length]);
-  if (lines.length === 0 && opening === undefined) return null;
+function TalkLog({ record, met, name, lang, scene, onPoint, onSeek, entries, onSource, onFollowUp, signal }: { record: TalkRecord; met: Person | null; name: string; lang: Lang; scene: Scene | null; onPoint(npc: string): void; onSeek(npc: string): void; entries: readonly NotebookEntry[]; onSource: ((entry: string, name: Name) => void) | null; onFollowUp: ((line: TalkLine, follow: Offer) => void) | null; signal: (key: string) => string }) {
+  const { lines, opening, openingCame } = record;
+  if (lines.length === 0 && opening === undefined && openingCame === undefined && met === null) return null;
+  const lastSaid = [...lines].reverse().find((line) => line.who === "them");
   return (
-    <ol class="talk-log" ref={list} data-testid="talk-log" aria-label={t("talk.log")}>
-      {opening === undefined ? null : (
-        <li class="talk-them" data-testid="talk-opening" data-npc={partner}>
-          {pick(opening, lang)}
+    <ol class="talk-log" data-testid="talk-log" aria-label={t("talk.log")}>
+      {met === null ? null : (
+        <li class="talk-meeting">
+          <MeetingNote person={met} lang={lang} />
         </li>
       )}
+      {opening === undefined ? null : (
+        <li class={`talk-them${lastSaid === undefined ? " is-last-said" : ""}`} data-testid="talk-opening" data-npc={record.npc}>
+          <span class="talk-words">{pick(opening, lang)}</span>
+        </li>
+      )}
+      <CameRow came={openingCame} name={name} lang={lang} scene={scene} onSeek={onSeek} onFollowUp={null} source={null} />
       {lines.map((line, i) => {
-        const entry = followedEntry(line, entries ?? []);
-        const follow = entry !== null && onFollow !== undefined ? () => onFollow(entry.id, entry.text) : null;
-        return <Line key={i} line={line} partner={partner} lang={lang} scene={scene} onPoint={onPoint} followUp={follow} signal={signal} />;
+        const entry = onSource === null ? null : followedEntry(line, entries);
+        const source =
+          entry === null || onSource === null ? null : (
+            <InkAct seed={`follow-${entry.id}`} class={`talk-follow${signal("verb-askSource")}`} data-sig="verb-askSource" data-testid="talk-follow" data-entry={entry.id} onClick={() => onSource(entry.id, entry.text)}>
+              {t("talk.follow")}
+            </InkAct>
+          );
+        return (
+          <Fragment key={i}>
+            <Line line={line} partner={record.npc} last={line === lastSaid} lang={lang} scene={scene} onPoint={onPoint} />
+            <CameRow came={line.came} name={name} lang={lang} scene={scene} onSeek={onSeek} onFollowUp={onFollowUp === null ? null : (follow) => onFollowUp(line, follow)} source={source} />
+          </Fragment>
+        );
       })}
     </ol>
   );
 }
 
-/** Said on a button, in a preview and over the tags when the act would run to the hour the person has to go. */
-function WillGo({ id, name }: { id: string; name: string }) {
+/** Keeps a paper that grows at its foot, where the newest is, unless the player has turned it back. */
+function useFoot(leaf: preact.RefObject<HTMLElement | null>, content: string): void {
+  const pinned = useRef(true);
+  useLayoutEffect(() => {
+    const element = leaf.current;
+    if (element === null) return;
+    pinned.current = true;
+    element.scrollTop = element.scrollHeight;
+  }, [content]);
+  useEffect(() => {
+    const element = leaf.current;
+    if (element === null) return;
+    const turned = (): void => {
+      pinned.current = element.scrollHeight - element.scrollTop - element.clientHeight < 8;
+    };
+    const sized = new ResizeObserver(() => {
+      if (pinned.current) element.scrollTop = element.scrollHeight;
+    });
+    sized.observe(element);
+    element.addEventListener("scroll", turned, { passive: true });
+    return () => {
+      sized.disconnect();
+      element.removeEventListener("scroll", turned);
+    };
+  }, []);
+}
+
+/** The log and the line of the page on a paper of their own. While a list takes their place, they are the person's last sentence (`short`). */
+function Said({ partner, short, content, children }: { partner: string; short: boolean; content: string; children: preact.ComponentChildren }) {
+  const { leaf, more } = useMoreBelow<HTMLDivElement>(partner);
+  useFoot(leaf, content);
   return (
-    <span class="verb-late" data-testid={`late-${id}`} role="note">
-      {t("talk.willGo", { name })}
-    </span>
+    <div class={`talk-said${short ? " is-short" : ""}`} data-testid="talk-said" ref={leaf}>
+      {children}
+      {more && !short ? <TurnBar leaf={leaf} word={t("chips.turn")} testId="said-turn" /> : null}
+    </div>
   );
 }
 
-// --- A request: the preview first, and the result in the same place --------------------------------
+/** What there is of the person talked to, in the body of the sheet: the card of a person without its head and its buttons. */
+function About({ person, frame, scene, play, lang, onClose }: { person: Person; frame: ViewFrame | null; scene: Scene; play: Play; lang: Lang; onClose: () => void }) {
+  const { leaf, more } = useMoreBelow<HTMLElement>(person.id);
+  useDismiss(leaf, onClose);
+  useLayoutEffect(() => {
+    leaf.current?.focus({ preventScroll: true });
+  }, []);
+  const title = t("person.details", { name: pick(person.name, lang) });
+  return (
+    <section ref={leaf} class="about" data-testid="talk-about-panel" role="dialog" aria-label={title} tabIndex={-1}>
+      <CloseCorner label={t("picker.close")} testid="about-close" onClose={onClose} />
+      <h3 class="picker-title">{title}</h3>
+      <PersonAbout person={person} frame={frame} scene={scene} slice={play.slice} lang={lang} />
+      {more ? <TurnBar leaf={leaf} word={t("picker.turn")} testId="about-turn" /> : null}
+    </section>
+  );
+}
+
+/** Said in a preview and over the acts when the act would run to the hour the person has to go. */
+function willGo(name: string): string {
+  return t("talk.willGo", { name });
+}
+
+// --- A request: the preview first, and the answer under the words in the log --------------------
 
 const ODDS_KEY = { high: "request.odds.high2", mid: "request.odds.mid2", low: "request.odds.low2" } as const;
 
-function Preview({ request, flows, lang, late, owing }: { request: Extract<RequestState, { phase: "preview" | "sending" }>; flows: Flows; lang: Lang; late: string | null; owing: boolean }) {
-  const { preview } = request;
-  const sending = request.phase === "sending";
-  const gives = request.verb === "promise" ? (preview.gives ?? preview.asks) : preview.gives;
+/** What stands in the way, and how likely a yes is, as rows of the card. */
+function Hurdles({ preview, lang }: { preview: PreviewData; lang: Lang }) {
   return (
     <>
-      {request.phase === "preview" && request.stale ? (
-        <p class="request-stale" data-testid="request-stale" role="status">
-          {t("request.stale")}
-        </p>
-      ) : null}
-      <dl class="request-facts">
-        {request.verb === "promise" ? null : (
-          <div data-testid="request-asks">
-            <dt>{t("request.asks")}</dt>
-            <dd>{pick(preview.asks, lang)}</dd>
-          </div>
-        )}
-        {gives === null ? null : (
-          <div data-testid="request-gives">
-            <dt>{t(request.verb === "promise" ? "request.promises" : "request.gives")}</dt>
-            <dd>{pick(gives, lang)}</dd>
-          </div>
-        )}
-        <div data-testid="request-blockers">
-          <dt>{t("request.blockers")}</dt>
-          <dd>
-            {preview.blockers.length === 0 ? (
-              t("request.blockers.none2")
-            ) : (
-              <ul class="request-blockers">
-                {preview.blockers.map((b, i) => (
-                  <li key={i} data-testid="request-blocker">
-                    {pick(b, lang)}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </dd>
+      <div data-testid="request-blockers">
+        <dt>{t("request.blockers")}</dt>
+        <dd>
+          {preview.blockers.length === 0 ? (
+            t("request.blockers.none2")
+          ) : (
+            <ul class="request-blockers">
+              {preview.blockers.map((b, i) => (
+                <li key={i} data-testid="request-blocker">
+                  {pick(b, lang)}
+                </li>
+              ))}
+            </ul>
+          )}
+        </dd>
+      </div>
+      {preview.odds === null ? null : (
+        <div data-testid="request-odds" data-odds={preview.odds}>
+          <dt>{t("request.odds2")}</dt>
+          <dd>{t(ODDS_KEY[preview.odds])}</dd>
         </div>
-        {preview.odds === null ? null : (
-          <div data-testid="request-odds" data-odds={preview.odds}>
-            <dt>{t("request.odds2")}</dt>
-            <dd>{t(ODDS_KEY[preview.odds])}</dd>
-          </div>
-        )}
-      </dl>
+      )}
+    </>
+  );
+}
+
+/** The reasons the core gives for the chance, and whether the person has to go once the act is said. */
+function Reasons({ preview, lang, late }: { preview: PreviewData; lang: Lang; late: string | null }) {
+  return (
+    <>
       {preview.reasons.length === 0 ? null : (
         <ul class="request-reasons" data-testid="request-reasons">
           {preview.reasons.map((r, i) => (
@@ -191,8 +354,70 @@ function Preview({ request, flows, lang, late, owing }: { request: Extract<Reque
           {late}
         </p>
       )}
+    </>
+  );
+}
+
+function StaleNote({ request }: { request: Extract<RequestState, { phase: "preview" | "sending" }> }) {
+  return request.phase === "preview" && request.stale ? (
+    <p class="request-stale" data-testid="request-stale" role="status">
+      {t("request.stale")}
+    </p>
+  ) : null;
+}
+
+/** What the card says of the act, which scrolls where the sheet has no room for all of it: the buttons stay under it. */
+function Terms({ children }: { children: preact.ComponentChildren }) {
+  const { leaf, more } = useMoreBelow<HTMLDivElement>(null);
+  return (
+    <div class="request-terms" ref={leaf}>
+      {children}
+      {more ? <TurnBar leaf={leaf} word={t("picker.turn")} testId="request-turn" /> : null}
+    </div>
+  );
+}
+
+/** The card takes the keyboard as it opens, so that Enter says it. */
+function useConfirmFocus(): preact.RefObject<HTMLButtonElement | null> {
+  const confirm = useRef<HTMLButtonElement>(null);
+  useLayoutEffect(() => {
+    confirm.current?.focus({ preventScroll: true });
+  }, []);
+  return confirm;
+}
+
+/** A key that is held down, the Enter that opened the card or sent the sentence for one, does not say it. */
+const notHeld = (event: KeyboardEvent): void => {
+  if (event.repeat) event.preventDefault();
+};
+
+function Preview({ request, preview, flows, lang, late, owing }: { request: Extract<RequestState, { phase: "preview" | "sending" }>; preview: PreviewData; flows: Flows; lang: Lang; late: string | null; owing: boolean }) {
+  const sending = request.phase === "sending";
+  const gives = request.verb === "promise" ? (preview.gives ?? preview.asks) : preview.gives;
+  const confirm = useConfirmFocus();
+  return (
+    <>
+      <Terms>
+        <StaleNote request={request} />
+        <dl class="request-facts">
+          {request.verb === "promise" ? null : (
+            <div data-testid="request-asks">
+              <dt>{t("request.asks")}</dt>
+              <dd>{pick(preview.asks, lang)}</dd>
+            </div>
+          )}
+          {gives === null ? null : (
+            <div data-testid="request-gives">
+              <dt>{t(request.verb === "promise" ? "request.promises" : "request.gives")}</dt>
+              <dd>{pick(gives, lang)}</dd>
+            </div>
+          )}
+          <Hurdles preview={preview} lang={lang} />
+        </dl>
+        <Reasons preview={preview} lang={lang} late={late} />
+      </Terms>
       <div class="request-buttons">
-        <button type="button" class="ink-frame" data-testid="request-confirm" disabled={sending || owing} title={owing ? t("talk.time.paying") : undefined} onClick={() => flows.confirm()}>
+        <button type="button" class="ink-frame" ref={confirm} data-testid="request-confirm" disabled={sending || owing} title={owing ? t("talk.time.paying") : undefined} onKeyDown={notHeld} onClick={() => flows.confirm()}>
           <span>{sending ? t("request.sending") : t("request.confirm")}</span>
         </button>
         <InkAct seed="request-cancel" data-testid="request-cancel" disabled={sending} onClick={() => flows.cancel()}>
@@ -203,63 +428,93 @@ function Preview({ request, flows, lang, late, owing }: { request: Extract<Reque
   );
 }
 
-function Result({ request, flows, lang, name }: { request: Extract<RequestState, { phase: "result" }>; flows: Flows; lang: Lang; name: string }) {
+/**
+ * What a sentence was heard to mean, without a closing full stop: the offer for a request or a promise, the core's words of the
+ * act for a question and for something told, and the button's word for taking leave.
+ */
+function meantLabel(request: Extract<RequestState, { phase: "preview" | "sending" }>, lang: Lang): string {
+  const name = request.verb === "entrust" || request.verb === "promise" || request.preview === null ? request.offer.name : request.preview.asks;
+  return bare(pick(name, lang));
+}
+
+/** The card of a sentence the player typed: their words, and of what the card of the act says only what the title does not. */
+function TypedPreview({ request, flows, lang, late, owing }: { request: Extract<RequestState, { phase: "preview" | "sending" }>; flows: Flows; lang: Lang; late: string | null; owing: boolean }) {
+  const { preview } = request;
+  const sending = request.phase === "sending";
+  const label = meantLabel(request, lang);
+  const more = (name: Name): boolean => bare(pick(name, lang)) !== label;
+  const asks = preview === null || request.verb === "promise" || !more(preview.asks) ? null : preview.asks;
+  const offered = preview === null ? null : request.verb === "promise" ? (preview.gives ?? preview.asks) : preview.gives;
+  const gives = offered !== null && more(offered) ? offered : null;
+  // What stands in the way and how likely a yes is: for a request and a promise, else where something does stand in the way.
+  const hurdles = preview !== null && (request.verb === "entrust" || request.verb === "promise" || preview.blockers.length > 0) ? preview : null;
+  // Taking leave does not wait for the minutes of the last act, as the button for it does not.
+  const held = owing && request.verb !== "leave";
+  const confirm = useConfirmFocus();
   return (
     <>
-      <p class={`request-result ${request.ok ? "is-ok" : "is-no"}`} data-testid="request-result" data-ok={request.ok}>
-        <span class="result-mark" aria-hidden="true">
-          {request.ok ? <Tick seed={request.verb} /> : "×"}
-        </span>
-        <span>
-          {request.ok
-            ? t(request.verb === "promise" ? "request.result.promised" : "request.result.agreed", { name })
-            : t(refusalKey(request.verb, request.reason ?? "unknown"), { name, reason: request.reason ?? "" })}
-        </span>
-      </p>
-      {request.reply === null ? null : (
-        <p class="request-reply" data-testid="request-reply">
-          {pick(request.reply, lang)}
+      <Terms>
+        <p class="request-reply request-words" data-testid="request-words">
+          {request.words}
         </p>
-      )}
-      {request.facts.length === 0 ? null : (
-        <ul class="request-facts-list" data-testid="request-facts">
-          {request.facts.map((fact, i) => (
-            <li key={i}>{t(fact.key, resolveValues(fact.values, lang))}</li>
-          ))}
-        </ul>
-      )}
-      {request.cost !== null ? <p class="request-spent" data-testid="request-spent">{t("request.spent", { n: count(lang, request.cost) })}</p> : null}
+        <StaleNote request={request} />
+        {asks === null && gives === null && hurdles === null ? null : (
+          <dl class="request-facts">
+            {asks === null ? null : (
+              <div data-testid="request-asks">
+                <dt>{t("request.asks")}</dt>
+                <dd>{pick(asks, lang)}</dd>
+              </div>
+            )}
+            {gives === null ? null : (
+              <div data-testid="request-gives">
+                <dt>{t(request.verb === "promise" ? "request.promises" : "request.gives")}</dt>
+                <dd>{pick(gives, lang)}</dd>
+              </div>
+            )}
+            {hurdles === null ? null : <Hurdles preview={hurdles} lang={lang} />}
+          </dl>
+        )}
+        {preview === null ? null : <Reasons preview={preview} lang={lang} late={late} />}
+      </Terms>
       <div class="request-buttons">
-        {request.ok && request.follow != null ? (
-          <InkAct seed="request-follow" data-testid="request-follow" onClick={() => flows.followUp()}>
-            {t("request.follow")}
-          </InkAct>
-        ) : null}
-        <InkAct seed="request-close" data-testid="request-close" onClick={() => flows.cancel()}>
-          {t("request.close")}
+        <button type="button" class="ink-frame" ref={confirm} data-testid="request-confirm" disabled={sending || held} title={held ? t("talk.time.paying") : undefined} onKeyDown={notHeld} onClick={() => flows.confirm()}>
+          <span>{sending ? t("request.sending") : t("typed.confirm")}</span>
+        </button>
+        <InkAct seed="request-cancel" data-testid="request-cancel" disabled={sending} onClick={() => flows.reword()}>
+          {t("typed.reword")}
         </InkAct>
       </div>
     </>
   );
 }
 
-/** The request in progress: its preview, and after the player confirms it the result, in the same place. */
-function RequestCard({ flows, lang, scene, late, owing }: { flows: Flows; lang: Lang; scene: Scene | null; late: (minutes: number | null) => string | null; owing: boolean }) {
-  const request = flows.state.request;
-  const card = useRef<HTMLElement>(null);
-  const phase = request?.phase ?? null;
-  // The card opens, and turns into its result, where the player is looking: the button that decides is not left below the fold.
-  useEffect(() => {
-    const element = card.current;
-    if (phase === null || element === null) return;
-    const frame = requestAnimationFrame(() => element.scrollIntoView?.({ block: "nearest" }));
-    return () => cancelAnimationFrame(frame);
-  }, [phase]);
-  if (request === null) return null;
+/** A request that waits for the player, in the place of the log: what it asks, and the words that send it. */
+function RequestCard({ request, flows, lang, scene, late, owing }: { request: Exclude<RequestState, { phase: "result" }>; flows: Flows; lang: Lang; scene: Scene | null; late: (minutes: number | null) => string | null; owing: boolean }) {
   const name = personName(scene, lang, request.npc);
+  const meant = request.words !== undefined && (request.phase === "preview" || request.phase === "sending") ? meantLabel(request, lang) : null;
   return (
-    <section ref={card} class="request paper-slip" data-testid="request-card" data-phase={request.phase} data-verb={request.verb} data-offer={request.offer.id} data-cost={"preview" in request ? (request.preview.cost ?? "") : ""} aria-live="polite">
-      <h3 class="request-title">{t(request.verb === "promise" ? "request.title.promise" : "request.title", { name })}</h3>
+    <section
+      class="request"
+      data-testid="request-card"
+      data-phase={request.phase}
+      data-verb={request.verb}
+      data-offer={request.offer.id}
+      data-typed={request.words === undefined ? undefined : true}
+      data-cost={"preview" in request ? (request.preview?.cost ?? "") : ""}
+      aria-live="polite"
+      onKeyDown={(event: KeyboardEvent) => {
+        // Escape on the card of a sentence is "Reword".
+        if (event.key !== "Escape" || request.phase !== "preview" || request.words === undefined) return;
+        event.preventDefault();
+        event.stopPropagation();
+        flows.reword();
+      }}
+    >
+      {request.phase === "sending" ? null : <CloseCorner label={t("request.cancel")} testid="request-dismiss" onClose={() => flows.dismiss()} />}
+      <h3 class="request-title">
+        {meant === null ? t(request.verb === "promise" ? "request.title.promise" : "request.title", { name }) : t("typed.mean", { label: lang === "en" ? lowerFirst(meant) : meant })}
+      </h3>
       {request.phase === "loading" ? (
         <p class="request-loading" data-testid="request-loading">
           {t("request.loading")}
@@ -278,13 +533,23 @@ function RequestCard({ flows, lang, scene, late, owing }: { flows: Flows; lang: 
             </InkAct>
           </div>
         </>
-      ) : request.phase === "result" ? (
-        <Result request={request} flows={flows} lang={lang} name={name} />
-      ) : (
-        <Preview request={request} flows={flows} lang={lang} late={late(request.preview.cost)} owing={owing} />
+      ) : request.words !== undefined ? (
+        <TypedPreview key={request.actionId} request={request} flows={flows} lang={lang} late={late(request.preview?.cost ?? null)} owing={owing} />
+      ) : request.preview === null ? null : (
+        <Preview key={request.actionId} request={request} preview={request.preview} flows={flows} lang={lang} late={late(request.preview.cost)} owing={owing} />
       )}
     </section>
   );
+}
+
+/** Whether a request is for a sentence whose first preview is on its way: no card yet, the box says the person is listening. */
+function comingOfWords(request: RequestState): boolean {
+  return request.phase === "loading" && request.words !== undefined && !request.stale;
+}
+
+/** The request the sheet shows: one that waits for the player or for the core, with this person. An answered one is in the log. */
+function pending(request: RequestState | null, npc: string): Exclude<RequestState, { phase: "result" }> | null {
+  return request === null || request.phase === "result" || request.npc !== npc || comingOfWords(request) ? null : request;
 }
 
 // --- The talk area ----------------------------------------------------------------------------------------------
@@ -299,7 +564,7 @@ export interface TalkAreaProps {
   entries: readonly NotebookEntry[];
 }
 
-/** How long the reason an act is greyed for stays under the acts, in milliseconds. */
+/** How long the reason an act is greyed for stays over the acts, in milliseconds. */
 const OFF_MS = 5000;
 
 /** The reason an act is not on offer, in words. The core gives a code; a code the page has no words for is said in a general line. */
@@ -308,41 +573,65 @@ export function offWords(reason: string, verb: string, name: string): string {
   return isOffReason(reason) ? t(`talk.off.${reason}`, { name }) : t("talk.off.other");
 }
 
-/** Everything the player does in a talk, in one place: ask, ask for a favour, tell, leave and what the person is waiting for. */
+/**
+ * The talk on its sheet, in three parts: a head that says who it is with, a body with what has been said, or the list or request that takes its
+ * place for a while, and a foot with what can be done. The row of acts is at the bottom of the sheet, which grows upwards, so that each act
+ * stays where it is. After a person has had to go the sheet keeps what was said, until the player puts it away.
+ */
 export function TalkArea({ lang, scene, frame, play, enabled, entries }: TalkAreaProps) {
   const talk = play.state.talk;
-  const partner = talk?.npc ?? "";
-  const frameTalk: FrameTalk | null = frame?.player?.talk ?? null;
+  const record = talk ?? play.state.gone;
+  const gone = talk === null && record !== null;
+  const partner = record?.npc ?? "";
+  const frameTalk: FrameTalk | null = talk === null ? null : (frame?.player?.talk ?? null);
   const costs = frameTalk?.costs ?? null;
   const more = frameTalk?.more ?? null;
   const player = frame?.player ?? null;
   const hud = frame?.hud ?? {};
   // While an act is being paid for the acts wait, so that they do not pile up; leaving does not.
   const owing = play.owing;
-  const partnerName = personName(scene, lang, partner);
-  /** What an act of this many minutes does to the talk: the person has to go once it is said, or not. */
-  const late = (minutes: number | null): string | null => (frame !== null && runsPastLeaving(frame.time, frameTalk?.leavesAt ?? null, minutes) ? t("talk.willGo", { name: partnerName }) : null);
+  const name = personName(scene, lang, partner);
+  const person = scene?.cast.find((p) => p.id === partner) ?? null;
+  /** Whether an act of this many minutes runs to the hour the person has to go. */
+  const late = (minutes: number | null): string | null => (frame !== null && runsPastLeaving(frame.time, frameTalk?.leavesAt ?? null, minutes) ? willGo(name) : null);
   const [panel, setPanel] = useState<Panel | null>(null);
   const [sourceEntry, setSourceEntry] = useState<string | null>(null);
   /** The list of the others has the request on the button too, where a task's button opened it. */
   const [entrustAll, setEntrustAll] = useState(false);
   /** The list of questions is lit for a moment when a task's button has asked for a question. */
   const [flash, setFlash] = useState(false);
+  /** What that button asked about, where it names one, so that the list puts it first. */
+  const [wanted, setWanted] = useState<string | null>(null);
   /** The act that is greyed and was pressed: the reason it is greyed for is read from the frame when it is shown, and goes with it. */
   const [off, setOff] = useState<string | null>(null);
-  const close = useCallback(() => setPanel(null), []);
+  const sheet = useRef<HTMLElement>(null);
+  const panelNow = useRef(panel);
+  panelNow.current = panel;
+  /** Closes the list and gives the keyboard back to the button that opened it. */
+  const close = useCallback(() => {
+    const open = panelNow.current;
+    setPanel(null);
+    if (open === null) return;
+    const opener = sheet.current?.querySelector<HTMLElement>(`[data-testid="${OPENER[open]}"]`) ?? sheet.current?.querySelector<HTMLElement>(`[data-testid="verb-${open}"]`);
+    opener?.focus({ preventScroll: true });
+  }, []);
   const flows = play.flows;
   const verbsOff = readVerbsOffAny(hud);
   const gift = readGiftHud(hud);
   const relation = frame?.relations.get(partner);
   const on = (verb: string): boolean => play.playing && enabled.has(verb);
   const items = contextItems(more, flows.state.declined);
+  // Who the person is, where this is the first talk with them: it stays on the sheet as long as the talk does.
+  const meeting = useFirstMeeting(frame, frame?.player?.talk?.npc ?? null).meeting;
+  const introduced = useRef<string | null>(null);
+  if (talk !== null) introduced.current = meeting === talk.npc ? meeting : null;
+  const met = introduced.current === partner ? person : null;
 
   // Clear the previous conversation before the new buttons accept their first press.
   useLayoutEffect(() => {
     setPanel(null);
     setOff(null);
-  }, [partner]);
+  }, [partner, gone]);
 
   // A task's button asked for a verb of this talk: open its list as soon as the talk is on. A task that names the request has it ready, with its
   // preview, when the town puts it forward to this person now; else the list is opened, as for a task that names only the thing.
@@ -362,6 +651,11 @@ export function TalkArea({ lang, scene, frame, play, enabled, entries }: TalkAre
       flows.begin(verb === "promise" ? "promise" : "entrust", partner, { id: ready.id, name: ready.name, body: ready.body });
     } else if (verb === "tell") setPanel("tell");
     else if (verb === "gift") setPanel("gift");
+    else if (verb === "gift_off") {
+      // A sentence asked to give something that cannot be given now: the talk says why, as for a press on the greyed button.
+      setPanel(null);
+      setOff("gift");
+    }
     else if (verb === "entrust") {
       // A task that asks for the thing and names no request is asking for the one request the town puts forward, which is the red slip's. A task that
       // names a request the town does not put forward now gets the list of everything that can be asked, the one on the button included.
@@ -379,10 +673,12 @@ export function TalkArea({ lang, scene, frame, play, enabled, entries }: TalkAre
     else if (verb === "ask") {
       setPanel("ask");
       setFlash(true);
+      setWanted(asked?.item ?? null);
     }
   }, [wish, talk === null, partner]);
   useEffect(() => {
     if (panel !== "entrust") setEntrustAll(false);
+    if (panel !== "ask") setWanted(null);
   }, [panel]);
   useEffect(() => {
     if (!flash) return;
@@ -395,10 +691,12 @@ export function TalkArea({ lang, scene, frame, play, enabled, entries }: TalkAre
     return () => clearTimeout(timer);
   }, [off]);
 
-  // A list of choices does not outlive the offer it was opened for, nor the moment the world stands still.
+  // A list of choices does not outlive the offer it was opened for, nor the moment the world stands still. What there is of the person is read at any time.
   const open =
     panel === null ||
-    (!owing &&
+    panel === "about" ||
+    (!gone &&
+      !owing &&
       (panel === "ask" || panel === "entrust" || panel === "tell"
         ? on(panel)
         : panel === "gift"
@@ -412,22 +710,48 @@ export function TalkArea({ lang, scene, frame, play, enabled, entries }: TalkAre
     if (!open) setPanel(null);
   }, [open]);
 
-  if (talk === null) {
-    // The person had to go once the act was said: what they answered stays where the player can read it, until it is put away.
-    const last = flows.state.request;
-    if (last === null || last.phase !== "result") return null;
-    return (
-      <section class="talk-area talk-ended" data-testid="talk-ended" aria-label={t("talk.with", { name: personName(scene, lang, last.npc) })}>
-        {/* A card of its own, so that it scrolls itself into view where the player is looking, as it did when it opened. */}
-        <RequestCard key="ended" flows={flows} lang={lang} scene={scene} late={late} owing={false} />
-      </section>
-    );
-  }
-  const name = partnerName;
+  // The keyboard stays on the sheet: where what had it is gone or cannot be pressed, the sheet takes it, and Tab goes on from there.
+  const held = useRef<HTMLElement | null>(null);
+  useLayoutEffect(() => {
+    const had = held.current;
+    if (had === null || (had.isConnected && !(had as HTMLButtonElement).disabled)) return;
+    if (document.activeElement !== null && document.activeElement !== document.body && document.activeElement !== had) return;
+    held.current = null;
+    sheet.current?.focus({ preventScroll: true });
+  });
+  useEffect(() => {
+    const away = (event: PointerEvent): void => {
+      if (!(event.target instanceof Node) || sheet.current?.contains(event.target) !== true) held.current = null;
+    };
+    document.addEventListener("pointerdown", away, true);
+    return () => document.removeEventListener("pointerdown", away, true);
+  }, []);
+  const dismissButton = useRef<HTMLButtonElement>(null);
+  // The person has gone: the one button has the keyboard, unless the player is somewhere else.
+  useLayoutEffect(() => {
+    if (!gone) return;
+    const active = document.activeElement;
+    if (active === null || active === document.body || sheet.current?.contains(active) === true) dismissButton.current?.focus({ preventScroll: true });
+  }, [gone]);
+
+  if (record === null) return null;
+  const card = gone ? null : pending(flows.state.request, partner);
+  const short = open && (panel !== null || card !== null);
+  const thinking = !gone && play.isThinking(partner);
+  const line = thinking ? t("talk.thinking", { name }) : currentLine({ lang, scene, frame, play, tick: play.now, selectedId: null }, partner);
+  // Nothing has been said yet: the body has the line that says the person is listening, and not the log.
+  const empty = record.lines.length === 0 && record.opening === undefined;
+  // The line that only asks what to say is not a sentence of the person's: it goes while a list or a request has the body.
+  const prompting = !thinking && line === t("talk.prompt", { name });
+  const content = JSON.stringify([lang, met?.id ?? null, record.opening ?? null, record.openingCame ?? null, record.lines.map((l) => [l.who === "them" ? [l.text, l.tail ?? null] : null, l.came ?? null]), thinking, short]);
+
   const cancelRequest = (): void => {
     // Starting something else puts away a request that was not confirmed.
     if (flows.state.request !== null && flows.state.request.phase !== "sending") flows.cancel();
   };
+
+  /** Whether the card on show is the one that this button opens, which the button then closes. */
+  const showing = (verb: "entrust" | "promise", offer: string): boolean => panel === null && card !== null && card.phase !== "sending" && card.words === undefined && card.verb === verb && card.offer.id === offer;
 
   const press = (verb: Main): void => {
     setOff(null);
@@ -437,13 +761,15 @@ export function TalkArea({ lang, scene, frame, play, enabled, entries }: TalkAre
       play.leave();
       return;
     }
+    // With one request put forward the button asks for it; with none, or to ask for another, the list is the way.
+    if (verb === "entrust" && more?.askFor != null && showing("entrust", more.askFor.id)) {
+      flows.cancel();
+      return;
+    }
     cancelRequest();
-    if (verb === "entrust") {
-      // With one request put forward the button asks for it; with none, or to ask for another, the list is the way.
-      if (more?.askFor != null) {
-        setPanel(null);
-        flows.begin("entrust", partner, more.askFor);
-      } else setPanel((now) => (now === "entrust" ? null : "entrust"));
+    if (verb === "entrust" && more?.askFor != null) {
+      setPanel(null);
+      flows.begin("entrust", partner, more.askFor);
       return;
     }
     setPanel((now) => (now === verb ? null : verb));
@@ -461,46 +787,49 @@ export function TalkArea({ lang, scene, frame, play, enabled, entries }: TalkAre
     setOff(verb);
   };
 
+  const toggle = (next: Panel): void => {
+    cancelRequest();
+    setOff(null);
+    setPanel((now) => (now === next ? null : next));
+  };
+
   const chooseEntrust = (option: PickerOption, group: PickerGroup): void => {
-    setPanel(null);
+    close();
     // What can be promised is in the list of the others too, so that a promise can be made without having been turned down first.
     flows.begin(group.id === "give" ? "promise" : "entrust", partner, { id: option.id, name: option.name, body: option.body ?? null });
   };
 
   const give = (item: { id: string; name: Name }): void => {
-    setPanel(null);
+    close();
     play.gift(item.id, item.name);
   };
+
+  /** The card of a request is on the sheet: of the buttons that ask for something the one on the row stays alone, and puts the card away again. */
+  const asking = panel === null && card !== null && card.verb === "entrust";
 
   /** The label of a request on the button: the request put forward, or "Ask for a favour". */
   const entrustLabel = more?.askFor != null ? pick(more.askFor.name, lang) : t(LABEL.entrust);
 
   const mainButton = (verb: Main) => {
-    const button = mainButtonOnly(verb);
-    if (button === null || verb !== "entrust" || more?.askFor == null || (more.asksMore.length === 0 && more.give.preferred === null && more.give.more.length === 0)) return button;
-    return [
-      button,
-      <button key="entrust-more" type="button" class={`ink-act verb-more${panel === "entrust" ? " is-open" : ""}`} data-testid="entrust-more" aria-haspopup="dialog" aria-expanded={panel === "entrust"} disabled={owing || !on("entrust")} onClick={() => (cancelRequest(), setOff(null), setPanel((now) => (now === "entrust" ? null : "entrust")))}>
-        {t("asks.more")}
-        <Underline seed="entrust-more" />
-      </button>,
-    ];
-  };
-
-  const mainButtonOnly = (verb: Main) => {
     const enabledNow = verb === "leave" ? play.playing : on(VERB_OF[verb]);
     const reason = enabledNow ? null : wordsOf(VERB_OF[verb]);
-    // A button the town does not offer and gives no reason for is not drawn.
-    if (!enabledNow && reason === null) return null;
-    const cost = verb === "ask" ? costs?.ask : verb === "tell" ? costs?.tell : verb === "entrust" ? costs?.entrust : null;
-    const willGo = enabledNow && verb !== "leave" ? late(cost ?? null) : null;
     const label = verb === "entrust" ? entrustLabel : t(LABEL[verb]);
+    // A button the town does not offer and gives no reason for is not drawn; its place in the row stays.
+    if (!enabledNow && reason === null) {
+      return (
+        <span key={verb} class={`act-place act-${verb}`} aria-hidden="true">
+          {label}
+        </span>
+      );
+    }
+    const cost = verb === "ask" ? costs?.ask : verb === "tell" ? costs?.tell : verb === "entrust" ? costs?.entrust : null;
+    const goes = enabledNow && verb !== "leave" && late(cost ?? null) !== null;
     const sig = verb === "ask" ? "topic-chips" : `verb-${verb}`;
     return (
       <button
         key={verb}
         type="button"
-        class={`verb ink-act${panel === verb || (verb === "ask" && panel === "askSource") ? " is-open" : ""}${enabledNow ? "" : " is-off"}${signalClass(play, `verb-${verb}`)}${verb === "ask" ? signalClass(play, "topic-chips") : ""}`}
+        class={`verb ink-act act-${verb}${panel === verb || (verb === "ask" && panel === "askSource") ? " is-open" : ""}${enabledNow ? "" : " is-off"}${goes ? " is-late" : ""}${signalClass(play, `verb-${verb}`)}${verb === "ask" ? signalClass(play, "topic-chips") : ""}`}
         data-sig={sig}
         data-testid={`verb-${verb}`}
         aria-haspopup={verb === "leave" || (verb === "entrust" && more?.askFor != null) ? undefined : "dialog"}
@@ -511,11 +840,23 @@ export function TalkArea({ lang, scene, frame, play, enabled, entries }: TalkAre
         onClick={() => (enabledNow ? press(verb) : pressOff(VERB_OF[verb]))}
       >
         <span>{label}</span>
-        {willGo === null ? null : <WillGo id={verb} name={name} />}
+        {goes ? (
+          <span class="sr-only" data-testid={`late-${verb}`}>
+            {willGo(name)}
+          </span>
+        ) : null}
         <Underline seed={verb} />
       </button>
     );
   };
+
+  const entrustMore =
+    more?.askFor != null && (on("entrust") || wordsOf("entrust") !== null) && (more.asksMore.length > 0 || more.give.preferred !== null || more.give.more.length > 0) ? (
+      <button type="button" class={`ink-act verb-more act-more${panel === "entrust" ? " is-open" : ""}`} data-testid="entrust-more" aria-haspopup="dialog" aria-expanded={panel === "entrust"} disabled={owing || !on("entrust")} onClick={() => toggle("entrust")}>
+        {t("asks.more")}
+        <Underline seed="entrust-more" />
+      </button>
+    ) : null;
 
   const groupsOfEntrust = (): PickerGroup[] => {
     // A frame from before the keys has the town's offers to ask a person for, and those are the list.
@@ -531,154 +872,264 @@ export function TalkArea({ lang, scene, frame, play, enabled, entries }: TalkAre
   };
 
   const keepNow = (keep: { offer: { id: string; name: Name; body: Record<string, unknown> | null } }): void => {
-    setPanel(null);
+    if (showing("promise", keep.offer.id)) {
+      flows.cancel();
+      return;
+    }
+    close();
     cancelRequest();
     flows.begin("promise", partner, keep.offer);
   };
 
-  const topicContext: TopicContext = { partner, slice: play.slice, entries, fresh: play.state.fresh, asked: flows.askedOf(partner) };
+  const topicContext: TopicContext = { partner, slice: play.slice, entries, fresh: play.state.fresh, asked: flows.askedOf(partner), wanted };
   const followUps = frontierEntries((frame?.raw as Record<string, unknown> | undefined)?.notebook, partner)
     .map((id) => entries.find((e) => e.id === id))
     .filter((e): e is NotebookEntry => e !== undefined);
   const giftOpen = gift !== null && (enabled.has("gift") || verbsOff.has("gift"));
   const giftOff = giftOpen && !enabled.has("gift") ? wordsOf("gift") : null;
-  const pops = play.state.pops.filter((pop) => pop.npc === partner);
+
+  const giftButton =
+    gift === null ? null : !giftOpen ? (
+      <span class="act-place act-gift" aria-hidden="true">
+        {t("gift.open")}
+      </span>
+    ) : (
+      <button type="button" class={`verb ink-act gift-open act-gift${giftOff === null ? "" : " is-off"}${panel === "gift" ? " is-open" : ""}${signalClass(play, "verb-gift")}`} data-testid="gift-open" data-sig="verb-gift" aria-disabled={giftOff === null ? undefined : true} aria-expanded={panel === "gift"} title={giftOff ?? t("gift.hint", { name })} onClick={() => (giftOff === null ? toggle("gift") : pressOff("gift"))}>
+        <span>{t("gift.open")}</span>
+        <Underline seed="gift" />
+      </button>
+    );
+
+  // The button of a task that only opens a list rests while that list is on the sheet, where a press on it would change nothing.
+  const opened = (verb: string | undefined): boolean => panel !== null && verb !== undefined && TASK_LIST[verb] === panel;
+  // The request that the row has a button for is not said a second time by the button of its task.
+  const drawn = on("entrust") || wordsOf("entrust") !== null ? (more?.askFor ?? null) : null;
+  const tasks = gone ? [] : personTasks(play, play.slice, partner).filter((task) => !asksFor(task.action, drawn) && !(asking && task.action?.verb === "entrust"));
+  // Which of the acts would run past the hour, said once over the row where the body does not say it.
+  const lateAct = !gone && ((on("ask") && late(costs?.ask ?? null) !== null) || (on("tell") && late(costs?.tell ?? null) !== null) || (on("entrust") && late(costs?.entrust ?? null) !== null));
+  const saidLate = panel === "ask" || (card !== null && card.phase === "preview" && late(card.preview?.cost ?? null) !== null);
+  const why = off === null ? null : wordsOf(off);
+  const role = person === null ? null : roleText(person, lang);
 
   return (
-    <section class="talk-area" data-testid="talk-area" data-npc={partner} aria-label={t("talk.with", { name })}>
+    <section
+      ref={sheet}
+      class={`talk-area${gone ? " talk-gone" : ""}`}
+      data-testid={gone ? "talk-gone" : "talk-area"}
+      data-npc={partner}
+      aria-label={t("talk.with", { name })}
+      tabIndex={-1}
+      onFocusIn={(event: FocusEvent) => {
+        held.current = event.target as HTMLElement;
+      }}
+      onFocusOut={(event: FocusEvent) => {
+        if (event.relatedTarget instanceof Node && sheet.current?.contains(event.relatedTarget) !== true) held.current = null;
+      }}
+    >
       {costs === null ? null : (
         <p class="talk-area-note" data-testid="talk-time-note" data-paying={owing}>
           {owing ? t("talk.time.paying") : t("talk.time2")}
         </p>
       )}
-      {relation === undefined ? null : (
-        <div class="talk-head" data-testid="talk-head">
-          <Hearts value={relation.hearts} size="m" onOpen={() => play.openHearts(partner)} />
-          {pops.map((pop) => (
-            <HeartPop key={pop.id} delta={pop.delta} why={pop.why} name={name} />
-          ))}
-          {!giftOpen ? null : (
-            <button type="button" class={`ink-act gift-open${giftOff === null ? "" : " is-off"}${signalClass(play, "verb-gift")}`} data-testid="gift-open" data-sig="verb-gift" aria-disabled={giftOff === null ? undefined : true} aria-expanded={panel === "gift"} title={giftOff ?? t("gift.hint", { name })} onClick={() => (giftOff === null ? (cancelRequest(), setOff(null), setPanel((now) => (now === "gift" ? null : "gift"))) : pressOff("gift"))}>
-              {t("gift.open")}
-              <Underline seed="gift" />
-            </button>
-          )}
-        </div>
-      )}
-      <TalkLog lines={talk.lines} opening={talk.opening} partner={partner} lang={lang} scene={scene} onPoint={(npc) => play.pointTo(npc, partner)} entries={entries} onFollow={(entry, subject) => play.askSource(entry, subject)} signal={(key) => signalClass(play, key)} />
-      {panel === null && !owing ? <ClerkRequest play={play} frame={frame} npc={partner} /> : null}
-      <div class="verbs verbs-talk" role="group" aria-label={t("dialogue.inTalk")} data-testid="talk-verbs">
-        {MAIN.map(mainButton)}
+      <div class="talk-head" data-testid="talk-head">
+        <strong class="talk-name" data-testid="talk-name">
+          {name}
+        </strong>
+        {role === null ? null : <span class="talk-role">{role}</span>}
+        {relation === undefined ? null : <Hearts value={relation.hearts} size="m" onOpen={() => play.openHearts(partner)} />}
+        {person === null ? null : (
+          <button type="button" class={`ink-act talk-about${panel === "about" ? " is-open" : ""}`} data-testid="talk-about" aria-haspopup="dialog" aria-expanded={panel === "about"} onClick={() => setPanel((now) => (now === "about" ? null : "about"))}>
+            {t("person.details", { name })}
+            <Underline seed="about" />
+          </button>
+        )}
+        {gone ? (
+          <p class="talk-gone-note" data-testid="talk-gone-note" role="status">
+            {t("talk.gone", { name })}
+          </p>
+        ) : (
+          <TalkBadge play={play} scene={scene} lang={lang} />
+        )}
+        {frameTalk?.account === undefined ? null : (
+          <p class="talk-account" data-testid="talk-account" title={pick(frameTalk.account, lang)}>
+            <span class="talk-account-label">{t("talk.account")}</span>
+            {pick(frameTalk.account, lang)}
+          </p>
+        )}
       </div>
-      {off === null || wordsOf(off) === null ? null : (
-        <p class="talk-off" data-testid="talk-off" data-verb={off} role="status">
-          {wordsOf(off)}
-        </p>
-      )}
-      <ContextRow
-        signal={(key) => signalClass(play, key)}
-        items={items}
-        name={name}
-        lang={lang}
-        disabled={owing}
-        restOpen={panel === "rest"}
-        onAccept={(wants) => {
-          setPanel(null);
-          cancelRequest();
-          flows.accept(partner, wants);
-        }}
-        onDecline={(wants) => flows.decline(wants)}
-        onKeep={keepNow}
-        onGive={() => {
-          cancelRequest();
-          setPanel((now) => (now === "give" ? null : "give"));
-        }}
-        onRest={() => setPanel((now) => (now === "rest" ? null : "rest"))}
-      />
-      <div class="slips">
-        {panel === "ask" ? (
-          <AskPanel
-            topics={player?.topics ?? []}
-            context={topicContext}
+      <div class="talk-body">
+        <Said partner={partner} short={short} content={content}>
+          <TalkLog
+            record={record}
+            met={met}
+            name={name}
             lang={lang}
-            partner={partner}
-            followUps={followUps}
-            disabled={owing}
-            willGo={late(costs?.ask ?? null)}
-            flash={flash}
-            signal={play.guide.signal("topic-chips")}
-            underRequest={flows.state.request !== null}
-            onAsk={(topic) => {
-              cancelRequest();
-              play.ask(topic.id, topic.name);
-            }}
-            onFollow={(entry) => {
-              cancelRequest();
-              play.askSource(entry.id, entry.text);
-            }}
-            onClose={close}
-          />
-        ) : null}
-        {panel === "tell" ? (
-          <SayPanel
+            scene={scene}
+            onPoint={(npc) => play.pointTo(npc, partner)}
+            onSeek={(npc) => play.seek(npc, partner)}
             entries={entries}
-            offers={player?.offers.tell ?? []}
-            lang={lang}
-            name={name}
-            disabled={owing}
-            onTell={(entry, how) => {
-              setPanel(null);
-              play.other("tell", { entry: entry.id, how }, entry.text);
-            }}
-            onClose={close}
+            onSource={gone ? null : (entry, subject) => play.askSource(entry, subject)}
+            onFollowUp={
+              gone
+                ? null
+                : (said, follow) => {
+                    if (said.came?.result !== undefined) said.came.result.follow = null;
+                    close();
+                    cancelRequest();
+                    flows.begin("entrust", partner, follow);
+                  }
+            }
+            signal={(key) => signalClass(play, key)}
           />
-        ) : null}
-        {panel === "entrust" ? (
-          <Picker inline testId="picker-entrust" title={t("asks.title", { name })} groups={groupsOfEntrust()} empty={t("picker.other.empty")} onPick={(option, group) => chooseEntrust(option, group)} onClose={close} />
-        ) : null}
-        {panel === "askSource" ? (
-          <Picker
-            inline
-            testId="picker-askSource"
-            title={t("picker.source.title2")}
-            groups={sourceGroups(entries, lang, sourceEntry)}
-            empty={t("picker.source.empty2")}
-            onPick={(option) => {
-              setPanel(null);
-              play.askSource(option.id, option.name);
-            }}
-            onClose={close}
-          />
-        ) : null}
-        {panel === "give" && more !== null ? (
-          <GivePanel
-            give={more.give}
-            name={name}
-            lang={lang}
-            onPromise={(offer) => {
-              setPanel(null);
-              flows.begin("promise", partner, offer);
-            }}
-            onGift={() => setPanel("gift")}
-            onClose={close}
-          />
-        ) : null}
-        {panel === "rest" ? (
-          <RestPanel
-            items={items}
-            name={name}
-            lang={lang}
-            onKeep={keepNow}
-            onGive={() => setPanel("give")}
-            onAccept={(wants) => {
-              setPanel(null);
-              flows.accept(partner, wants);
-            }}
-            onClose={close}
-          />
-        ) : null}
-        {panel === "gift" && gift !== null ? <GiftPanel gift={gift} relation={relation} name={name} lang={lang} disabled={owing} onGive={give} onClose={close} /> : null}
-        <RequestCard flows={flows} lang={lang} scene={scene} late={late} owing={owing} />
+          <p class={`dialogue-line${empty || thinking ? "" : " sr-only"}${prompting ? " is-prompt" : ""}`} data-testid="dialogue-line" data-thinking={thinking} aria-live="polite">
+            {line}
+          </p>
+        </Said>
+        {!short ? null : (
+          <div class="talk-panel" data-testid="talk-panel">
+            {panel === "about" && person !== null && scene !== null ? <About person={person} frame={frame} scene={scene} play={play} lang={lang} onClose={close} /> : null}
+            {panel === "ask" ? (
+              <AskPanel
+                topics={player?.topics ?? []}
+                context={topicContext}
+                lang={lang}
+                partner={partner}
+                followUps={followUps}
+                disabled={owing}
+                willGo={late(costs?.ask ?? null)}
+                flash={flash}
+                signal={play.guide.signal("topic-chips")}
+                onAsk={(topic) => {
+                  close();
+                  cancelRequest();
+                  play.ask(topic.id, topic.name);
+                }}
+                onFollow={(entry) => {
+                  close();
+                  cancelRequest();
+                  play.askSource(entry.id, entry.text);
+                }}
+                onClose={close}
+              />
+            ) : null}
+            {panel === "tell" ? (
+              <SayPanel
+                entries={entries}
+                offers={player?.offers.tell ?? []}
+                lang={lang}
+                name={name}
+                disabled={owing}
+                onTell={(entry, how) => {
+                  close();
+                  play.other("tell", { entry: entry.id, how }, entry.text);
+                }}
+                onClose={close}
+              />
+            ) : null}
+            {panel === "entrust" ? <Picker inline testId="picker-entrust" title={t("asks.title", { name })} groups={groupsOfEntrust()} empty={t("picker.other.empty")} onPick={(option, group) => chooseEntrust(option, group)} onClose={close} /> : null}
+            {panel === "askSource" ? (
+              <Picker
+                inline
+                testId="picker-askSource"
+                title={t("picker.source.title2")}
+                groups={sourceGroups(entries, lang, sourceEntry)}
+                empty={t("picker.source.empty2")}
+                onPick={(option) => {
+                  close();
+                  play.askSource(option.id, option.name);
+                }}
+                onClose={close}
+              />
+            ) : null}
+            {panel === "give" && more !== null ? (
+              <GivePanel
+                give={more.give}
+                name={name}
+                lang={lang}
+                onPromise={(offer) => {
+                  close();
+                  flows.begin("promise", partner, offer);
+                }}
+                onGift={() => setPanel("gift")}
+                onClose={close}
+              />
+            ) : null}
+            {panel === "rest" ? (
+              <RestPanel
+                items={items}
+                name={name}
+                lang={lang}
+                onKeep={keepNow}
+                onGive={() => setPanel("give")}
+                onAccept={(wants) => {
+                  close();
+                  flows.accept(partner, wants);
+                }}
+                onClose={close}
+              />
+            ) : null}
+            {panel === "gift" && gift !== null ? <GiftPanel gift={gift} relation={relation} name={name} lang={lang} disabled={owing} onGive={give} onClose={close} /> : null}
+            {panel === null && card !== null ? <RequestCard request={card} flows={flows} lang={lang} scene={scene} late={late} owing={owing} /> : null}
+          </div>
+        )}
+      </div>
+      <div class="talk-foot">
+        {gone ? (
+          <div class="verbs verbs-talk">
+            <button type="button" class="verb ink-act act-leave" ref={dismissButton} data-testid="request-close" onKeyDown={notHeld} onClick={() => play.putAway()}>
+              <span>{t("request.close")}</span>
+              <Underline seed="request-close" />
+            </button>
+          </div>
+        ) : (
+          <>
+            <div class="talk-put">
+              {tasks.map((task) => (
+                <InkAct key={task.id} seed={task.id} class="talk-task" data-testid="person-task" data-id={task.id} data-verb={task.action?.verb} disabled={owing || opened(task.action?.verb)} onClick={() => play.flows.run(task)}>
+                  {actionLabel(task, scene, lang)}
+                </InkAct>
+              ))}
+              {panel === null && !owing ? <ClerkRequest play={play} frame={frame} npc={partner} /> : null}
+              <ContextRow
+                signal={(key) => signalClass(play, key)}
+                items={items}
+                name={name}
+                lang={lang}
+                disabled={owing}
+                restOpen={panel === "rest"}
+                onAccept={(wants) => {
+                  setPanel(null);
+                  cancelRequest();
+                  flows.accept(partner, wants);
+                }}
+                onDecline={(wants) => flows.decline(wants)}
+                onKeep={keepNow}
+                onGive={() => toggle("give")}
+                onRest={() => toggle("rest")}
+              />
+            </div>
+            {play.canType && card?.words === undefined ? <TypedBox lang={lang} play={play} npc={partner} name={name} /> : null}
+            {why === null ? null : (
+              <p class="talk-off" data-testid="talk-off" data-verb={off} role="status">
+                {why}
+              </p>
+            )}
+            {lateAct && !saidLate ? (
+              <p class="talk-late" data-testid="talk-late" role="note">
+                <span aria-hidden="true">※ </span>
+                {willGo(name)}
+              </p>
+            ) : null}
+            <div class="verbs verbs-talk" role="group" aria-label={t("dialogue.inTalk")} data-testid="talk-verbs">
+              {mainButton("ask")}
+              {mainButton("entrust")}
+              {asking ? null : entrustMore}
+              {mainButton("tell")}
+              {giftButton}
+              {mainButton("leave")}
+            </div>
+          </>
+        )}
       </div>
     </section>
   );

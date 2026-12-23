@@ -149,7 +149,21 @@ FRAME: tuple[Row, ...] = (
         "what to say",
         "总管站在哪里、在和谁谈话、每件事要花多久、手边有什么、能说什么",
     ),
+    row(
+        "player.tonight",
+        "",
+        KNOWN,
+        "on the last day, what the manager has given out for the night and who asked for it",
+        "灯会当天：总管把什么许给了谁，谁开口要过",
+    ),
     row("player.thinking", "", PUBLIC, "whose words are being waited for", "正在等谁开口"),
+    row(
+        "player.listening",
+        "",
+        PUBLIC,
+        "who is listening to a sentence the manager typed",
+        "谁在听总管打的那句话",
+    ),
     row(
         "people[]",
         "id known hearts likes_known gifts card met asked",
@@ -188,7 +202,7 @@ FRAME: tuple[Row, ...] = (
     ),
     row(
         "tasks[]",
-        "id kind job text why next state blocker action window expected waiting",
+        "id kind job text why next state blocker action window panel aside expected waiting",
         KNOWN,
         "from the notebook, the manager's actions, the clock, routines, positions and "
         "accepted jobs",
@@ -253,10 +267,10 @@ FRAME: tuple[Row, ...] = (
     ),
     row(
         "board",
-        "helpers need both hours window stop deadline needs statement truth peace",
+        "helpers need both willing called hours window stop deadline needs statement truth peace",
         KNOWN,
-        "how the three jobs stand: the helpers, the work, the last statement in public, the grudge",
-        "三件事的进展：帮手、施工、最近一次当众陈述、积怨",
+        "how the three jobs stand: helpers, who said yes and is not in, work, statement, grudge",
+        "三件事的进展：帮手、答应了还没到的人、施工、最近一次当众陈述、积怨",
     ),
     row(
         "moments[]",
@@ -285,7 +299,7 @@ EVENTS: tuple[Row, ...] = (
     ),
     row(
         "action_ack arrived talk_start talk_end declined asked heard look_start look_refused"
-        " boat_view inspected",
+        " boat_view inspected meant",
         "",
         KNOWN,
         "what the manager did, and what came of it",
@@ -293,7 +307,7 @@ EVENTS: tuple[Row, ...] = (
     ),
     row(
         "told[manager] lie_caught entrusted entrust_done entrust_withdrawn testified convened"
-        " pledged pledge_empty pledge_kept pledge_broken spoke stated feast answered",
+        " pledged pledge_empty pledge_kept pledge_broken spoke stated feast book_mended answered",
         "",
         KNOWN,
         "the dealings of the manager with people",

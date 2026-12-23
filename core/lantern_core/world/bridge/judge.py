@@ -67,7 +67,7 @@ from lantern_core.cognition import relations
 from lantern_core.cognition.beliefs import SELF_SEEN, UNKNOWN
 from lantern_core.cognition.props import ExclusiveGroups, Prop, lineage
 from lantern_core.inputs import InputError
-from lantern_core.world.bridge import agenda_terms, converse, marks, notebook
+from lantern_core.world.bridge import account, agenda_terms, converse, marks, notebook
 from lantern_core.world.bridge.converse import ack
 from lantern_core.world.bridge.data import SCRIPT
 from lantern_core.world.bridge.lore import lore
@@ -165,7 +165,10 @@ def holds(
     props: Mapping[str, Prop],
     groups: ExclusiveGroups,
 ) -> bool:
-    """Whether the relation holds between two entries of the notebook, by their props alone."""
+    """Whether the relation holds between two entries of the notebook, by their props alone. A
+    note of the matter between the families (``account``) stands to nothing."""
+    if account.is_note(evidence["prop"]) or account.is_note(claim["prop"]):
+        return False
     if relation == "unsupported":
         return unsupported(props[evidence["prop"]], props[claim["prop"]], props)
     if relation == "contradicts":

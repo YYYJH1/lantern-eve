@@ -168,7 +168,7 @@ async function putSave(page: Page, name: string, recording: Recording): Promise<
   return page.evaluate(
     ([saveName, replay, tick, hash]) =>
       new Promise<number>((resolve, reject) => {
-        const open = indexedDB.open("lantern-eve", 1);
+        const open = indexedDB.open("lantern-eve-saves", 1);
         open.onupgradeneeded = () => {
           const db = open.result;
           if (!db.objectStoreNames.contains("saves")) db.createObjectStore("saves", { keyPath: "id", autoIncrement: true });
@@ -178,7 +178,9 @@ async function putSave(page: Page, name: string, recording: Recording): Promise<
         open.onsuccess = () => {
           const db = open.result;
           const tx = db.transaction(["saves", "replays"], "readwrite");
-          const added = tx.objectStore("saves").add({ name: saveName, savedAt: new Date(0).toISOString(), tick, hash });
+          const header = (replay as { header: { core_version: string; content_hash: string } }).header;
+          const made = { core: header.core_version, content: header.content_hash };
+          const added = tx.objectStore("saves").add({ name: saveName, savedAt: new Date(0).toISOString(), tick, hash, made });
           added.onsuccess = () => {
             const id = added.result as number;
             tx.objectStore("replays").put({ id, replay });

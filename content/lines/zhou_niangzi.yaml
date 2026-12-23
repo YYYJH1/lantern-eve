@@ -140,6 +140,11 @@ lines:
   gift_dislike:
     - {zh: "{item}我不碰。家里有一个爱喝的就够我烦了。", en: "I don't touch {item}. One drinker in the house is trouble enough."}
     - {zh: "{item}就算了，你留着吧。", en: "Never mind the {item}. Keep it."}
+helping:
+  will_wait:
+    - {zh: "行，我愿意来。可我得有个伴儿，再有{n}个熟人先去，我就到。", en: "Fine, I'm willing. But I want company. I'll be there when I see {faces}."}
+  will_call:
+    - {zh: "行，我愿意来。你在街上招呼一声，我听见就到。", en: "Fine, I'm willing. Put out the call in the street, and I'll be there when I hear it."}
 frames:
   seen:
     - {zh: "{line}。您要问亲眼见过的人，找我就对了。", en: "{line}. If you need a witness, you can ask me."}
@@ -171,3 +176,75 @@ frames:
 hedges:
   - {zh: 八成是, en: "I'll bet"}
   - {zh: 我看多半是, en: "I'd say"}
+greet:
+  - id: new
+    when: [{kind: acquainted, is: new}]
+    lines:
+      - {zh: "哟，这就是新来的总管？我跟你讲，镇上的事，问我就对了。", en: "Oh, is this the new Manager? I'll tell you, if you want to know about this town, you ask me."}
+  - id: broken
+    when: [{kind: promised, state: broken}]
+    lines:
+      - {zh: "总管，你答应的事，街坊可都看着呢。", en: "The neighbours are all watching that promise of yours, Manager."}
+  - id: tonight
+    when: [{kind: after, day: 5, hour: 6}, {kind: wish_granted}]
+    once: true
+    lines:
+      - {zh: "晚上我在后排卖桂花糕，糕都蒸上了。", en: "I'm selling osmanthus cakes in the back row tonight. They're in the steamer now."}
+  # once, at the first talk after they know of the clan book: the words are `account.after`
+  - {id: book, when: [{kind: book_mended}], once: true, words: account}
+  - id: festival
+    when: [{kind: after, day: 5, hour: 15}]
+    lines:
+      - {zh: "今晚都穿体面点，全镇的人都看着呢。", en: "Wear something nice tonight. The whole town will be looking."}
+  - id: truth
+    when: [{kind: flag, flag: truth_told}]
+    once: true
+    lines:
+      - {zh: "原来是这么回事。我可没传错，是别人传错了。", en: "So that's how it was. I never got it wrong, mind you. The others did."}
+  - id: peace
+    when: [{kind: flag, flag: reconcile_seen}]
+    once: true
+    lines:
+      - {zh: "两家坐到一张桌上了。我跟你讲，这一天我等了多少年。", en: "Both families at one table. I'll tell you, I've waited years for this."}
+  - id: bridge
+    when: [{kind: flag, flag: bridge_fixed}]
+    once: true
+    lines:
+      - {zh: "桥一通，我去集市又快了。晚到一刻钟，好多话就听不着了。", en: "Now the bridge is open I get to the market faster. A quarter of an hour late and you miss half the news."}
+  - id: kept
+    when: [{kind: promised, state: kept}]
+    once: true
+    lines:
+      - {zh: "说话算数的人，我逢人就夸。", en: "When somebody keeps their word, I tell everyone I meet."}
+  - id: again
+    when: [{kind: acquainted, is: today}]
+    lines:
+      - {zh: "你又来啦？说吧，说吧。", en: "You again? Go on, go on."}
+  - id: plain
+    lines:
+      - {zh: "你问吧，街上的事我门儿清。", en: "Ask away. Not much gets past me."}
+      - {zh: "我可不是爱说闲话的人啊。", en: "I'm not one to gossip, you understand."}
+chat:
+  - id: festival
+    when: [{kind: after, day: 5, hour: 15}]
+    lines:
+      - {zh: "晚上早点来，晚了没地方站。", en: "Come early tonight, or there'll be nowhere left to stand."}
+  - id: plain
+    lines:
+      - {zh: "这话你可别说是我讲的。", en: "You didn't hear it from me."}
+      - {zh: "锅上还炖着汤，我不跟你多说了。", en: "There's soup on the stove. I can't stop."}
+epilogue:
+  - id: peace
+    when: [{kind: flag, flag: reconciled}]
+    text: {zh: "周娘子在集市碰见李老太，两个人站着说了半个时辰。全镇的事，都说到了。", en: "Madam Zhou ran into Granny Li at the market, and the two of them stood talking for an hour. They covered everything in town."}
+  - id: truth
+    when: [{kind: flag, flag: truth_told}]
+    text: {zh: "有人来问断栏的事，周娘子这回只答了一句，去看《镇报》。", en: "When people came asking about the railing, Madam Zhou for once had only one thing to say: go and read the Town Gazette."}
+  - id: slighted
+    when: [{kind: slighted}]
+    text: {zh: "周娘子那晚没去看灯。第二天在街上问了一圈，知道得比去过的人还细。", en: "Madam Zhou did not go to see the lanterns. After a day of asking up and down the street, Madam Zhou knew more about it than anyone who had been there."}
+  - id: called_off
+    when: [{not: {any: [{kind: flag, flag: bridge_fixed}, {kind: flag, flag: detour_done}]}}]
+    text: {zh: "灯没游成，周娘子念叨了一个月。每念叨一回，怪的人就换一个。", en: "Madam Zhou went on for a month about the parade that never was. Each time a different person was to blame."}
+  - id: plain
+    text: {zh: "今年的灯会，周娘子讲了一个月。每讲一回，都多出一点来。", en: "Madam Zhou told the story of this year's festival for a month. It grew a little with every telling."}

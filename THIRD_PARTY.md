@@ -2,7 +2,7 @@
 
 # Third-party components
 
-The game is released under the [MIT licence](LICENSE). The website carries the components listed below. Licence files for npm packages, Pyodide and Python are under `licenses/`. Each font has its own `OFL.txt`. The repository's `tools/sprite-kit` and `tools/ink_ui` produce the town art and paper edges. The page synthesizes its sounds with Web Audio.
+The game is released under the [MIT licence](LICENSE). The website carries the components listed below. Licence files for npm packages, Pyodide and Python are under `licenses/`. Each font has its own `OFL.txt`. The repository's `tools/sprite-kit` and `tools/ink_ui` produce the town art, the portraits and the paper edges. The page synthesizes its sounds with Web Audio.
 
 ## Web dependencies
 

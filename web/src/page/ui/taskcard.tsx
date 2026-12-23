@@ -6,6 +6,7 @@ import type { BridgeProgress } from "../hud.ts";
 import type { Play } from "../play.ts";
 import type { Scene } from "../scene.ts";
 import { type Commitment, type Expected, type SliceFrame, type Task, trackedTask } from "../slice.ts";
+import type { Tonight } from "../tonight.ts";
 import { actionLabel } from "./actions.ts";
 import { Dash, personName, placeName } from "./common.tsx";
 import { agreedText, spanText } from "./format.ts";
@@ -173,6 +174,8 @@ export interface TaskCardProps {
   yielded?: boolean;
   /** How the bridge stands (`hud.bridge`), for what its crew still lacks, which the note says where the bridge is the thing. */
   bridge?: BridgeProgress | null;
+  /** What is settled for the last night (`player.tonight`), for the task that opens its sheet. */
+  tonight?: Tonight | null;
 }
 
 /**
@@ -183,10 +186,12 @@ export interface TaskCardProps {
  * the brief guidance gets the goal, why, what is in the way, and the time and place, and neither the next step nor the phrase
  * (`Guide.brief`): the clan elder gives them when asked.
  *
- * The note is open for each new task, and the player folds it by pressing the slip. It opens again for the next task, and where the
- * help points at something in it. The slip only stresses a task: every act stays where it is.
+ * The note is open for each new task, and the player folds it by pressing the slip. A press on the map, and a walk that starts, fold it
+ * too, since it lies over the people and the streets the manager makes for; a press on the slip, and a walk that such a press starts, do
+ * not. It opens again for the next task, and where the help points at something in it. The slip only stresses a task: every act stays
+ * where it is.
  */
-export function TaskCard({ slice, scene, lang, play, verbs, ended = false, today, yielded = false, bridge = null }: TaskCardProps) {
+export function TaskCard({ slice, scene, lang, play, verbs, ended = false, today, yielded = false, bridge = null, tonight = null }: TaskCardProps) {
   const tasks = slice.tasks;
   const task = trackedTask(tasks);
   const brief = play.guide.brief;
@@ -217,6 +222,24 @@ export function TaskCard({ slice, scene, lang, play, verbs, ended = false, today
       foldedForStage.current = null;
     }
   }, [yielded]);
+  // Folded by the player's way about the town, the note is not opened again when the stage is free.
+  const fold = (): void => {
+    foldedForStage.current = null;
+    setFolded(key);
+  };
+  const seenTurns = useRef(play.state.mapTurns);
+  useEffect(() => {
+    if (play.state.mapTurns > seenTurns.current) fold();
+    seenTurns.current = play.state.mapTurns;
+  }, [play.state.mapTurns]);
+  const isWalking = (): boolean => play.state.destination !== null || play.state.approach !== null;
+  const walking = isWalking();
+  /** Whether the manager was walking when the slip last looked, or when it was last pressed. */
+  const seenWalking = useRef(walking);
+  useEffect(() => {
+    if (walking && !seenWalking.current) fold();
+    seenWalking.current = walking;
+  }, [walking]);
   const open = folded !== key;
   const done = task?.state === "done";
   const noteRef = useNoteRoom();
@@ -236,7 +259,17 @@ export function TaskCard({ slice, scene, lang, play, verbs, ended = false, today
     play.flows.run(task);
   };
   return (
-    <div class="slip" data-testid="topbar-task" data-state={barState} data-id={task?.id ?? ""} data-open={open}>
+    <div
+      class="slip"
+      data-testid="topbar-task"
+      data-state={barState}
+      data-id={task?.id ?? ""}
+      data-open={open}
+      // A walk that a press in here has just started is not news to the slip.
+      onClick={() => {
+        seenWalking.current = isWalking();
+      }}
+    >
       <section class={`slip-card${signalClass(play, "task-card")}`} data-sig="task-card" data-testid="task-card" data-state={task?.state ?? "none"} data-id={task?.id ?? ""} aria-label={t("task.title")}>
         <button type="button" class="slip-head" data-testid="slip-head" aria-expanded={open} aria-controls="slip-note" onClick={() => {
             foldedForStage.current = null;
@@ -312,6 +345,15 @@ export function TaskCard({ slice, scene, lang, play, verbs, ended = false, today
                   <button type="button" class={`act${signalClass(play, "task-do")}`} data-sig="task-do" data-testid="task-do" data-verb={task.action.verb} onClick={() => runTask(task)}>
                     {actionLabel(task, scene, lang)}
                     <Underline seed={task.id} />
+                  </button>
+                </p>
+              )}
+              {/* Not the action of the task: the time can still be run on while this is offered. */}
+              {task.panel !== "tonight" || tonight === null || tonight.way === "none" || !play.playing ? null : (
+                <p class="note-do">
+                  <button type="button" class="act" data-testid="tonight-open" aria-haspopup="dialog" onClick={() => play.openTonight()}>
+                    {t("tonight.open")}
+                    <Underline seed="tonight" />
                   </button>
                 </p>
               )}

@@ -123,7 +123,9 @@ async function followTask(page: Page): Promise<string> {
     .not.toBeNull();
   await untilHeld(page);
   const partner = (await page.evaluate(() => window.__lantern.play.state.talk?.npc ?? null)) ?? "";
-  await expect(page.getByTestId("person-card")).toHaveAttribute("data-person", partner);
+  // The talk is on the sheet, which is the partner's, and there is no card of the partner beside it.
+  await expect(page.getByTestId("talk-strip")).toHaveAttribute("data-npc", partner);
+  await expect(page.locator(`[data-testid="person-card"][data-person="${partner}"]`)).toHaveCount(0);
   return partner;
 }
 
@@ -145,7 +147,7 @@ test.describe("the game the opening page starts", () => {
     await expect(page.getByTestId("tutorial-step")).toHaveText("带教 第 1 步，共 4 步");
     await expect(page.getByTestId("tutorial-title")).toHaveText(zh["tut.granny.title"]);
     await expect(card).toContainText("李老太");
-    await expect(page.getByTestId("tut-task")).toContainText("借到李家的第一批竹料");
+    await expect(page.getByTestId("tut-task")).toContainText("借到李家的第一批竹子");
     await snap(page, "tutorial-granny");
     // The acts around the manager are all there from the first step, with the core's reason for those that cannot be done: no minutes, and no day.
     await expect(page.getByTestId("verb-rally")).toHaveAttribute("aria-disabled", "false");
@@ -175,17 +177,18 @@ test.describe("the game the opening page starts", () => {
     // The ring marks Granny Li, whose account is the first step of the trail.
     await expect(page.getByTestId("tutorial-line")).toHaveText(zh["tut.clerk.chip"]);
     await expect(page.getByTestId("map-ping")).toHaveAttribute("data-id", "li_laotai");
-    // The person card has one button for asking Granny Li, though two tasks end in asking her.
-    await expect(page.getByTestId("person-card")).toHaveAttribute("data-person", "li_laotai");
-    await expect(page.getByTestId("person-card").getByTestId("person-task")).toHaveCount(1);
-    await expect(page.getByTestId("person-card").getByTestId("person-task")).toHaveText("问问李老太");
-    // What the town says of her is one line in a talk, which opens on a click.
-    await expect(page.getByTestId("person-bio")).toHaveAttribute("data-folded", "true");
-    await expect(page.getByTestId("person-bio-text")).toBeHidden();
-    await snap(page, "person-card-in-a-talk");
+    // The sheet has one button for asking Granny Li, though two tasks end in asking her.
+    await expect(page.getByTestId("talk-area").getByTestId("person-task")).toHaveCount(1);
+    await expect(page.getByTestId("talk-area").getByTestId("person-task")).toHaveText("问问李老太");
+    // What the town says of her is behind "About" at the head of the sheet.
+    await expect(page.getByTestId("talk-strip").getByTestId("person-bio")).toHaveCount(0);
+    await page.getByTestId("talk-about").click();
+    await expect(page.getByTestId("talk-about-panel").getByTestId("person-bio-text")).toBeVisible();
+    await snap(page, "about-in-a-talk");
+    await page.getByTestId("talk-about").click();
+    await expect(page.getByTestId("talk-about-panel")).toHaveCount(0);
 
     // --- 3. Ask Granny Li about the rumour, then follow the notebook's lead to each source in turn.
-    await page.getByTestId("request-close").click();
     // The talk folded the note of the slip: the player opens it to press the phrase that asks the source.
     await openTheNote(page);
     await page.getByTestId("task-do").click();
@@ -196,7 +199,6 @@ test.describe("the game the opening page starts", () => {
       await page.locator('[data-testid="topic-chip"][data-id="li_er"]').click();
     });
     expect(await notebookCount(page)).toBe(1);
-    await page.getByTestId("person-card").scrollIntoViewIfNeeded();
     await snap(page, "granny-li-says-what-she-heard");
     const trail = page.getByTestId("source-trail");
     const sources = trail.getByTestId("source-trail-person");
@@ -216,7 +218,7 @@ test.describe("the game the opening page starts", () => {
       await snap(page, `source-trail-${next}`);
       await trail.getByTestId("source-trail-next").click();
       await expect(page.getByTestId("notebook")).toHaveAttribute("data-open", "false");
-      await expect(page.getByTestId("person-card")).toHaveAttribute("data-person", next, { timeout: 90_000 });
+      await expect(page.getByTestId("talk-strip")).toHaveAttribute("data-npc", next, { timeout: 90_000 });
       const choice = page.getByTestId("picker-askSource").getByTestId("picker-option").first();
       await expect(choice).toHaveAttribute("data-id", claim ?? "");
       await snap(page, `asking-${next}-who-told-them`);
@@ -428,9 +430,9 @@ test.describe("the game the opening page starts", () => {
     expect((await appliedActions(lantern)).filter((a) => a.type === "entrust" && a.kind === "material")).toEqual([]);
     await snap(page, "li-da-preview");
 
-    // --- 8. Li Da promises: the answer is where the preview was, and what he agreed is in the ledger
+    // --- 8. Li Da promises: the card of the preview goes, the answer is in the log with what it led to under it, and what he agreed is in the ledger
     await page.getByTestId("request-confirm").click();
-    await expect(request).toHaveAttribute("data-phase", "result");
+    await expect(request).toHaveCount(0);
     await expect(page.getByTestId("request-result")).toHaveAttribute("data-ok", "true");
     await expect(page.getByTestId("request-result")).toHaveText("李大答应了。");
     await expect(page.getByTestId("request-facts")).toHaveCount(0);
@@ -567,11 +569,11 @@ test.describe("the game the opening page starts", () => {
     // of the bamboo, which the bridge still lacks. The bar and the card say so, with the reason of the change; the other tasks of the second
     // morning are the timber (the helpers are asked for once a batch after the first is promised, or from the afternoon; the lead on how the
     // bridge broke comes at noon, the peace on the third morning).
-    await expect(page.getByTestId("topbar-task-text")).toHaveText("凑齐竹料");
+    await expect(page.getByTestId("topbar-task-text")).toHaveText("凑齐竹子");
     const next = page.getByTestId("task-card");
     await expect(next).toHaveAttribute("data-id", "t_bamboo_rest");
     await expect(next).toHaveAttribute("data-state", "open");
-    await expect(page.getByTestId("task-changed")).toHaveText("「借到李家的第一批竹料」已办妥。接下来是「凑齐竹料」");
+    await expect(page.getByTestId("task-changed")).toHaveText("「借到李家的第一批竹子」已办妥。接下来是「凑齐竹子」");
     await expect(page.getByTestId("task-why")).toHaveText("修桥要十根竹料，桥边已有四根，还差六根。");
     await expect(page.getByTestId("task-next")).toHaveText("竹料还差六根。请李大再送一批。");
     await expect(page.getByTestId("task-do")).toHaveText("请李大帮忙");
@@ -603,7 +605,7 @@ test.describe("the game the opening page starts", () => {
     await expect(page.getByTestId("truth-state")).toHaveAttribute("data-state", "open");
     await expect(page.getByTestId("truth-need")).toHaveText(["至少有五位熟面孔在场", "在场者中至少有六成信服", "族长认可这一说法"]);
     await page.getByTestId("board-tab-peace").click();
-    await expect(page.getByTestId("peace-act")).toHaveCount(3);
+    await expect(page.getByTestId("peace-act")).toHaveCount(4);
     await expect(page.getByTestId("peace-witness")).toHaveText("两家和好尚缺见证人");
     await snap(page, "the-board-of-the-second-day", 400, { width: 1280, height: 1100 });
     await page.getByTestId("board-tab-peace").click();
@@ -617,7 +619,7 @@ test.describe("the game the opening page starts", () => {
     await expect(page.getByTestId("elder-text")).toHaveText("总管，竹料还差六根。请李大再送一批。");
     await snap(page, "the-elder-comes-by");
     await page.getByTestId("elder-close").click();
-    await expect(page.getByTestId("topbar-task-text")).toHaveText("凑齐竹料");
+    await expect(page.getByTestId("topbar-task-text")).toHaveText("凑齐竹子");
     expect(lantern.pageErrors).toEqual([]);
   });
 });

@@ -27,6 +27,15 @@ export function Stat({ id, icon, label, children, sub, extra }: { id: string; ic
   );
 }
 
+/** The small line under a number of the board that says what the number is. */
+function StatNote({ of }: { of: "promised" | "turnout" | "reputation" }) {
+  return (
+    <dd class="stat-note" data-testid={`note-${of}`}>
+      {t(`board.note.${of}`)}
+    </dd>
+  );
+}
+
 /** What the cost stands against: the cap of the game, and how far the budget gate has cut the models down. */
 function costSub(cap: number | null, stage: number | null): string | null {
   const parts: string[] = [];
@@ -140,10 +149,10 @@ export function FestivalCard({ frame, lang }: { frame: ViewFrame | null; lang: L
     <div class="lrow lrow-block" data-testid="hud-festival">
       <span class="lrow-label">{t("hud.festival")}</span>
       <dl class="stats lrow-body">
-        <Stat id="promised" icon={null} label={t("hud.promised")}>
+        <Stat id="promised" icon={null} label={t("hud.promised")} extra={<StatNote of="promised" />}>
           {hud.promised === null ? <Dash /> : t("unit.households", { n: count(lang, hud.promised) })}
         </Stat>
-        <Stat id="turnout" icon={null} label={t("hud.turnout")}>
+        <Stat id="turnout" icon={null} label={t("hud.turnout")} extra={<StatNote of="turnout" />}>
           {hud.turnout === null ? <Dash /> : t("unit.people", { n: count(lang, hud.turnout) })}
         </Stat>
         <Stat id="passage" icon={null} label={t("hud.passage")}>
@@ -168,7 +177,7 @@ export function ReputationPart({ frame }: { frame: ViewFrame | null }) {
     <div class="lrow lrow-block" data-testid="hud-you">
       <span class="lrow-label">{t("hud.you")}</span>
       <dl class="stats lrow-body">
-        <Stat id="reputation" icon={null} label={t("hud.reputation")}>
+        <Stat id="reputation" icon={null} label={t("hud.reputation")} extra={<StatNote of="reputation" />}>
           {stars === null ? (
             <Dash />
           ) : (

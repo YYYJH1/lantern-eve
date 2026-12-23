@@ -1,8 +1,8 @@
-"""What tools/ink_ui draws for the ink-and-paper interface: the paper edges and the brush marks.
+"""What tools/ink_ui draws for the ink-and-paper interface: paper edges, brush marks, portraits.
 
 The pictures are checked for what a page needs of them: the size (a 2x picture is a 1x picture twice
 as large), the colours of the page, an edge that has no seam where the bands meet and no paper on
-the outermost pixels. The marks module is checked against the script that writes it.
+the outermost pixels. The two modules of paths are checked against the scripts that write them.
 """
 
 from __future__ import annotations
@@ -14,11 +14,14 @@ from pathlib import Path
 
 import pytest
 
-from ink_ui import brush, marks, paper
+from ink_ui import brush, marks, paper, papercut, portraits
 
 REPO = Path(__file__).resolve().parents[1]
 PAPER = REPO / "web" / "public" / "ui" / "paper"
 INDEX = json.loads((PAPER / "index.json").read_text(encoding="utf-8"))
+CAST = json.loads(
+    (REPO / "content" / "compiled" / "cast_bridge_v0.json").read_text(encoding="utf-8")
+)
 
 
 def read_png(path: Path) -> tuple[int, int, list[bytes]]:
@@ -179,6 +182,34 @@ def test_the_marks_are_made_the_same_way_every_time() -> None:
     seals = marks.marks()["SEALS"]
     assert isinstance(seals, dict)
     assert seals["done"]["wide"]["paths"] != seals["delivered"]["wide"]["paths"]
+
+
+def test_the_portraits_module_is_what_the_script_writes() -> None:
+    written = portraits.OUT.read_text(encoding="utf-8")
+    assert portraits.render() == written, "run: uv run python tools/ink_ui/portraits.py"
+    assert portraits.render() == portraits.render()
+
+
+def test_every_person_of_the_cast_has_a_portrait_and_nobody_else() -> None:
+    assert sorted(portraits.PEOPLE) == sorted(person["id"] for person in CAST["people"])
+
+
+@pytest.mark.parametrize("name", sorted(portraits.PEOPLE))
+def test_a_portrait_has_two_faces_and_runs_little_over_its_field(name: str) -> None:
+    parts = portraits.PEOPLE[name]()
+    assert set(parts) == {"back", "plain", "stern", "front"}
+    assert parts["plain"] != parts["stern"]
+    pieces = [piece for part in parts.values() for piece in part]
+    tones = {tone for tone, _ in pieces}
+    assert tones <= {*papercut.PAPERS, papercut.PAGE}
+    # The sheet of ink holds the drawing together, and some cuts go through to the page.
+    assert {papercut.INK, papercut.PAGE} <= tones
+    for _, outline in pieces:
+        for start, segments in papercut.rings(outline):
+            for x, y in [start, *(point for _, points in segments for point in points)]:
+                # clothes and poles run over the edge of the field, where the page cuts them
+                assert -portraits.W / 8 <= x <= portraits.W * 9 / 8
+                assert -portraits.H / 8 <= y <= portraits.H * 9 / 8
 
 
 def test_a_stroke_has_the_widths_it_was_asked_for() -> None:

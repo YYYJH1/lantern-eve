@@ -167,6 +167,18 @@ predicates:
     neg:
       zh: "{who}说话算数"
       en: "{who} keeps their word"
+  owned_up:
+    zh: "{who}认了{what}是自己弄断的"
+    en: "{who} has owned up to breaking {what}"
+    neg:
+      zh: "{who}没有认过弄断{what}"
+      en: "{who} has not owned up to breaking {what}"
+  recorded:
+    zh: "{where}那边记过一笔"
+    en: "there is an entry at {where}"
+    neg:
+      zh: "{where}那边没记过这一笔"
+      en: "there is no entry at {where}"
   # The public correction quotes the words passed on. Li Er can explain the lantern separately.
   set_straight:
     zh: "{who}只说在{where}见过{whom}。这句原话已当众核实"

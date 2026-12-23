@@ -15,9 +15,16 @@ import type {
   ReplayStatus,
   SaveMeta,
 } from "../shared/protocol.ts";
+import { PROVIDERS } from "../shared/providers.ts";
 import { applyCalls, type CallLog, emptyLog } from "./calls.ts";
 import { anotherVariant, randomSeed } from "./truths.ts";
 import { type HostPort, serverUrlFor, WsHostPort } from "./ws-source.ts";
+
+/** The notes of the host that say the core would not take what was asked of it: an input of the player's, or a new game. */
+const REFUSALS: ReadonlySet<string> = new Set(["input_refused", "bad_game"]);
+
+/** Whether a note of the host is a refusal by the core. The page says it in its own words (`error.refused`), and the original goes to the console. */
+export const isRefusal = (code: string): boolean => REFUSALS.has(code);
 
 export interface PageState {
   phase: "boot" | "ready" | "failed";
@@ -280,6 +287,17 @@ export class HostClient {
     this.changed();
   }
 
+  /**
+   * Whether there is a model to ask. The server host says when the page connects, and what is picked in the menu changes nothing
+   * there. In the browser host it is a provider that needs no key, or whose key the page holds.
+   */
+  get hasModel(): boolean {
+    const said = this.state.ready?.model;
+    if (said !== undefined) return said;
+    const { provider, keys } = this.state.model;
+    return provider !== null && (!PROVIDERS[provider].needsKey || keys[provider] === true);
+  }
+
   call<T>(call: CallOp): Promise<T> {
     return this.request<T>((reqId) => ({ type: "call", reqId, call }));
   }
@@ -426,6 +444,7 @@ export class HostClient {
         // A reply that is slow to come is not something to read in a list of what the host handled. The
         // player's side shows it as a line in the talk (see play.ts).
         if (message.code === "thinking") break;
+        if (isRefusal(message.code)) console.warn(`${message.code}: ${message.message}`);
         s.notices.push({ code: message.code, message: message.message });
         if (s.notices.length > 10) s.notices.shift();
         break;

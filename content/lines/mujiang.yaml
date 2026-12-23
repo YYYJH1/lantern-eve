@@ -134,6 +134,11 @@ lines:
   gift_dislike:
     - {zh: "{item}我不吃。放着吧。", en: "I don't eat {item}. Just leave them."}
     - {zh: "{item}……我不沾这个。谢了。", en: "Some {item}... not for me. Thanks."}
+helping:
+  will_wait:
+    - {zh: "这活我愿意干。人少了抬不动，再有{n}个熟人到了我就来。", en: "I'm willing. Lifting a beam takes more hands, though. I'll come when I see {faces} there."}
+  will_call:
+    - {zh: "这活我愿意干。你招呼一声，我带上家伙就来。", en: "I'm willing. Put out the call, and I'll bring my tools and come."}
 frames:
   seen:
     - {zh: "{line}。这事我亲眼见过，错不了。", en: "{line}. I saw it myself. I'm certain of it."}
@@ -165,3 +170,56 @@ frames:
 hedges:
   - {zh: 看样子, en: "I'd say"}
   - {zh: 约莫, en: I reckon}
+greet:
+  - id: new
+    when: [{kind: acquainted, is: new}]
+    lines:
+      - {zh: "修桥的活归我。木头的事，你问我。", en: "The bridge work is mine. Anything to do with timber, ask me."}
+  - id: broken
+    when: [{kind: promised, state: broken}]
+    lines:
+      - {zh: "榫头差一分就合不上。你那句话，差得不止一分。", en: "A joint that's a hair out won't close. That promise of yours is out by more than a hair."}
+  - id: festival
+    when: [{kind: after, day: 5, hour: 15}]
+    lines:
+      - {zh: "今晚不干活，出来看灯。", en: "No work tonight. I'm off to look at the lanterns."}
+  - id: truth
+    when: [{kind: flag, flag: truth_told}]
+    once: true
+    lines:
+      - {zh: "断口是怎么来的，我心里也有数了。回头栏杆脚上，我多打一根榫。", en: "So that's what broke it. I'll put an extra tenon at the foot of the railing."}
+  - id: bridge
+    when: [{kind: flag, flag: bridge_fixed}]
+    once: true
+    lines:
+      - {zh: "新栏杆你扶过没有？使劲推，不怕。", en: "Have you tried the new railing? Push as hard as you like. It'll hold."}
+  - id: kept
+    when: [{kind: promised, state: kept}]
+    once: true
+    lines:
+      - {zh: "说好的你都办了。跟这样的人做事，踏实。", en: "You did what you said. I like working with people who do."}
+  - id: again
+    when: [{kind: acquainted, is: today}]
+    lines:
+      - {zh: "还有什么要问的？", en: "Something else to ask?"}
+  - id: plain
+    lines:
+      - {zh: "有话你说，我慢慢听。", en: "Say your piece. I'll hear it out."}
+      - {zh: "你说，我这会儿有空。", en: "Go on. I've time just now."}
+chat:
+  - id: bridge
+    when: [{kind: flag, flag: bridge_fixed}]
+    once: true
+    lines:
+      - {zh: "栏杆哪里松了，叫我一声。", en: "If the railing works loose anywhere, let me know."}
+  - id: plain
+    lines:
+      - {zh: "你忙你的。", en: "You get on, then."}
+      - {zh: "慢工出细活，不急。", en: "Good work takes time. No hurry."}
+epilogue:
+  - id: bridge
+    when: [{kind: flag, flag: bridge_fixed}]
+    at: west
+    text: {zh: "木匠收好工具，临走又回头推了推新栏杆。纹丝不动。", en: "The carpenter packed up the tools, then turned back and gave the new railing a push. It didn't budge."}
+  - id: plain
+    text: {zh: "木匠把没用上的木楔收回箱子里，说木头放得住，不急这一年。", en: "The carpenter put the unused wedges back in the chest. Wood keeps, the carpenter said, and a year won't hurt it."}

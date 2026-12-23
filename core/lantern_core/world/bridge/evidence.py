@@ -51,7 +51,7 @@ DAY_MINUTES = 24 * 60
 
 def items_at(entity_id: str) -> list[dict[str, Any]]:
     """The items of evidence the script puts in ``entity_id``, in the order of the script."""
-    return [ev for ev in SCRIPT["evidence"] if ev["acquire"]["from"] == entity_id]
+    return [ev for ev in SCRIPT["evidence"] if ev.get("acquire", {}).get("from") == entity_id]
 
 
 @functools.cache
@@ -61,7 +61,7 @@ def holders() -> tuple[str, ...]:
     found = {
         ev["acquire"]["from"]
         for ev in SCRIPT["evidence"]
-        if registry.type_of(ev["acquire"]["from"]) in ("thing", "place")
+        if "acquire" in ev and registry.type_of(ev["acquire"]["from"]) in ("thing", "place")
     }
     return tuple(sorted(found))
 
@@ -94,6 +94,37 @@ def not_yet(item: dict[str, Any], now: clock.Now) -> bool:
     """Whether the item cannot be got yet, as against not at this hour: its day has not come."""
     since = item["acquire"].get("since")
     return since is not None and game_minute(now) < since
+
+
+def opens_next(item: dict[str, Any], now: clock.Now) -> int | None:
+    """The minute, counted from 00:00 of day 1, at which the clock next opens ``item``: None if it
+    is open by the clock now, or does not open again before the game is over. What must be in hand
+    and whom it takes trust with are not looked at."""
+    acquire = item["acquire"]
+    low, high = acquire["daily"]
+    if low <= minute_of_day(now) < high and not gone(item, now) and not not_yet(item, now):
+        return None
+    since, until, here = acquire.get("since") or 0, acquire["until"], game_minute(now)
+    for day in range(now.day, SCRIPT["days"] + 1):
+        start = (day - 1) * DAY_MINUTES
+        opening = max(start + low, since)
+        if here < opening < start + high:
+            return None if until is not None and opening >= until else opening
+    return None
+
+
+def opened_today(item: dict[str, Any], now: clock.Now) -> bool:
+    """Whether the clock has had ``item`` open at some time of this day of the game, up to now."""
+    acquire = item["acquire"]
+    low, high = acquire["daily"]
+    start = (now.day - 1) * DAY_MINUTES
+    opening = max(start + low, acquire.get("since") or 0)
+    until = acquire["until"]
+    return (
+        opening < start + high
+        and opening <= game_minute(now)
+        and (until is None or opening < until)
+    )
 
 
 def in_reach(world: Any, section: dict[str, Any], now: clock.Now) -> list[str]:

@@ -76,13 +76,17 @@ def request_body(
     """The JSON body of a chat completion for ``request``.
 
     The fields that switch thinking off come first, so that the ones the host decides cannot be
-    overridden by them. The output is capped at the lower of what the core asked for and the
-    provider's own cap, never above the first.
+    overridden by them. A request of the category ``intent``, which asks what a typed sentence
+    means, starts from a temperature of 0; the provider's own fields may set another. The output
+    is capped at the lower of what the core asked for and the provider's own cap, never above the
+    first.
     """
     max_tokens = int(request["max_tokens"])
     if cap is not None:
         max_tokens = min(max_tokens, cap)
+    first = {"temperature": 0} if request.get("category") == "intent" else {}
     return {
+        **first,
         **provider.extra_body,
         "model": model,
         "messages": [{"role": m["role"], "content": m["content"]} for m in request["messages"]],

@@ -119,7 +119,7 @@ test.describe("a request", () => {
     await page.getByTestId("verb-entrust").click();
     await expect(page.getByTestId("request-blockers").locator("dd")).toHaveText("You can ask now.");
     await lantern.setLang("zh");
-    await page.getByTestId("verb-entrust").click();
+    if ((await card.count()) === 0) await page.getByTestId("verb-entrust").click();
     await expect(page.getByTestId("request-blockers").locator("dd")).toHaveText("眼下可以开口问。");
   });
 
@@ -148,7 +148,7 @@ test.describe("a request", () => {
     expect(lantern.pageErrors).toEqual([]);
   });
 
-  test("becomes the result in the same place when the player confirms, with what the person said and what was done", async ({ lantern }) => {
+  test("is answered under the words when the player confirms: the card goes, and the log has what the person said and what was done", async ({ lantern }) => {
     const page = lantern.page;
     await fake.openFirstDay(lantern);
     await fake.recordSent(page);
@@ -156,7 +156,6 @@ test.describe("a request", () => {
     await fake.startTalk(page, "li_laotai");
     await page.getByTestId("verb-entrust").click();
     const card = page.getByTestId("request-card");
-    await card.evaluate((el) => el.setAttribute("data-mark", "same"));
     await page.getByTestId("request-confirm").click();
     await expect(card).toHaveAttribute("data-phase", "sending");
     await expect(page.getByTestId("request-confirm")).toBeDisabled();
@@ -168,20 +167,47 @@ test.describe("a request", () => {
       { kind: "entrusted", tick: 3, npc: "li_laotai", request: "material", result: "agreed", pending: true },
       { kind: "action_ack", tick: 3, action_id: await lastId(page), result: "applied", reason: null },
     ]);
-    await expect(card).toHaveAttribute("data-phase", "result");
-    await expect(card).toHaveAttribute("data-mark", "same");
+    await expect(card).toHaveCount(0);
+    const came = page.getByTestId("talk-log").getByTestId("talk-came");
+    await expect(came).toHaveCount(1);
     await expect(page.getByTestId("request-result")).toHaveText("Granny Li agreed.");
     await expect(page.getByTestId("request-reply")).toHaveText("Agreed. It will be at the bridge by morning.");
     await expect(page.getByTestId("request-facts")).toHaveText("Granny Li agreed to help. The work is still pending.");
-    // After the act the card says how long it took, and the buttons never did.
+    // After the act the line says how long it took, and the buttons never did.
     await expect(page.getByTestId("request-spent")).toHaveText("That took 20 minutes.");
     await expect(page.getByTestId("request-follow")).toHaveCount(0);
     await expect(page.getByTestId("talk-line").first()).toHaveText("When can you have the supplies at the bridge?");
     await lantern.setLang("zh");
     await expect(page.getByTestId("talk-line").first()).toHaveText("这批料，什么时候能送到桥边？");
     await expect(page.getByTestId("request-result")).toHaveText("李老太答应了。");
-    await page.getByTestId("request-close").click();
-    await expect(card).toHaveCount(0);
+    // The line stays where it is: there is no button to put it away, and the next act is taken from the same row.
+    await expect(page.getByTestId("request-close")).toHaveCount(0);
+    await expect(page.getByTestId("verb-entrust")).toBeEnabled();
+    await expect(came).toHaveCount(1);
+  });
+
+  test("says what somebody who is willing still waits for, in the place of the plain yes, and whom the player could ask", async ({ lantern }) => {
+    const page = lantern.page;
+    await fake.openFirstDay(lantern);
+    await fake.recordSent(page);
+    await fake.answerPreview(page, fake.PREVIEW);
+    await fake.startTalk(page, "li_laotai");
+    await page.getByTestId("verb-entrust").click();
+    await page.getByTestId("request-confirm").click();
+    const reply = { npc: "li_laotai", until: 999_999, text: n("我肯去。再有两个熟人先到，老婆子就来。", "I'm willing. When I see two more familiar faces there, I'll come.") };
+    await fake.feedFrame(page, { bubbles: [reply] }, [
+      { kind: "entrusted", tick: 3, npc: "li_laotai", request: "join", detail: "", result: "agreed", pending: false, joined: false, called: true, waits: 2, friends: ["zhou_zhanggui"] },
+      { kind: "action_ack", tick: 3, action_id: await lastId(page), result: "applied", reason: null },
+    ]);
+    const result = page.getByTestId("request-result");
+    await expect(result).toHaveAttribute("data-waits", "true");
+    await expect(result).toHaveText("…Granny Li is willing, but is waiting for two more familiar faces at the bridge. Not counted among the helpers yet. You could ask Shopkeeper Zhou first.");
+    // It is said once: not under the answer again, and not over the map.
+    await expect(page.getByTestId("request-facts")).toHaveCount(0);
+    await expect(page.getByTestId("game-note")).toHaveCount(0);
+    await lantern.setLang("zh");
+    await expect(result).toHaveText("…李老太愿意来，还在等两个熟人先去，眼下没算进帮手。可以先去请周掌柜。");
+    expect(lantern.pageErrors).toEqual([]);
   });
 
   test("goes back to a new preview when the core says that the state has moved on (stale), and says so", async ({ lantern }) => {
@@ -206,7 +232,7 @@ test.describe("a request", () => {
     await expect(page.getByTestId("request-stale")).toHaveText("条件已有变化，请核对后再开口。");
   });
 
-  test("shows a refusal as the result, with the reason, in both languages, and not as a note over the map", async ({ lantern }) => {
+  test("shows a refusal under the words, with the reason, in both languages, and not as a note over the map", async ({ lantern }) => {
     const page = lantern.page;
     await fake.openFirstDay(lantern);
     await fake.recordSent(page);
@@ -221,11 +247,12 @@ test.describe("a request", () => {
     await expect(page.getByTestId("game-note")).toHaveCount(0);
     await lantern.setLang("zh");
     await expect(result).toHaveText("×李老太还得等人点头。");
-    await page.getByTestId("request-close").click();
     await page.getByTestId("verb-entrust").click();
     await page.getByTestId("request-confirm").click();
     await fake.feedFrame(page, {}, [{ kind: "action_ack", tick: 5, action_id: await lastId(page), result: "rejected", reason: "gremlins" }]);
-    await expect(result).toHaveText("×这样做不成。");
+    await expect(result).toHaveCount(2);
+    await expect(result.first()).toHaveText("×李老太还得等人点头。");
+    await expect(result.last()).toHaveText("×这样做不成。");
   });
 
   test("does not let a request be confirmed while an act is owed, and the notebook cannot ask meanwhile", async ({ lantern }) => {
@@ -249,8 +276,8 @@ test.describe("a request", () => {
 test.describe("the other requests", () => {
   const OTHERS = [
     { id: "join", label: n("请李老太加入帮工", "Ask Granny Li to join the helpers"), body: { kind: "join" }, status: "open" },
-    { id: "persuade:li_da", label: n("请李老太去劝李大", "Ask Granny Li to talk Li Da round"), body: { kind: "persuade", target: "li_da" }, status: "waiting" },
-    { id: "persuade:li_er", label: n("请李老太去劝李二", "Ask Granny Li to talk Li Er round"), body: { kind: "persuade", target: "li_er" }, status: "refused" },
+    { id: "persuade:li_da", label: n("请李老太去劝李大来帮忙", "Ask Granny Li to talk Li Da into helping"), body: { kind: "persuade", target: "li_da" }, status: "waiting" },
+    { id: "persuade:li_er", label: n("请李老太去劝李二来帮忙", "Ask Granny Li to talk Li Er into helping"), body: { kind: "persuade", target: "li_er" }, status: "refused" },
     { id: "testify", label: n("请李老太说说亲眼所见", "Ask Granny Li to tell what was seen"), body: { kind: "testify" }, status: "done" },
   ];
 
@@ -276,7 +303,7 @@ test.describe("the other requests", () => {
     // Each says where it stands, except one that has not been asked for.
     await expect(list.locator('[data-id="join"] .picker-badge')).toHaveCount(0);
     await expect(list.locator('[data-id="persuade:li_da"] .picker-badge')).toHaveText("Agreed, pending");
-    await expect(list.locator('[data-id="persuade:li_er"] .picker-badge')).toHaveText("Turned down today");
+    await expect(list.locator('[data-id="persuade:li_er"] .picker-badge')).toHaveText("said no earlier today");
     await expect(list.locator('[data-id="testify"] .picker-badge')).toHaveText("Done");
     // The ones that ask someone to talk another round are under a heading of their own.
     await expect(list.locator('[data-group="persuade"] [data-testid="picker-option"]')).toHaveCount(2);
@@ -365,14 +392,18 @@ test.describe("what the person asks in return, and what is left to keep or promi
     await expect(page.getByTestId("context-more")).toHaveText("2 more");
     await lantern.setLang("zh");
     await expect(page.getByTestId("answer-ask")).toHaveText("李老太愿意商量，想先听听你能给什么回报。");
+    // The same thing was promised before: the line says so.
+    await asking(page, { wants: { ...WANTS, again: true } });
+    await expect(page.getByTestId("answer-ask")).toHaveText("李老太还想再要点主灯的差事。");
+    await asking(page);
     await expect(page.getByTestId("context-more")).toHaveText("还有两件");
     await expect(page.getByTestId("answer-yes")).toHaveText("答应");
     await expect(page.getByTestId("answer-no")).toHaveText("不答应");
     // The rest are listed, each can be done from there, and the first is not among them.
     await page.getByTestId("context-more").click();
     await expect(page.getByTestId("picker-rest").getByTestId("picker-option")).toHaveText(["提前兑现许诺，给李老太十文工钱", "向李老太许诺"]);
-    // Only one thing is put forward at a time, and the acts are still four.
-    await expect(page.locator('[data-testid="talk-verbs"] > .verb')).toHaveCount(4);
+    // Only one thing is put forward at a time, and the acts are still five.
+    await expect(page.locator('[data-testid="talk-verbs"] > .verb')).toHaveCount(5);
     expect(await fake.fitsWidth(page)).toBe(true);
   });
 
@@ -397,13 +428,65 @@ test.describe("what the person asks in return, and what is left to keep or promi
     await talkKeys(page, { wants: null, queue: [KEEP, { kind: "give" }] });
     await expect(page.getByTestId("answer-line")).toHaveCount(0);
     await fake.answerPreview(page, { ...fake.PREVIEW, version: 60, blockers: [] });
+    // The promise has not settled the favour, and the line says so over the button that goes on with it.
+    await expect(page.getByTestId("request-still")).toHaveText("“Ask Granny Li to bring the bamboo to the bridge” isn't settled yet. Ask again.");
     await page.getByTestId("request-follow").click();
+    await expect(page.getByTestId("request-still")).toHaveCount(0);
     await expect(page.getByTestId("request-card")).toHaveAttribute("data-verb", "entrust");
     await expect(page.getByTestId("request-card")).toHaveAttribute("data-phase", "preview");
     expect(await fake.previewsAsked(page)).toEqual([{ verb: "entrust", npc: "li_laotai", kind: "material" }]);
     // It is sent when the player confirms it, with the version of the new preview.
     await page.getByTestId("request-confirm").click();
     expect((await fake.sentSoFar(page)).at(-1)).toMatchObject({ type: "entrust", kind: "material", version: 60 });
+    expect(lantern.pageErrors).toEqual([]);
+  });
+
+  /** The player says yes to what the person asks in return, and the core makes the promise. */
+  async function promised(page: Page): Promise<void> {
+    await fake.recordSent(page);
+    await fake.answerPreview(page, PROMISE_PREVIEW);
+    await fake.startTalk(page, "li_laotai");
+    await asking(page);
+    await page.getByTestId("answer-yes").click();
+    await expect.poll(async () => (await fake.sentSoFar(page)).at(-1)?.type).toBe("promise");
+    await fake.feedFrame(page, {}, [
+      { kind: "pledged", tick: 6, npc: "li_laotai", pledge: "k1", what: "role", item: "t_honor_light", amount: 0, due: 3 },
+      { kind: "action_ack", tick: 6, action_id: await lastId(page), result: "applied", reason: null },
+    ]);
+    await expect(page.getByTestId("request-result")).toBeVisible();
+  }
+
+  test("says that the favour is still to be asked again when the person has to go right after the promise", async ({ lantern }) => {
+    const page = lantern.page;
+    await fake.openFirstDay(lantern);
+    await lantern.setLang("zh");
+    await promised(page);
+    const player = await fake.playerOf(page);
+    await fake.feedFrame(page, { player: { ...player, talk: null }, hud: { verbs: fake.FREE_VERBS } }, [{ kind: "talk_end", tick: 7, npc: "li_laotai", reason: "timeout" }]);
+    await expect(page.getByTestId("talk-gone")).toBeVisible();
+    await expect(page.getByTestId("request-still")).toHaveText("「请李老太把竹料送到桥边」这件事还没说定，要再请一次。");
+    await expect(page.getByTestId("request-follow")).toHaveCount(0);
+    expect(await fake.fitsWidth(page)).toBe(true);
+    expect(lantern.pageErrors).toEqual([]);
+  });
+
+  test("no longer says so once the favour has been asked again from the row, whatever came of it", async ({ lantern }) => {
+    const page = lantern.page;
+    await fake.openFirstDay(lantern);
+    await promised(page);
+    await expect(page.getByTestId("request-still")).toHaveCount(1);
+    await talkKeys(page, { wants: null, queue: [KEEP, { kind: "give" }], ask_for: { ...WANTS.request, status: "open" } });
+    await fake.answerPreview(page, { ...fake.PREVIEW, version: 60, blockers: [] });
+    await page.getByTestId("verb-entrust").click();
+    await page.getByTestId("request-confirm").click();
+    await expect.poll(async () => (await fake.sentSoFar(page)).at(-1)?.type).toBe("entrust");
+    await fake.feedFrame(page, {}, [
+      { kind: "entrusted", tick: 8, npc: "li_laotai", request: "material", detail: "bamboo", result: "refused" },
+      { kind: "action_ack", tick: 8, action_id: await lastId(page), result: "applied", reason: null },
+    ]);
+    await expect(page.getByTestId("request-result")).toHaveCount(2);
+    await expect(page.getByTestId("request-still")).toHaveCount(0);
+    await expect(page.getByTestId("request-follow")).toHaveCount(0);
     expect(lantern.pageErrors).toEqual([]);
   });
 
@@ -677,11 +760,14 @@ test.describe("the hearts", () => {
     await lantern.setLang("zh");
     await expect(hearts).toHaveAttribute("aria-label", "三颗半，满分五颗心。看看你们的交情");
     await lantern.setLang("en");
-    // The hearts on the card of the person are the same hearts, and the person who is not met has none.
+    // The person talked to has no card beside the sheet. Once the talk is over their card has the same hearts, and a person who is not met has none.
+    await expect(page.getByTestId("person-card")).toHaveCount(0);
+    await fake.feedFrame(page, { player: { ...(await fake.playerOf(page)), talk: null }, hud: { verbs: fake.FREE_VERBS } }, [{ kind: "talk_end", tick: 2, npc: "li_laotai", reason: "left" }]);
     await expect(page.getByTestId("person-hearts").getByTestId("hearts")).toHaveAttribute("data-value", "7");
     await fake.feedFrame(page, { people: [fake.relationRow("li_laotai", { hearts: 0, known: false, card: null })] });
     await expect(page.getByTestId("person-hearts")).toHaveCount(0);
-    await fake.feedFrame(page, { people: [fake.relationRow("li_laotai", { hearts: 7, card: CARD })] });
+    await fake.startTalk(page, "li_laotai", { people: [fake.relationRow("li_laotai", { hearts: 7, card: CARD })] });
+    await expect(hearts).toHaveAttribute("data-value", "7");
     // Pressing them opens the card, in plain words.
     await hearts.click();
     const sheet = page.getByTestId("hearts-sheet");
@@ -742,10 +828,8 @@ test.describe("the hearts", () => {
     await expect(page.getByTestId("hearts-gift-off")).toHaveText("You've given a gift today. Try again tomorrow.");
   });
 
-  test("that move are said on the spot with a small heart and the reason, for the person talked to, and go after a few seconds", async ({ lantern }) => {
+  test("that move are written under the words, with a small heart and the reason, for the person talked to, and stay there", async ({ lantern }) => {
     const page = lantern.page;
-    // A pop goes after 6 seconds, which a slow machine can take between two calls: it goes after four times as long here, and the test waits for it.
-    await lantern.stretchTimer(6000);
     await fake.openFirstDay(lantern);
     await fake.startTalk(page, "li_laotai");
     await fake.feedFrame(page, { people: [fake.relationRow("li_laotai", { hearts: 4 })] }, [{ kind: "hearts", tick: 3, npc: "li_laotai", delta: 1, hearts: 4, why: "kept" }]);
@@ -761,12 +845,15 @@ test.describe("the hearts", () => {
     await fake.feedFrame(page, {}, [{ kind: "hearts", tick: 4, npc: "li_laotai", delta: -3, hearts: 1, why: "lie" }]);
     await expect(page.getByTestId("heart-pop")).toHaveCount(2);
     await expect(page.getByTestId("heart-pop").nth(1)).toContainText("−一颗半心");
-    // A heart of somebody else is not said in this talk, nor over the map.
+    // A heart of somebody else is not written in this talk, nor said over the map.
     await fake.feedFrame(page, {}, [{ kind: "hearts", tick: 5, npc: "li_da", delta: 1, hearts: 2, why: "kept" }]);
     await expect(page.getByTestId("heart-pop")).toHaveCount(2);
     await expect(page.getByTestId("game-note")).toHaveCount(0);
-    // They go by themselves.
-    await expect(page.getByTestId("heart-pop")).toHaveCount(0, { timeout: 40_000 });
+    // They are part of what was said: in the log, and there still after several seconds.
+    await expect(page.getByTestId("talk-log").getByTestId("heart-pop")).toHaveCount(2);
+    await page.waitForTimeout(7_000);
+    await expect(page.getByTestId("talk-log").getByTestId("heart-pop")).toHaveCount(2);
+    await expect(page.getByTestId("heart-pop").first()).toBeVisible();
     expect(lantern.pageErrors).toEqual([]);
   });
 });
@@ -813,8 +900,10 @@ test.describe("time in a talk", () => {
     await page.getByTestId("verb-entrust").click();
     await expect(page.getByTestId("request-leaves")).toHaveText(WILL_GO.en);
     await lantern.setLang("zh");
-    await page.getByTestId("verb-entrust").click();
     await expect(page.getByTestId("request-leaves")).toHaveText(WILL_GO.zh);
+    // The same button puts the preview away again.
+    await page.getByTestId("verb-entrust").click();
+    await expect(page.getByTestId("request-card")).toHaveCount(0);
     await talkAt(page, 14, 0);
     await page.getByTestId("verb-entrust").click();
     await expect(page.getByTestId("request-card")).toHaveAttribute("data-phase", "preview");
@@ -952,7 +1041,7 @@ test.describe("a small window", () => {
     await page.setViewportSize({ width: 1200, height: 720 });
     await fake.openFirstDay(lantern);
     await fake.startTalk(page, "li_laotai");
-    const asks = PEOPLE.map(([id, zh, en]) => ({ id: `persuade:${id}`, label: n(`请李老太去劝${zh}`, `Ask Granny Li to talk ${en} round`), body: { kind: "persuade", target: id }, status: "open" }));
+    const asks = PEOPLE.map(([id, zh, en]) => ({ id: `persuade:${id}`, label: n(`请李老太去劝${zh}来帮忙`, `Ask Granny Li to talk ${en} into helping`), body: { kind: "persuade", target: id }, status: "open" }));
     // Both requests fit under the clock at this height, so the footer stays hidden.
     await talkKeys(page, { asks_more: asks.slice(0, 1), give: { preferred: null, more: [], ways: [] } });
     await page.getByTestId("entrust-more").click();

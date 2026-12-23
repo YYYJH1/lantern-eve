@@ -87,16 +87,18 @@ test.describe("what a person leans to and the other account they were told", () 
     expect(lantern.pageErrors).toEqual([]);
   });
 
-  test("stays in view in a talk, when the rest of what is known is folded away", async ({ lantern }) => {
+  test("is in view in a talk as soon as About is opened, with the rest of what is known", async ({ lantern }) => {
     const page = lantern.page;
     await fake.openFirstDay(lantern, cardsWithRival());
-    const card = page.getByTestId("person-card");
     await pickOnMap(page, "li_laotai");
     await fake.startTalk(page, "li_laotai", cardsWithRival());
-    await expect(card.getByTestId("person-bio")).toHaveAttribute("data-folded", "true");
-    await expect(card.getByTestId("person-lean")).toBeVisible();
-    await expect(card.getByTestId("person-lean-rival").locator(".lean-account")).toHaveText(WORDS.en.account);
-    await expect(card.getByTestId("person-stance")).toBeHidden();
+    await expect(page.getByTestId("person-card")).toHaveCount(0);
+    await page.getByTestId("talk-about").click();
+    const about = page.getByTestId("talk-about-panel");
+    await expect(about.getByTestId("person-bio")).toHaveAttribute("data-folded", "false");
+    await expect(about.getByTestId("person-lean")).toBeInViewport({ ratio: 0.9 });
+    await expect(about.getByTestId("person-lean-rival").locator(".lean-account")).toHaveText(WORDS.en.account);
+    await expect(about.getByTestId("person-stance")).toBeVisible();
     expect(lantern.pageErrors).toEqual([]);
   });
 

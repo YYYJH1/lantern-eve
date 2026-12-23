@@ -88,10 +88,10 @@ export const PAL = {
   glowRed: 0xff6a3a,
 } as const;
 
-/** Colours for the cast. The two families get a pair of their own, the others take from the rest. */
+/** Colours for the cast. The two families have the colours their people and their doors wear on the map, the others take from the rest. */
 const FAMILY_COLOURS: Record<string, number> = {
-  fam_li: 0xd0593a,
-  fam_zhou: 0x3f7fa6,
+  fam_li: 0x3f7fa6,
+  fam_zhou: 0xd0593a,
 };
 
 const OTHER_COLOURS = [

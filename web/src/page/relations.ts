@@ -19,7 +19,7 @@ export type TrustWord = "stranger" | "acquainted" | "friendly" | "close";
 const TRUST_WORDS: readonly TrustWord[] = ["stranger", "acquainted", "friendly", "close"];
 
 /** What moved the hearts (the core's `WHY`). A cause the page does not know is `other`. */
-export const WHY = ["talk", "promise", "kept", "broken", "gift", "cleared", "spoke", "meal", "statement", "overclaim", "lie", "hearsay", "blame", "other"] as const;
+export const WHY = ["talk", "promise", "kept", "broken", "gift", "cleared", "spoke", "meal", "statement", "overclaim", "lie", "hearsay", "blame", "favour", "other"] as const;
 export type HeartWhy = (typeof WHY)[number];
 export const whyOf = (value: unknown): HeartWhy => WHY.find((why) => why === value) ?? "other";
 

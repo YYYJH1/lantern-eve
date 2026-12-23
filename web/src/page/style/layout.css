@@ -921,6 +921,11 @@
   font-weight: 500;
 }
 
+/* The names of those who wait are buttons: room below keeps their underline clear of the row's rule. */
+.board-willing {
+  padding-bottom: 6px;
+}
+
 /* The older promises are folded under one line, so that the page ends in a whole line and not in half of one. */
 .ledger .commits-older > summary {
   padding: 4px 0 6px;
@@ -1025,6 +1030,16 @@
 
 .ledger .stat dt {
   min-width: 6em;
+}
+
+/* What a number is, on a line of its own under it. */
+.ledger .stat .stat-note {
+  flex: 1 0 100%;
+  align-items: flex-start;
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.4;
 }
 
 .ledger .left {
@@ -1237,6 +1252,10 @@
   font-weight: 500;
 }
 
+.peace-goal {
+  margin: 0 0 6px;
+}
+
 .peace-witness {
   margin: 8px 0 0;
 }
@@ -1273,12 +1292,14 @@
 .things {
   display: flex;
   align-items: flex-end;
-  gap: 14px;
+  gap: 8px; /* with the words under them the three stay right of the talk sheet, which ends 270 px from the edge */
 }
 
+/* The picture stands in the upper row. The row of the word is as tall as one line, so the three stand on one line whatever their words. */
 .thing {
   position: relative;
   display: inline-grid;
+  grid-template-rows: 71px 15px;
   place-items: end center;
   padding: 0;
   border: 0;
@@ -1315,6 +1336,32 @@
 
 span.thing {
   cursor: default;
+}
+
+/* The word under a thing, on a strip of paper of its own, since it lies over the map. An unlit burner is no button: its word says what it is
+   for and is drawn faint. */
+.thing-word {
+  position: relative;
+  z-index: 1;
+  align-self: start; /* a word of two lines runs down, under the row */
+  max-width: 86px;
+  margin-top: -5px; /* over the foot of the picture */
+  padding: 0 5px 1px;
+  border: 1.5px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 13.5px;
+  line-height: 1.15;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.thing-seal .thing-word {
+  max-width: 66px;
+}
+
+span.thing .thing-word {
+  opacity: 0.75;
 }
 
 /* A word on a slip of paper, for the one that is pointed at. */
@@ -1390,9 +1437,10 @@ span.thing {
   color: var(--ink);
 }
 
-/* The card of a person and the talk lie over the lower left of the map, where the buttons of the zoom and the key of the rumours are: they step aside. */
-.shell[data-picked="true"] .map-tools,
-.shell[data-picked="true"] .map-legend {
+/* The card of a person and the talk lie over the lower left of the map, where the key of the rumours is: it steps aside. The buttons of the
+   zoom stay with the card, which stands to their right, and step aside for the talk. */
+.shell[data-picked="true"] .map-legend,
+.shell:has(.talk-dock[data-open="true"]) .map-tools {
   visibility: hidden;
 }
 

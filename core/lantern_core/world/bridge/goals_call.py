@@ -235,6 +235,24 @@ def waiting_for(world: BridgeWorld, state: dict[str, Any], person: str) -> int:
     return max(0, threshold(state, person) - known_to_have_joined(world, call, person))
 
 
+def waiting_once_asked(world: BridgeWorld, state: dict[str, Any], person: str) -> int:
+    """How many acquaintances ``person`` would still want to see join once they had been asked in
+    person and taken a step off what they wait for (``goals.lower_threshold``), counting those the
+    call would then bring in. It is worked out on a copy of the call, and nothing changes."""
+    call = state["goals"]["call"]
+    shift = max(-MAX_SHIFT, min(MAX_SHIFT, call["shift"][person] - 1))
+    asked = {
+        **call,
+        "shift": {**call["shift"], person: shift},
+        "joined": list(call["joined"]),
+        "households": list(call["households"]),
+    }
+    then = {**state, "goals": {**state["goals"], "call": asked}}
+    if call["open"] >= 0:
+        cascade(world, then, call["open"])
+    return waiting_for(world, then, person)
+
+
 def crew(world: BridgeWorld, call: dict[str, Any]) -> tuple[int, dict[str, int]]:
     """The number of helpers who have joined, and how many of them are of each family."""
     per_family = {family: 0 for family in lay(world).families}

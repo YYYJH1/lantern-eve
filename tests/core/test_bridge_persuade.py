@@ -8,7 +8,7 @@ import pytest
 from bridge_helpers import state_of
 from dealings_helpers import acks, act, believe, events, know, me, talking, trust
 from player_helpers import beside, plain, seed_of, silence
-from voice_helpers import says
+from voice_helpers import bubble, says
 
 from lantern_core.inputs import InputError
 from lantern_core.world.bridge import (
@@ -20,6 +20,7 @@ from lantern_core.world.bridge import (
     pledges,
     repute,
     tasks,
+    witnesses,
 )
 from lantern_core.world.bridge.lore import lore
 
@@ -525,7 +526,7 @@ def test_a_witness_who_is_asked_tells_what_they_saw_and_the_notebook_keeps_it_as
     assert [name["id"] for name in entry["chain"]] == ["miaozhu"]  # who says they saw it themself
     assert entry["marks"] == []  # the notebook marks nothing the manager has not judged
     assert entry["text"] == {
-        "zh": "出事那晚，老何家的灯一直亮到半夜。",
+        "zh": "出事那晚，船夫老何家的灯一直亮到半夜。",
         "en": "A light burned in Boatman He's house until midnight that night.",
     }
     again = ask(game, kind="testify")
@@ -537,7 +538,7 @@ def test_a_witness_with_nothing_to_tell_in_this_game_says_so_and_the_offer_does_
     trust(game, "miaozhu", 80)
     out = ask(game, kind="testify")
     assert acks(out) == [("rejected", "nothing_to_say")]
-    says(out, "miaozhu", "nothing_to_say")
+    assert bubble(out, "miaozhu") == witnesses.TABLE["none"]["e_he_lamp"]
     assert any(o["id"] == "testify" for o in out["frame"]["player"]["offers"]["entrust"])
 
 

@@ -38,8 +38,8 @@ export interface NotebookEntry {
   marks: MarkId[];
   /** From the one who told the player back towards where it began. A null is a hop not asked yet. */
   chain: Array<(Name & { id?: string }) | null>;
-  /** Which side of the opening comparison this known entry belongs to, if either. */
-  caseRole?: "account" | "claim";
+  /** The part of the entry in the case: which side of the opening comparison it belongs to, or what somebody owned up to. */
+  caseRole?: "account" | "claim" | "admission";
   /** A close-up that can be revisited for evidence the manager saw. */
   illustration?: "boat_scratches";
   /** Several sources can bear on the same notebook line. */
@@ -93,7 +93,7 @@ export function readNotebook(frame: Record<string, unknown>): NotebookEntry[] | 
       at: readStamp(item.at),
       marks: Array.isArray(item.marks) ? item.marks.filter(isMark) : [],
       chain,
-      ...(item.case_role === "account" || item.case_role === "claim" ? { caseRole: item.case_role } : {}),
+      ...(item.case_role === "account" || item.case_role === "claim" || item.case_role === "admission" ? { caseRole: item.case_role } : {}),
       ...(item.illustration === "boat_scratches" ? { illustration: item.illustration } : {}),
       ...(observations.length ? { observations } : {}),
     });

@@ -181,7 +181,7 @@ test.describe("the same night by every road to the ending", () => {
       expect(states[other]?.plan).toEqual(states[0]?.plan);
       expect(states[other]?.timeline).toEqual(states[0]?.timeline);
     }
-    expect(spoken[0]).toEqual(["第五天夜里，灯会开始了。", `茶馆外，说书人讲起了断栏的事。「${FALSE_STORY_ZH}」听客们信了这番话。`, "游灯的队伍过了石桥。李老太和周掌柜凑在一处，一同点亮了主灯。"]);
+    expect(spoken[0]).toEqual(["第五天夜里，灯会开始了。", `茶馆外，说书人讲起了断栏的事。「${FALSE_STORY_ZH}」听客们信了这番话。`, "游灯的队伍过了石桥。这一晚，李、周两家的灯挂在了一处。"]);
     expect(spoken[1]).toEqual(spoken[0]);
     expect(spoken[2]).toEqual(spoken[0]);
     expect(spoken[3]).toEqual(spoken[0]);

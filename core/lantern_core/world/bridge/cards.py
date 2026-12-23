@@ -24,7 +24,8 @@ an entry that is the start of the next day). *Wants* are the ``wants`` of the sc
 conditions hold for the player (``agenda``). *Favours* is the ledger of favours
 (``pledges.balance``). *Stance* is the latest thing the person told the player about who or what
 broke the rail, from the claims the player was given or overheard: the tick, and whether they said
-it to the player (``told``) or the player overheard them say it (``overheard``). What was told of
+it to the player (``told``) or the player overheard them say it (``overheard``), in the words of
+the one who saw it if it goes back to one (``notebook.held_words``). What was told of
 them by someone else is not their stance, since it may not be what they said. ``rival`` is the
 account somebody else told them and they did not take in, when they said it to the player in the
 same answer as the stance (``notebook.pair_rival``) or in an earlier answer about the same belief:
@@ -41,7 +42,7 @@ from typing import Any
 
 from lantern_core.cognition.beliefs import Claim
 from lantern_core.cognition.props import Prop
-from lantern_core.world.bridge import clock, goals_ending, notebook, notes, pledges
+from lantern_core.world.bridge import clock, faces, goals_ending, notebook, notes, pledges
 from lantern_core.world.bridge.lore import lore
 
 HOW = {
@@ -105,7 +106,7 @@ def stance(
     world: Any, world_state: dict[str, Any], person: str, props: Mapping[str, Prop] | None
 ) -> dict[str, Any] | None:
     """The latest thing ``person`` said to the player, or that the player overheard them say,
-    about the conflict. Null if there is none."""
+    about the conflict, owning up included. Null if there is none."""
     section, social = world_state["player"], world_state["social"]
     if props is None or not (section["claims"] or section["heard"]):
         return None
@@ -121,7 +122,10 @@ def stance(
     ]
     latest: tuple[int, int, Claim, str, str] | None = None  # (tick, number, claim, how, id)
     for number, (claim, kind, claim_id) in enumerate(said):
-        if claim.speaker != person or not goals_ending.about_the_conflict(props[claim.prop]):
+        prop = props[claim.prop]
+        if claim.speaker != person or not (
+            goals_ending.about_the_conflict(prop) or prop.pred == faces.OWNED_PRED
+        ):
             continue
         if latest is None or (claim.tick, number) > latest[:2]:
             latest = (claim.tick, number, claim, kind, claim_id)
@@ -131,7 +135,7 @@ def stance(
     entry = notebook.by_prop(section, claim.prop)
     when = clock.at(tick)
     out = {
-        "text": notebook.sentence(props[claim.prop]),
+        "text": notebook.held_words(world_state, person, props[claim.prop]),
         "tick": tick,
         "at": {"day": when.day, "hour": when.hour, "minute": when.minute},
         "how": dict(HOW[kind]),
@@ -146,17 +150,18 @@ def stance(
             and said_claim.speaker == person
             and said_claim.prop == claim.prop
         ]
-        rival = _rival(world, section, props, same)
+        rival = _rival(world, world_state, props, same)
         if rival is not None:
             out["rival"] = rival
     return out
 
 
 def _rival(
-    world: Any, section: Mapping[str, Any], props: Mapping[str, Prop], answers: list[str]
+    world: Any, world_state: Mapping[str, Any], props: Mapping[str, Prop], answers: list[str]
 ) -> dict[str, Any] | None:
     """The account the person said after their stand, in the newest of ``answers`` that had one,
     and who they say told them."""
+    section = world_state["player"]
     for claim_id in answers:
         twin = notebook.twin_of(section, claim_id)
         if twin is None:
@@ -165,7 +170,7 @@ def _rival(
         if rival.claimed_source not in world.cast.index:
             return None
         return {
-            "text": notebook.sentence(props[rival.prop]),
+            "text": notebook.held_words(world_state, rival.speaker, props[rival.prop]),
             "who": notebook.name_of(world, rival.claimed_source),
         }
     return None

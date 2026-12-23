@@ -75,8 +75,9 @@ Server to page
 ``welcome`` (WS only)
     ``{"type": "welcome", "version": 1, "session": str, "resumed": bool, "seed": int,
     "scenario": str, "core": {"version": str, "format": int}, "python": str,
-    "host": {"name": "server", "version": str}, "transport": str}``. The page makes its
-    ``ready`` from it.
+    "host": {"name": "server", "version": str}, "transport": str, "model": bool}``. The page
+    makes its ``ready`` from it. ``model`` is whether the server has a model that can be asked:
+    only then does the page let the player type a sentence in a talk.
 ``state`` (WS only)
     The whole state a page needs to draw from scratch, sent after ``welcome``, after ``reset``
     and on ``resync``, and by the server on its own when it had to drop frames for a page that

@@ -1,10 +1,15 @@
 import { useEffect, useState } from "preact/hooks";
 import { getLang, type Lang, type MessageKey, t } from "../../i18n/index.ts";
+import { type GameVersion, versionOfReady } from "../../shared/version.ts";
+import type { HostClient } from "../client.ts";
+import { type OldSave, watchLink } from "../old-saves.ts";
 import type { ThemeChoice } from "../prefs.ts";
 import { type Gallery, type GalleryEntry, listGallery, sizeText } from "../replays.ts";
+import { addressOf, builtVersion, type KeptVersion } from "../versions.ts";
 import { CloseIcon, ReplayIcon } from "./icons.tsx";
 import { tickText } from "./format.ts";
 import { LanguageSwitch, ThemeSwitch } from "./topbar.tsx";
+import { useKeptVersions, useOldSaves } from "./use-old-saves.ts";
 
 function whenText(iso: string, lang: Lang): string {
   const date = new Date(iso);
@@ -63,7 +68,40 @@ function Section({ id, title, empty, entries, lang, opening, onWatch }: { id: st
   );
 }
 
+/** A recording of another version of the game: watched on the page of that version, in a tab of its own, where the site keeps it. */
+function OldEntry({ save, lang, versions }: { save: OldSave; lang: Lang; versions: KeptVersion[] | null }) {
+  const address = versions === null ? undefined : addressOf(versions, save.version, document.baseURI);
+  const version = save.version.core;
+  const meta = [t("gallery.ticks", { end: tickText(lang, save.tick) }), t("gallery.core", { version }), whenText(save.savedAt, lang)].filter((part) => part !== "");
+  return (
+    <li class="gallery-entry" data-testid="gallery-old-entry" data-store={save.store} data-id={save.id} data-version={version}>
+      <span class="gallery-icon" aria-hidden="true">
+        <ReplayIcon />
+      </span>
+      <div class="gallery-text">
+        <strong class="gallery-name" data-testid="gallery-name">
+          {save.name === "" ? tickText(lang, save.tick) : save.name}
+        </strong>
+        <span class="gallery-meta" data-testid="gallery-meta">
+          {meta.join(lang === "zh" ? "，" : ", ")}
+        </span>
+      </div>
+      {address === undefined ? null : address === null ? (
+        <span class="gallery-meta" data-testid="gallery-old-gone">
+          {t("menu.old.gone", { version })}
+        </span>
+      ) : (
+        <a class="btn btn-primary" data-testid="gallery-old-open" href={watchLink(address, save)} target="_blank" rel="noopener">
+          {t("gallery.old.open", { version })}
+        </a>
+      )}
+    </li>
+  );
+}
+
 export interface GalleryViewProps {
+  /** The client of the game of this page, which says the version of the game once it is running. */
+  client: HostClient;
   lang: Lang;
   theme: ThemeChoice;
   /** The id of the recording that is being opened, if one is. */
@@ -77,17 +115,26 @@ export interface GalleryViewProps {
 }
 
 /** The recordings the page can reach, in the two places that keep them, and a button to watch each. */
-export function GalleryView({ lang, theme, opening, failure, onWatch, onClose, covered = false }: GalleryViewProps) {
+export function GalleryView({ client, lang, theme, opening, failure, onWatch, onClose, covered = false }: GalleryViewProps) {
   const [found, setFound] = useState<Gallery | null>(null);
+  const [own, setOwn] = useState<GameVersion | null>(null);
   useEffect(() => {
     let live = true;
-    void listGallery().then((gallery) => {
-      if (live) setFound(gallery);
-    });
+    void (async () => {
+      // The version of this page is what its game says, or, before one is running, what its build says of itself.
+      const version = versionOfReady(client.state.ready) ?? (await builtVersion());
+      const gallery = await listGallery(version);
+      if (!live) return;
+      setOwn(version);
+      setFound(gallery);
+    })();
     return () => {
       live = false;
     };
   }, []);
+  // The recordings of other versions are listed apart, and where each is played is asked for once there is one.
+  const old = useOldSaves(own, found !== null);
+  const versions = useKeptVersions(old.saves.length > 0);
   useEffect(() => {
     if (covered) return;
     const onKey = (event: KeyboardEvent): void => {
@@ -126,6 +173,19 @@ export function GalleryView({ lang, theme, opening, failure, onWatch, onClose, c
           <>
             <Section id="browser" title={t("gallery.browser")} empty={t("gallery.emptyBrowser")} entries={found.browser} lang={lang} opening={opening} onWatch={onWatch} />
             {found.server === null ? null : <Section id="server" title={t("gallery.server")} empty={t("gallery.emptyServer")} entries={found.server} lang={lang} opening={opening} onWatch={onWatch} />}
+            {old.saves.length === 0 ? null : (
+              <section class="gallery-section" data-testid="gallery-old">
+                <h3 class="gallery-heading">
+                  {t("gallery.old")}
+                  <span class="count">{old.saves.length}</span>
+                </h3>
+                <ul class="gallery-list">
+                  {old.saves.map((save) => (
+                    <OldEntry key={`${save.store}-${save.id}`} save={save} lang={lang} versions={versions} />
+                  ))}
+                </ul>
+              </section>
+            )}
           </>
         )}
       </div>

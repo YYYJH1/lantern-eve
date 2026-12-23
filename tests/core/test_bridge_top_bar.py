@@ -158,6 +158,22 @@ def test_a_tell_card_has_no_action_while_the_note_is_not_in_the_notebook():
     assert blocked["state"] == "blocked" and blocked["action"] is None
 
 
+def test_while_nobody_has_set_the_talk_straight_the_card_says_that_li_da_waits_for_it():
+    game = slice_game()
+    run_on(game, at(1, 18, 0))
+    no_objection(game)  # Granny Li agreed to lend another way, and nothing was cleared in public
+    trust(game, LI_DA, 40)
+    meet(game, LI_DA)
+    assert acks(act(game, "entrust", kind="material")) == [("rejected", "unaware")]
+    idle(game)
+    blocked = card(game, BAMBOO)
+    assert blocked["blocker"] == {
+        "zh": "李大要等李二的事说清",
+        "en": "Li Da is waiting for the talk about Li Er to be set straight",
+    }
+    assert blocked["next"]["zh"] == "先当众替李二说清，再请李大送料。"
+
+
 def test_li_da_who_weighed_the_request_and_said_no_is_given_a_promise_and_asked_again():
     game = slice_game()
     run_on(game, at(1, 18, 0))

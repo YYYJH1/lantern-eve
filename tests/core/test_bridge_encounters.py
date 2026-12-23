@@ -427,7 +427,8 @@ def test_the_rows_of_the_book_are_whole_numbers_and_words_and_nothing_else():
             assert all(type(stamp[k]) is int for k in ("tick", "day", "hour", "minute"))
             assert stamp["place"] is None or stamp["place"] in PLACES
         if row["asked"] is not None:
-            assert set(row["asked"]) == {"what", "for", "tick", "day", "hour", "minute"}
+            keys = {"what", "for", "tick", "day", "hour", "minute", "again"}
+            assert set(row["asked"]) == keys and type(row["asked"]["again"]) is bool
             assert set(row["asked"]["what"]) == {"zh", "en"} == set(row["asked"]["for"])
 
 

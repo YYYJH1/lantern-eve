@@ -81,10 +81,13 @@ test.describe("the production build", () => {
       expect(sha(built), name).toBe(sha(source));
     }
     expect(text(path.join(DIST, "pyodide", "VERSION")).trim()).toBe("314.0.7");
-    const manifest = JSON.parse(text(path.join(DIST, "core", "manifest.json"))) as { wheel: string; sha256: string; bytes: number };
+    const manifest = JSON.parse(text(path.join(DIST, "core", "manifest.json"))) as { wheel: string; sha256: string; bytes: number; version: string; content: string };
     const wheel = path.join(DIST, "core", manifest.wheel);
     expect(statSync(wheel).size).toBe(manifest.bytes);
     expect(sha(wheel)).toBe(manifest.sha256);
+    // The version and the content of the game in the wheel, which tell its saves from those of other versions.
+    expect(manifest.wheel).toContain(`lantern_core-${manifest.version}-`);
+    expect(manifest.content).toMatch(/^[0-9a-f]{64}$/);
   });
 
   test("carries the licence texts of what it ships", () => {

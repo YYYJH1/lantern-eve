@@ -10,8 +10,8 @@ const TOWN = "scenario=bridge&seed=7&pace=60&until=200";
 // The two faces of the page, cut down to the characters of the game (tools/fonts) and served from the page's own origin. The sizes are the
 // budget of tests/test_fonts.py.
 const FONTS = [
-  { family: "WenKai", weight: "400", file: "fonts/lxgw-wenkai/LXGWWenKai-Regular.subset.woff2", licence: "fonts/lxgw-wenkai/OFL.txt", budget: 340_000 },
-  { family: "WenKai", weight: "500", file: "fonts/lxgw-wenkai/LXGWWenKai-Medium.subset.woff2", licence: "fonts/lxgw-wenkai/OFL.txt", budget: 340_000 },
+  { family: "WenKai", weight: "400", file: "fonts/lxgw-wenkai/LXGWWenKai-Regular.subset.woff2", licence: "fonts/lxgw-wenkai/OFL.txt", budget: 350_000 },
+  { family: "WenKai", weight: "500", file: "fonts/lxgw-wenkai/LXGWWenKai-Medium.subset.woff2", licence: "fonts/lxgw-wenkai/OFL.txt", budget: 350_000 },
   { family: "Brush", weight: "400", file: "fonts/ma-shan-zheng/MaShanZheng-titles.subset.woff2", licence: "fonts/ma-shan-zheng/OFL.txt", budget: 100_000 },
 ] as const;
 

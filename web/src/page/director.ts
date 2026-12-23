@@ -1,7 +1,7 @@
 /**
  * The show controller. A show is a script of camera stops (a place or a point, how close, how long to get there and how long to stay) that
- * takes the camera of the map somewhere, puts words over the map while it is there, and gives the camera back. Two things play shows: the
- * moments of the festival, and the festival night at the ending. The controller decides nothing in the game.
+ * takes the camera of the map somewhere, puts words over the map while it is there, and gives the camera back. Three things play shows: the
+ * moments of the festival, the festival night at the ending, and what people say aloud (`aloud.ts`). The controller decides nothing in the game.
  *
  *   - A show holds the world with a pause reason of its own, `show`, and lets go of that one reason when the last show of a run is over.
  *     The player's pause (`user`), a hidden tab and the page's own holds (`page`) are never touched, so a world the player paused stays
@@ -19,7 +19,8 @@
  *   - The festival night is not here. At the ending, before the ending page, the controller asks the shows that were registered
  *     (`registerEndingShow`) for one, plays it and goes on to the ending page when it ends or is skipped (the button in the corner, and Esc).
  *     Without one the ending page opens at once, as it always did. A show can move the camera by its stops, draw by its `frame` and
- *     tidy up in its `end`.
+ *     tidy up in its `end`. What it leaves on the map after it is over it hands to `keep`, and the controller takes it away when the game is left (a
+ *     new game, a game that was loaded, a recording taken to a position, the map taken down), so that there is never more than one of it.
  *   - The map comes up after the page does (`expectMap` says it is on its way, `attach` that it came, `mapFailed` that it cannot), and the
  *     town is on it a moment later. An ending that comes before then is kept, and its show starts when the map has the town on it, whether or
  *     not a frame of the game comes to wake the controller (a recording that is at its end sends none). The ending page opens without the show
@@ -126,6 +127,8 @@ export interface Show {
   readonly duration?: number;
   /** Whether the player can end it with the button in the corner and Esc. A moment goes on at a click. */
   readonly skippable: boolean;
+  /** Whether it is lines that people say, which what follows from them waits for (`speaking`). */
+  readonly spoken?: boolean;
   /** Called every animation frame while it plays, with the milliseconds since it began and the stop that is on. */
   frame?(elapsed: number, stop: number): void;
   /** Called once when it is over, however it ended. */
@@ -235,6 +238,8 @@ export interface EndingShowContext {
   calm: boolean;
   /** The ending as the page has it now, which may be the whole one where `ending` was the compact one (the reveal comes from the host a moment after the frame). */
   latest(): EndingView;
+  /** Takes what the show leaves on the map after it is over, as the function that takes it away again: it is called when the game is left. */
+  keep(leave: () => void): void;
 }
 
 /** Makes the show of an ending, or null if it has none for it. */
@@ -376,6 +381,8 @@ export class Director {
   private mapComing = false;
   /** Whether the show of the ending was begun for this game. */
   private begun = false;
+  /** What takes away what the show of the ending left on the map. */
+  private kept: Array<() => void> = [];
   /** The kinds of moment a page that is not enabled has let go of, so that it asks once. */
   private readonly letGo = new Set<MomentKind>();
 
@@ -413,6 +420,7 @@ export class Director {
   /** The map is gone (or never came up). */
   detach(): void {
     if (this.current !== null) this.finish("interrupt");
+    this.leave();
     this.port = null;
     this.map = null;
     this.mapComing = false;
@@ -428,6 +436,7 @@ export class Director {
       this.item = null;
       now.show.end?.("interrupt");
     }
+    this.leave();
     this.settle();
     this.waiting = null;
     this.cancelGiveUp();
@@ -505,6 +514,22 @@ export class Director {
     return this.current !== null;
   }
 
+  /**
+   * Plays lines that are said over the map, after whatever is on show, and says whether it will: a page that shows no shows, or one with no map
+   * that is up, has none to play them on, and the caller says what is to be said in another way.
+   */
+  say(show: Show): boolean {
+    if (!this.enabled || this.port === null || !this.port.ready()) return false;
+    this.queue.push({ show, moment: null, ending: null, release: false, pictured: true });
+    this.pump();
+    return true;
+  }
+
+  /** Whether lines that are said are on show or are waiting to be. */
+  get speaking(): boolean {
+    return this.current?.show.spoken === true || this.queue.some((item) => item.show.spoken === true);
+  }
+
   /** Whether a show is on or is about to be: one waits in the queue, or the ending page waits for the show of the ending. */
   get busy(): boolean {
     return this.current !== null || this.queue.length > 0 || this.waiting !== null;
@@ -545,12 +570,21 @@ export class Director {
   private makeEnding(ending: EndingView, port: CameraPort): Show | null {
     const festival = ending.festival;
     if (festival === null) return null;
-    const context: EndingShowContext = { ending, festival, scene: this.play.scene, frame: this.play.view, map: this.map, port, calm: this.env.calm(), latest: () => this.play.state.ending ?? ending };
+    this.leave();
+    const keep = (leave: () => void): void => void this.kept.push(leave);
+    const context: EndingShowContext = { ending, festival, scene: this.play.scene, frame: this.play.view, map: this.map, port, calm: this.env.calm(), latest: () => this.play.state.ending ?? ending, keep };
     for (const factory of registry) {
       const show = factory(context);
       if (show !== null) return show;
     }
     return null;
+  }
+
+  /** Takes away what a show left on the map. */
+  private leave(): void {
+    const kept = this.kept;
+    this.kept = [];
+    for (const take of kept) take();
   }
 
   private start(item: Item, port: CameraPort): void {

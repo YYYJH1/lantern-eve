@@ -15,7 +15,7 @@ from dealings_helpers import (
     trust,
 )
 from player_helpers import Bot, beside, seed_of
-from voice_helpers import says
+from voice_helpers import bubble, says
 
 from lantern_core import canon
 from lantern_core.world.bridge.sim import Sim
@@ -35,9 +35,11 @@ def room(who=LISTENER, **config):
 
 
 def answered_once(out, who=LISTENER):
-    """The call has one reply of ``who``, and it comes before the acknowledgement."""
+    """The call has one reply of ``who``, with the words the frame has over their head, and it
+    comes before the acknowledgement."""
     (reply,) = replies(out)
     assert reply["npc"] == who and reply["tick"] == out["tick"]
+    assert reply["text"] == bubble(out, who)
     kinds = [e["kind"] for e in out["events"]]
     assert kinds.index("replied") < kinds.index("action_ack")
 
@@ -176,6 +178,24 @@ def test_a_lie_that_is_caught_at_once_is_one_reply_and_says_caught():
     assert told_event(out)["outcome"] == "caught"
     answered_once(out)
     says(out, LISTENER, "caught")
+
+
+# ------------------------------------------------------------------------------ the hour to go
+
+
+def test_an_answer_in_the_very_call_in_which_the_person_has_to_go_is_in_the_signal():
+    game, other = room(), room()
+    for each in (game, other):
+        believe(each, LISTENER, "pr_liner_damaged", 90, "heard", "zhou_zhanggui")
+    me(game)["talk"]["until"] = game._kernel.state["tick"] + 1  # this call brings the clock to it
+    out, day = act(game, "ask", topic="li_er"), act(other, "ask", topic="li_er")
+    assert events(out, "asked")[0]["answer"] == events(day, "asked")[0]["answer"] == "claim"
+    assert [e["reason"] for e in events(out, "talk_end")] == ["timeout"]
+    assert events(day, "talk_end") == []
+    # Of the two lines the frame has the last. The answer is what it is where nobody has to go.
+    says(out, LISTENER, "timeout")
+    (reply,) = replies(out)
+    assert reply["text"] == bubble(day, LISTENER) != bubble(out, LISTENER)
 
 
 # ------------------------------------------------------------------------------ not in the state

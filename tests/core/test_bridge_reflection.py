@@ -691,6 +691,8 @@ def test_nobody_is_sent_out_of_the_hours_the_table_of_evidence_expects_them_at_t
     cast = world_of(bridge(1)).cast
     held = 0
     for item in SCRIPT["evidence"]:
+        if "acquire" not in item:  # had only by owning up
+            continue
         acquire = item["acquire"]
         for who in (acquire["from"],):
             if who not in LORE.index:

@@ -15,7 +15,7 @@ from typing import Any
 import pytest
 from agenda_helpers import meet, slice_game
 from bridge_helpers import at, player, run_to, state_of, step
-from dealings_helpers import believe, trust
+from dealings_helpers import believe, know, trust
 from player_helpers import acks, act, me
 
 from lantern_core import canon
@@ -486,11 +486,13 @@ SCRIPT_TASK_TEXT = {task["id"]: task["text"] for task in SCRIPT["tasks"]}
 
 def with_li_da(hour: int = 18, minute: int = 20, **config: Any) -> Game:
     """The slice at that time of the first day, in a talk with Li Da, who does not trust the manager
-    at all, whose mother has not let go and who has not heard of any clarification."""
+    at all, whose mother has not let go and who has not heard of the clarification: the talk about
+    Li Er has been set straight in public without him, so the manager has a note of it."""
     game = slice_game(**config)
     run_to(game, at(1, hour, minute))
     meet(game, "li_da")
     trust(game, "li_da", 0)
+    know(game, clarify.CLAIM)
     return game
 
 

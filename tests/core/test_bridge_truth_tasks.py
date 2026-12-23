@@ -26,7 +26,7 @@ import pytest
 from agenda_helpers import frame_now, idle, meet, slice_game, tasks_of
 from bridge_helpers import CAST, at, run_to, state_of, world_of
 from dealings_helpers import talking
-from player_helpers import acks, act, me, put
+from player_helpers import acks, act, beside, me, put, seed_of
 from statement_helpers import bear, fill, state_it, stated
 from truth_helpers import (
     CALL,
@@ -91,9 +91,11 @@ SHORT = {
     "parts": 0, "proof": 1, "named": 2, "accepted": 3, "elder_absent": 4, "elder_refused": 5,
     "nothing": 6,
 }  # fmt: skip
-SHORT_NEXT = {key: number for key, number in SHORT.items() if key != "nothing"}
+# the next steps begin with those for somebody who has owned up (``faces``), and these follow
+OWNED_NEXT = 4
+SHORT_NEXT = {key: OWNED_NEXT + number for key, number in SHORT.items() if key != "nothing"}
 NEXT_STATE = {
-    "hall": 6, "ready": 7, "stated": 8, "unfilled": 9, "waiting": 10, "gathering": 11,
+    "hall": 10, "ready": 11, "stated": 12, "unfilled": 13, "waiting": 14, "gathering": 15,
 }  # fmt: skip
 # and those of the peace: a grudge that is low and nobody saw it come down, a table that was seen
 # with the truth told, seen, the truth told, the work at the bridge still to come, nothing yet
@@ -176,7 +178,11 @@ def test_the_tasks_come_in_the_kinds_and_jobs_of_the_brief_with_their_titles():
         ("venue", None),
         ("venue", "truth"),
     ]
-    assert len({BOOK[i]["priority"] for i in ids}) == len(ids)  # no two as urgent as each other
+    # no two as urgent as each other, but for the card to face somebody, which is as urgent as the
+    # call of the clan and comes after it in the script
+    others = [i for i in ids if i != "t_face"]
+    assert len({BOOK[i]["priority"] for i in others}) == len(others)
+    assert BOOK["t_face"]["priority"] == BOOK[CALL]["priority"]
     assert BOOK[LEAD]["text"] == {
         "zh": "桥到底是怎么坏的？",
         "en": "How did the bridge really break?",
@@ -188,7 +194,7 @@ def test_the_tasks_come_in_the_kinds_and_jobs_of_the_brief_with_their_titles():
     assert BOOK[PEACE]["text"] == {"zh": "让两家和好", "en": "Make peace between the families"}
     assert BOOK[NIGHT]["text"] == {"zh": "灯会之夜", "en": "Festival night"}
     assert BOOK[CALL]["text"] == {"zh": "请族长召集族人", "en": "Ask the elder to call a meeting"}
-    assert ids.index(CALL) == len(ids) - 1  # the tasks of the elder's call are a block at the end
+    assert ids[-2:] == [CALL, "t_face"]  # the elder's call, then what is as urgent as it
 
 
 def test_every_word_is_in_both_languages_names_nobody_by_sex_and_gives_nothing_away():
@@ -207,6 +213,10 @@ def test_every_word_is_in_both_languages_names_nobody_by_sex_and_gives_nothing_a
     )
     for task_id in (*TASKS, CALL):
         task = BOOK[task_id]
+        if task_id == TELL:  # what is said once somebody owned up to the manager names them
+            owned = [o for o in task["next"] if any(c.get("kind") == "owned" for c in o["when"])]
+            assert len(owned) == OWNED_NEXT and task["next"][:OWNED_NEXT] == owned
+            task = {**task, "next": task["next"][OWNED_NEXT:]}
         for text in strings(task):
             assert text.strip(), task_id
             assert not re.search(r"[他她]", text), (task_id, text)
@@ -216,7 +226,7 @@ def test_every_word_is_in_both_languages_names_nobody_by_sex_and_gives_nothing_a
         for key in ("why", "next"):
             assert all(o["zh"] and o["en"] for o in task[key]), (task_id, key)
     assert len(BOOK[LEAD]["next"]) == len(STEP) and len(BOOK[TELL]["why"]) == len(SHORT)
-    assert len(BOOK[TELL]["next"]) == len(SHORT) + len(NEXT_STATE) - 1
+    assert len(BOOK[TELL]["next"]) == OWNED_NEXT + len(SHORT) + len(NEXT_STATE) - 1
     assert len(BOOK[PEACE]["next"]) == len(TABLE) and len(BOOK[PEACE]["why"]) == 4
 
 
@@ -253,6 +263,10 @@ def test_the_conditions_read_only_what_the_player_did_or_holds_and_the_flags_and
     safe |= {"card_filled", "card_fillable", "stated_today"}  # the card the manager filled in
     # and what the town saw: the deeds of the peace, the helpers who agreed, the work done
     safe |= {"eased", "crew", "work", "called"}
+    safe |= {"owned"}  # somebody owned up to the manager
+    safe |= {"nothing_to_tell"}  # and somebody asked to testify said they saw nothing
+    # who asked the manager for a role of the last night, and which roles are still to be promised
+    safe |= {"role_asked", "roles_free"}
     kinds: set[str] = set()
     for task_id in (*TASKS, CALL):
         task = BOOK[task_id]
@@ -269,6 +283,17 @@ def test_the_conditions_read_only_what_the_player_did_or_holds_and_the_flags_and
     assert "note" not in kinds and "judged" not in kinds  # nothing of what the notebook holds
 
 
+def test_only_the_matter_between_the_families_is_on_the_side():
+    """The frame says so, and the page lets a player skip ahead though it has somebody to ask."""
+    assert [task["id"] for task in SCRIPT["tasks"] if task.get("aside")] == ["t_old_account"]
+    game = slice_game()
+    run_to(game, at(3, 9))
+    idle(game)
+    tasks = tasks_of(frame_now(game))
+    assert {i for i, task in tasks.items() if "aside" in task} == {"t_old_account"}
+    assert tasks["t_old_account"]["aside"] is True
+
+
 def test_the_steps_of_the_lead_are_there_in_every_story():
     """The places it sends the manager to hold evidence whichever story is true (the script lists
     them for all three), and the watchman has something to say in each of them."""
@@ -278,12 +303,16 @@ def test_the_steps_of_the_lead_are_there_in_every_story():
         "t_he_boat": "e_boat_scratches",
     }
     for holder, item in holders.items():
-        assert [e["id"] for e in SCRIPT["evidence"] if e["acquire"]["from"] == holder] == [item]
+        found = [e["id"] for e in SCRIPT["evidence"] if e.get("acquire", {}).get("from") == holder]
+        assert found == [item]
     for variant in VARIANTS:
         assert entrust.testimony("gengfu", variant), variant
-    # and any set that tells a story apart is made of items that make the obstacle come
+    # and any set that tells a story apart is made of items that make the obstacle come, but the
+    # set of an owning up, which takes some of those first
+    had = {e["id"] for e in SCRIPT["evidence"] if "acquire" in e}
     for row in SCRIPT["evidence_sets"]:
-        assert set(row["items"]) <= set(CAUSE_ITEMS), row["id"]
+        if set(row["items"]) <= had:
+            assert set(row["items"]) <= set(CAUSE_ITEMS), row["id"]
     (condition,) = BOOK[TELL]["appears"]
     assert condition["kind"] == "evidence" and set(condition["items"]) == set(CAUSE_ITEMS)
 
@@ -309,7 +338,9 @@ def test_the_days_of_the_lead_are_the_days_of_the_table_of_the_script():
         conds = lead["next"][number]["when"]
         assert {"kind": "after", "day": day, "hour": 6} in conds, (number, day)
     first_day = {
-        item["id"]: (item["acquire"].get("since") or 0) // 1440 + 1 for item in SCRIPT["evidence"]
+        item["id"]: (item["acquire"].get("since") or 0) // 1440 + 1
+        for item in SCRIPT["evidence"]
+        if "acquire" in item
     }
     assert first_day["e_flood_debris"] == 3 and first_day["e_xiaoman_testimony"] == 3
     assert first_day["e_gengfu_boat"] == first_day["e_gengfu_flood"] == 4
@@ -420,10 +451,12 @@ def test_following_the_cards_by_the_days_tells_the_truth_in_public_and_makes_the
         one = boards[label]
         assert one["truth"] == {"state": "open", "last": None}, label
         assert (one["peace"]["state"], one["peace"]["witnessed"]) == ("open", False), label
+    # nobody puts the clan book right on this route
     acts = {label: [a["done"] for a in boards[label]["peace"]["acts"]] for label in bot.order}
-    assert acts["clarified"] == [True, False, False]  # the heads who were there stopped accusing
-    assert acts["morning3"] == [True, False, False]
-    assert acts["work3"] == acts["watch"] == acts["morning5"] == [True, True, False]
+    # the heads who were there stopped accusing
+    assert acts["clarified"] == [True, False, False, False]
+    assert acts["morning3"] == [True, False, False, False]
+    assert acts["work3"] == acts["watch"] == acts["morning5"] == [True, True, False, False]
     one = boards["told"]
     last = one["truth"]["last"]
     assert one["truth"]["state"] == "done" and last["why"] is None
@@ -435,11 +468,11 @@ def test_following_the_cards_by_the_days_tells_the_truth_in_public_and_makes_the
     )
     assert last["named"] >= assembly.MIN_NAMED and last["percent"] >= assembly.ACCEPT_PERCENT
     assert last["percent"] == 100 * last["accepted"] // last["named"]
-    assert acts["told"] == [True, True, False]
+    assert acts["told"] == [True, True, False, False]
     assert (one["peace"]["state"], one["peace"]["witnessed"]) == ("open", False)
     one = boards["fed"]
     assert one["truth"]["state"] == "done" and one["peace"]["state"] == "done"
-    assert acts["fed"] == [True, True, True]
+    assert acts["fed"] == [True, True, True, False]
     assert (
         one["peace"]["witnessed"] is True
         and one["peace"]["grudge"] < 30 < boards["told"]["peace"]["grudge"]
@@ -613,6 +646,29 @@ def test_following_the_cards_with_nobody_trusting_the_manager_stops_at_the_two_r
     # the watchman was talked to in asking and turned the manager away: what is left is a promise
     assert refused["next"]["en"] == words(LEAD, "next", STEP["watch_promise"])
     assert refused["action"] == {"verb": "promise", "npc": "gengfu"}
+
+
+def test_another_witness_with_nothing_to_tell_leaves_the_child_on_the_card():
+    """The clerk has nothing to tell of the night in this story. The card asks the child all the
+    same, and stops when it is the child who has nothing to tell."""
+    game = talking("zhou_huoji", seed=seed_of("v_drunk"), hour=10, day=3)
+    me(game)["trust"] = [100] * len(me(game)["trust"])
+    me(game)["evidence"].append("e_liner_testimony")
+    act(game, "entrust", kind="testify")
+    out = act(game, "entrust", kind="testify")
+    assert acks(out) == [("rejected", "nothing_to_say")]
+    act(game, "leave")
+    run_to(game, at(3, 17, 30))
+    lead = tasks_of(frame_now(game))[LEAD]
+    assert lead["next"]["en"] == words(LEAD, "next", STEP["river"])
+    assert (lead["action"]["verb"], lead["action"]["npc"]) == ("entrust", "xiao_man")
+    beside(game, "xiao_man")
+    act(game, "talk", npc="xiao_man")
+    out = act(game, "entrust", kind="testify")
+    assert acks(out) == [("rejected", "nothing_to_say")]
+    lead = tasks_of(frame_now(game))[LEAD]
+    assert lead["next"]["en"] != words(LEAD, "next", STEP["river"])
+    assert lead["action"] is None or lead["action"].get("npc") != "xiao_man"
 
 
 # ------------------------------------------------------------------------------ save and replay
@@ -1007,6 +1063,8 @@ def test_the_festival_night_comes_on_the_fifth_day_and_goes_when_the_lanterns_cr
     assert found["window"] == {"day": 5, "from": 18, "to": 21, "place": "p_bridge"}
     assert found["action"] is None  # the walk to the bridge is offered from five in the afternoon
     run_to(game, at(5, 17))
+    assert tasks_of(idle(game)["frame"])[NIGHT]["action"] is None  # nothing to do at the bridge
+    beside(game, "li_laotai")
     assert tasks_of(idle(game)["frame"])[NIGHT]["action"] == {"verb": "move", "place": "p_bridge"}
     assert found["text"] == {"zh": "灯会之夜", "en": "Festival night"}
     assert "The bridge or the lane needs to be open by dark." in found["why"]["en"]

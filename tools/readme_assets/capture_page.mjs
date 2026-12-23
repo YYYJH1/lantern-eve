@@ -163,6 +163,8 @@ async function story(film, grab, keep, { untilNotebook = false, notes = [] } = {
   const gone = (selector) => `${q(selector)} === null`;
   const step = (name) => `${q('[data-testid=tutorial-card]')}?.getAttribute('data-step') === '${name}'`;
   const phase = (name) => `${q('[data-testid=request-card]')}?.getAttribute('data-phase') === '${name}'`;
+  /** The last request of the talk has its answer on the sheet, a yes or a no. */
+  const answered = (yes) => `[...document.querySelectorAll('[data-testid=request-result]')].at(-1)?.getAttribute('data-ok') === '${yes}'`;
   const wait = (expression, what, timeout = 30000) => page.waitFor(expression, { timeout, what });
   /** A press of a button that acts in the game, with the world held at the tick it is at: the host applies what it sends at once. */
   const press = (selector) => film.act(selector);
@@ -239,7 +241,8 @@ async function story(film, grab, keep, { untilNotebook = false, notes = [] } = {
   await grab(18);
   await film.click('[data-testid=tutorial-next]');
   await wait(gone('[data-testid=tutorial-card]'), 'the card to go');
-  await film.click('[data-testid=request-close]');
+  // What came of it stands under her words, on the sheet of the talk.
+  await wait(answered(false), 'the refusal on the sheet of the talk');
   await grab(22);
   // What stands behind the hearts opens from the hearts.
   await film.click('[data-testid=hearts]');
@@ -412,11 +415,13 @@ async function story(film, grab, keep, { untilNotebook = false, notes = [] } = {
   await preview('the bamboo of Li Da');
   await grab(20);
   await press('[data-testid=request-confirm]');
-  await wait(phase('result'), 'the answer of Li Da');
+  await wait(answered(true), 'the answer of Li Da');
   await paid();
-  await page.evaluate(`${q('[data-testid=request-card]')}.scrollIntoView({ block: 'nearest' })`);
+  await page.evaluate(`${q('[data-testid=request-result]')}?.scrollIntoView({ block: 'nearest' })`);
   await grab(18);
-  await film.leave();
+  // Li Da may have had to go by now: the sheet stays with what was said, and has the button that puts it away in place of the one that takes leave.
+  if (await film.inTalk()) await film.leave();
+  else await film.click('[data-testid=request-close]');
 
   // 10. The night passes. At dusk the card that sums up the day is up and holds the world until it is put away (it comes at nine in the evening,
   // whatever the manager is doing, which is why the script steps to it and not past it). In the morning the bamboo is at the bridge: the pile is
@@ -835,7 +840,19 @@ async function pngOf(input, out, crop, palette, width) {
  * game play and are put away the way a player puts them away, and then the night plays over the map.
  */
 const NIGHT_GAME = 'scenario=bridge&seed=7&pace=60&config=dev_actions:1,days:3&director=on&festival=on&showclock=manual&until=1';
-/** The goals that the test actions set: the families call, the bamboo and the timber, the truth said in public, the peace made and the grudge low. */
+/** What the manager gave out for the night: who lights the main lantern, who leads the parade and who speaks, the stalls of the market and the programme. */
+const NIGHT_PROMISES = [
+  ['li_er', 't_honor_light'],
+  ['shitou', 'lead_lanterns'],
+  ['sishu_xiansheng', 'stage_words'],
+  ...['cha_laoban', 'zhou_niangzi'].map((npc) => [npc, 'front']),
+  ...['zhangfang', 'mujiang', 'miaozhu', 'old_he'].map((npc) => [npc, 'back']),
+  ...['li_xiaomei', 'zhou_erlang', 'xiao_man'].map((npc, i) => [npc, String(i + 1)]),
+];
+/**
+ * The goals that the test actions set: the families call, the bamboo and the timber, the truth said in public, the peace made and the grudge low, and the
+ * promises of the night.
+ */
 const NIGHT_GOALS = [
   { type: 'dev_goal', op: 'join', npc: 'cha_laoban' },
   { type: 'dev_goal', op: 'join', npc: 'li_da' },
@@ -845,6 +862,7 @@ const NIGHT_GOALS = [
   { type: 'dev_goal', op: 'truth' },
   { type: 'dev_goal', op: 'reconcile' },
   { type: 'dev_goal', op: 'grudge', value: 12 },
+  ...NIGHT_PROMISES.map(([npc, item]) => ({ type: 'dev_goal', op: 'promise', npc, item })),
 ];
 
 async function makeFestival(origin, look, work) {

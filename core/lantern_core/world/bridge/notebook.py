@@ -7,7 +7,9 @@ belief for each prop, and it lives in the ``player`` section as a list of entrie
      "prop": prop id,
      "note": a belief note (see ``notes``): what was seen, or heard from whom at which hand,
      "trail": [[holder, claimed source, prop], ...],
-     "where": the place the manager stood at when they wrote the entry down (``encounters``)}
+     "where": the place the manager stood at when they wrote the entry down (``encounters``),
+     "seen_by"?: [person, prop]}   who saw it, of an entry that was heard from somebody else, and
+                                   the prop it was to them (``retold``)
 
 The ``trail`` is the player's tracing of where a heard entry came from, and only the hops the
 player has asked about are in it. The first hop is the one that told the player and the source it
@@ -30,7 +32,8 @@ of ``cognition.relations`` are the logic that ``judge`` checks a judgement by, a
 apply them to the notebook by itself any more.
 
 Texts. An entry's text is its prop said in both languages by ``cognition.lines``, as a sentence of
-its own: capitalised and with its full stop in English, with the Chinese full stop in Chinese.
+its own: capitalised and with its full stop in English, with the Chinese full stop in Chinese. What
+somebody saw is written down in their words, from whomever the manager heard it (``record_text``).
 
 The frame shows each entry as ``{"id", "text": {"zh", "en"}, "source", "at", "marks", "chain"}``
 (see ``wire``). ``source`` is ``{"kind": "seen"}``, what the manager saw themselves, or ``{"kind":
@@ -60,7 +63,7 @@ from lantern_core.cognition import paths
 from lantern_core.cognition.beliefs import SELF_SEEN, UNKNOWN, Belief, BeliefStore, Claim
 from lantern_core.cognition.lines import capitalise
 from lantern_core.cognition.props import ExclusiveGroups, Prop, lineage
-from lantern_core.world.bridge import encounters, marks, notes
+from lantern_core.world.bridge import encounters, marks, notes, retold
 from lantern_core.world.bridge.data import SCRIPT
 from lantern_core.world.bridge.lore import lore
 
@@ -121,8 +124,11 @@ def _new_id(section: dict[str, Any]) -> str:
     return entry_id
 
 
-def add_heard(section: dict[str, Any], belief: Belief) -> tuple[dict[str, Any], bool]:
-    """Write down something heard, unless the prop is in the notebook already.
+def add_heard(
+    section: dict[str, Any], belief: Belief, seen_by: tuple[str, str] | None = None
+) -> tuple[dict[str, Any], bool]:
+    """Write down something heard, unless the prop is in the notebook already. ``seen_by`` is who
+    saw it and the prop it was to them (``retold.seen_by``), kept where they are not the teller.
 
     Returns the entry for the prop and whether it is a new one.
     """
@@ -138,6 +144,8 @@ def add_heard(section: dict[str, Any], belief: Belief) -> tuple[dict[str, Any], 
         "trail": [[belief.teller, trail_word(claimed, belief.teller), belief.prop]],
         "where": encounters.where_is(section),
     }
+    if seen_by is not None and seen_by != (belief.teller, belief.prop):
+        entry["seen_by"] = list(seen_by)
     section["notebook"].append(entry)
     return entry, True
 
@@ -161,6 +169,7 @@ def add_seen(section: dict[str, Any], prop_id: str, tick: int) -> tuple[dict[str
     held["note"] = notes.encode_belief(belief)
     held["trail"] = []
     held["where"] = encounters.where_is(section)
+    held.pop("seen_by", None)
     return held, True
 
 
@@ -257,7 +266,8 @@ def take_answer(
         confidence=50,
     )
     belief = dataclasses.replace(base, confidence=heard_confidence(base.hop, base.modality))
-    entry, new = add_heard(section, belief)
+    seen = retold.seen_by(world_state, partner, view(social)[claim.prop])
+    entry, new = add_heard(section, belief, seen)
     return claim_id, entry, new
 
 
@@ -364,57 +374,30 @@ def name_of(world: Any, person_id: str) -> dict[str, str]:
     return _name(world, person_id)
 
 
-def sentence(prop: Prop, *, saved: bool = False) -> dict[str, str]:
-    """A prop as a sentence of its own in each language."""
+def sentence(
+    prop: Prop, *, saved: bool = False, told: tuple[str, str] | None = None
+) -> dict[str, str]:
+    """A prop as a sentence of its own in each language, in the words ``told`` if there are any
+    (``Lines.statement``); a note of the matter between the families in the words of its table
+    (``account``)."""
+    from lantern_core.world.bridge import account  # not at the top: it reads this module
+
+    note = account.note_words(prop.id)
+    if note is not None:
+        return note
     lo = lore()
     lines = lo.saved_lines if saved else lo.lines
-    said = lines.statement(prop, lo.names)
+    said = lines.statement(prop, lo.names, told=told)
     return {"zh": said["zh"] + "。", "en": capitalise(said["en"]) + "."}
 
 
-# The proof table names everything a clue bears on. A field note records the detail that
-# bears on it. An assertion by someone else about the same event keeps its own wording.
-_INSPECTION = {
-    "pr_dalang_at_bridge": (
-        "断栏旁留着一枚鞋印。",
-        "There is a shoeprint beside the broken railing.",
-    ),
-    "pr_dalang_damaged": ("鞋印附近还能闻到酒气。", "There is a smell of wine near the shoeprint."),
-    "pr_flood_damaged": (
-        "桥墩上卡着一截断木。",
-        "A piece of broken wood is wedged against the bridge pier.",
-    ),
-    "pr_flooded": (
-        "桥墩上的水痕高出眼下的水面。",
-        "A water mark on the pier lies above the present water level.",
-    ),
-    "pr_he_repaired": (
-        "账簿记载，老何在断栏次日清晨修过船。",
-        "The ledger dates Boatman He's repair bill to the morning after the railing broke.",
-    ),
-}
-_EYEWITNESS = {
-    ("gengfu", "pr_he_under_bridge"): (
-        "桥下有个人影在撑船。",
-        "A figure was using a pole to steer a boat beneath the bridge.",
-    ),
-    ("gengfu", "pr_flood_damaged"): (
-        "河水漫上桥面时，桥边不见人影。",
-        "When the water swept over the bridge, nobody was in sight.",
-    ),
-    ("gengfu", "pr_dalang_at_bridge"): (
-        "周家大郎那晚脚步不稳，摇摇晃晃地上了桥。",
-        "Zhou Dalang staggered onto the bridge that night.",
-    ),
-    ("miaozhu", "pr_he_home"): (
-        "出事那晚，老何家的灯一直亮到半夜。",
-        "A light burned in Boatman He's house until midnight that night.",
-    ),
-    ("xiao_man", "pr_boat_damaged"): (
-        "那晚有条船撞上了桥栏。",
-        "A boat struck the railing that night.",
-    ),
-}
+def held_words(
+    world_state: Mapping[str, Any], holder: str, prop: Prop, *, saved: bool = False
+) -> dict[str, str]:
+    """``prop`` as a sentence of its own, as ``holder``, a person of the cast or the manager, came
+    to know it: in the words of the one who saw it, if it goes back to one (``retold``)."""
+    said, told = retold.account(world_state, holder, prop)
+    return sentence(said, saved=saved, told=told)
 
 
 # A proposition can stand for both an inspection and someone's testimony (for example the
@@ -450,25 +433,33 @@ def _observations(
     if prop in _ACCOUNTS:
         item, kind, witness = _ACCOUNTS[prop]
         if item in held:
-            zh, en = _EYEWITNESS[witness, prop]
+            said, told = retold.worded(lore().book.props[prop], (witness, prop))
             source = {"kind": "heard", "who": _name(world, witness), "how": "saw"}
-            found.append({"kind": kind, "text": {"zh": zh, "en": en}, "source": source})
+            found.append({"kind": kind, "text": sentence(said, told=told), "source": source})
     return found
 
 
 def record_text(prop: Prop, entry: Mapping[str, Any] | None) -> dict[str, str]:
-    """Quote the acquired account when the player reads, asks about or repeats a note."""
-    if entry is not None and entry["prop"] == prop.id:
-        belief = belief_of(entry)
-        if belief.source == "saw":
-            words = _INSPECTION.get(prop.id)
-        elif belief.claimed_source == SELF_SEEN and belief.modality == "assert":
-            words = _EYEWITNESS.get((belief.teller, prop.id))
-        else:
-            words = None
-        if words is not None:
-            return {"zh": words[0], "en": words[1]}
-    return sentence(prop)
+    """The words of a note when the player reads, asks about or repeats it: the account of the one
+    who saw it, what somebody owned up to, or else the prop."""
+    from lantern_core.world.bridge import faces  # not at the top: it reads this module
+
+    if entry is None or entry["prop"] != prop.id:
+        return sentence(prop)
+    belief = belief_of(entry)
+    seen = None
+    if "seen_by" in entry:
+        who, what = entry["seen_by"]
+        seen = (who, what)
+    elif belief.source == "saw":
+        seen = (PLAYER_ID, prop.id)
+    elif belief.claimed_source == SELF_SEEN and belief.modality == "assert":
+        assert belief.teller is not None
+        seen = (belief.teller, prop.id)
+        if (owned := faces.admission(*seen)) is not None:
+            return {"zh": owned[0], "en": owned[1]}
+    said, told = retold.worded(prop, seen)
+    return sentence(said, told=told)
 
 
 def how_told(world: Any, belief: Belief) -> dict[str, Any]:
@@ -513,7 +504,14 @@ def when_where(entry: Mapping[str, Any], belief: Belief) -> dict[str, Any] | Non
 def _signature(section: Mapping[str, Any], social: Mapping[str, Any]) -> tuple[Any, ...]:
     """Everything the entries as the client reads them depend on, as a value to compare."""
     entries = tuple(
-        (e["id"], e["prop"], e["note"], tuple(tuple(hop) for hop in e["trail"]), e.get("where"))
+        (
+            e["id"],
+            e["prop"],
+            e["note"],
+            tuple(tuple(hop) for hop in e["trail"]),
+            e.get("where"),
+            tuple(e.get("seen_by", ())),
+        )
         for e in section["notebook"]
     )
     made = social.get("props", {})
@@ -560,6 +558,8 @@ def wire(world: Any, world_state: Mapping[str, Any]) -> list[dict[str, Any]]:
 def _wire(
     world: Any, section: Mapping[str, Any], social: Mapping[str, Any]
 ) -> list[dict[str, Any]]:
+    from lantern_core.world.bridge import faces  # not at the top: it reads this module
+
     props = view(social)
     comparison = next(iter(SCRIPT["tutorial_relations"]), None)
     case_roles = (
@@ -594,6 +594,8 @@ def _wire(
         }
         if entry["prop"] in case_roles:
             row["case_role"] = case_roles[entry["prop"]]
+        elif props[entry["prop"]].pred == faces.OWNED_PRED:
+            row["case_role"] = "admission"
         if observations := _observations(world, entry["prop"], section["evidence"], row):
             row["observations"] = observations
             if observations[0]["kind"] == "scratches":

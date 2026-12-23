@@ -171,6 +171,36 @@ summary.menu-heading {
   overflow-wrap: anywhere;
 }
 
+/* The saves of other versions, a closed line under Load and Delete that opens into the list. */
+.menu-old {
+  margin: 4px 0 2px;
+}
+
+.menu-old summary {
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.menu-old ul {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.menu-old li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 4px 0;
+  border-top: 1px solid var(--rule);
+}
+
+.menu .menu-old a.btn {
+  text-decoration: none;
+}
+
 .setting-menu {
   padding: 2px 0;
 }

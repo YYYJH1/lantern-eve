@@ -53,13 +53,15 @@ test.describe("a request on the server host", () => {
 
       // Confirm. A model that words the answer may land in the held talk and move the state on first, and then the page looks again,
       // as it should: it goes on until the answer is there.
-      for (let tries = 0; tries < 4 && (await card.getAttribute("data-phase")) !== "result"; tries++) {
-        const phase = await card.getAttribute("data-phase");
+      const result = page.getByTestId("request-result");
+      for (let tries = 0; tries < 4 && (await result.count()) === 0; tries++) {
+        // (the card goes when the answer is in, so it is read without waiting for it)
+        const phase = await card.evaluateAll((cards) => cards[0]?.getAttribute("data-phase") ?? null);
         if (phase === "preview") await page.getByTestId("request-confirm").click();
         await page.waitForTimeout(400);
       }
-      await expect(card).toHaveAttribute("data-phase", "result", { timeout: 30_000 });
-      await expect(page.getByTestId("request-result")).toHaveAttribute("data-ok", "false");
+      await expect(result).toHaveAttribute("data-ok", "false", { timeout: 30_000 });
+      await expect(card).toHaveCount(0);
       await expect(page.getByTestId("request-result")).toHaveText("×Granny Li needs you to do something first.");
       await expect(page.getByTestId("request-spent")).toHaveText("That took 20 minutes.");
       const replay = await page.evaluate(() => window.__lantern.client.exportReplay());

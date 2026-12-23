@@ -26,7 +26,16 @@ from lantern_core.cognition.beliefs import Belief, BeliefStore, Claim
 from lantern_core.cognition.props import Prop, check_prop, lineage, mutation_problem
 from lantern_core.cognition.provenance import walk_back
 from lantern_core.kernel import Ctx
-from lantern_core.world.bridge import bonds, crowd, gossip, notes, retell, social, telling
+from lantern_core.world.bridge import (
+    bonds,
+    crowd,
+    gossip,
+    notes,
+    retell,
+    retold,
+    social,
+    telling,
+)
 from lantern_core.world.bridge.sim import Sim
 
 PEOPLE = LORE.people
@@ -900,6 +909,21 @@ def test_the_colour_of_a_dot_follows_what_the_telling_says_and_not_which_story_i
     assert list(inspect.signature(LORE.topic).parameters) == ["prop"]
 
 
+def said_by(run, claim):
+    """Every way the speaker of ``claim`` can say it, in the words of the prop and in those of each
+    person who saw what it was made from."""
+    book = run.book()
+    roots = lineage(claim.prop, book)
+    out = []
+    for seen in (None, *(pair for pair in retold.SEEN if pair[1] in roots)):
+        prop, account = retold.worded(book[claim.prop], seen)
+        out += claim_wordings(
+            prop, claim.modality, claim.claimed_source, claim.speaker, int(claim.id[1:]),
+            account=account,
+        )  # fmt: skip
+    return out
+
+
 @pytest.mark.parametrize(("variant", "seed"), RUMOUR_RUNS)
 def test_a_dot_carries_each_telling_for_sixteen_ticks_and_a_bubble_shows_its_words(variant, seed):
     run = played(seed)
@@ -927,11 +951,7 @@ def test_a_dot_carries_each_telling_for_sixteen_ticks_and_a_bubble_shows_its_wor
             assert bubble["until"] > tick
             event = by_voice[(bubble["npc"], bubble["until"] - gossip.BUBBLE_TICKS)]
             claim = claims[event["claim"]]
-            said = claim_wordings(
-                run.book()[claim.prop], claim.modality, claim.claimed_source, claim.speaker,
-                int(claim.id[1:]),
-            )  # fmt: skip
-            assert bubble["text"] in said  # in one of the speaker's own ways of saying it
+            assert bubble["text"] in said_by(run, claim)  # in one of the speaker's own ways
             zh, en = bubble["text"]["zh"], bubble["text"]["en"]
             assert zh.endswith(("。", "！", "？")) and CJK.search(zh) and not CJK.search(en)
             assert en.endswith((".", "!", "?")) and en[0].isupper() and en.isascii() or "'" in en

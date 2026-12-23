@@ -10,19 +10,18 @@ import { useDismiss } from "./picker.tsx";
 import { sourceWords } from "./source-text.ts";
 
 /** The titles of the groups of "others": what the manager has written down comes first. */
-const ORDER: readonly AskKind[] = ["entry", "thing", "place", "person", "taste"];
+const ORDER: readonly AskKind[] = ["entry", "thing", "matter", "place", "person", "taste"];
 const TITLE: Readonly<Record<AskKind, MessageKey>> = {
   entry: "ask.group.notes",
   thing: "ask.group.things",
+  matter: "ask.group.matter",
   place: "ask.group.places",
   person: "ask.group.people",
   taste: "ask.group.taste",
 };
 
-/** The least height, in pixels, at which the list has a phrase that turns it. In a small window the strip of the talk leaves a list about this much. */
+/** The least height, in pixels, at which the list has a phrase that turns it. In a small window the sheet of the talk leaves a list about this much. */
 const ROOM = 60;
-/** The least height at which it has the phrase while a request is open under it: the list is then a few lines that the request has left, and the phrase would cover them. */
-const ROOM_UNDER_REQUEST = 160;
 
 export interface AskPanelProps {
   /** What the player can ask about: `player.topics` of the frame. */
@@ -42,8 +41,6 @@ export interface AskPanelProps {
   flash: boolean;
   /** Whether a signal of the hints is on the list. */
   signal: boolean;
-  /** Whether a request is open under the list. */
-  underRequest: boolean;
   onAsk(topic: Topic): void;
   onFollow(entry: NotebookEntry): void;
   onClose(): void;
@@ -53,9 +50,9 @@ export interface AskPanelProps {
  * What to ask a person: the three topics that matter most now, and "others" for the rest. A tag asks at once. A line of the notebook whose trail
  * ends at this person has a tag of its own at the head: asking who told them.
  */
-export function AskPanel({ topics, context, lang, partner, followUps, disabled, willGo, flash, signal, underRequest, onAsk, onFollow, onClose }: AskPanelProps) {
+export function AskPanel({ topics, context, lang, partner, followUps, disabled, willGo, flash, signal, onAsk, onFollow, onClose }: AskPanelProps) {
   const [all, setAll] = useState(false);
-  const { leaf, more } = useMoreBelow<HTMLElement>(`${partner}-${all}-${underRequest}`, underRequest ? ROOM_UNDER_REQUEST : ROOM);
+  const { leaf, more } = useMoreBelow<HTMLElement>(`${partner}-${all}`, ROOM);
   useDismiss(leaf, onClose);
   const ranked = rankTopics(topics, context);
   const top = ranked.slice(0, TOP_TOPICS);

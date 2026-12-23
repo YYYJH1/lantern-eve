@@ -64,10 +64,12 @@ it holds). Otherwise the core follows the task that is best to follow now, which
 time it looks (``standing``). First comes a task whose time is now: the window that the clock sets,
 that of the promise it waits on or its own, is open, and there is something to do in it (an action
 on show, or the delivery of a promise to be there for), the one that closes soonest first. Then
-comes the most urgent task with an action on show now. Last come the tasks that only wait, those
-with a window still to come first, the one that opens soonest, then the most urgent. The task
-followed is changed when another stands better: when it is done or stale, when it only waits and
-another does not, when another's time has come, and when another with an action is more urgent.
+comes the most urgent task with an action on show now. Then come the tasks that only wait, those
+with a window still to come first, the one that opens soonest, then the most urgent. A task that
+is ``aside`` stands behind all of these: by itself it is followed only when there is no other.
+The task followed is changed when another stands better: when it is done or stale, when it only
+waits and another does not, when another's time has come, and when another with an action is more
+urgent.
 The game starts following the first. Every change is the event ``task_changed`` (``from``, ``to``,
 ``reason`` in both languages, ``cause``: ``chosen``, ``done``, ``stale``, ``new``, ``waiting``
 where the task followed turned to waiting, ``window`` where the time of another has come and
@@ -76,7 +78,8 @@ there is no task.
 
 When it looks. ``refresh`` runs at the end of every tick, after every action of the player and
 after a model's result, and only when something has moved since it last looked: the number of
-events (``state["version"]``), the hour of the clock, or the cell the player stands on. A term
+events (``state["version"]``), the hour of the clock, or the cell the player stands on, and, on a
+day that can still have the scene of the clan book (``account``), the quarter of the hour. A term
 may read only what changes along with one of those (``agenda_terms``). Each run also hands the
 events of the call so far to ``commitments.observe``, which keeps the ones its recap is made from.
 
@@ -99,7 +102,10 @@ card to fill in, and name nothing. The window is when and where the task can be 
 of the promise, from the hour the person sets out to the hour it is due, at the bridge; else the
 task's own ``window`` of the script, which with no ``day`` is the same hours every day and shows
 the next of them; else, for a task that is open or blocked and whose action names a person, when
-and where their routine has them up and about, which at night is the next morning. A time is
+and where their routine has them up and about, which at night is the next morning, and nothing while
+the person is out on an errand (carrying a load, at work on the bridge). A window of the
+script may have ``when``, conditions under which the task has it at all: while they do not hold the
+task is as one without a window of its own. A time is
 offered only where the act can be done then: a window of every day may keep to ``days``, ``[first,
 last]``, the days on which the act is possible at all (the statement in public is made from the
 fourth evening, so its window shows the fourth evening on the days before), and has ``unless``,
@@ -117,6 +123,8 @@ open, or ``waiting: "rain"`` while the supplier takes shelter. Neither has an ac
 ``tracked`` is the id of the task that is followed, or null. ``cards`` is the card of each person
 the player has met or heard of (see ``cards``). ``track`` is in ``hud.verbs`` while there is a task
 that is not the one followed and could be.
+A task for which the script names a ``panel`` has that too, open or not: the page offers to open
+that sheet from its card. One that is ``aside`` has ``aside: true``: the player may leave it alone.
 """
 
 from __future__ import annotations
@@ -125,6 +133,7 @@ import functools
 from typing import TYPE_CHECKING, Any
 
 from lantern_core.world.bridge import (
+    account,
     agenda_facts,
     agenda_progress,
     agenda_terms,
@@ -139,6 +148,7 @@ from lantern_core.world.bridge import (
     notebook,
     persuade,
     pledges,
+    tasks,
 )
 from lantern_core.world.bridge.agenda_terms import Env
 from lantern_core.world.bridge.data import SCRIPT
@@ -232,7 +242,7 @@ class Book:
         for task in self.tasks:
             conds += [*task["appears"], *task["done"], *task["stale"]]
             if task["window"] is not None:
-                conds += task["window"].get("unless", [])
+                conds += task["window"].get("unless", []) + task["window"].get("when", [])
             for rule in task["blocked"]:
                 conds += rule["when"]
                 for name in ("why", "next", "action"):
@@ -284,9 +294,13 @@ def refresh(sim: Sim) -> None:
 
 
 def moved(sim: Sim) -> list[int]:
-    """What a look depends on: the events so far, the hour of the clock and the player's cell."""
+    """What a look depends on: the events so far, the hour of the clock and the player's cell, and
+    the quarter of the hour while a card turns with the minutes (``account``)."""
     player, now = sim.state["player"], sim.now
-    return [sim.ctx.state["version"], now.day, now.hour, player["x"], player["y"]]
+    found = [sim.ctx.state["version"], now.day, now.hour, player["x"], player["y"]]
+    if account.state_is(sim.state, "today", now.day):
+        found.append(now.minute // 15)
+    return found
 
 
 def promised_to(world_state: dict[str, Any], person: str) -> int:
@@ -584,7 +598,7 @@ def again(env: Env, task: dict[str, Any]) -> bool:
 
 
 NO_TIME = 10**9  # the place after every time of a window, for a task that has none to come
-NOW, ACT, WAIT = 0, 1, 2  # the tiers of ``standing``
+NOW, ACT, WAIT, ASIDE = 0, 1, 2, 3  # the tiers of ``standing``
 
 
 def clock_window(
@@ -607,7 +621,7 @@ def clock_window(
     promise = promise_waited(world_state, task, why)
     if promise is not None:
         return promise_window(promise), True
-    own = task["window"]
+    own = own_window(world, world_state, task, tick)
     if own is None:
         return None, False
     if own["day"] is not None:  # a window of one day is not moved, but it is none once spent
@@ -617,6 +631,18 @@ def clock_window(
     if day is None:
         return None, False
     return {"day": day, "from": own["from"], "to": own["to"], "place": own["place"]}, False
+
+
+def own_window(
+    world: BridgeWorld, world_state: dict[str, Any], task: dict[str, Any], tick: int
+) -> dict[str, Any] | None:
+    """The window of the script that the task has at ``tick``: none for a task that names none, nor
+    while the conditions of its ``when`` do not hold."""
+    own = task["window"]
+    if own is None or not own.get("when"):
+        return own
+    env = Env(world, world_state, clock.at(tick))
+    return own if agenda_terms.holds_all(env, own["when"]) else None
 
 
 def standing(
@@ -631,8 +657,11 @@ def standing(
     ``ACT``: it has an action on show.
     ``WAIT``: it only waits. A task with a window still to come stands before one with none, the
     window that opens soonest first (``time`` is its opening, else ``NO_TIME``).
+    ``ASIDE``: the task is ``aside``, whatever there is to do for it.
     Among equals the more urgent task, the one earlier in the order (``spot``), stands first."""
     spot = book().spot[task["id"]]
+    if task.get("aside"):
+        return ASIDE, 0, spot
     why = pick(options_of(task, row["rule"], "why"), row["why"])
     window, promised = clock_window(env.world, env.state, task, why, tick)
     acts = row["act"] >= 0
@@ -955,16 +984,19 @@ def when_and_where(
 ) -> dict[str, Any] | None:
     """The ``window`` of a task in the frame: the time and place of the promise it waits on, else
     its own window from the script, else, while it is open or blocked, when and where to find the
-    person its action names."""
+    person its action names. There is none for a person who is out on an errand, for their routine
+    has them somewhere else: the action goes to the person, wherever that is."""
     if task.get("pledge") is not None:
         return pledge_where(world, world_state, task, tick)
     window, _ = clock_window(world, world_state, task, why, tick)
     if window is not None:
         return window
-    if task["window"] is not None:  # its own window has no day left
+    if own_window(world, world_state, task, tick) is not None:  # it has no day left
         return None
     npc = None if action is None else action.get("npc")
-    return None if npc is None else person_window(world, npc, tick)
+    if npc is None or npc in world_state[tasks.SECTION]["jobs"]:
+        return None
+    return person_window(world, npc, tick)
 
 
 def pledge_where(
@@ -1003,7 +1035,7 @@ def wire(
     why = pick(options_of(task, rule, "why"), row["why"]) if live else None
     nxt = pick(options_of(task, rule, "next"), row["next"]) if live else None
     act = pick(options_of(task, rule, "action"), row["act"]) if live else None
-    window = task["window"]
+    window = own_window(world, world_state, task, tick)
     action = None if act is None else action_of(world, world_state, act)
     blocker = task["blocked"][rule]["blocker"] if row["state"] == BLOCKED else None
     shown = when_and_where(world, world_state, task, why, action, tick)
@@ -1019,6 +1051,10 @@ def wire(
         "action": action,
         "window": shown,
     }
+    if "panel" in task:
+        out["panel"] = task["panel"]
+    if task.get("aside"):
+        out["aside"] = True
     if live and task["id"] == "t_bamboo_rest":
         agenda_progress.bamboo(out, facts, tick)
     elif live and task["id"] in ("t_bamboo_first", "t_timber"):

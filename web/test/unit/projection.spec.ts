@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { CELL, CELL_DEPTH, cellAtWorld, cellCentre, cellToWorld, DEPTH_RATIO, deckLift, groundDistance, HEIGHT_PX, worldToCell } from "../../src/page/map/projection.ts";
+import { CELL, CELL_DEPTH, cellAtWorld, cellCentre, cellToWorld, DEPTH_RATIO, deckLift, groundDistance, HEIGHT_PX, inTown, worldToCell } from "../../src/page/map/projection.ts";
 
 test.describe("the projection of the map", () => {
   test("is the camera of the sprite kit: a cell is 32 by 25.22 pixels and a unit of height lifts 34.48", () => {
@@ -54,6 +54,26 @@ test.describe("the projection of the map", () => {
     }
     // The middle of a cell is not a cell above: a step down is 25.22 pixels, not 32.
     expect(cellAtWorld(10, 30)).toEqual({ x: 0, y: 1 });
+  });
+
+  test("knows the cells of a town from those of the margin round it", () => {
+    const town = { width: 56, height: 34 };
+    for (const cell of [
+      { x: 0, y: 0 },
+      { x: 55, y: 33 },
+      { x: 20, y: 9 },
+    ]) {
+      expect(inTown(cell, town), `${cell.x},${cell.y}`).toBe(true);
+    }
+    for (const cell of [
+      { x: -1, y: 0 },
+      { x: 0, y: -2 },
+      { x: 56, y: 3 },
+      { x: 3, y: 34 },
+      { x: -8, y: 12 },
+    ]) {
+      expect(inTown(cell, town), `${cell.x},${cell.y}`).toBe(false);
+    }
   });
 
   test("measures a walk along the ground by what the screen shows", () => {

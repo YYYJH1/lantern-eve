@@ -1,14 +1,11 @@
 name: CI
 
-# The public repository runs all three jobs on main pushes and pull requests. The weekly run checks
-# Chromium on its own. Use Run workflow to run all three jobs in a fork.
+# To run the three jobs in a fork, turn the workflow on in the Actions tab and use Run workflow.
 on:
   push:
     branches: [main]
   pull_request:
   workflow_dispatch:
-  schedule:
-    - cron: "17 3 * * 1"
 
 permissions:
   contents: read
@@ -20,7 +17,7 @@ concurrency:
 jobs:
   test:
     name: test (Python ${{ matrix.python-version }})
-    if: ${{ github.event_name != 'schedule' && (github.repository == 'YYYJH1/lantern-eve' || github.event_name == 'workflow_dispatch') }}
+    if: ${{ github.repository == 'YYYJH1/lantern-eve' || github.event_name == 'workflow_dispatch' }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
@@ -42,7 +39,7 @@ jobs:
 
   cross-host:
     name: CPython and Pyodide agree (Node 22, Pyodide 314)
-    if: ${{ github.event_name != 'schedule' && (github.repository == 'YYYJH1/lantern-eve' || github.event_name == 'workflow_dispatch') }}
+    if: ${{ github.repository == 'YYYJH1/lantern-eve' || github.event_name == 'workflow_dispatch' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:

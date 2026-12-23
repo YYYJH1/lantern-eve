@@ -9,7 +9,6 @@
 <p align="center"><b><a href="https://yyyjh1.github.io/lantern-eve/">Play Lantern Eve in your browser</a></b></p>
 
 <p align="center">
-<a href="https://github.com/YYYJH1/lantern-eve/actions/workflows/ci.yml"><img alt="CI status" src="https://github.com/YYYJH1/lantern-eve/actions/workflows/ci.yml/badge.svg"></a>
 <img alt="Python 3.12 or newer" src="https://img.shields.io/badge/python-3.12%2B-3776AB">
 <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-2a3770"></a>
 </p>
@@ -32,14 +31,18 @@ That evening at the teahouse, ask the witness to speak if present. Otherwise, re
 
 Check the people book for daily routines and promises. If word of the teahouse meeting reaches Shopkeeper Zhou, see the clerk the next day.
 
-Are there fresh scratches on the ferry? Examine the hull at the landing and circle any marks. Then find Xiaoman’s account in your notebook. Xiaoman saw the bow. Was there time to recognise the boat?
+Are there fresh scratches on the ferry? Examine the hull at the landing and circle any marks. From 17:00 on day three, visit Xiaoman's House and ask about the night fishing. Put what you hear to the person it concerns, and see whether the story changes.
 
-From day four you can read your statement to the town once a day. Follow a question back to the entry you cited, then return to that line to revise it. On day five you can still check what you said yesterday and how many believed it. After the festival, select a line in the rumour tree to compare two tellings.
+The Lis and the Zhous stopped speaking years before the railing broke. Granny Li says the clan book left something out. Look it up with the accountant, and if it's true, have the elder write it in with the whole teahouse watching.
 
-The title page offers two more cases. Each case saves your progress separately.
+From day four you can read your statement to the town once a day. Follow a question back to the entry you cited, then return to that line to revise it. On day five you can still check what you said yesterday and how many believed it.
 
-- **The Missing Lantern (five days)**. A lantern painted with two carp hung here last night. Now the hook is bare. Who did the carpenter see at the gong? Search the riverbank or stay to help make a spare.
-- **The Stranger (seven days)**. A visitor brings a sample lantern to town and claims to have trained at the Cloud Brocade Lantern Shop. Shopkeeper Zhou has already paid a deposit. Examine the cloud pattern on the paper, then hear what the peddler has to say. Which notes will you take to the inn to question the visitor?
+Who lights the main lantern? Who leads the parade, speaks the blessings, or gets a stall in the front row? What you promise over the five days is what the town sees on the last night. After the festival, select a line in the rumour tree to compare two tellings.
+
+The title page offers two shorter stories. Each saves your progress separately.
+
+- **The Missing Lantern (five days)**. A lantern painted with two carp hung here last night. Now the hook is bare. Who did the carpenter see at the gong? Search the riverbank or stay to help make a spare? The lantern turns up, but whoever took it won't own up. Which two lines will you press them with?
+- **The Stranger (seven days)**. A visitor brings a sample lantern to town and claims to have trained at the Cloud Brocade Lantern Shop. Shopkeeper Zhou has already paid a deposit. Examine the cloud pattern on the paper, then hear what the peddler has to say. Before you go back to the inn, decide what to ask, then pick two notes to take along.
 
 <p align="center"><picture>
 <source media="(prefers-color-scheme: dark)" srcset="docs/assets/festival-en-dark.png">
@@ -53,7 +56,7 @@ The title page offers two more cases. Each case saves your progress separately.
 
 Listen for the river and the voices of the market during the day, or the watchman's clapper at night. The browser makes these sounds as you play. You can turn them off in the menu.
 
-Once the assets load, you can play offline with the built-in dialogue. For live replies, select Alibaba Bailian, DeepSeek or a local Ollama instance in the menu. Game rules determine what each person knows. Your browser sends requests directly to the chosen provider and stores the key only if you ask it to. The default budget is 3 yuan per game.
+Once the assets load, you can play offline with the built-in dialogue. For live replies, select Alibaba Bailian, DeepSeek or a local Ollama instance in the menu. With a model connected, you can also type a line of your own in a talk. Game rules determine what each person knows. Your browser sends requests directly to the chosen provider and stores the key only if you ask it to. The default budget is 3 yuan per game.
 
 ## Try it
 

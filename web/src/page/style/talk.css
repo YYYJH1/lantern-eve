@@ -1,6 +1,6 @@
-/* The talk, as a strip of paper at the bottom of the map. The seal of the surname of the person talked to stands at its corner; what has been said
-   is written on it; what can be said is a row of words with a stroke of the brush under each. The lists that a word opens (what to ask about,
-   what to tell, what to ask for) and the request with its preview are slips of paper above the strip. A picked person has a note beside it.
+/* The talk, as one sheet of paper at the bottom of the map, in three parts: a head that says who it is with, a body with what has been said or
+   the list or request that takes its place, and a foot with what can be done. The portrait of the person stands at its left. The foot does not
+   move: the sheet grows upwards, so that each act is where it was. A picked person who is not the partner has a note beside it.
    Nothing here has a shadow, a radius (apart from seals) or an entrance. */
 
 .talk-dock {
@@ -10,8 +10,9 @@
   left: 28px;
   z-index: 5;
   display: flex;
-  align-items: flex-end;
-  gap: 18px;
+  flex-wrap: wrap-reverse; /* a card that has no room beside the sheet lies above it */
+  gap: 12px 18px;
+  align-items: flex-start; /* at the feet, as the lines of a wrap that runs upwards begin there */
   pointer-events: none;
 }
 
@@ -20,56 +21,140 @@
   pointer-events: auto;
 }
 
-/* The strip is there while the player talks. Out of a talk its line is kept for the ear, out of sight, and what an answer left stays. */
+/* With no talk on, the card of a person stands to the right of the buttons of the zoom, in a column of their own at the left edge. */
+.talk-dock[data-open="false"] {
+  left: 76px;
+}
+
+/* The sheet is there while the player talks, and after a person has had to go until it is put away. Its width leaves room for a card beside it
+   and does not change with one, so that a card picked during a talk moves no button. */
 
 .talk-strip {
+  --beside: 96px; /* the portrait and the space at its right */
+  --above: 96px; /* the portrait and the space under it */
   position: relative;
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
   order: 1;
-  width: min(820px, 100%);
-  min-height: 112px;
-  padding: 4px 8px 2px 24px;
+  width: min(760px, 100%, max(640px, calc(100% - 254px)));
+  min-height: min(calc(var(--above) + 76px), var(--sheet-room, 100vh)); /* the row of acts, two lines of it, begins under the portrait */
+  max-height: var(--sheet-room, none);
+  padding: 4px 8px 2px calc(var(--beside) + 8px);
   font-size: 18px;
-}
-
-.talk-strip[data-talking="true"] {
-  padding-left: 62px;
-}
-
-.talk-strip[data-talking="false"] {
-  min-height: 0;
-}
-
-.around {
-  display: grid;
 }
 
 .talk-strip[data-open="false"] {
   display: contents;
 }
 
-.talk-strip[data-open="false"] > .dialogue-line,
-.talk-strip[data-talking="true"]:not([data-empty="true"]) > .dialogue-line:not([data-thinking="true"]) {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
+.around {
+  display: grid;
 }
+
+/* The portrait: the drawn one where there is one, and the figure of the map or the seal of the surname where there is not. */
+
+.talk-portrait {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  display: block;
+}
+
+.talk-portrait .portrait {
+  --portrait-w: 88px;
+  --portrait-h: 88px;
+}
+
+.talk-portrait-sprite,
+.talk-portrait-art {
+  display: block;
+}
+
+.talk-portrait-art:empty,
+.talk-portrait-art:not(:empty) + .talk-portrait-sprite {
+  display: none;
+}
+
+.talk-portrait-art:not(:empty) {
+  width: 104px;
+  height: 132px;
+}
+
+.talk-portrait-art:not(:empty) > * {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.talk-strip:has(.talk-portrait-art:not(:empty)) {
+  --beside: 112px;
+  --above: 140px;
+}
+
+.cut-portrait {
+  overflow: hidden; /* the clothes are cut off at the edge of the field */
+}
+
+/* A list or a request where the note of the task leaves too little room: the sheet lies over the foot of the note until it is closed. */
+
+.talk-dock[data-cramped]:has(.talk-panel) {
+  z-index: 17; /* over the slip of the task */
+}
+
+.talk-dock[data-cramped] .talk-strip:has(.talk-panel) {
+  max-height: var(--sheet-least);
+}
+
+/* Where there is little room the request has the height: what the talk puts forward waits under it, and its words stand closer. */
+
+.talk-dock[data-low] .talk-area:has(.request) .talk-put {
+  display: none;
+}
+
+.talk-dock[data-low] .talk-area:has(.request) .talk-head .ink-act {
+  padding-top: 0;
+  padding-bottom: 4px;
+}
+
+.talk-dock[data-low] .talk-panel .request-title {
+  font-size: 16px;
+  letter-spacing: 0.02em;
+}
+
+.talk-dock[data-low] .talk-panel .request-facts > div {
+  padding: 1px 0;
+}
+
+/* Set a size smaller there, the English facts still take a line each. */
+:root:lang(en) .talk-dock[data-low] .talk-panel .request-facts {
+  font-size: 15px;
+}
+
+.talk-dock[data-low] .talk-panel .request-buttons {
+  margin-top: 0;
+  padding: 2px 0;
+}
+
+.talk-dock[data-low] .talk-panel .request-buttons .ink-frame {
+  min-height: 34px;
+  padding: 3px 14px;
+}
+
+/* The line of the page: that the person is listening, or thinking. What they have said is in the log, so otherwise it is for the ear. */
 
 .dialogue-line {
   margin: 0;
   line-height: 1.55;
 }
 
-.talk-strip > .dialogue-line {
+.talk-said > .dialogue-line:not(.sr-only) {
   display: block;
   flex: none;
   min-height: 0;
+  margin: 2px 0;
   color: var(--ink);
-  font-size: 19px;
+  font-size: 18px;
 }
 
 .dialogue-line[data-thinking="true"] {
@@ -107,50 +192,18 @@
   transform: rotate(-4deg);
 }
 
-.talk-strip > .surname-seal {
-  position: absolute;
-  top: -12px;
-  left: -10px;
-  width: 58px;
-  height: 58px;
-  font-size: 40px;
-}
-
-/* What is said while the world is held, and for how long: one line, small, at the top of the strip. */
-
-.talk-badge {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 14px;
-  align-items: baseline;
-  margin: 0 0 2px;
-  font-size: 14px;
-  line-height: 1.5;
-}
-
-.talk-badge strong {
-  font-weight: 500;
-}
-
-.talk-badge-text {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 12px;
-}
-
-.talk-badge[data-paying="true"] .talk-badge-text span {
-  font-weight: 500;
-}
-
-.talk-clock {
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-/* The note under the badge is for the ear: the words say how the minutes are spent. */
+/* The sheet. The talk is a column that the body gives way in: the head and the foot keep their height, and the body scrolls. */
 
 .talk-area {
-  display: block;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* The page gives the sheet the keyboard when what had it is gone. There is nothing to press on the sheet itself, and a frame round it would lie on the words of the foot. */
+.talk-area:focus {
+  outline: none;
 }
 
 .talk-area-note {
@@ -164,25 +217,333 @@
   white-space: nowrap;
 }
 
-/* What has been said: what the player asked, and what came back, the newest at the bottom. */
+/* The head: who, how close, what there is of them, and when they go. */
+
+.talk-head {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  align-items: center;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.talk-name {
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+}
+
+.talk-role {
+  font-size: 14px;
+}
+
+.talk-about {
+  font-size: 15px;
+}
+
+.talk-about.is-open > svg.underline {
+  opacity: 1;
+}
+
+.talk-badge {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  align-items: baseline;
+  margin-left: auto;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.talk-passing {
+  font-weight: 500;
+}
+
+.talk-leaves {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.talk-gone-note {
+  margin: 0 0 0 auto;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+/* What the person said of the night: a quiet line of its own under the rest of the head, two lines of it at most. */
+
+.talk-account {
+  display: -webkit-box;
+  flex-basis: 100%;
+  margin: 0;
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.talk-account-label {
+  margin-right: 8px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+}
+
+/* The body. */
+
+.talk-body {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  padding-top: 4px;
+  overflow: hidden; /* nothing of the body is drawn over the foot */
+}
+
+.talk-said {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* While a list or a request has the body, what stays of the log is the person's last sentence, two lines of it at most. */
+
+.talk-said.is-short {
+  flex: none;
+  overflow: hidden;
+}
+
+.talk-said.is-short .talk-log > :not(.is-last-said) {
+  display: none;
+}
+
+.talk-said.is-short .talk-words {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.talk-said.is-short > .dialogue-line.is-prompt {
+  display: none;
+}
+
+/* What has been said: what the player asked, what came back, and what each act led to, the newest at the bottom. */
 
 .talk-log {
   display: grid;
   gap: 2px;
-  max-height: 6.6em;
   margin: 0;
   padding: 0;
-  overflow-y: auto;
   list-style: none;
+}
+
+/* The note of a first meeting is the first entry. It has no rule under it, which would stand alone under the head once the log had moved on. */
+.talk-log .meeting-note {
+  margin-bottom: 8px;
+  padding-bottom: 0;
+  border-bottom: 0;
 }
 
 .talk-you {
   font-size: 15px;
   line-height: 1.5;
+  overflow-wrap: anywhere; /* what a player types may have no place to break */
 }
 
 .talk-them {
   line-height: 1.5;
+}
+
+/* A sentence more that a person says after their words: a line of its own in the same entry. */
+.talk-tail {
+  display: block;
+}
+
+/* The small line under the words an act led to. */
+
+.talk-came {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  align-items: baseline;
+  margin: 0 0 4px 2px;
+  padding-left: 10px;
+  border-left: 2px solid var(--rule);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.talk-came ul {
+  display: contents;
+  list-style: none;
+}
+
+.talk-came li.is-bad {
+  font-weight: 500;
+}
+
+.talk-came .request-wording,
+.talk-came .request-spent {
+  margin: 0;
+}
+
+/* What is still to be done takes a line of its own, with the button that does it after it. */
+.talk-came .request-still {
+  flex-basis: 100%;
+}
+
+.talk-came .ink-act {
+  font-size: 15px;
+}
+
+.request-result {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  margin: 0;
+  font-weight: 500;
+}
+
+.result-mark svg {
+  width: 20px;
+  height: 16px;
+  color: var(--tick);
+}
+
+/* The lists and the request in the body. They are written on the sheet itself and not on a slip of their own. */
+
+.talk-panel {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px solid var(--rule);
+}
+
+.talk-said.is-short:not(:has(.is-last-said)):not(:has(> .dialogue-line:not(.sr-only):not(.is-prompt))) + .talk-panel {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.talk-panel > * {
+  position: relative;
+  flex: 0 1 auto;
+  min-height: 0;
+}
+
+.talk-panel > .paper-slip {
+  padding: 2px 4px;
+  border: 0;
+  border-image: none;
+  background: none;
+}
+
+.talk-panel > .chips {
+  max-height: none;
+}
+
+.talk-panel .turn-bar {
+  padding: 2px 0 0;
+}
+
+/* The sheet is wide enough for each English name of the facts of a request to stand on one line, in a column of its own. */
+:root:lang(en) .talk-panel .request-facts {
+  grid-template-columns: max-content minmax(0, 1fr);
+}
+
+:root:lang(en) .talk-panel .request-facts > div {
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
+}
+
+/* The mark that closes a request stands beside its title, clear of the rule under it. */
+.talk-panel .request > .ink-close {
+  top: -3px;
+}
+
+/* The rows of what is known of a person have rules of their own: the strip that turns them needs none. */
+.talk-panel .about .turn-bar {
+  border-top: 0;
+}
+
+.about {
+  overflow-y: auto;
+  padding: 2px 4px;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.about:focus {
+  outline: none;
+}
+
+/* What the note of a person says, written on the sheet: the same ink, a size that reads at the sheet's distance, and the values beside their names. */
+
+.talk-dock .about *:not(svg, svg *, .stamp, .tally, .struck, .lantern, .circle) {
+  color: inherit;
+}
+
+.about .person-bio-text,
+.about .person-lean {
+  font-size: 15px;
+}
+
+.about .facts dd {
+  text-align: left;
+}
+
+/* The box a sentence is typed into: a frame of ink, the word that sends it beside it, and over it what is said of the last one. */
+.typed {
+  margin-top: 6px;
+}
+
+.typed-note {
+  margin: 0 0 2px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.typed-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 84px;
+  gap: 0 10px;
+  align-items: end;
+}
+
+.typed textarea {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-height: calc(4.5em + 11px); /* three lines of 1.5, with the padding and the frame */
+  margin: 0;
+  padding: 4px 9px;
+  overflow-y: auto;
+  border: 1.5px solid var(--ink);
+  border-radius: 0;
+  background: var(--paper);
+  font-size: 17px;
+  line-height: 1.5;
+  resize: none;
+}
+
+/* While the person is listening the words stay, greyed, and the box keeps the focus. */
+.typed textarea[readonly] {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.typed-speak {
+  justify-self: start;
+  margin-bottom: 2px;
+  font-size: 18px;
 }
 
 .pointer {
@@ -209,7 +570,7 @@
   font-size: 0.85em;
 }
 
-/* What can be said: words, each with its stroke. The minutes it takes are written after it. */
+/* What can be said: words, each with its stroke. */
 
 .verbs {
   display: flex;
@@ -225,14 +586,6 @@
   gap: 0 6px;
   font-size: 18px;
   font-weight: 500;
-}
-
-
-.verb-late {
-  flex-basis: 100%;
-  font-size: 13px;
-  font-weight: 400;
-  line-height: 1.35;
 }
 
 .verbs .verb.is-open > svg.underline {
@@ -252,8 +605,8 @@
 
 /* An act of the strip around the manager that cannot be done now stays, grey, and says why when it is pointed at or pressed. */
 .verbs .verb.is-off {
-  border-bottom-style: dashed;
-  opacity: 0.55;
+  border-style: none;
+  opacity: 0.5;
   cursor: help;
 }
 
@@ -267,28 +620,140 @@
   line-height: 1.45;
 }
 
-/* The slips above the strip ----------------------------------------------------------------------------- */
+/* The foot of the sheet: what the talk puts forward, the box, and the acts, which are last so that nothing under them can move them. The acts have
+   the whole width of the sheet, under the portrait too, and a column each. The one for a favour takes what the others leave, so that a longer or
+   shorter request on it moves no other button, and "other favours" stands over it. */
 
-.slips {
+.talk-foot {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  margin-top: auto;
+  padding-top: 4px;
+}
+
+.talk-put {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 18px;
+  align-items: baseline;
+}
+
+.talk-put:empty {
+  display: none;
+}
+
+.talk-put > .talk-context,
+.talk-put > .clerk-request {
+  flex-basis: 100%;
+}
+
+.talk-task {
+  font-size: 17px;
+}
+
+.talk-off,
+.talk-late {
+  margin: 4px 0 0;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.verbs.verbs-talk {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) max-content max-content max-content;
+  gap: 0 22px;
+  align-items: end;
+  margin-top: 6px;
+  margin-left: calc(-1 * var(--beside));
+  padding-top: 6px;
+  border-top: 1px solid var(--rule);
+}
+
+.verbs-talk > .act-ask {
+  grid-area: 2 / 1;
+}
+
+.verbs-talk > .act-more {
+  grid-area: 1 / 2;
+  justify-self: start;
+  margin-bottom: 4px;
+}
+
+.verbs-talk > .act-entrust {
+  grid-area: 2 / 2;
+  justify-self: start;
+}
+
+.verbs-talk > .act-tell {
+  grid-area: 2 / 3;
+}
+
+.verbs-talk > .act-gift {
+  grid-area: 2 / 4;
+}
+
+.verbs-talk > .act-leave {
+  grid-area: 2 / 5;
+}
+
+/* In English the request on the button is a sentence, which does not go on one line with the four other words: it has the whole line over them,
+   and "other favours" stands in the line of the words. */
+
+:root:lang(en) .verbs.verbs-talk {
+  gap: 2px 8px;
+}
+
+:root:lang(en) .verbs-talk > .act-entrust {
+  grid-area: 1 / 1 / 2 / 6;
+}
+
+:root:lang(en) .verbs-talk > .act-more {
+  grid-area: 2 / 2;
+  margin-bottom: 0;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+/* An act that is not drawn keeps its column. */
+.act-place {
+  visibility: hidden;
+  padding: 0 2px 8px;
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  line-height: 1.3;
+}
+
+/* An act that would run past the hour the person has to go. */
+.verbs-talk .verb.is-late::after {
   position: absolute;
-  right: 0;
-  bottom: calc(100% + 10px);
-  left: 0;
+  top: -4px;
+  right: -12px;
+  content: "※";
+  font-size: 12px;
+}
+
+.verb-more {
+  font-size: 15px;
+}
+
+.verb-more.is-open > svg.underline {
+  opacity: 1;
+}
+
+/* The list that a word of the strip around the manager opens, under the row of words. */
+
+.around > .slips {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  max-height: min(64vh, 520px, var(--slips-room, 520px));
+  margin-top: 8px;
   pointer-events: none;
 }
 
-.slips > * {
+.around > .slips > * {
   pointer-events: auto;
-}
-
-.around > .slips {
-  position: static;
-  max-height: none;
-  margin-top: 8px;
 }
 
 .chips,
@@ -307,14 +772,10 @@
 }
 
 /* A control of a list that is reached by the keyboard stops above the phrase that turns the list, as it does on the tags. */
-.picker {
+.picker,
+.about,
+.request-terms {
   scroll-padding-bottom: 52px;
-}
-
-/* With a request open under them the tags are a short list that scrolls, and the request has the room. */
-
-.slips:has(.request) .chips {
-  max-height: 8.5em;
 }
 
 .chips-title,
@@ -438,7 +899,8 @@
 }
 
 .picker-option:hover > svg.underline,
-.picker-option:focus-visible > svg.underline {
+.picker-option:focus-visible > svg.underline,
+.picker-list > li:only-child > .picker-option > svg.underline {
   opacity: 1;
 }
 
@@ -446,7 +908,46 @@
   font-size: 14px;
 }
 
-/* A request: what is asked, what stands in the way, how likely, and the words to send it. */
+.picker-mark {
+  align-self: center;
+  padding: 0 5px;
+  border: 1px solid var(--rule);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* A request: what is asked, what stands in the way, how likely, and the words to send it. The words stay in view and the rest scrolls. */
+
+.request {
+  display: flex;
+  flex-direction: column;
+  padding: 0 4px;
+  overflow: visible;
+}
+
+.request > .request-title {
+  flex: none;
+  padding-right: 36px;
+}
+
+.request-terms {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* The warning of an act that is asked about before it is done. */
+.act-confirm-line {
+  margin: 0 0 6px;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+/* The confirm of an act rises over the lower left of the map, where the buttons of the zoom and the key of the rumours are: they step aside. */
+.shell:has(.act-confirm) .map-tools,
+.shell:has(.act-confirm) .map-legend {
+  visibility: hidden;
+}
 
 .request-facts {
   display: grid;
@@ -470,8 +971,7 @@
 }
 
 .request-blockers,
-.request-reasons,
-.request-facts-list {
+.request-reasons {
   display: grid;
   gap: 2px;
   margin: 0;
@@ -496,19 +996,13 @@
 }
 
 .request-buttons {
-  position: sticky;
-  bottom: 0;
   display: flex;
+  flex: none;
   flex-wrap: wrap;
   gap: 4px 24px;
   align-items: center;
   margin-top: 6px;
-  padding: 2px 0 4px;
-  background: var(--paper);
-}
-
-.talk-dock[data-tight-slips] .talk-area .request-buttons {
-  position: static;
+  padding: 4px 0;
 }
 
 .request-buttons .ink-frame {
@@ -519,21 +1013,6 @@
   min-height: 40px;
   padding: 6px 18px;
   font-size: 17px;
-}
-
-
-.request-result {
-  display: flex;
-  gap: 8px;
-  align-items: baseline;
-  margin: 0;
-  font-weight: 500;
-}
-
-.result-mark svg {
-  width: 20px;
-  height: 16px;
-  color: var(--tick);
 }
 
 .request-reply {
@@ -558,28 +1037,19 @@
   content: "”";
 }
 
-.request-facts-list {
-  margin-top: 4px;
+.request-words {
+  margin: 0 0 4px;
   font-size: 15px;
-}
-
-.request-spent {
-  margin: 4px 0 0;
-  font-size: 15px;
-}
-
-/* An answer that stays when the person has had to go: the strip is gone, the slip is not. */
-
-.talk-ended {
-  order: 1;
-  width: min(640px, 100%);
+  overflow-wrap: anywhere;
 }
 
 /* The note of the person who is picked ----------------------------------------------------------------- */
 
 .person-note {
   order: 2;
-  width: min(330px, 100%);
+  flex: 1 1 236px;
+  min-width: 0;
+  max-width: 330px;
   max-height: min(34vh, 280px);
   padding: 6px 10px 0; /* no padding at the foot: the buttons have it, so that no line of the note shows under them */
   overflow-y: auto;
@@ -600,9 +1070,10 @@
   background: var(--paper);
 }
 
-/* The book lies where the note would be seen: the note waits under it. */
+/* The book and the pages of the ledger lie where the note would be seen: the note waits under them. */
 
-.shell[data-notebook="true"] .person-note {
+.shell[data-notebook="true"] .person-note,
+.shell[data-ledger]:not([data-ledger=""]) .person-note {
   visibility: hidden;
 }
 
@@ -637,10 +1108,10 @@
   border-top: 1px solid var(--rule);
 }
 
-.person-bio-fold > summary,
-.facts-fold > summary {
-  cursor: pointer;
-  font-weight: 500;
+.about .person-bio {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
 }
 
 .person-bio-text {
@@ -670,24 +1141,14 @@
   font-weight: 500;
 }
 
-.person-leaves {
-  display: flex;
-  gap: 8px;
-  align-items: baseline;
-  margin: 6px 0 0;
-  font-size: 15px;
-}
-
-.person-leaves strong {
-  font-variant-numeric: tabular-nums;
-}
-
-.person-note .facts {
+.person-note .facts,
+.about .facts {
   display: grid;
   margin: 6px 0 0;
 }
 
-.person-note .facts > div {
+.person-note .facts > div,
+.about .facts > div {
   display: grid;
   grid-template-columns: 5.2em minmax(0, 1fr);
   gap: 10px;
@@ -695,11 +1156,13 @@
   border-top: 1px solid var(--rule);
 }
 
-.person-note .facts dt {
+.person-note .facts dt,
+.about .facts dt {
   font-weight: 500;
 }
 
-.person-note .facts dd {
+.person-note .facts dd,
+.about .facts dd {
   margin: 0;
 }
 
@@ -758,66 +1221,7 @@
   font-size: 17px;
 }
 
-/* A window that is not wide: the note of the person sits above the strip and not beside it. */
-
-@media (max-width: 1180px) {
-  .talk-dock {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 12px;
-  }
-
-  .person-note {
-    order: 1;
-  }
-
-  .talk-strip,
-  .talk-ended {
-    order: 2;
-    width: 100%;
-  }
-}
-
-/* The talk: the hearts and the gift above the log, the acts, what the person waits for, and the lists they open. */
-
-.talk-head {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px 16px;
-  align-items: center;
-  margin-bottom: 4px;
-}
-
-.gift-open {
-  font-size: 16px;
-  font-weight: 400;
-}
-
-.gift-open.is-off,
-.verbs .verb.is-off {
-  opacity: 0.5;
-}
-
-.verbs .verb.is-off {
-  border-style: none;
-  cursor: help;
-}
-
-.verb-more {
-  align-self: baseline;
-  font-size: 15px;
-}
-
-.talk-off {
-  margin: 4px 0 0;
-  font-size: 15px;
-  line-height: 1.5;
-}
-
-.talk-follow {
-  margin-left: 10px;
-  font-size: 15px;
-}
+/* What the person waits for, and the lists the acts open. */
 
 .talk-context {
   display: flex;

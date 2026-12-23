@@ -61,6 +61,11 @@ UNREAD = (
     "statement",
     "paper",
     "gifts",
+    "witnesses",
+    "faces",
+    "account",
+    "about",
+    "night",
 )
 
 

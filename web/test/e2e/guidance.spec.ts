@@ -62,7 +62,7 @@ test.describe("the brief guidance", () => {
     expect(await page.evaluate(() => localStorage.getItem("lantern.guidance"))).toBe("brief");
     // In Chinese too.
     await lantern.setLang("zh");
-    await expect(card(page).getByTestId("task-text")).toHaveText("借到李家的第一批竹料");
+    await expect(card(page).getByTestId("task-text")).toHaveText("借到李家的第一批竹子");
     await expect(page.getByTestId("task-next")).toHaveCount(0);
     await expect(page.getByTestId("dialogue-line")).toHaveCount(0);
     expect(lantern.pageErrors).toEqual([]);

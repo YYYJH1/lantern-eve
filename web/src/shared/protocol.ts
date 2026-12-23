@@ -2,8 +2,9 @@
  * Shapes that cross a boundary: the core boundary (JSON in, JSON out, see core/lantern_core/api.py),
  * the replay file, and the messages between the page and the host worker.
  */
+import type { GameVersion } from "./version.ts";
 
-export const HOST_VERSION = "0.2.0";
+export const HOST_VERSION = "0.3.0";
 export const REPLAY_FORMAT = 1;
 
 export type ProviderId = "bailian" | "deepseek" | "ollama";
@@ -184,6 +185,8 @@ export interface SaveMeta {
   savedAt: string;
   tick: number;
   hash: string;
+  /** The version of the game that made the save, from the header of its replay. A save opens in that version. */
+  made?: GameVersion;
   page?: PageNotes;
 }
 
@@ -201,7 +204,7 @@ export interface ModelCallRecord {
   id: string;
   /** The tick of the call of the core that made the request. */
   tick: number;
-  /** What the answer is for (`reply`, `prefetch`, `director`, `paper`, `reflection`), if the core says. */
+  /** What the answer is for (`reply`, `intent`, `prefetch`, `director`, `paper`, `reflection`), if the core says. */
   category: string | null;
   /** The tier the world asked for and the tier the request went out on. `template` is no tier: the line came from the script. */
   asked: string;
@@ -375,6 +378,10 @@ export interface ReadyInfo {
   wheel: { name: string; bytes: number; sha256: string };
   seed: number;
   scenario: string;
+  /** The digest of the content of the game that runs, which with `coreVersion` is the version that the saves of this page are of. */
+  content?: string;
+  /** Whether the host has a model that can be asked. Only the server host says. */
+  model?: boolean;
 }
 
 export interface LoadInfo {

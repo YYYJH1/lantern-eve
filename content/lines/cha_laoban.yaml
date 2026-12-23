@@ -138,6 +138,11 @@ lines:
   gift_dislike:
     - {zh: "{item}我这儿用不上，又不扎灯。", en: "I've no use for {item}. I don't make lanterns."}
     - {zh: "{item}啊，您拿去扎灯坊吧。那儿用得着。", en: "Some {item}. Take it to the lantern workshop. They can use it there."}
+helping:
+  will_wait:
+    - {zh: "行，我愿意来。再有{n}个熟人先去，我就关半天门过来。", en: "All right, I'm willing. When I see {faces} there, I'll shut the teahouse for half a day and come."}
+  will_call:
+    - {zh: "行，我愿意来。您招呼一声，我关了茶馆的门就到。", en: "All right, I'm willing. Put out the call, and I'll shut the teahouse and come."}
 frames:
   seen:
     - {zh: "{line}。总管，这回我就在旁边看着。", en: "{line}. I was there to see it this time, Manager."}
@@ -182,24 +187,35 @@ greet:
     when: [{kind: promised, state: broken}]
     lines:
       - {zh: "总管，您那件事还没办妥？这几桌客人可都问过我了。", en: "Still haven't kept that promise, Manager? I've had questions from every table."}
+  - id: tonight
+    when: [{kind: after, day: 5, hour: 6}, {kind: wish_granted}]
+    once: true
+    lines:
+      - {zh: "前排的位子啊！我把三把大壶都搬过去了。", en: "A place in the front row! I've had all three big kettles carried over."}
+  # once, at the first talk after they know of the clan book: the words are `account.after`
+  - {id: book, when: [{kind: book_mended}], once: true, words: account}
   - id: festival
     when: [{kind: after, day: 5, hour: 15}]
     lines:
       - {zh: "今晚游灯，我把茶桌都搬到街口去了。", en: "The lantern parade is tonight, so I've carried the tea tables out to the street corner."}
   - id: peace
     when: [{kind: flag, flag: reconcile_seen}]
+    once: true
     lines:
       - {zh: "给这两家沏了这么多年的茶，今儿总算能用一把壶了。李老太和周掌柜坐到了一桌！", en: "After all these years I can finally serve both families from one pot. Granny Li and Shopkeeper Zhou are sharing a table!"}
   - id: truth
     when: [{kind: flag, flag: truth_told}]
+    once: true
     lines:
       - {zh: "总管，听您讲完我才明白，那天茶馆里少问了好几句。", en: "After hearing you out, Manager, I can think of a few questions I should have asked that day."}
   - id: kept
     when: [{kind: promised, state: kept}]
+    once: true
     lines:
       - {zh: "客人又来问您那桩事了。这回我敢说，您没失信。", en: "My regulars asked about you again. This time I could tell them you'd kept your word."}
   - id: cleared
     when: [{kind: cleared}]
+    once: true
     lines:
       - {zh: "您走后，有位老客还追着我问，伙计起初究竟怎么说的。", en: "After you left, one of my regulars wanted to know exactly what the clerk had said to begin with."}
   - id: again
@@ -222,10 +238,12 @@ chat:
       - {zh: "晚上灯会见，别来晚了。", en: "See you at the lanterns tonight. Don't be late."}
   - id: truth
     when: [{kind: flag, flag: truth_told}]
+    once: true
     lines:
       - {zh: "往后茶客问起断栏的事，我就照您那天讲的说。", en: "Next time a customer asks about the railing, I'll tell it the way you did."}
   - id: peace
     when: [{kind: flag, flag: reconcile_seen}]
+    once: true
     lines:
       - {zh: "李、周两家同桌喝完了这一壶茶，难得。", en: "The Lis and the Zhous sat through a whole pot of tea together. That's a rare sight."}
   - id: plain
@@ -235,15 +253,20 @@ chat:
 epilogue:
   - id: full
     when: [{kind: flag, flag: bridge_fixed}, {kind: flag, flag: truth_told}, {kind: flag, flag: reconciled}]
+    at: east
     text: {zh: "茶馆老板娘把茶桌摆到了桥头，过桥的人每人一碗茶。", en: "The teahouse keeper set tables at the bridgehead and gave everyone who crossed a bowl of tea."}
   - id: truth
     when: [{kind: flag, flag: truth_told}]
+    at: p_teahouse
     text: {zh: "有人端着茶问桥是怎么坏的，老板娘放下壶，把那天当众讲清的经过又说了一遍。", en: "Someone asked over tea how the bridge had broken, and the teahouse keeper set down the pot to tell the story again as it had come out in public."}
   - id: peace
     when: [{kind: flag, flag: reconciled}]
+    at: p_teahouse
     text: {zh: "两家人坐在一张桌上喝茶。茶馆老板娘端着茶盘，笑得合不拢嘴。", en: "The two families sat at one table over tea. The teahouse keeper carried the tray round and could not stop smiling."}
   - id: bridge
     when: [{kind: flag, flag: bridge_fixed}]
+    at: east
     text: {zh: "茶馆老板娘在桥头摆了茶摊。头一壶还没喝完，断栏的事就有了好几种说法。", en: "The teahouse keeper set up a stall by the bridge. Before the first pot was empty, several stories about the railing were going round."}
   - id: apart
+    at: p_teahouse
     text: {zh: "茶馆老板娘关了半扇门，嘴里还念叨着那座没修好的桥。", en: "The teahouse keeper half shut the door, still going on about the bridge that never got mended."}

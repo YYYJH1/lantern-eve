@@ -74,13 +74,18 @@ class StreamError extends Error {
   }
 }
 
-/** The JSON body of a chat-completions request for `request` on `provider`. */
+/**
+ * The JSON body of a chat-completions request for `request` on `provider`. A request of the category
+ * `intent`, which asks what a typed sentence means, starts from a temperature of 0; the provider's
+ * own fields may set another.
+ */
 export function buildRequestBody(
   provider: ProviderSpec,
   request: ModelRequest,
   model?: string,
 ): Record<string, unknown> {
   return {
+    ...(request.category === "intent" ? { temperature: 0 } : {}),
     ...provider.extraBody,
     model: modelFor(provider, request.tier, model),
     messages: request.messages,

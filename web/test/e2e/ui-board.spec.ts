@@ -64,6 +64,7 @@ test.describe("the ledger on the second day, with the first batch of bamboo in",
     await turnTo(page, "peace");
     await expect(page.getByTestId("peace-meter")).toHaveAttribute("value", "70");
     await expect(page.getByTestId("peace-grudge")).toHaveText("Grudge 70");
+    await expect(page.getByTestId("peace-goal")).toHaveText("The families are at peace once the grudge is below 30 and neighbours have seen the two heads eat together.");
     await expect(page.getByTestId("peace-act")).toHaveCount(3);
     await expect(page.getByTestId("peace-act").first()).toHaveAttribute("data-done", "false");
     await expect(page.getByTestId("peace-witness")).toHaveText("The families still need a witness to their reconciliation");
@@ -90,8 +91,9 @@ test.describe("the ledger on the second day, with the first batch of bamboo in",
       await expect(page.getByTestId("truth-need")).toHaveText(["至少有五位熟面孔在场", "在场者中至少有六成信服", "族长认可这一说法"]);
       await turnTo(page, "peace");
       await expect(page.getByTestId("peace-grudge")).toHaveText("积怨 70");
+      await expect(page.getByTestId("peace-goal")).toHaveText("积怨低于30，又有街坊见过两家当家同席，就算和好。");
       await expect(page.getByTestId("peace-witness")).toHaveText("两家和好尚缺见证人");
-      for (const selector of ['[data-testid="peace-witness"]', '[data-testid="peace-grudge"]']) {
+      for (const selector of ['[data-testid="peace-witness"]', '[data-testid="peace-grudge"]', '[data-testid="peace-goal"]']) {
         expect(await fake.contrast(page, selector), `${theme} ${selector}`).toBeGreaterThan(4.5);
       }
     }
@@ -178,6 +180,7 @@ test.describe("the ledger on the fifth day, with everything done", () => {
     await expect(page.getByTestId("peace-state")).toHaveText("The two families have made peace");
     await expect(page.getByTestId("peace-state").locator("svg")).toHaveCount(1);
     await expect(page.getByTestId("peace-meter")).toHaveCount(0);
+    await expect(page.getByTestId("peace-goal")).toHaveCount(0);
     await expect(page.getByTestId("peace-act")).toHaveCount(0);
     for (const theme of ["light", "dark"] as const) {
       await lantern.setTheme(theme);
@@ -220,7 +223,7 @@ test.describe("the ledger where the frame has less", () => {
     await expect(page.getByTestId("truth-state")).toHaveCount(0);
     await turnTo(page, "peace");
     await expect(page.getByTestId("board-peace")).toContainText("–");
-    for (const id of ["peace-state", "peace-witness"]) await expect(page.getByTestId(id)).toHaveCount(0);
+    for (const id of ["peace-state", "peace-witness", "peace-goal"]) await expect(page.getByTestId(id)).toHaveCount(0);
     for (const name of ["truth", "peace"] as const) await expect(tab(page, name)).toHaveAttribute("data-state", "");
     expect(lantern.pageErrors).toEqual([]);
   });

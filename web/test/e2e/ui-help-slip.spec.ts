@@ -80,6 +80,7 @@ test.describe("the slip", () => {
     await expect(page.getByTestId("task-card")).toHaveAttribute("data-id", "t_evening");
     await expect(page.getByTestId("verb-rally")).toBeVisible();
     await page.getByTestId("verb-rally").click();
+    await page.getByTestId("request-confirm").click();
     expect((await fake.sentSoFar(page)).at(-1)).toMatchObject({ type: "rally" });
   });
 });
@@ -141,9 +142,21 @@ test.describe("what the bridge's crew lacks", () => {
     expect(said.y + said.height).toBeLessThanOrEqual(helpers.y + helpers.height + 1);
     await lantern.setLang("zh");
     await expect(lack).toHaveText("帮手还差两个。周家还没人来帮忙。");
+    // Those who said yes and are not in stand under it by name: before the call for helpers, and after it.
+    const willing = page.getByTestId("board-willing");
+    await expect(willing).toHaveCount(0);
+    const short = crew(2, ["fam_zhou"]);
+    const saidYes = (called: boolean) => ({ ...short, board: { ...(short.board as Record<string, unknown>), called, willing: [{ npc: "li_da", waits: 1 }, { npc: "zhou_zhanggui", waits: 0 }] } });
+    await fake.feedFrame(page, saidYes(false));
+    await expect(willing).toHaveText("李大、周掌柜愿意来，等你召集帮手。");
+    await fake.feedFrame(page, saidYes(true));
+    await expect(willing).toHaveText("李大、周掌柜愿意来，还在等熟人先去。");
+    await lantern.setLang("en");
+    await expect(willing).toHaveText("Li Da, Shopkeeper Zhou said yes, but will not come until more people they know do.");
     // The bridge is mended: the core says nothing is missing, and the page says nothing.
     await fake.feedFrame(page, { ...fake.moment("day5"), statement: null });
     await expect(page.getByTestId("board-short")).toHaveCount(0);
+    await expect(willing).toHaveCount(0);
     expect(lantern.pageErrors).toEqual([]);
   });
 });

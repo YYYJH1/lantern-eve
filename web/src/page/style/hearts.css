@@ -62,7 +62,7 @@ svg.heart .heart-fill {
   stroke: none;
 }
 
-/* A heart that has just moved: the heart, the sign and the reason, for a few seconds. */
+/* A heart that moved: the heart, the sign and the reason, in the line under the words it came with. */
 
 .heart-pop {
   display: inline-flex;

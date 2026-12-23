@@ -14,6 +14,7 @@ import { writeFinished } from "../truths.ts";
 import { stoppedBy, worldWord } from "../world-state.ts";
 import { AroundYou } from "./around.tsx";
 import { BoatInspectionSheet } from "./boat-inspection.tsx";
+import { TonightSheet } from "./tonight.tsx";
 import { type LedgerPage, PrepBoard } from "./board.tsx";
 import { Corner } from "./corner.tsx";
 import { DialogueBar } from "./dialogue.tsx";
@@ -99,6 +100,8 @@ export function App({ client, view, play, remembered, sampleNotebook: sample, re
   const ending = play.state.ending;
   const endingOpen = ending !== null && play.state.endingOpen;
   const talkingWith = play.state.talk?.npc ?? null;
+  // Whose talk is on the sheet: the person talked to, or one who has had to go.
+  const sheetWith = talkingWith ?? play.state.gone?.npc ?? null;
   const destination = play.state.destination;
   const fresh = play.state.fresh;
   // The notebook has two pages, the notes and the statement card, which the frame has where the core sends one.
@@ -142,6 +145,7 @@ export function App({ client, view, play, remembered, sampleNotebook: sample, re
       },
       ground: (hit) => play.goTo(hit),
       riddle: () => lanternFree.current && play.eggs.openRiddle(),
+      press: () => play.turnToMap(),
     };
     // The shows of the page (the moments of the festival, the festival night) move the camera of the map, and an ending that comes before the map is
     // up waits for it.
@@ -170,14 +174,24 @@ export function App({ client, view, play, remembered, sampleNotebook: sample, re
   useEffect(() => view.setPageLines(pageLines), [view, pageLines]);
   const showing = play.director.busy;
   useEffect(() => view.setShowing(showing), [view, showing]);
-  // A reply that sends the player to somebody brings them into view: picked on the map, with their card.
+  // The night that stays on the map after the festival rests while the ending page lies over it.
+  useEffect(() => view.setCovered(endingOpen), [view, endingOpen]);
+  // A reply that sends the player to somebody brings them into view: picked on the map, with their card, which has no place under an open book.
   useEffect(() => {
     if (replay !== null) return;
     play.onFocus = (id) => {
+      setBook(null);
+      setLedger(null);
       setSelected(id);
+    };
+    play.onVisit = (id) => {
+      setBook(null);
+      setSelected(id);
+      view.visit(id);
     };
     return () => {
       play.onFocus = null;
+      play.onVisit = null;
     };
   }, [play, replay === null]);
   useEffect(() => view.select(selected), [view, selected]);
@@ -189,6 +203,13 @@ export function App({ client, view, play, remembered, sampleNotebook: sample, re
       setSelected(talkingWith);
     }
   }, [view, talkingWith]);
+  // What is said over the map is looked at: the note of a person makes way for it, as the slip does (`Play.turnToMap`).
+  const speaking = play.director.speaking;
+  useEffect(() => {
+    if (speaking) setSelected(null);
+  }, [speaking]);
+  // What they say is on the sheet, so it is not over their head as well.
+  useEffect(() => view.setHushed(sheetWith), [view, sheetWith]);
 
   // A new game has other people in it.
   useEffect(() => {
@@ -203,10 +224,14 @@ export function App({ client, view, play, remembered, sampleNotebook: sample, re
       else if (ledger !== null) setLedger(null);
       else if (menuOpen) setMenuOpen(false);
       else if (endingOpen) play.showEnding(false);
+      else if (play.state.gone !== null) play.putAway();
+      // The note of a person who is picked, not of the one the talk is with, which stays with the talk.
+      else if (selected !== null && selected !== sheetWith) setSelected(null);
+      else play.flows.dismiss();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [play, book, ledger, menuOpen, endingOpen, covered, sheetOpen, boatInspection]);
+  }, [play, book, ledger, menuOpen, endingOpen, covered, sheetOpen, boatInspection, selected, sheetWith]);
 
   // The ledger and the notebook take the same place on the page: the one that is opened puts the other away.
   useEffect(() => {
@@ -272,10 +297,11 @@ export function App({ client, view, play, remembered, sampleNotebook: sample, re
   const verbsOff = useMemo(() => readVerbsOff(frame?.hud ?? {}), [frame]);
   const sceneName = scene === null ? "" : pick(scene.name, lang);
   const control: TalkControl | null = play.playing
-    ? { can: verbs.has("move") && talkingWith === null, talking: talkingWith !== null && talkingWith === selected, onTalk: (id: string) => play.talkOrWalk(id) }
+    ? { can: verbs.has("move") && talkingWith === null, onTalk: (id: string) => play.talkOrWalk(id) }
     : null;
 
-  const person = <PersonCard id={selected} frame={frame} scene={scene} slice={slice} lang={lang} play={play} control={control} />;
+  // What there is of the person talked to is on the sheet (`About`), so the card is drawn for somebody else only.
+  const person = <PersonCard id={selected === sheetWith ? null : selected} frame={frame} scene={scene} slice={slice} lang={lang} play={play} control={control} />;
   const talk = <TalkArea lang={lang} scene={scene} frame={frame} play={play} enabled={verbs} entries={entries.list} />;
   const workspace = (
     <NotebookWorkspace
@@ -311,7 +337,7 @@ export function App({ client, view, play, remembered, sampleNotebook: sample, re
   };
 
   return (
-    <div class="shell" data-menu={menuOpen} data-notebook={workspaceOpen} data-page={workspaceOpen ? (peopleOpen ? "people" : statementOpen ? "statement" : "notes") : ""} data-replay={replay !== null} data-talking={talkingWith !== null} data-ledger={ledger ?? ""} data-ending={endingOpen} data-festival={play.director.current?.show.id === "festival"} data-picked={selected !== null || talkingWith !== null}>
+    <div class="shell" data-menu={menuOpen} data-notebook={workspaceOpen} data-page={workspaceOpen ? (peopleOpen ? "people" : statementOpen ? "statement" : "notes") : ""} data-replay={replay !== null} data-talking={talkingWith !== null} data-ledger={ledger ?? ""} data-ending={endingOpen} data-festival={play.director.current?.show.id === "festival"} data-picked={selected !== null || sheetWith !== null}>
       <TopBar
         s={s}
         lang={lang}
@@ -326,14 +352,14 @@ export function App({ client, view, play, remembered, sampleNotebook: sample, re
         menuOpen={menuOpen}
         onMenu={() => setMenuOpen((open) => !open)}
         onPause={() => {
-          if (worldWord(s, talkingWith !== null) !== "paused") return client.pause();
+          if (worldWord(s, sheetWith !== null) !== "paused") return client.pause();
           // A world that only the page holds (the notebook is open, and the talk is over) is let go by the player's resume too.
           if (stoppedBy(s) === "page") play.hold.letGo();
           client.resume();
         }}
-        talking={talkingWith !== null}
+        talking={sheetWith !== null}
         held={play.guide.cardUp}
-        yielded={ledger !== null || workspaceOpen || boatOpen || talkingWith !== null || replay !== null}
+        yielded={ledger !== null || workspaceOpen || boatOpen || sheetWith !== null || replay !== null}
         replay={replay}
       />
 
@@ -348,7 +374,7 @@ export function App({ client, view, play, remembered, sampleNotebook: sample, re
           <PersonTooltip view={view} scene={scene} hover={hover !== null && play.eggs.lines.some((line) => line.npc === hover.id) ? null : hover} lang={lang} state={s} />
           <MapPing ping={play.state.ping} view={view} scene={scene} lang={lang} />
           {replay === null ? <MapGlow play={play} view={view} scene={scene} slice={slice} /> : null}
-          <TalkStrip lang={lang} scene={scene} frame={frame} play={play} tick={s.frameTick ?? 0} selectedId={selected} person={person}>
+          <TalkStrip lang={lang} scene={scene} frame={frame} play={play} tick={s.frameTick ?? 0} selectedId={selected} person={person} sprites={view.drawn}>
             {talk}
           </TalkStrip>
           {replay === null ? workspace : null}
@@ -364,9 +390,9 @@ export function App({ client, view, play, remembered, sampleNotebook: sample, re
           ) : (
             <RecapCard lines={recap.lines} lang={lang} today={todayLine(slice, scene, lang)} onClose={() => play.flows.dismissRecap()} />
           )}
-          {night === null ? null : <NightCard night={night} scene={scene} lang={lang} onClose={() => play.flows.dismissNight()} />}
+          {night === null ? null : <NightCard night={night} scene={scene} lang={lang} onClose={() => play.flows.dismissNight()} onRest={replay !== null || play.skip.state.offer === null ? null : () => play.restUntilMorning()} />}
           {clarified === null ? null : <ClarifyView clarified={clarified} entries={entries.list} scene={scene} lang={lang} onClose={() => play.flows.dismissClarified()} />}
-          {stated === null ? null : <ClarifyView clarified={stated.heard} statement={{ play, card: slice.statement, last: stated.last }} entries={entries.list} scene={scene} lang={lang} onClose={() => play.flows.dismissStated()} />}
+          {stated === null ? null : <ClarifyView clarified={stated.heard} statement={{ play, card: slice.statement, last: stated.last, owned: stated.owned ?? null }} entries={entries.list} scene={scene} lang={lang} onClose={() => play.flows.dismissStated()} />}
           {replay === null ? <RiddleSheet play={play} scene={scene} lang={lang} /> : null}
           {replay === null ? (
             <HeartsSheet
@@ -405,7 +431,7 @@ export function App({ client, view, play, remembered, sampleNotebook: sample, re
       />
 
       <aside class="side" aria-label={sceneName} data-testid="side">
-        <AroundYou lang={lang} scene={scene} frame={frame} play={play} enabled={verbs} />
+        {play.state.gone === null ? <AroundYou lang={lang} scene={scene} frame={frame} play={play} enabled={verbs} /> : null}
         {replay !== null ? <ReplayBar client={client} s={s} /> : null}
       </aside>
       {replay !== null ? null : <DialogueBar lang={lang} scene={scene} frame={frame} play={play} tick={s.frameTick ?? 0} selectedId={selected} />}
@@ -418,6 +444,8 @@ export function App({ client, view, play, remembered, sampleNotebook: sample, re
         setBook("evidence");
         play.closeBoat();
       }} />}
+
+      {play.state.tonightOpen ? <TonightSheet play={play} tonight={frame?.player?.tonight ?? null} scene={scene} lang={lang} /> : null}
 
       {endingOpen && ending !== null ? (
         <EndingPage

@@ -10,6 +10,8 @@ export interface LinkedTextProps {
   lang: Lang;
   /** Called with the person a name was pressed for. */
   onPoint(npc: string): void;
+  /** What the hover over a name says, where a press does more than point. */
+  hint?: string;
 }
 
 interface Span {
@@ -22,7 +24,7 @@ interface Span {
  * A line of a reply where a person it sends the player to is named, with each name a button that brings that person into view.
  * A person the line sends to without a name the line shows (a "he", a nickname) gets a button after the line.
  */
-export function LinkedText({ text, points, scene, lang, onPoint }: LinkedTextProps) {
+export function LinkedText({ text, points, scene, lang, onPoint, hint }: LinkedTextProps) {
   const known = points.filter((id, i) => points.indexOf(id) === i && scene?.cast.some((p) => p.id === id) === true);
   if (known.length === 0) return <>{text}</>;
   const spans: Span[] = [];
@@ -38,7 +40,7 @@ export function LinkedText({ text, points, scene, lang, onPoint }: LinkedTextPro
   let from = 0;
   for (const span of spans) {
     if (span.start > from) parts.push(text.slice(from, span.start));
-    parts.push(<PointerButton key={`${span.npc}@${span.start}`} npc={span.npc} label={text.slice(span.start, span.end)} onPoint={onPoint} />);
+    parts.push(<PointerButton key={`${span.npc}@${span.start}`} npc={span.npc} label={text.slice(span.start, span.end)} onPoint={onPoint} hint={hint} />);
     from = span.end;
   }
   if (from < text.length) parts.push(text.slice(from));
@@ -48,7 +50,7 @@ export function LinkedText({ text, points, scene, lang, onPoint }: LinkedTextPro
       {apart.length === 0 ? null : (
         <span class="pointer-rest">
           {apart.map((npc) => (
-            <PointerButton key={`rest-${npc}`} npc={npc} label={t("pointer.ask", { name: personName(scene, lang, npc) })} onPoint={onPoint} />
+            <PointerButton key={`rest-${npc}`} npc={npc} label={t("pointer.ask", { name: personName(scene, lang, npc) })} onPoint={onPoint} hint={hint} />
           ))}
         </span>
       )}
@@ -56,9 +58,9 @@ export function LinkedText({ text, points, scene, lang, onPoint }: LinkedTextPro
   );
 }
 
-function PointerButton({ npc, label, onPoint }: { npc: string; label: string; onPoint(npc: string): void }) {
+function PointerButton({ npc, label, onPoint, hint }: { npc: string; label: string; onPoint(npc: string): void; hint?: string }) {
   return (
-    <button type="button" class="pointer" data-testid="pointer" data-npc={npc} title={t("pointer.hint")} onClick={() => onPoint(npc)}>
+    <button type="button" class="pointer" data-testid="pointer" data-npc={npc} title={hint ?? t("pointer.hint")} onClick={() => onPoint(npc)}>
       {label}
     </button>
   );

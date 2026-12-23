@@ -16,12 +16,24 @@ from goals_helpers import LAST_NIGHT, Hand, body, dev, hand
 from lantern_core import canon
 from lantern_core.api import Game
 from lantern_core.replay import Recorder, rebuild
-from lantern_core.world.bridge import crowd, districts, festival, goals, goals_call, projection
+from lantern_core.world.bridge import (
+    crowd,
+    districts,
+    festival,
+    goals,
+    goals_call,
+    goals_work,
+    projection,
+    roles,
+)
 from lantern_core.world.bridge.world import static
 
 TOWN, CAST = static()
 LAY = districts.layout(TOWN, CAST)
-KEYS = {"route", "together", "lighter", "bearers", "named"}
+KEYS = {
+    "route", "together", "lighter", "given", "beside", "leader", "gong", "speaker", "words",
+    "stalls", "programme", "slighted", "bearers", "named",
+}  # fmt: skip
 HEADS = list(goals_call.HEADS)
 ELDER = [goals_call.ELDER]
 
@@ -192,12 +204,26 @@ def test_a_share_is_the_largest_remainder_and_a_tie_goes_to_the_first_place_of_t
 # ------------------------------------------------------------------------------ the named
 
 
-def test_the_named_are_the_twenty_of_the_cast_with_the_place_each_is_bound_for(eve):
+def test_the_named_are_the_twenty_of_the_cast_each_where_the_line_about_them_says(eve):
     h, _, event = the_last_night(eve, ("bridge_fixed",))
     named = event["festival"]["named"]
     assert [row["npc"] for row in named] == [person.id for person in CAST.people]
-    assert all(set(row) == {"npc", "place"} and row["place"] in TOWN.places for row in named)
-    assert [row["place"] for row in named] == [npc["place"] for npc in h.state["npcs"]["list"]]
+    assert all(
+        set(row) <= {"npc", "place", "spot"} and row["place"] in TOWN.places for row in named
+    )
+    where = {row["npc"]: (row["place"], row.get("spot")) for row in named}
+    routine = {npc["id"]: npc["place"] for npc in h.state["npcs"]["list"]}
+    # the lines of a night over the bridge that say where a person was
+    assert where["li_laotai"] == (goals_work.BRIDGE, "west")  # li_laotai bridge
+    assert where["li_da"] == (goals_work.BRIDGE, "west")  # li_da bridge
+    assert where["zhou_zhanggui"] == (goals_work.BRIDGE, "east")  # zhou_zhanggui bridge
+    assert where["zhou_dalang"] == ("p_tavern", None)  # zhou_dalang bridge
+    assert where["cha_laoban"] == (goals_work.BRIDGE, "east")  # cha_laoban bridge
+    # everybody whose line says nothing of where stands at the place of their routine
+    for npc, entry in h.goals["ending"]["epilogue"]:
+        found = roles.entry_of(npc, roles.EPILOGUE, entry)
+        if "at" not in found:
+            assert where[npc] == (routine[npc], None), (npc, entry)
 
 
 # ------------------------------------------------------------------------------ the outputs

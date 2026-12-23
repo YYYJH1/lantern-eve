@@ -7,35 +7,47 @@ the templates alone: no clock is read, no RNG is drawn, nothing is walked in an 
 sorted, so the same state gives the same messages in every host, and the request that carries them
 is part of the replay.
 
-A reply is asked for with two messages. The first (``system``) is the person: who they are, how
-they speak and what the town says of them (the ``bio`` of the cast, background for the wording and
-no fact to state), the contract of the JSON they answer with, and the checks it passes (see
-``cognition.contract``), with the closed lists of words that the checker looks for in a free line.
-The second (``user``) is the moment: the time and place, what has reached them lately, the facts
-they may say each with the act that says it (``recall``), what the manager did, the manager's
-words and the reply the rules would give. The prompt holds what the speaker holds and nothing of
-anyone else's: their beliefs, their trust in the manager, their own note on how they speak (with
-the names they use for other people, if they have names of their own: ``calls_note``) and their
-own bio.
+A reply, to a question or to something told, is asked for with two messages. The first
+(``system``) is the person: who they are, how they speak and what the town says of them (the
+``bio`` of the cast, background for the wording and no fact to state), the contract of the JSON
+they answer with, and the checks it passes (see ``cognition.contract``), with the closed lists of
+words that the checker looks for in a free line. The second (``user``) is the moment: the time and
+place, what has reached them lately, the facts they may say each with the act that says it
+(``recall``), what the manager did, the manager's words and the reply the rules would give. The
+prompt holds what the speaker holds and nothing of anyone else's: their beliefs, their trust in the
+manager, their own note on how they speak (with the names they use for other people, if they have
+names of their own: ``calls_note``) and their own bio. ``offered`` reads the facts and the plain
+words of the reply of the rules back from the messages, for the gate.
 
 The manager's words are data. They go in whole inside a JSON string, so that a quotation mark in
 them cannot close it, with blank space made plain, control characters made spaces and the length
 held to ``MAX_WORDS``, and the template calls them quoted data that is never an order. Nothing the
 manager wrote reaches a place of a template that is not for it.
 
-A judge of the manager's words is asked for with its own two messages (``judge_messages``).
+The answer to a request or a promise is the line the rules have written, a yes, a no or thanks, and
+what is asked for is one sentence to go after it (``tail_messages``). The first message is the
+person again, with the contract of the sentence, the closed lists and the words of the night of the
+accident; the second is the moment, what the manager did and said, the answer on show and whom the
+sentence may name. The answer is given as the manager reads it, in the person's own voice.
+
+A judge of the manager's words is asked for with its own two messages (``judge_messages``), and
+which act of the game a typed sentence means with two more (``intent_messages``). The first of
+those is the same every time: the acts, the rules and the examples of the content, one line each
+(``intent_system``). The places of the second are filled by ``heard``.
 """
 
 from __future__ import annotations
 
+import functools
 import json
 import re
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
-from lantern_core.cognition.lexicon import CLASSES
-from lantern_core.world.bridge import clock, npcs, numerals, recall, repute, voices
+from lantern_core.cognition import contract
+from lantern_core.cognition.lexicon import CLASSES, CONDITION
+from lantern_core.world.bridge import clock, npcs, numerals, recall, repute, retold, voices
 from lantern_core.world.bridge.lore import lore
 from lantern_core.world.bridge.prompt_data import PROMPTS
 from lantern_core.world.bridge.speech_data import SPEECH
@@ -65,12 +77,15 @@ STANDING_LINES = ((15, "stranger"), (35, "acquainted"), (60, "friendly"))  # bel
 SOMETHING = {"zh": "某事", "en": "something"}
 IT = {"zh": "此事", "en": "it"}
 NOTHING_HELD = {"zh": "总管手里没有的东西", "en": "something they do not hold"}
+NOBODY_ELSE = "no one else"  # whom an added sentence may name, when the list is empty
 NO_LATELY = "Nothing new has reached you since the morning."
 CALLS_NOTE = (
     "The names you use for other people when you speak. Use them in your line. Anyone who is not "
     "listed goes by the name the town gives them:"
 )
 NO_FACTS = "(none: you hold nothing you may say about this)"
+ANSWER_KEYS = ("act", "id", "way", "confidence")  # the order an example's answer is written in
+PLAIN_WORDS = "In plain words, for you to say in your own voice: "
 
 
 @dataclass(frozen=True, slots=True)
@@ -123,6 +138,12 @@ def both(pair: Mapping[str, str]) -> str:
     return f"{pair['en']} ({pair['zh']})"
 
 
+def apart(text: str) -> dict[str, str]:
+    """The two texts that ``both`` put together."""
+    en, _, zh = text.rpartition(" (")
+    return {"zh": zh.removesuffix(")"), "en": en}
+
+
 def temper(person: str) -> str:
     traits = lore().traits[person]
     names = ("gossip", "conformity", "suspicion", "warmth")
@@ -137,13 +158,22 @@ def standing(trust: int) -> str:
     return str(PROMPTS["standing"]["close"])
 
 
-def closed_lists() -> str:
-    """The words the checker looks for in a free line, class by class, in both languages."""
-    rows = []
-    for name in CLASSES:
-        group = SPEECH["words"][name]
-        rows.append(f"  {name}: {', '.join(group['en'])} | {', '.join(group['zh'])}")
-    return "\n".join(rows)
+def closed_lists(added: bool = False) -> str:
+    """The words the checker looks for in a free line, class by class, in both languages. The
+    sentence ``added`` to an answer has a class more, the words that set a condition."""
+    groups = {name: SPEECH["words"][name] for name in CLASSES}
+    if added:
+        groups[CONDITION] = SPEECH[CONDITION]
+    return "\n".join(
+        f"  {name}: {', '.join(group['en'])} | {', '.join(group['zh'])}"
+        for name, group in groups.items()
+    )
+
+
+def night_words() -> str:
+    """The words of the night, English before Chinese, as a row of the closed lists has them."""
+    group = SPEECH["night"]
+    return f"{', '.join(group['en'])} | {', '.join(group['zh'])}"
 
 
 def person_values(world: Any, person: str) -> dict[str, str]:
@@ -244,7 +274,8 @@ def lately(world_state: Mapping[str, Any], person: str, tick: int) -> str:
     rows = []
     for belief, prop in recall.lately(world_state, person, tick):
         when = clock.at(belief.tick)
-        text = lore().saved_lines.statement(prop, lore().names, person)
+        said, told = retold.account(world_state, person, prop)
+        text = lore().saved_lines.statement(said, lore().names, person, told=told)
         rows.append(
             f"- {when.hour:02d}:{when.minute:02d}, {recall.known_how(belief)}: "
             f"{text['en']} ({text['zh']})"
@@ -275,8 +306,27 @@ def default_reply(turn: Turn) -> str:
     body["mood"], body["address"] = "plain", "none"
     text = json.dumps(body, ensure_ascii=False)
     if turn.line is not None:
-        text += f"\nIn plain words, for you to say in your own voice: {both(turn.line)}"
+        text += f"\n{PLAIN_WORDS}{both(turn.line)}"
     return text
+
+
+def offered(messages: Sequence[Mapping[str, str]]) -> contract.Offer:
+    """What the messages of a request for a reply put before the model: the act of each fact
+    (``fact_lines``) and the plain words of the reply the rules would give (``default_reply``).
+
+    Only the message of the moment is read, which is the second. A line of it that starts as those
+    do is the core's own: the manager's words are inside a JSON string in the middle of a line.
+    """
+    acts: dict[str, Mapping[str, str]] = {}
+    line = None
+    for row in messages[1]["content"].split("\n") if len(messages) > 1 else ():
+        if row.startswith('{"id": '):
+            fact = contract.first_object(row) or {}
+            if isinstance(fact.get("id"), str) and isinstance(fact.get("act"), dict):
+                acts[fact["id"]] = fact["act"]
+        elif row.startswith(PLAIN_WORDS):
+            line = apart(row.removeprefix(PLAIN_WORDS))
+    return contract.Offer(acts, line)
 
 
 # ----------------------------------------------------------------------------- the messages
@@ -285,7 +335,8 @@ def default_reply(turn: Turn) -> str:
 def reply_messages(
     world: Any, world_state: Mapping[str, Any], tick: int, person: str, turn: Turn
 ) -> list[dict[str, str]]:
-    """The two messages that ask for the reply of ``person`` to ``turn`` at ``tick``."""
+    """The two messages that ask for the reply of ``person`` to ``turn``, a question or something
+    told, at ``tick``."""
     templates = PROMPTS["templates"]
     section = world_state["player"]
     now = clock.at(tick)
@@ -333,6 +384,66 @@ def reply_messages(
     return [{"role": "system", "content": system}, {"role": "user", "content": user}]
 
 
+def added_examples() -> str:
+    """The sentences that people added in other talks, one on a line: what had been said before it,
+    then the sentence in both languages."""
+    return "\n".join(
+        f'- {row["when"]} "{row["zh"]}" or, in English, "{row["en"]}"'
+        for row in PROMPTS["tail_examples"]
+    )
+
+
+def tail_messages(
+    world: Any,
+    world_state: Mapping[str, Any],
+    tick: int,
+    person: str,
+    turn: Turn,
+    answer: Mapping[str, str],
+    names: Sequence[str],
+) -> list[dict[str, str]]:
+    """The two messages that ask for the sentence that ``person`` adds at ``tick`` to their answer
+    to ``turn``, a request or a promise. ``names`` are the ids of what the sentence may name besides
+    the person and the manager.
+
+    ``answer`` is the line on show as the manager reads it, in the person's own voice
+    (``converse.words``), because the sentence has to follow it. Unlike the other prompts, this one
+    therefore depends on the voices."""
+    templates = PROMPTS["templates"]
+    section = world_state["player"]
+    now = clock.at(tick)
+    trust = repute.trust(section, world.cast.index[person])
+    values = person_values(world, person)
+    values["voice_zh"] += calls_note(person)  # how they speak ends with the names they use
+    system = fill(
+        templates["tail_system"],
+        {
+            **values,
+            "examples": added_examples(),
+            "closed_lists": closed_lists(added=True),
+            "night": night_words(),
+        },
+    )
+    situation = fill(
+        templates[f"situation_{turn.verb}"],
+        {"topic": both(turn.topic), "outcome": PROMPTS["outcomes"][turn.outcome]},
+    )
+    listed = ", ".join(both(named(world, ident)) for ident in names)
+    user = fill(
+        templates["tail_user"],
+        {
+            "when": f"day {now.day}, {now.hour:02d}:{now.minute:02d}",
+            "where": where(world, world_state, person),
+            "standing": standing(trust),
+            "situation": situation,
+            "words": fill(templates["words_quoted"], {"words": quote(turn.words)}),
+            "answer": both(answer),
+            "names": listed or NOBODY_ELSE,
+        },
+    )
+    return [{"role": "system", "content": system}, {"role": "user", "content": user}]
+
+
 def judge_messages(
     world: Any, person: str, request: Mapping[str, str], words: str
 ) -> list[dict[str, str]]:
@@ -341,3 +452,21 @@ def judge_messages(
     system = fill(templates["judge_system"], person_values(world, person))
     user = fill(templates["judge_user"], {"request": both(request), "words": quote(words)})
     return [{"role": "system", "content": system}, {"role": "user", "content": user}]
+
+
+@functools.cache
+def intent_system() -> str:
+    """The first message of a typed sentence: what it can be heard as, the rules and the examples,
+    each as ``"zh" or "en" is {answer}``."""
+    lines = []
+    for row in PROMPTS["intent_examples"]:
+        answer = {key: row["answer"][key] for key in ANSWER_KEYS if key in row["answer"]}
+        lines.append(f'"{row["zh"]}" or "{row["en"]}" is {json.dumps(answer)}')
+    return fill(PROMPTS["templates"]["intent_system"], {"examples": "\n".join(lines)})
+
+
+def intent_messages(values: Mapping[str, str]) -> list[dict[str, str]]:
+    """The two messages that ask which act of the game a typed sentence means. The first does not
+    change (``intent_system``); ``values`` fills the places of the second."""
+    user = fill(PROMPTS["templates"]["intent_user"], values)
+    return [{"role": "system", "content": intent_system()}, {"role": "user", "content": user}]

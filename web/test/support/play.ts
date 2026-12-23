@@ -153,12 +153,37 @@ export const riverCell = (page: Page) =>
     return cells.find((cell) => cell.y >= top.y + 6) ?? top;
   });
 
+/**
+ * A cell in the upper half of a building with nobody over it and no name of a person: a click on those is a click on the person. (Over the lower
+ * half hangs the name of the place in front of it.)
+ */
+export async function roofOf(page: Page, place: string): Promise<{ x: number; y: number }> {
+  await mapDrawn(page);
+  const cell = await page.evaluate((id) => {
+    const { view, play } = window.__lantern;
+    const building = play.scene?.buildings.find((b) => b.place === id);
+    if (building === undefined) return null;
+    const names = view.drawing().headLabels;
+    const middle = building.x + Math.floor(building.w / 2);
+    for (let y = building.y; y < building.y + building.h / 2; y++) {
+      const row = Array.from({ length: building.w }, (_, i) => building.x + i).sort((a, b) => Math.abs(a - middle) - Math.abs(b - middle));
+      for (const x of row) {
+        const at = view.cellToScreen(x, y);
+        const named = names.some((name) => at.x > name.x - 8 && at.x < name.x + name.w + 8 && at.y > name.y - 8 && at.y < name.y + name.h + 8);
+        if (!named && view.pickAt(at.x, at.y)?.kind !== "person") return { x, y };
+      }
+    }
+    return null;
+  }, place);
+  if (cell === null) throw new Error(`no part of the roof of ${place} is free of people`);
+  return cell;
+}
+
 /** Walks the player to the door of the teahouse and holds the world there, with the keeper of the teahouse beside them. */
 export async function atTheTeahouse(lantern: LanternPage): Promise<void> {
   const page = lantern.page;
-  const building = await page.evaluate(() => window.__lantern.play.scene?.buildings.find((b) => b.place === "p_teahouse"));
-  if (building === undefined) throw new Error("no teahouse");
-  await clickCell(page, building.x + Math.floor(building.w / 2), building.y + Math.floor(building.h / 2));
+  const roof = await roofOf(page, "p_teahouse");
+  await clickCell(page, roof.x, roof.y);
   await run(page);
   const door = await page.evaluate(() => window.__lantern.play.scene?.places.find((p) => p.id === "p_teahouse")?.door);
   if (door == null) throw new Error("no door");

@@ -16,6 +16,10 @@ export interface Dealing {
   kind: "info" | "bad";
   key: MessageKey;
   values: Record<string, string | number | Name>;
+  /** The note is itself the answer to the request, and stands where the plain yes would. */
+  answer?: true;
+  /** A sentence of the note that names people who can be gone to, and who they are: their names in it are buttons. */
+  named?: { people: string[]; sentence: Name };
 }
 
 export interface DealingContext {
@@ -62,6 +66,10 @@ const TOLD = new Map<string, MessageKey>([
   ["took", "note.told.took"],
   ["knew", "note.told.knew"],
   ["doubted", "note.told.doubted"],
+  // Said to the person it is about: an answer to it, a thing that speaks for them, or the truth.
+  ["faced", "note.told.faced"],
+  ["cleared", "note.told.cleared"],
+  ["owned", "note.told.owned"],
 ]);
 
 const lowered = (name: Name): Name => ({ zh: name.zh, en: name.en.toLowerCase() });
@@ -69,6 +77,32 @@ const lowered = (name: Name): Name => ({ zh: name.zh, en: name.en.toLowerCase() 
 const text = (value: unknown): string => (typeof value === "string" ? value : "");
 
 const count = (value: unknown): number => (typeof value === "number" && Number.isFinite(value) ? Math.trunc(value) : 0);
+
+/** How many people somebody still wants to see at the bridge: 两, which stands before 个熟人, and "two more familiar faces". */
+const FACES = ["one", "two", "three", "four", "five", "six"];
+const facesName = (n: number): Name => ({ zh: countName(n).zh, en: n === 1 ? "one more familiar face" : `${FACES[n - 1] ?? n} more familiar faces` });
+
+const listed = (names: readonly Name[]): Name => ({ zh: names.map((name) => name.zh).join("、"), en: names.map((name) => name.en).join(" or ") });
+
+/**
+ * A yes to helping at the bridge from somebody who is not a helper yet (`joined` false): they wait for people they know to go first, for the
+ * manager to call for helpers, or for both. `friends` are those of theirs the manager could ask. Null where the event has them waiting for nothing.
+ */
+function waitingNote(event: CoreEvent, who: (id: unknown) => Name): Dealing | null {
+  const waits = Math.max(0, count(event.waits));
+  if (event.called === true && waits === 0) return null;
+  const friends = (Array.isArray(event.friends) ? event.friends : []).filter((id): id is string => typeof id === "string" && id !== "");
+  const asked = both("note.entrust.askFirst", { names: listed(friends.map(who)) });
+  const ask = friends.length === 0 ? null : { zh: asked.zh, en: ` ${asked.en}` };
+  return {
+    kind: "info",
+    key: event.called === true ? "note.entrust.waits" : waits > 0 ? "note.entrust.waitsCallFriends" : "note.entrust.waitsCall",
+    // the one who would help is the one who was asked, or the one that somebody else went to persuade
+    values: { name: who(event.request === "persuade" ? event.detail : event.npc), n: facesName(waits), ask: ask ?? "" },
+    ...(ask === null ? {} : { named: { people: friends, sentence: ask } }),
+    ...(event.request === "join" ? { answer: true as const } : {}),
+  };
+}
 
 /** The note for an event of the manager's dealings, or null for an event that has none. */
 export function dealingNote(event: CoreEvent, ctx: DealingContext): Dealing | null {
@@ -86,6 +120,10 @@ export function dealingNote(event: CoreEvent, ctx: DealingContext): Dealing | nu
     case "entrusted":
       // A refusal is noted from the acknowledgement. A testimony and the call of the clan have notes of their own.
       if (event.result !== "agreed" || event.request === "testify" || event.request === "convene") return null;
+      if (event.joined === false && event.pending !== true) {
+        const waiting = waitingNote(event, who);
+        if (waiting !== null) return waiting;
+      }
       return { kind: "info", key: event.pending === true ? "note.entrust.pending" : "note.entrust.agreed", values: { name: who(event.npc) } };
     case "entrust_done":
       return event.result === "done" ? { kind: "info", key: "note.entrust.done", values: { name: who(event.npc) } } : { kind: "bad", key: "note.entrust.failed", values: { name: who(event.npc) } };
@@ -114,6 +152,9 @@ export function dealingNote(event: CoreEvent, ctx: DealingContext): Dealing | nu
         key: event.cleared === true ? "note.spoke.cleared" : "note.spoke",
         values: { where: lowered(who(event.venue)), named: countName(count(event.named)), accepted: countName(count(event.accepted)) },
       };
+    // The scene where the clan book was put right: a manager who was there hears it said over the map, and one who was not has its title.
+    case "book_mended":
+      return event.seen !== true && typeof event.venue === "string" ? { kind: "info", key: "quarrel.scene.title", values: {} } : null;
     case "feast":
       return { kind: "info", key: "note.feast", values: { where: lowered(who(event.venue)) } };
     default:

@@ -18,7 +18,7 @@ import { CELL, CELL_DEPTH, clamp, DEPTH_RATIO, LIVELY, type Motion, PULSE, STILL
 import type { Dir, SpriteDef } from "./manifest.ts";
 import { OutlineFilter } from "./outline.ts";
 import { familyColour, mix, PAL, pieceColour } from "./palette.ts";
-import { alphaAtWorld, type FrameBox, type Pickable, SOLID } from "./pick.ts";
+import { alphaAtWorld, type FrameBox, leave, type Left, type Pickable, SOLID, stillThere } from "./pick.ts";
 import { deckLift } from "./projection.ts";
 import { type Box, type Hidable, type Tight, tightOf } from "./silhouette.ts";
 import { figureFor } from "./sprites.ts";
@@ -117,6 +117,8 @@ interface Piece {
   y: number;
   tx: number;
   ty: number;
+  /** Where the feet have just been, while walking. */
+  trail: Left[];
   dir: Dir;
   walked: number;
   moving: boolean;
@@ -187,6 +189,11 @@ export class People {
   /** Whether the player asked for less motion: pieces then jump to their cells and stand in one pose. */
   setCalm(calm: boolean): void {
     this.calm = calm;
+  }
+
+  /** Whether the people are put away. */
+  get isAway(): boolean {
+    return this.away;
   }
 
   /** Puts the people away, or brings them back. A person put away is not drawn and is not behind anything. */
@@ -310,6 +317,7 @@ export class People {
       y,
       tx: x,
       ty: y,
+      trail: [],
       dir: "down",
       walked: 0,
       moving: false,
@@ -481,6 +489,7 @@ export class People {
       if (away) piece.dir = chooseDir(ax, ay, piece.dir);
       const nx = Math.abs(ax) < SNAP ? piece.tx : piece.x + ax * glide;
       const ny = Math.abs(ay) < SNAP ? piece.ty : piece.y + ay * glide;
+      if (nx !== piece.x || ny !== piece.y) leave(piece.trail, piece.x, piece.y - piece.lift, seconds);
       piece.walked += Math.hypot(nx - piece.x, ny - piece.y);
       piece.x = nx;
       piece.y = ny;
@@ -665,12 +674,27 @@ export class People {
     return { x: piece.x, y: piece.y, radius: piece.radius * piece.scale, top: piece.top * piece.scale + piece.lift, mid: piece.mid * piece.scale + piece.lift };
   }
 
-  /** The people of the cast (not the player) with where the top of their head is in the world, for the tags over their heads. */
-  heads(): Array<{ id: string; person: Person; x: number; y: number }> {
-    const out: Array<{ id: string; person: Person; x: number; y: number }> = [];
+  /**
+   * The person of the cast who was at a point of the world a moment ago and has walked on from it (see `LEFT_SECONDS`): of several, the one who
+   * left it last. `now` is in seconds of the map's clock.
+   */
+  walkerAt(wx: number, wy: number, slack: number, now: number): string | null {
+    let found: { id: string; at: number } | null = null;
+    for (const piece of this.pieces.values()) {
+      const fx = piece.x;
+      const fy = piece.y - piece.lift;
+      const was = stillThere(piece.trail, now).find((point) => this.covers(piece, wx + fx - point.x, wy + fy - point.y, slack));
+      if (was !== undefined && (found === null || was.at > found.at)) found = { id: piece.id, at: was.at };
+    }
+    return found?.id ?? null;
+  }
+
+  /** The people of the cast (not the player) with where the top of their head and their feet are in the world, for the tags over their heads. */
+  heads(): Array<{ id: string; person: Person; x: number; y: number; foot: number }> {
+    const out: Array<{ id: string; person: Person; x: number; y: number; foot: number }> = [];
     for (const piece of this.pieces.values()) {
       const at = this.positionOf(piece.id);
-      if (at !== null) out.push({ id: piece.id, person: piece.person, x: at.x, y: at.y - at.top });
+      if (at !== null) out.push({ id: piece.id, person: piece.person, x: at.x, y: at.y - at.top, foot: at.y - piece.lift });
     }
     return out;
   }

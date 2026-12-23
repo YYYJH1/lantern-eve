@@ -196,8 +196,8 @@ def test_a_person_can_be_asked_to_talk_the_acquaintances_who_have_not_joined_rou
     persuade = [o for o in offered(game, "entrust") if o["body"]["kind"] == "persuade"]
     targets = [o["body"]["target"] for o in persuade]
     assert targets[:3] == ["zhou_zhanggui", "zhou_niangzi", "zhou_dalang"] and len(targets) <= 8
-    assert persuade[0]["label"]["en"] == "Ask Zhou's Clerk to talk Shopkeeper Zhou round"
-    assert persuade[0]["label"]["zh"] == "请周家伙计去劝周掌柜"
+    assert persuade[0]["label"]["en"] == "Ask Zhou's Clerk to talk Shopkeeper Zhou into helping"
+    assert persuade[0]["label"]["zh"] == "请周家伙计去劝周掌柜来帮忙"
     trust(game, "zhou_huoji", 90)
     row = state_of(game)["social"]["bonds"]["zhou_zhanggui"]
     row[4 * CAST.index["zhou_huoji"] + bonds.TRUST] = 90  # he trusts his clerk, who is of his house
@@ -281,9 +281,9 @@ def test_the_topics_are_the_entries_then_the_things_the_bridge_and_the_people_th
     registry = lore().book.registry
     things = [e.id for e in registry.of_type("thing")]
     people = [p for p in CAST.index if registry.get(p) is not None]
-    assert [t["id"] for t in got] == ["n1", "n2", *things, "p_bridge", *people]
+    assert [t["id"] for t in got] == ["n1", "n2", *things, "quarrel", "p_bridge", *people]
     assert [t["kind"] for t in got] == (
-        ["entry"] * 2 + ["thing"] * len(things) + ["place"] + ["person"] * len(people)
+        ["entry"] * 2 + ["thing"] * len(things) + ["matter", "place"] + ["person"] * len(people)
     )
     assert [t for t in got if t["kind"] == "entry"] == [
         {"id": e["id"], "kind": "entry", "label": e["text"]} for e in frame["notebook"]
@@ -322,7 +322,8 @@ def test_the_core_answers_every_topic_and_every_name_of_the_scene_that_it_answer
     scene = json.loads(game.scene_json())
     named = [p["id"] for p in scene["cast"]] + [t["id"] for t in scene["player"]["things"]]
     named.append("p_bridge")
-    assert set(got) < set(named) | {"n1", "n2"}
+    # and the matter between the families, which the scene does not name
+    assert set(got) < set(named) | {"n1", "n2", "quarrel"}
     for topic_id in named:
         result = ack(act(game, "ask", topic=topic_id))
         assert (result == ("applied", None)) == (topic_id in got), topic_id

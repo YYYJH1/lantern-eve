@@ -9,9 +9,14 @@
  * behind the temple, to the plaza before the ancestral hall, where the main lantern stands, and spread out there, those who come first nearest the
  * lantern. The rest stay by their doors with a lantern. Where the two families are together (`together`) the people of the Li side and of the Zhou side
  * walk side by side, a pair at a time, and stand mixed in the plaza; where they are not, the Li side walks at the head and the Zhou side at the tail,
- * with a gap between, and they stand one behind the other. Where there is no parade (`none`) everybody stays at their own door. The named people stand at
- * the places the core says they are bound for. The main lantern is lit by `lighter`: both heads of the families, one on each side of it, the clan elder
- * alone, or nobody.
+ * with a gap between, and they stand one behind the other. Where there is no parade (`none`) everybody stays at their own door. Nobody of the house
+ * of a slighted family walks.
+ *
+ * Each of the cast is drawn once, with the first part of `PARTS` that they have, and does the others from there. Those who light the main lantern stand
+ * beside it, and so do the heads of the families who look on. Whoever leads walks at the head of the parade with the first lantern, the watchman a step
+ * behind with the gong. The speaker stands on the free side of the lantern, the programme in front of the hall on the side away from the crowd, the
+ * holders of stalls beside a stall of the market, and everybody else at the place the core says they are bound for. A stall that was given has a lamp
+ * under its awning, and a passer-by minds it where its holder is somewhere else.
  *
  * The map is drawn from one side, so a building hides the ground behind it up the height of its roof: the strip of the plaza in front of the hall that is
  * not hidden by the temple's roof is about two rows deep, and it is on that strip that people stand, and the main street is walked on its upper side
@@ -21,6 +26,8 @@ import type { Festival } from "../ending.ts";
 import { chooseDir } from "../map/animate.ts";
 import { CELL, CELL_DEPTH } from "../map/geometry.ts";
 import type { Dir } from "../map/manifest.ts";
+import { WILLOW_REACH } from "../map/sprites.ts";
+import { willowCells } from "../map/town.ts";
 import { type Cell, type Place, type Scene, terrainAt } from "../scene.ts";
 import { Rng } from "./rng.ts";
 
@@ -33,6 +40,16 @@ export const PAIR_GAP_PX = 31;
 export const LANE_PX = 11;
 /** The empty stretch between the two camps of a parade whose families are not together, in pairs. */
 export const CAMP_GAP_PAIRS = 3;
+
+/** How far behind the one who leads the watchman walks, and how far the first pair walks behind the last of those at the head, in pixels along the route. */
+export const GONG_BEHIND_PX = 26;
+export const HEAD_GAP_PX = 40;
+/** How much later the parade sets out when the night looks at the stalls of the market first, in seconds. */
+export const STALLS_SECONDS = 6;
+
+export const WATCHMAN = "gengfu";
+/** The heads of the two families: where both stand by the main lantern, the Li head is on the left of it and the Zhou head on the right. */
+export const FAMILY_HEADS = { fam_li: "li_laotai", fam_zhou: "zhou_zhanggui" } as const;
 
 export interface Pt {
   x: number;
@@ -133,7 +150,7 @@ export const KIND_SPRITE: Readonly<Record<Kind, string>> = { townsman: "char.tow
 
 /** The side of the two families a district is on, which decides where its people walk in a parade whose families are apart. */
 export type Camp = "li" | "zhou";
-/** The colour of a hand lantern: the Li family's red, the Zhou family's blue, and the warm yellow of everybody else. */
+/** The colour of a hand lantern: the Li family's blue, the Zhou family's red, and the warm yellow of everybody else. */
 export type Glow = "red" | "blue" | "gold";
 
 export interface District {
@@ -195,7 +212,7 @@ export function districtsOf(festival: Festival, scene: Scene): District[] {
     if (place === undefined || place.door === null) continue;
     const west = river === null ? place.door[0] < scene.width / 2 : place.door[0] < river[0];
     const camp: Camp = id === LI_HOUSE ? "li" : id === ZHOU_HOUSE ? "zhou" : west ? "li" : "zhou";
-    out.push({ id, camp, glow: id === LI_HOUSE ? "red" : id === ZHOU_HOUSE ? "blue" : "gold", door: place.door, stands: place.stands });
+    out.push({ id, camp, glow: id === LI_HOUSE ? "blue" : id === ZHOU_HOUSE ? "red" : "gold", door: place.door, stands: place.stands });
   }
   return out;
 }
@@ -264,6 +281,31 @@ export interface Standing {
   dir: Dir;
 }
 
+/** The parts a person of the cast can have, in the order that decides where they stand: the first that they have. */
+export const PARTS = ["lighter", "beside", "leader", "gong", "speaker", "programme", "stall", "named"] as const;
+export type Part = (typeof PARTS)[number];
+
+/** How a person walks at the head of the parade. */
+export interface March {
+  /** How far behind the head of the parade they walk along the route, in pixels. */
+  behind: number;
+  /** The way from the end of the route to where they stand, the end of the route first. */
+  way: readonly Pt[];
+  /** The colour of the first lantern, which they carry, or null for one who carries none (the watchman has the gong). */
+  lantern: Glow | null;
+}
+
+/** One of the cast as drawn: where they come to stand, with which part, and how they get there if they walk at the head. */
+export interface Actor extends Standing {
+  part: Part;
+  march: March | null;
+}
+
+/** A passer-by who minds a stall whose holder is somewhere else. */
+export interface Minder extends Standing {
+  kind: Kind;
+}
+
 export interface Plan {
   route: Festival["route"];
   together: boolean;
@@ -272,9 +314,27 @@ export interface Plan {
   line: Polyline | null;
   /** Where the head of the parade is at second 0, in pixels along the line. */
   headStart: number;
+  /** How much later than usual the parade sets out, in seconds: the time the night looks at the stalls first. */
+  delay: number;
+  /** How far behind the head the first pair walks, in pixels: room for those who walk at the head. */
+  lead: number;
   bearers: Bearer[];
-  named: Standing[];
-  lighters: Standing[];
+  /** Each of the cast once, in the order of the parts. */
+  cast: Actor[];
+  /** Those of the cast who stand where they do only because they are bound there, and those who light the main lantern. */
+  named: Actor[];
+  lighters: Actor[];
+  /** Who speaks under the main lantern, and who is first on the programme, or "". */
+  speaker: string;
+  performer: string;
+  /** Whether the speaker has words to say. */
+  speaks: boolean;
+  /** Where the crowd is from the main lantern, across: -1 west of it, 1 east of it. */
+  crowd: -1 | 1;
+  /** The lamps of the stalls that were given, the passers-by who mind them, and the point of the market the camera looks at. */
+  lamps: Pt[];
+  minders: Minder[];
+  market: Pt;
   manager: Standing;
   lantern: Pt;
   /** The plaza before the hall, as a box of the map and the spots people stand on in it. */
@@ -382,6 +442,293 @@ export function lighterSpots(lighter: readonly string[], lantern: Pt): Standing[
   return lighter.map((id, i) => ({ id, x: lantern.x + (i - (lighter.length - 1) / 2) * 2 * apart, y: lantern.y, dir: (i < lighter.length / 2 ? "right" : "left") as Dir }));
 }
 
+/** The ground between two points, with a row of the map taken as deep as a column is wide, in pixels. */
+const ground = (a: Pt, b: Pt): number => Math.hypot(a.x - b.x, (a.y - b.y) * (CELL / CELL_DEPTH));
+
+/** Whether a person can stand on a point of the map: on ground that people walk on, and not in a building. */
+export function canStand(scene: Scene, p: Pt): boolean {
+  const x = Math.floor(p.x / CELL);
+  const y = Math.floor(p.y / CELL_DEPTH);
+  if (scene.buildings.some((b) => x >= b.x && x < b.x + b.w && y >= b.y && y < b.y + b.h)) return false;
+  const terrain = terrainAt(scene, x, y);
+  return terrain !== null && (STREETS.has(terrain) || terrain === "grass" || terrain === "bridge" || terrain === "pier");
+}
+
+/** Whether the leaves of a willow hang over a point, as the map draws the tree: somebody who stands there is half hidden. */
+export function underLeaves(scene: Scene, p: Pt): boolean {
+  const x = p.x / CELL;
+  const y = p.y / CELL_DEPTH;
+  return willowCells(scene, WILLOW_REACH).some(([wx, wy]) => x > wx - 1.2 && x < wx + 2.2 && y > wy - 3 && y < wy + 1);
+}
+
+/** A stall of the market: its footprint in cells. */
+export interface Stall {
+  x: number;
+  y: number;
+  w: number;
+}
+
+const MARKET_STALLS: readonly Stall[] = [
+  { x: 16, y: 19, w: 2 },
+  { x: 20, y: 19, w: 2 },
+  { x: 16, y: 22, w: 2 },
+  { x: 20, y: 22, w: 2 },
+];
+
+/** The two stalls of the front row of the market and the two of the back row, west to east. */
+export function stallsOf(scene: Scene): { front: Stall[]; back: Stall[] } {
+  const found = scene.buildings.filter((b) => b.place === "p_market").map((b) => ({ x: b.x, y: b.y, w: b.w }));
+  const all = [...(found.length >= 4 ? found : MARKET_STALLS)].sort((a, b) => a.y - b.y || a.x - b.x);
+  return { front: all.slice(0, 2), back: all.slice(2, 4) };
+}
+
+/**
+ * The stall of each holder and the point beside it where they stand. In front there is one to a stall, at the outer end of it. Behind there is one to
+ * a stall, and then a second at the other end of each, so that two share a stall where there are more than two. Where a willow hangs over the end of a
+ * stall, its holder stands a row further back.
+ */
+export function stallStands(stalls: Festival["stalls"], scene: Scene): Array<{ npc: string; stall: Stall; at: Pt }> {
+  const { front, back } = stallsOf(scene);
+  const beside = (s: Stall, x: number): readonly [Stall, Pt] => {
+    const at = toWorld(x, s.y + 0.5);
+    return [s, underLeaves(scene, at) ? toWorld(x, s.y - 0.5) : at];
+  };
+  const west = (s: Stall) => beside(s, s.x - 0.5);
+  const east = (s: Stall) => beside(s, s.x + s.w + 0.5);
+  const [f0, f1] = front as [Stall, Stall];
+  const [b0, b1] = back as [Stall, Stall];
+  const places = { front: [west(f0), east(f1)], back: [west(b0), east(b1), east(b0), west(b1)] };
+  const used = { front: 0, back: 0 };
+  const out: Array<{ npc: string; stall: Stall; at: Pt }> = [];
+  for (const { npc, row } of stalls) {
+    const place = places[row][used[row]++];
+    if (place !== undefined) out.push({ npc, stall: place[0], at: place[1] });
+  }
+  return out;
+}
+
+/** Where the lamp of a stall hangs: under the middle of its awning. */
+export const lampOf = (stall: Stall): Pt => ({ x: (stall.x + stall.w / 2) * CELL, y: (stall.y + 1) * CELL_DEPTH - 30 });
+
+/** The middle of the market, between its two rows of stalls, which the camera looks at. */
+export function marketOf(scene: Scene): Pt {
+  const { front, back } = stallsOf(scene);
+  const all = [...front, ...back];
+  const x = all.reduce((sum, s) => sum + s.x + s.w / 2, 0) / all.length;
+  const y = all.reduce((sum, s) => sum + s.y + 0.5, 0) / all.length;
+  return toWorld(x, y);
+}
+
+/** Where a person who is bound for an end of the bridge stands, in cells: south of the way of the parade first, then north of it. */
+const BRIDGE_ENDS: Readonly<Record<"west" | "east", readonly GridPoint[]>> = {
+  west: [[23.5, 17.2], [22.5, 17.2], [21.5, 17.2], [20.5, 17.2], [22.5, 14.4], [21.5, 14.4], [20.5, 14.4], [19.5, 17.2]],
+  east: [[30.5, 17.2], [31.5, 17.2], [32.5, 17.2], [33.5, 17.2], [30.5, 14.4], [31.5, 14.4], [32.5, 14.4], [34.5, 17.2]],
+};
+
+/** The rows of the plaza beside the main lantern: the one the lantern stands on, and the one behind it, in front of the hall. */
+const LANTERN_ROW = 14.6;
+const HALL_ROW = 13.55;
+
+/** What the places of the cast are chosen on. */
+interface Ground {
+  scene: Scene;
+  line: Polyline | null;
+  lantern: Pt;
+  crowd: -1 | 1;
+}
+
+/** The cast as it is placed, and the points that are taken. */
+class Placing {
+  readonly actors: Actor[] = [];
+  readonly taken: Pt[];
+
+  constructor(
+    private readonly on: Ground,
+    taken: Pt[],
+  ) {
+    this.taken = taken;
+  }
+
+  get(id: string): Actor | undefined {
+    return this.actors.find((a) => a.id === id);
+  }
+
+  has(id: string): boolean {
+    return this.get(id) !== undefined;
+  }
+
+  /** Puts a person on a point with a part, unless they are placed already, and returns them as placed. */
+  put(id: string, part: Part, p: Pt, dir: Dir): Actor {
+    const already = this.get(id);
+    if (already !== undefined) return already;
+    const actor: Actor = { id, part, x: p.x, y: p.y, dir, march: null };
+    this.actors.push(actor);
+    this.taken.push({ x: p.x, y: p.y });
+    return actor;
+  }
+
+  /** Whether a point is open: ground to stand on, clear of the way of the parade, of the lantern and of everybody placed. */
+  free(p: Pt): boolean {
+    const { scene, line, lantern } = this.on;
+    if (!canStand(scene, p) || ground(p, lantern) < 0.95 * CELL) return false;
+    if (line !== null && line.distance(p) < 0.9 * CELL_DEPTH) return false;
+    return this.taken.every((t) => ground(p, t) >= 0.75 * CELL);
+  }
+
+  /** The point where it is free, else the nearest free one round it. */
+  near(p: Pt): Pt {
+    if (this.free(p)) return p;
+    for (let r = 1; r <= 20; r++) {
+      for (let i = 0; i < 16; i++) {
+        const angle = Math.PI / 2 + (i * Math.PI) / 8;
+        const q = { x: p.x + Math.cos(angle) * r * 0.25 * CELL, y: p.y + Math.sin(angle) * r * 0.25 * CELL_DEPTH };
+        if (this.free(q)) return q;
+      }
+    }
+    return p;
+  }
+
+  /** The first free one of some points beside the lantern, each as cells east of it and a row, else the free point nearest the first. */
+  beside(offsets: ReadonlyArray<readonly [number, number]>): Pt {
+    const points = offsets.map(([dx, row]) => ({ x: this.on.lantern.x + dx * CELL, y: row * CELL_DEPTH }));
+    return points.find((p) => this.free(p)) ?? this.near(points[0] as Pt);
+  }
+}
+
+/** The way from the end of the route to a point: straight, or south round the lantern and those by it where the straight way goes through them. */
+function wayTo(end: Pt, to: Pt, lantern: Pt, others: readonly Pt[]): Pt[] {
+  const through = (p: Pt, clear: number): boolean => {
+    const dx = to.x - end.x;
+    const dy = to.y - end.y;
+    const len2 = dx * dx + dy * dy;
+    const f = len2 <= 0 ? 0 : Math.min(1, Math.max(0, ((p.x - end.x) * dx + (p.y - end.y) * dy) / len2));
+    return f > 0 && f < 1 && ground(p, { x: end.x + dx * f, y: end.y + dy * f }) < clear * CELL;
+  };
+  if (!through(lantern, 0.9) && !others.some((p) => through(p, 0.55))) return [end, to];
+  const south = lantern.y + CELL_DEPTH;
+  return [end, { x: end.x, y: south }, { x: to.x, y: south }, to];
+}
+
+/** The glow of the first lantern: the colour of the family of the one who carries it, else gold. */
+function glowOf(scene: Scene, id: string): Glow {
+  const family = scene.cast.find((c) => c.id === id)?.family;
+  return family === "fam_li" ? "blue" : family === "fam_zhou" ? "red" : "gold";
+}
+
+/**
+ * Each of the cast once, with the first of their parts, placed in the order of the parts. Also those who walk at the head, the lamps of the stalls
+ * that were given, and the passers-by who mind a stall whose holder is elsewhere.
+ */
+function castOf(festival: Festival, on: Ground, manager: Standing, seed: number): { actors: Actor[]; heads: Actor[]; lamps: Pt[]; minders: Minder[] } {
+  const { scene, line, lantern, crowd } = on;
+  const cast = new Placing(on, [{ x: manager.x, y: manager.y }]);
+
+  for (const spot of lighterSpots(festival.lighter, lantern)) cast.put(spot.id, "lighter", spot, spot.dir);
+
+  // The heads of the families who look on: on the other side of a lighter who is one of them, else further out on each side.
+  const lighterIsHead = festival.lighter.length === 1 && (Object.values(FAMILY_HEADS) as readonly string[]).includes(festival.lighter[0] as string);
+  for (const id of festival.beside) {
+    if (cast.has(id)) continue;
+    const zhou = id === FAMILY_HEADS.fam_zhou || scene.cast.find((c) => c.id === id)?.family === "fam_zhou";
+    const side = lighterIsHead ? 1 : zhou ? 1 : -1;
+    const reach = lighterIsHead || festival.lighter.length === 0 ? 1.2 : 2.3;
+    const spot = cast.beside([
+      [side * reach, LANTERN_ROW],
+      [side * (reach + 0.8), LANTERN_ROW],
+      [-side * reach, LANTERN_ROW],
+    ]);
+    cast.put(id, "beside", spot, spot.x < lantern.x ? "right" : "left");
+  }
+
+  // Those at the head of the parade, where there is one: the leader, and the watchman a step behind where somebody else leads.
+  const walking = line === null ? [] : [festival.leader, festival.gong].filter((id, i, all) => id !== "" && all.indexOf(id) === i);
+  const heads: Actor[] = [];
+  for (const id of walking) {
+    let actor = cast.get(id);
+    if (actor === undefined) {
+      // At the front of the crowd, the watchman behind the leader, further from the lantern.
+      const front: ReadonlyArray<readonly [number, number]> =
+        crowd < 0
+          ? [[-2.3, LANTERN_ROW], [-3.15, LANTERN_ROW], [-4.0, LANTERN_ROW], [-2.6, HALL_ROW], [-3.45, HALL_ROW]]
+          : [[2.9, HALL_ROW], [3.75, HALL_ROW], [2.3, LANTERN_ROW], [3.3, LANTERN_ROW], [4.15, LANTERN_ROW]];
+      const first = heads[0];
+      const behind: ReadonlyArray<readonly [number, number]> = first === undefined ? [] : [[(first.x - lantern.x) / CELL + crowd * 0.85, first.y / CELL_DEPTH]];
+      const spot = cast.beside([...behind, ...front]);
+      actor = cast.put(id, id === festival.leader ? "leader" : "gong", spot, crowd < 0 ? "right" : "left");
+    }
+    heads.push(actor);
+  }
+
+  // The speaker, beside the lantern on the free side, facing the crowd.
+  const towards: Dir = crowd < 0 ? "left" : "right";
+  if (festival.speaker !== "" && !cast.has(festival.speaker)) {
+    const spot = cast.beside([
+      [1.2, LANTERN_ROW],
+      [-1.2, LANTERN_ROW],
+      [2.3, LANTERN_ROW],
+      [-2.3, LANTERN_ROW],
+      [3.1, LANTERN_ROW],
+      [-3.1, LANTERN_ROW],
+      [1.6, HALL_ROW],
+      [-1.6, HALL_ROW],
+    ]);
+    cast.put(festival.speaker, "speaker", spot, towards);
+  }
+
+  // The programme, in the order of its numbers from the lantern outwards, on the side away from the crowd. Those who light the lantern, the heads and
+  // the speaker are nearer to it, so the first of the programme stands beyond them, in the front row, where the whole of them is seen, and the others
+  // go on outwards, one in the row behind and one in front by turns.
+  const away = -crowd;
+  const along: ReadonlyArray<readonly [number, number]> = [
+    ...[3.2, 3.65, 4.15, 4.6, 5.05].map((dx, i) => [away * dx, i % 2 === 0 ? LANTERN_ROW : HALL_ROW] as const),
+    ...[1.75, 2.7].map((dx) => [away * dx, HALL_ROW] as const),
+    ...[2.25].map((dx) => [away * dx, LANTERN_ROW] as const),
+    ...[5.5, 6.2].map((dx) => [away * dx, HALL_ROW] as const),
+  ];
+  for (const { npc } of festival.programme) {
+    if (!cast.has(npc)) cast.put(npc, "programme", cast.beside(along), "down");
+  }
+
+  // The stalls: a lamp for each that was given, its holder beside it, or a passer-by where the holder is somewhere else.
+  const lamps: Pt[] = [];
+  const minders: Minder[] = [];
+  const kind = new Rng(seed, "minders");
+  for (const { npc, stall, at } of stallStands(festival.stalls, scene)) {
+    const lamp = lampOf(stall);
+    if (!lamps.some((l) => l.x === lamp.x && l.y === lamp.y)) lamps.push(lamp);
+    if (!cast.has(npc)) cast.put(npc, "stall", at, "down");
+    else {
+      minders.push({ id: `minder-${minders.length}`, x: at.x, y: at.y, dir: "down", kind: kind.next() < 0.5 ? "townsman" : "townswoman" });
+      cast.taken.push(at);
+    }
+  }
+
+  // Everybody else where they are bound for: those at an end of the bridge first, then the others as they stand by their places.
+  for (const { npc, spot } of festival.named) {
+    if (spot === undefined || cast.has(npc)) continue;
+    const points = BRIDGE_ENDS[spot].map(([gx, gy]) => toWorld(gx, gy));
+    cast.put(npc, "named", points.find((p) => cast.free(p)) ?? cast.near(points[0] as Pt), spot === "west" ? "right" : "left");
+  }
+  const rest = festival.named.filter((n) => n.spot === undefined);
+  for (const who of placeNamed(rest, scene, new Set(cast.actors.map((a) => a.id)))) {
+    // Nobody stands behind the lantern or on the people who light it.
+    const near = [lantern, ...cast.actors.filter((a) => a.part === "lighter")].some((p) => ground(p, who) < 1.3 * CELL);
+    const x = near ? who.x + (who.x < lantern.x ? -1.6 : 1.6) * CELL : who.x;
+    cast.put(who.id, "named", cast.near({ x, y: who.y }), who.dir);
+  }
+
+  // The way of each who walks at the head, from the end of the route to where they stand.
+  if (line !== null) {
+    const end = line.at(line.length);
+    heads.forEach((actor, i) => {
+      const others = cast.actors.filter((a) => a !== actor && (a.part === "lighter" || a.part === "beside"));
+      const way = wayTo({ x: end.x, y: end.y }, { x: actor.x, y: actor.y }, lantern, others);
+      actor.march = { behind: i * GONG_BEHIND_PX, way, lantern: i > 0 || actor.id === WATCHMAN ? null : glowOf(scene, actor.id) };
+    });
+  }
+  return { actors: cast.actors, heads, lamps, minders };
+}
+
 /** The plan of the night for an ending. `seed` is the tick of the ending. */
 export function buildPlan(festival: Festival, scene: Scene, seed: number, endingId: string): Plan {
   const mood = moodOf(endingId);
@@ -389,19 +736,18 @@ export function buildPlan(festival: Festival, scene: Scene, seed: number, ending
   const route = festival.route;
   const line = route === "none" ? null : new Polyline(route === "bridge" ? ROUTE_BRIDGE : ROUTE_LANE);
   const meet = route === "bridge" ? MEET.bridge : MEET.lane;
-  const headStart = line === null ? 0 : line.along(toWorld(meet.at[0], meet.at[1])) - WALK_PX_S * meet.seconds;
+  const delay = line !== null && festival.stalls.length > 0 ? STALLS_SECONDS : 0;
+  const headStart = line === null ? 0 : line.along(toWorld(meet.at[0], meet.at[1])) - WALK_PX_S * (meet.seconds + delay);
 
   const lantern = anchors.lantern;
-  const lighters = lighterSpots(festival.lighter, lantern);
-  const lighting = new Set(festival.lighter);
-  const named = placeNamed(festival.named, scene, lighting).map((who) => {
-    // Nobody stands behind the lantern or on the people who light it.
-    const near = [lantern, ...lighters].some((p) => Math.hypot(p.x - who.x, (p.y - who.y) * (CELL / CELL_DEPTH)) < 1.3 * CELL);
-    return near ? { ...who, x: who.x + (who.x < lantern.x ? -1.6 : 1.6) * CELL } : who;
-  });
+  const crowd: -1 | 1 = route === "lane" ? 1 : -1;
+  const manager: Standing = { id: "player", ...toWorld(23.4, 14.5), dir: "right" };
+  const { actors: cast, heads, lamps, minders } = castOf(festival, { scene, line, lantern, crowd }, manager, seed);
+  const named = cast.filter((a) => a.part === "named");
+  const lighters = cast.filter((a) => a.part === "lighter");
+  const lead = heads.length === 0 ? 0 : HEAD_GAP_PX + (heads.length - 1) * GONG_BEHIND_PX;
   const columns = route === "lane" ? PLAZA_COLUMNS.lane : PLAZA_COLUMNS.bridge;
   const plaza = { x0: columns[0] * CELL, y0: PLAZA_ROWS[0] * CELL_DEPTH, x1: columns[1] * CELL, y1: PLAZA_ROWS[1] * CELL_DEPTH };
-  const manager: Standing = { id: "player", ...toWorld(23.4, 14.5), dir: "right" };
 
   const districts = districtsOf(festival, scene);
   const counts = bearerCounts(festival, districts.map((d) => d.id));
@@ -409,7 +755,9 @@ export function buildPlan(festival: Festival, scene: Scene, seed: number, ending
   const bearers: Bearer[] = [];
   for (const [id, n] of counts) {
     const district = districts.find((d) => d.id === id) as District;
-    const marching = line === null ? 0 : Math.round(n * mood.march);
+    // Nobody of a slighted family's house walks: they stay by their own door with their lanterns.
+    const stays = line === null || (festival.slighted !== "" && id === (festival.slighted === "fam_li" ? LI_HOUSE : ZHOU_HOUSE));
+    const marching = stays ? 0 : Math.round(n * mood.march);
     for (let k = 0; k < n; k++) {
       bearers.push({
         id: bearers.length,
@@ -472,7 +820,7 @@ export function buildPlan(festival: Festival, scene: Scene, seed: number, ending
   }
 
   // Where the walkers stand in the plaza, and where everybody else stands by a door.
-  const avoid = [lantern, ...lighters, ...named].map((p) => ({ x: p.x, y: p.y }));
+  const avoid = [lantern, ...cast, ...minders].map((p) => ({ x: p.x, y: p.y }));
   if (line !== null) {
     // Those who come first stand nearest the lantern, so where the camps are apart the camp at the head is the nearer, and where they are together the two are mixed.
     const spots = plazaSpots(plaza, avoid, lantern, new Rng(seed, "plaza"), walkers.length);
@@ -512,7 +860,30 @@ export function buildPlan(festival: Festival, scene: Scene, seed: number, ending
       }
     });
   }
-  return { route, together: festival.together, seed, line, headStart, bearers, named, lighters, manager, lantern, plaza, mood };
+  return {
+    route,
+    together: festival.together,
+    seed,
+    line,
+    headStart,
+    delay,
+    lead,
+    bearers,
+    cast,
+    named,
+    lighters,
+    speaker: festival.speaker,
+    performer: festival.programme[0]?.npc ?? "",
+    speaks: festival.speaker !== "" && festival.words !== null,
+    crowd,
+    lamps,
+    minders,
+    market: marketOf(scene),
+    manager,
+    lantern,
+    plaza,
+    mood,
+  };
 }
 
 // --- Where each of them is at a time -------------------------------------------------------------------------------------
@@ -536,7 +907,7 @@ export const headAt = (plan: Plan, seconds: number): number => plan.headStart + 
 export function walkOf(plan: Plan, who: Bearer, seconds: number): Walk {
   if (who.role === "stay" || plan.line === null) return { visible: true, x: who.spot.x, y: who.spot.y, dir: who.face, moving: false, walked: 0 };
   const line = plan.line;
-  const along = headAt(plan, seconds) - who.slot * PAIR_GAP_PX - who.stagger;
+  const along = headAt(plan, seconds) - plan.lead - who.slot * PAIR_GAP_PX - who.stagger;
   if (along < 0) return { visible: false, x: 0, y: 0, dir: "right", moving: false, walked: 0 };
   const lane = who.lane * LANE_PX;
   const on = line.at(Math.min(along, line.length));
@@ -554,19 +925,50 @@ export function walkOf(plan: Plan, who: Bearer, seconds: number): Walk {
   return { visible: true, x: x + (to.x - x) * f, y: y + (to.y - y) * f, dir: chooseDir(to.x - x, to.y - y, "up"), moving: true, walked: along };
 }
 
+/** How long a way of points is, in pixels. */
+const lengthOf = (way: readonly Pt[]): number => way.reduce((sum, p, i) => (i === 0 ? 0 : sum + Math.hypot(p.x - (way[i - 1] as Pt).x, p.y - (way[i - 1] as Pt).y)), 0);
+
+/** Where one of the cast is `seconds` into the night: where they stand, or on their way at the head of the parade. */
+export function actorAt(plan: Plan, who: Actor, seconds: number): Walk {
+  const march = who.march;
+  const line = plan.line;
+  if (march === null || line === null) return { visible: true, x: who.x, y: who.y, dir: who.dir, moving: false, walked: 0 };
+  const along = headAt(plan, seconds) - march.behind;
+  if (along < 0) return { visible: false, x: 0, y: 0, dir: "right", moving: false, walked: 0 };
+  if (along < line.length) {
+    const on = line.at(along);
+    return { visible: true, x: on.x, y: on.y, dir: chooseDir(on.tx, on.ty, "right"), moving: true, walked: along };
+  }
+  let gone = along - line.length;
+  for (let i = 1; i < march.way.length; i++) {
+    const a = march.way[i - 1] as Pt;
+    const b = march.way[i] as Pt;
+    const span = Math.hypot(b.x - a.x, b.y - a.y);
+    if (gone < span) {
+      const f = gone / span;
+      return { visible: true, x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f, dir: chooseDir(b.x - a.x, b.y - a.y, "up"), moving: true, walked: along };
+    }
+    gone -= span;
+  }
+  return { visible: true, x: who.x, y: who.y, dir: who.dir, moving: false, walked: along };
+}
+
 /**
- * The second at which the head of the parade has come to its place in the plaza: the first of those who walk, at the front of the line, has walked the
- * line and the way from the end of it to the spot they stand on. 0 where nobody walks. The camera comes to the plaza for it, and the lantern is lit after it.
+ * The second at which the head of the parade has come to its place in the plaza: the one who leads, or the watchman alone at the head, or where
+ * nobody is there the first of those who walk, has walked the line and the way from the end of it to where they stand. 0 where nobody walks. The
+ * camera comes to the plaza for it, and the lantern is lit after it.
  */
 export function headArrives(plan: Plan): number {
   const line = plan.line;
   if (line === null) return 0;
+  const head = plan.cast.find((a) => a.march !== null && a.march.behind === 0);
+  if (head?.march) return (line.length + lengthOf(head.march.way) - plan.headStart) / WALK_PX_S;
   const first = plan.bearers.filter((b) => b.role === "march").sort((a, b) => a.slot - b.slot || a.lane - b.lane)[0];
   if (first === undefined) return (line.length - plan.headStart) / WALK_PX_S;
   const end = line.at(line.length);
   const lane = first.lane * LANE_PX;
   const walk = Math.hypot(first.spot.x - (end.x - end.ty * lane), first.spot.y - (end.y + end.tx * lane));
-  return (line.length + walk + first.slot * PAIR_GAP_PX + first.stagger - plan.headStart) / WALK_PX_S;
+  return (line.length + walk + plan.lead + first.slot * PAIR_GAP_PX + first.stagger - plan.headStart) / WALK_PX_S;
 }
 
 /**
@@ -575,9 +977,11 @@ export function headArrives(plan: Plan): number {
  */
 export function nearestWalker(plan: Plan, seconds: number, at: Pt): { cells: number; side: -1 | 0 | 1 } | null {
   let best: { cells: number; side: -1 | 0 | 1 } | null = null;
-  for (const who of plan.bearers) {
-    if (who.role !== "march") continue;
-    const walk = walkOf(plan, who, seconds);
+  const walks = [
+    ...plan.cast.filter((a) => a.march !== null).map((a) => actorAt(plan, a, seconds)),
+    ...plan.bearers.filter((b) => b.role === "march").map((b) => walkOf(plan, b, seconds)),
+  ];
+  for (const walk of walks) {
     if (!walk.visible) continue;
     const dx = walk.x - at.x;
     const cells = Math.hypot(dx, walk.y - at.y) / CELL;

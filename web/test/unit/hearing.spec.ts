@@ -31,6 +31,20 @@ test("the eight sets of evidence never turn a clue or a report into a witness", 
   }
 });
 
+test("once the one it names has owned up, the reading rests on that and nobody else is asked", () => {
+  const own = (whoId: string): NotebookEntry => ({ ...note("own", witness(whoId)), caseRole: "admission" });
+  const seen: NotebookEntry = { ...note("pole", witness("gengfu")), observations: [{ source: witness("gengfu"), kind: "pole", text, entry: "pole" }] };
+  const line = (option: string) => ({ part: "cause" as const, option, notes: ["pole", "own"] });
+  const said = questionForLine(line("boat"), [seen, own("old_he")]);
+  expect([said.admitted?.id, said.source, said.id]).toEqual(["own", null, "own"]);
+  expect(questionForLine(line("drunk"), [own("zhou_dalang")]).admitted?.id).toBe("own");
+  // It is no answer to a reading that names somebody else, or nobody, and none when the reading did not have it.
+  expect(questionForLine(line("drunk"), [own("old_he")]).admitted).toBeNull();
+  expect(questionForLine(line("flood"), [own("old_he")]).admitted).toBeNull();
+  const without = questionForLine({ ...line("boat"), notes: ["pole"] }, [seen, own("old_he")]);
+  expect([without.admitted, without.source?.part]).toEqual([null, "pole"]);
+});
+
 test("the fifth day keeps a fourth-day reading, including its minute and only the evidence held then", () => {
   const first = readStatement({ statement: stmt.readyKey({ last: { ...stmt.LAST_WRONG, minute: 37 } }) })!;
   const old = speechAt(first, true)!;

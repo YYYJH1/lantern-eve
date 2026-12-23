@@ -109,6 +109,16 @@ def frame_after_inspecting_the_boat():
     return frame_now(game)
 
 
+def frame_while_somebody_listens():
+    """A talk in which the manager has typed a sentence and no answer has come."""
+    game = slice_game()
+    run_to(game, at(1, 12, 20))
+    meet(game, "zhou_huoji")
+    frame = act(game, "say", words="What of the railing?")["frame"]
+    assert frame["player"]["listening"] == "zhou_huoji"
+    return frame
+
+
 def frames_of_a_festival_that_has_begun():
     """A game in which some households have promised to come, so that there are lanterns."""
     game = bridge(3, dev_actions=1)
@@ -147,6 +157,14 @@ def frames_of_the_morning_after(every: int = 40):
     return seen
 
 
+def frame_of_the_last_day():
+    """The morning of the festival: the frame says what has been given out for the night, and the
+    card of the night opens the sheet of it."""
+    game = slice_game()
+    run_to(game, at(5, 8))
+    return frame_now(game)
+
+
 def frames_of_the_town(until: int = 2070):
     driver = bridge_driver.Driver(2015, restores=False)
     seen = []
@@ -171,7 +189,8 @@ def frames():
         + frames_of_a_watched_festival()
         + frames_of_the_morning_after()
         + frames_of_a_judged_notebook()
-        + [frame_after_inspecting_the_boat(), accepted]
+        + [frame_after_inspecting_the_boat(), frame_while_somebody_listens(), accepted]
+        + [frame_of_the_last_day()]
     )
 
 

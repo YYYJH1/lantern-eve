@@ -18,6 +18,11 @@ less, and holds first-hand that the manager broke their word, which then spreads
 (``repute.BROKE``). Resources are used up while a promise is open or kept and free again when it
 is broken.
 
+The night of the festival keeps what it can show. Where there is a way across, the promises of a
+role, a stall or a place in the programme (``NIGHT_KINDS``) that are still open when the ending is
+made are kept by the night itself (``settle``): no trust, no deed and no event come of it, and a
+wage that was never paid stays open.
+
 The ledger of favours (``deeds``) keeps what has really been done, each deed once: a key names
 the deed (the same deed twice is one), and ``direction`` says whom it favours: +1 if the person
 owes the manager, -1 if the manager owes the person. The balance for a person is the sum of
@@ -54,6 +59,7 @@ ROLES = ("t_honor_light", "lead_lanterns", "stage_words")
 SLOTS = 5
 PURSE = 60
 KINDS = ("stall", "role", "wage", "slot")
+NIGHT_KINDS = ("role", "stall", "slot")  # the promises that the night of the festival shows
 MAX_BALANCE = 6
 OPEN, KEPT, BROKEN = "open", "kept", "broken"
 MADE_GAIN = {1: 4, 2: 6, 3: 8}  # trust a promise earns when it is made, by its size
@@ -109,6 +115,14 @@ def left(section: dict[str, Any]) -> dict[str, Any]:
         ],
         "purse": PURSE - sum(p["amount"] for p in held if p["what"] == "wage"),
     }
+
+
+def promised(section: dict[str, Any], person: str, what: str, item: str) -> bool:
+    """Whether the manager has promised ``person`` the same ``what`` and ``item`` already, in a
+    promise that is open or kept."""
+    return any(
+        p["to"] == person and p["what"] == what and p["item"] == item for p in _held(section)
+    )
 
 
 def holds(section: dict[str, Any], what: str, item: str, amount: int) -> bool:
@@ -208,28 +222,54 @@ def _make(sim: Sim, body: dict[str, Any], index: int) -> None:
         return converse.ack(sim, body, "empty")
     if not sim.now.day <= due <= sim.world.config["days"]:
         return converse.ack(sim, body, "bad_due")
-    size = size_of(what, item, amount)
-    pledge_id = f"k{section['pseq']}"
-    section["pseq"] += 1
     owed = amount if what == "wage" else 0
-    section["pledges"].append(
-        {
-            "id": pledge_id,
-            "to": person,
-            "what": what,
-            "item": item,
-            "amount": owed,
-            "size": size,
-            "made": tick,
-            "due": due,
-            "state": OPEN,
-            "ended": -1,
-        }
-    )
-    repute.nudge(section, index, MADE_GAIN[size], "promise")
+    pledge = _write(section, person, what, item, owed, due, tick)
+    repute.nudge(section, index, MADE_GAIN[pledge["size"]], "promise")
     converse.reply(sim, "deal")
-    sim.emit("pledged", npc=person, pledge=pledge_id, what=what, item=item, amount=owed, due=due)
+    sim.emit("pledged", npc=person, pledge=pledge["id"], what=what, item=item, amount=owed, due=due)
     converse.ack(sim, body)
+
+
+def _write(
+    section: dict[str, Any], person: str, what: str, item: str, amount: int, due: int, tick: int
+) -> dict[str, Any]:
+    """Write down a promise made at ``tick``, open, with the next number, and return it."""
+    pledge = {
+        "id": f"k{section['pseq']}",
+        "to": person,
+        "what": what,
+        "item": item,
+        "amount": amount,
+        "size": size_of(what, item, amount),
+        "made": tick,
+        "due": due,
+        "state": OPEN,
+        "ended": -1,
+    }
+    section["pseq"] += 1
+    section["pledges"].append(pledge)
+    return pledge
+
+
+def kind_of(item: str) -> str | None:
+    """The kind of what the manager holds under this name: a role, a stall or a place in the
+    programme (a wage has no name); None if there is no such thing."""
+    if item in ROLES:
+        return "role"
+    if item in STALLS:
+        return "stall"
+    return "slot" if item in [str(n) for n in range(1, SLOTS + 1)] else None
+
+
+def give(sim: Sim, person: str, item: str) -> bool:
+    """Promise ``person`` a role, a stall or a place in the programme by the last day without the
+    talk that a promise is made in, for the test action of the game: no trust and no event come of
+    it. False if the manager does not hold it any more."""
+    section, what = sim.state["player"], kind_of(item)
+    if what is None or not holds(section, what, item, 0):
+        return False
+    _write(section, person, what, item, 0, sim.world.config["days"], sim.ctx.tick)
+    return True
 
 
 def _keep(sim: Sim, body: dict[str, Any], index: int) -> None:
@@ -265,6 +305,14 @@ def watch(sim: Sim) -> None:
         repute.learn(social, person, repute.BROKE, tick)
         repute.mark(section, repute.BROKE, person)
         sim.emit("pledge_broken", npc=person, pledge=pledge["id"], what=pledge["what"])
+
+
+def settle(section: dict[str, Any], tick: int) -> None:
+    """Keep, as the night of the festival does, every open promise that it shows (``NIGHT_KINDS``).
+    No trust, no deed and no event come of it."""
+    for pledge in section["pledges"]:
+        if pledge["state"] == OPEN and pledge["what"] in NIGHT_KINDS:
+            pledge["state"], pledge["ended"] = KEPT, tick
 
 
 def wire(world: Any, section: dict[str, Any]) -> list[dict[str, Any]]:

@@ -74,7 +74,7 @@ Inputs
       which exist only when the config has ``dev_actions`` set to 1: ``{"type": "assign", "npc":
       id, "task": {...}}``, which posts an errand, and ``{"type": "dev_goal", "op": op, ...}``,
       which stands in for the persuasion that comes later (the ops are ``join``, ``material``,
-      ``lane``, ``truth``, ``reconcile`` and ``grudge``, see ``goals``).
+      ``lane``, ``truth``, ``reconcile``, ``grudge`` and ``promise``, see ``goals``).
     - ``"model_result"``: ``{"request_id", "status", "text", "usage", "latency_ms"}``, where
       ``status`` is one of ``"ok"``, ``"timeout"``, ``"cancelled"`` and ``"error"``, and
       ``usage`` is ``{"input_tokens": int, "output_tokens": int}`` or ``null`` when the host
@@ -101,14 +101,31 @@ Model replies
     same answer in the person's own voice; the frame says the person is thinking (``"thinking"``
     in ``"player"``) until the result lands. An action that carries ``"words"`` (a text of at most
     200 characters; ``ask``, ``ask_source``, ``tell``, ``entrust`` and ``promise`` take it) puts
-    them in the request as quoted data. An ``entrust`` with words is held for a judge of them,
-    first: a request under ``"reply"`` on the cheap tier whose result is one JSON object
+    them in the request as quoted data. The answer to an ``entrust`` or a ``promise`` with no words
+    is not asked for: its written line stands. An ``entrust`` with words is held for a judge of
+    them, first: a request under ``"reply"`` on the cheap tier whose result is one JSON object
     ``{"score": N}`` with a whole number from -10 to 10 (a number past the limit is held to it, and
     anything else counts for nothing), added to the score of the request; the action is
     acknowledged when the answer is made. When the text of a result for a reply passes the gate,
-    its line replaces the one on show and what the person said is written down; when it is an
-    error or a timeout, or does not pass after one repair, the answer of the rules stays. The
-    event ``"answered"`` says which, and a signal ``"replied"`` comes with the line.
+    its line replaces the one on show and what the person said is written down; when it only says
+    the answer of the rules over again, is an error or a timeout, or does not pass after one
+    repair, the answer of the rules stays. The event ``"answered"`` says which, and a signal
+    ``"replied"`` comes with the line.
+
+    In a talk the manager may also type a sentence first: the action ``say``, ``{"words": text}``
+    (``lantern_core.world.bridge.heard``). A request goes out under the category ``"intent"`` on
+    the cheap tier, good only while that talk is open, with what can be done in the talk as lists
+    of ids and the sentence as quoted data; the frame says the person is listening
+    (``"listening"`` in ``"player"``) until the result lands. It is to be answered with one JSON
+    object, ``{"act": str, "id": str, "way": str, "confidence": N}``, read as forgivingly as a
+    reply: ``act`` is ``ask``, ``ask_source``, ``tell``, ``entrust``, ``promise``, ``gift``,
+    ``leave`` or ``none``; ``id`` is from the list of that act (``gift`` and ``leave`` need none),
+    alone or with the brackets and the name that the list has with it;
+    ``way``, for ``tell``, is ``faithful`` or ``as_seen``; ``confidence`` is a whole number from 0
+    to 100. The core checks the act, the id against the lists as they stand when the result lands,
+    and the confidence (50 at least), and does nothing else: the event ``"meant"`` says what the
+    sentence was heard as, or that it was not understood or not heard, and the page shows that to
+    the player and sends the ordinary action when the player says yes.
 
     What a model writes for a townsperson is never shown as it comes. The ``"text"`` of the
     ``"model_result"`` for a request of the category ``"reply"`` or ``"prefetch"`` must be one JSON
@@ -169,16 +186,20 @@ Outputs
       lists the households that promised to come, ``{"household", "place", "x", "y"}`` each, the
       cell being the door where the lantern hangs. The frame has three keys more for the festival
       manager and the end of the game: ``"player"``, ``{"x", "y", "activity", "talk", "costs",
-      "look", "offers", "topics", "thinking"}``, where they stand, what they are doing, the
-      conversation they are in (``{"npc", "costs", "leaves_at"}``, else null: the game minutes of
-      each act of a conversation, and the time at which the other person has to go), the game
-      minutes of all six acts, speaking in public included, in every frame (``"costs"``), the
+      "look", "offers", "topics", "thinking", "tonight"?}``, where they stand, what they are
+      doing, the conversation they are in (``{"npc", "costs", "leaves_at", "account"}``, else
+      null: the game minutes of each act of a conversation, the time at which the other person has
+      to go, and the words of the notebook for what that person said of the night, or null), the
+      game minutes of all six acts, speaking in public included, in every frame (``"costs"``), the
       person of the conversation while a model is asked for their words (``"thinking"``, an id,
-      else null), what they stand close enough to look at, for
-      each of the
+      else null), and, only while a typed sentence is listened to, the person it was said to
+      (``"listening"``), from 06:00 of the last day until the ending what is settled and what is
+      not of the night (``"tonight"``, ``lantern_core.world.bridge.festival``), what they stand
+      close enough to look at, for each of the
       verbs ``tell``, ``entrust``, ``promise`` and ``speak`` the choices to put forward now
       (``"offers"``, each ``{"id", "label": {"zh", "en"}, "body": {...}}``, the body being the
-      fields of the action to send), and what they can ask about (``"topics"``, each ``{"id",
+      fields of the action to send, and ``"told": true`` on an offer of ``tell`` whose note the
+      person has been told before), and what they can ask about (``"topics"``, each ``{"id",
       "kind", "label": {"zh", "en"}}`` with ``kind`` one of ``entry``, ``thing``, ``place`` and
       ``person``; in a conversation only, and empty otherwise; they are the entries of the
       notebook, the things of the story, the bridge and the people the script names, and the
@@ -188,7 +209,9 @@ Outputs
       event carries it (below), reveal and epilogue included. In every frame after that it is
       the compact form, the same object without ``"reveal"`` and ``"epilogue"``: ``{"kind",
       "tick", "ending", "label", "hidden", "inputs", "passage", "promised", "turnout",
-      "festival"}``, which says how the night went and what a page needs to stage it. The reveal
+      "festival"}``, which says how the night went and what a page needs to stage it: the way
+      across, who did what of what the manager gave out, and where the named people stand
+      (``lantern_core.world.bridge.festival``). The reveal
       is most of the ending and a host sends ten frames a second, so ``Game.ending_json()`` gives
       the whole ending at any time, to a host that loads a game or comes back to one that is over.
       A page tells the two forms apart by the key ``"reveal"``. Three keys more are for
@@ -233,13 +256,17 @@ Outputs
       ``"entrusted"``, ``"entrust_done"``, ``"entrust_withdrawn"``, ``"testified"``,
       ``"convened"``, ``"pledged"`` (``"npc"``, ``"pledge"``, ``"what"``, ``"item"``, ``"amount"``,
       the coins of a wage and 0 for any other promise, and ``"due"``), ``"pledge_empty"``,
-      ``"pledge_kept"``, ``"pledge_broken"``, ``"spoke"``, ``"feast"``, ``"clarified"`` (what each
-      person there made of a clarification), ``"objection_withdrawn"`` (Granny Li no longer
-      objects to lending the bamboo) and ``"judged"`` (a judgement of the notes that holds)),
+      ``"pledge_kept"``, ``"pledge_broken"``, ``"spoke"``, ``"feast"`` (with ``"lines"``, what is
+      said over the table), ``"book_mended"`` (``"venue"``, ``"lines"``, ``"seen"`` and
+      ``"named"``), ``"clarified"`` (what each person there made of a clarification),
+      ``"objection_withdrawn"`` (Granny Li no longer objects to lending the bamboo) and
+      ``"judged"`` (a judgement of the notes that holds)),
       ``"answered"`` (the
       words a model wrote for a person in a talk landed or did not: ``"npc"``, ``"verb"``,
-      ``"result"`` ``"line"`` or ``"template"``, ``"by"``, ``"cause"``, ``"claims"`` and
-      ``"entries"``), the festival's
+      ``"result"`` ``"line"``, ``"kept"`` or ``"template"``, ``"by"``, ``"cause"``, ``"claims"`` and
+      ``"entries"``), ``"meant"`` (what a typed sentence was heard as: ``"npc"``, ``"say"``, the
+      id of the action that sent it, ``"result"`` ``"act"``, ``"unclear"`` or ``"unheard"``,
+      ``"act"``, ``"id"`` and ``"cause"``), the festival's
       (``"rally"``, ``"joined"``, ``"promised"``, ``"agreed"``, ``"flag"``, ``"goal"`` and, on the
       night of the last day, ``"ending"`` with the result and the reveal, which the frame of that
       call carries too and ``Game.ending_json()`` keeps; the labels of the reveal are in both
@@ -253,12 +280,14 @@ Outputs
       ``"cloud_down"`` and ``"local_down"``) and ``"budget_stage"`` (the budget crossed a limit,
       with ``"stage"``, ``"previous"``, ``"spent"``, ``"held"`` and ``"cap"``). One more kind is a
       *signal*, which the state does not count (``state["version"]`` counts the other events, so a
-      signal moves no state hash): ``"replied"``, ``{"kind", "tick", "npc"}``. It comes when the
-      person the manager talks to has said the line that answers an action of the manager (an
-      answer, a refusal, an agreement), in the call that sets the line, before the event that says
-      what came of the action and before its ``"action_ack"``. A page that is waiting for that
-      line, and shows that the person is thinking, stops waiting on it, whether or not the line is
-      the one they said before. Nothing in the world depends on a signal.
+      signal moves no state hash): ``"replied"``, ``{"kind", "tick", "npc", "text"}``. It comes
+      when the person the manager talks to has said the line that answers an action of the manager
+      (an answer, a refusal, an agreement), in the call that sets the line, before the event that
+      says what came of the action and before its ``"action_ack"``. ``"text"`` is the line in both
+      languages. The frame has it as a bubble too, unless the hour of the person came in the same
+      call: then the bubble has their parting words. A page that is waiting for that line, and
+      shows that the person is thinking, stops waiting on it, whether or not the line is the one
+      they said before. Nothing in the world depends on a signal.
     - ``"requests"``: model calls to make, each ``{"request_id", "tier", "messages",
       "max_tokens"}`` plus fields the core keeps for itself: ``"interaction_id"``,
       ``"issued_tick"``, ``"state_version"``, ``"category"``, the ``"valid_if"`` conditions,
@@ -267,13 +296,14 @@ Outputs
       is for, and a host that queues its calls puts a request in a class (1 first, 4 last) by it.
       The m0 scenario asks under ``"chatter"``. The bridge scenario has the categories of
       ``lantern_core.world.bridge.categories``, with the class each is meant for (``QUEUE_CLASS``):
-      ``"reply"`` (1, a reply the player is waiting for), ``"prefetch"`` (2, a reply made ahead
-      for someone near the player), ``"director"`` and ``"paper"`` (3, the director's choices and
-      the Town Gazette) and ``"reflection"`` (4, the nightly reflection of the townsfolk). It asks
-      under ``"reply"`` in a talk (see Model replies above), and the other names have their classes
-      ready for a host. The table
-      that gives a host those classes is ``reply = 1``, ``prefetch = 2``, ``director = 3``,
-      ``paper = 3`` and ``reflection = 4``. ``"tier"`` is ``"cheap"``, ``"strong"`` or
+      ``"reply"`` (1, a reply the player is waiting for), ``"intent"`` (1, what a sentence the
+      manager typed means), ``"prefetch"`` (2, a reply made ahead for someone near the player),
+      ``"director"`` and ``"paper"`` (3, the director's choices and the Town Gazette) and
+      ``"reflection"`` (4, the nightly reflection of the townsfolk). It asks under ``"reply"`` and
+      ``"intent"`` in a talk (see Model replies above), and the other names have their classes
+      ready for a host. The table that gives a host those classes is ``reply = 1``,
+      ``intent = 1``, ``prefetch = 2``, ``director = 3``, ``paper = 3`` and ``reflection = 4``.
+      ``"tier"`` is ``"cheap"``, ``"strong"`` or
       ``"local"``. A scenario with a budget (bridge) may send a request out on a
       lower tier than the one the world asked for, and a request that gets a template line is
       not sent at all: the world is given its outcome in the same call, as if the host had

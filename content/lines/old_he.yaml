@@ -136,6 +136,11 @@ lines:
   gift_dislike:
     - {zh: "{item}。不吃。", en: "Some {item}. Not for me."}
     - {zh: "{item}……不用。", en: "Some {item}... no need."}
+helping:
+  will_wait:
+    - {zh: "肯去。再来{n}个熟人，我就到。", en: "Willing. I'll come when I see {faces}."}
+  will_call:
+    - {zh: "肯去。招呼一声，我就到。", en: "Willing. Put out the call and I'll be there."}
 frames:
   seen:
     - {zh: "{line}。我亲眼所见，错不了。", en: "{line}. I know what I saw."}
@@ -170,9 +175,10 @@ hedges:
 # What Boatman He says by the state of the game (world/bridge/roles.py): a greeting as a talk opens,
 # a last word as the manager leaves, and the epilogue of the ending page. The first entry whose
 # conditions all hold is the one. Some story of the script blames the boatman, so these lists read
-# nothing of what anyone believes: only flags, the sky, the clock and the promises. The epilogue says
-# what the boatman did only if the truth was told in public and it named the boat, and otherwise
-# says the same in every story.
+# nothing of what anyone believes: only flags, the sky, the clock, the promises and whether the
+# boatman has owned up (to the manager, or to the town). The greetings and the epilogue say what the
+# boatman did only if the truth was told in public and it named the boat, or the boatman stood up
+# and owned to it, and otherwise say the same in every story.
 greet:
   - id: new
     when: [{kind: acquainted, is: new}]
@@ -186,24 +192,39 @@ greet:
     when: [{kind: after, day: 5, hour: 15}]
     lines:
       - {zh: "今晚歇渡。我也去看灯。", en: "No ferry tonight. I'm off to see the lanterns too."}
+  - id: owned_told
+    when: [{kind: owned}, {kind: told_cause, is: boat}]
+    once: true
+    lines:
+      - {zh: "认了，心里倒松快。过河？", en: "Feels lighter, having said it. Crossing?"}
+  - id: named
+    when: [{kind: told_cause, is: boat}]
+    once: true
+    lines:
+      - {zh: "岸上都说是我了。……是我。栏杆钱，我赔。", en: "They're all saying it was me... It was. I'll pay for the railing."}
   - id: truth
     when: [{kind: flag, flag: truth_told}]
+    once: true
     lines:
       - {zh: "断栏的事，岸上都听明白了？", en: "Do the folks on shore understand what happened to the railing now?"}
   - id: peace
     when: [{kind: flag, flag: reconcile_seen}]
+    once: true
     lines:
       - {zh: "两家总算和了，坐船的人也能清清静静地过河了。", en: "Now the families have made peace, people can take the ferry in peace too."}
   - id: bridge
     when: [{kind: flag, flag: bridge_fixed}]
+    once: true
     lines:
       - {zh: "自打桥通了，走桥的人多，我这条船倒闲下来了。", en: "Since the bridge opened, more people go that way, and my boat's gone quiet."}
   - id: kept
     when: [{kind: promised, state: kept}]
+    once: true
     lines:
       - {zh: "你守了约。我记着。", en: "You kept your word. I'll remember."}
   - id: cleared
     when: [{kind: cleared}]
+    once: true
     lines:
       - {zh: "等船的人改口了。如今问的是，那晚谁见过李二。", en: "The talk at the landing has changed. Now people ask who saw Li Er that night."}
   - id: rain
@@ -230,10 +251,12 @@ chat:
       - {zh: "晚上看灯。", en: "Lanterns tonight."}
   - id: truth
     when: [{kind: flag, flag: truth_told}]
+    once: true
     lines:
       - {zh: "那晚的事，说清了就好。", en: "I'm glad that's settled."}
   - id: bridge
     when: [{kind: flag, flag: bridge_fixed}]
+    once: true
     lines:
       - {zh: "桥通了。坐船的少了。", en: "Bridge is open. Fewer fares."}
   - id: plain
@@ -241,17 +264,23 @@ chat:
       - {zh: "有人等船，失陪了。", en: "My passengers are waiting. Excuse me."}
       - {zh: "船要开了。", en: "Boat's leaving."}
 epilogue:
+  - id: owned_public
+    when: [{kind: owned_public}]
+    text: {zh: "老何把那晚的事当着街坊认了，大伙儿只让赔一截木料钱。第二天，渡口照样开船。", en: "Boatman He owned up in front of the neighbours, who asked for nothing but the price of the timber. The ferry ran the next day as usual."}
   - id: owned
     when: [{kind: told_cause, is: boat}]
-    text: {zh: "在祠堂，老何认下了那晚船头撞断栏杆的事。街坊听完，只请老何赔了木料钱。", en: "Boatman He admitted in the hall that the bow had broken the railing that night. The neighbours asked only for the cost of the timber."}
+    text: {zh: "事情说开以后，老何自己找到族长，认下了那晚的事。街坊只让赔了木料钱。", en: "Once it was out in the open, Boatman He went to the clan elder and owned up. The neighbours asked only for the price of the timber."}
   - id: flood
     when: [{kind: told_cause, is: flood}]
+    at: p_ferry
     text: {zh: "秋汛冲断桥栏的事说清后，渡口还有人问起刮痕。老何把船靠了岸，任人细看。", en: "Once the town knew the flood had broken the railing, someone still asked about the scratches. Boatman He drew alongside for a closer look."}
   - id: drunk
     when: [{kind: told_cause, is: drunk}]
     text: {zh: "没人再疑心那条船了。天刚亮，老何照旧解缆开船。", en: "Nobody suspected the ferry any more. At first light, Boatman He cast off as usual."}
   - id: idle
     when: [{kind: flag, flag: bridge_fixed}]
+    at: p_ferry
     text: {zh: "桥通了，坐船的人少了。老何照旧在渡口等到天黑才收桨。", en: "After the bridge reopened, fewer people took the ferry. Boatman He still waited at the landing until dark before putting the oars away."}
   - id: busy
+    at: p_ferry
     text: {zh: "桥没通，渡船一夜没歇。老何一船一船把人送过了河，什么也没说。", en: "The bridge stayed shut and the ferry ran all night. Boatman He took people across boatload by boatload and said nothing."}

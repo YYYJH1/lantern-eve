@@ -2,23 +2,30 @@
  * The name tag of a person who is picked or under the pointer: their name in the language of the
  * page, with the badge of their family (the surname in the colour of the household) at its left,
  * under their feet. It is drawn in the pixels of the screen, so it keeps its size when the map is
- * zoomed, and it is not under the tint of the night.
+ * zoomed, and it is not under the tint of the night. On a picture that a show left on the map the tag stands over the head of the person instead.
+ * It keeps clear of the buttons that hang over the map, and a pointer on it is a pointer on the person.
  */
 import { Container, Graphics, Text, TextStyle } from "pixi.js";
+import type { Box } from "./clear.ts";
 import { LABEL_FONT, onLabelFont, TAG } from "./fonts.ts";
-import { clamp } from "./geometry.ts";
+import { placeNameTag } from "./tag-layout.ts";
 
 export interface TagItem {
+  /** Whose tag it is. */
+  id: string;
   /** What the tag shows, to know when it has to be written again: the person, the name, the badge. */
   key: string;
   name: string;
   /** The surname character and the colour of the household, or null for someone with no family. */
   badge: { char: string; colour: number } | null;
-  /** Where the person's feet are on the screen. */
+  /** Where the person's feet are on the screen, and the top of their head. */
   x: number;
   y: number;
+  head: number;
   /** A picked person's tag is a little stronger than one for the pointer. */
   picked: boolean;
+  /** The tag stands over the point, which is then the top of the person's head, and not under it. */
+  over?: boolean;
 }
 
 interface Tag {
@@ -33,8 +40,6 @@ interface Tag {
   /** What it was written from, for the tests. */
   item: TagItem | null;
 }
-
-const GAP = 7;
 
 export class NameTags {
   readonly layer = new Container();
@@ -82,8 +87,17 @@ export class NameTags {
     return tag;
   }
 
-  /** Puts the tags for `items` where they go, and hides the ones that are left over. */
-  update(items: readonly TagItem[], night: boolean, viewW: number, viewH: number): void {
+  /** Whose tag is under a point of the screen, or null. */
+  hit(sx: number, sy: number): string | null {
+    for (const tag of this.pool.slice(0, this.active)) {
+      const { x, y } = tag.node;
+      if (tag.node.visible && tag.item !== null && sx >= x && sx <= x + tag.w && sy >= y && sy <= y + tag.h) return tag.item.id;
+    }
+    return null;
+  }
+
+  /** Puts the tags for `items` where they go, clear of the `buttons` that hang over the map, and hides the ones that are left over. */
+  update(items: readonly TagItem[], night: boolean, viewW: number, viewH: number, buttons: readonly Box[] = []): void {
     let used = 0;
     for (const item of items) {
       const tag = this.pool[used] ?? this.make();
@@ -93,9 +107,8 @@ export class NameTags {
         this.write(tag, item, night);
       }
       tag.item = item;
-      const left = clamp(item.x - tag.w / 2, 4, Math.max(4, viewW - tag.w - 4));
-      const top = clamp(item.y + GAP, 4, Math.max(4, viewH - tag.h - 4));
-      tag.node.position.set(Math.round(left), Math.round(top));
+      const spot = placeNameTag(item, tag.w, tag.h, viewW, viewH, buttons);
+      tag.node.position.set(spot.x, spot.y);
       tag.node.visible = item.x > -tag.w && item.x < viewW + tag.w && item.y > -40 && item.y < viewH + 40;
       used++;
     }

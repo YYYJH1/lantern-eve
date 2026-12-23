@@ -52,16 +52,28 @@ npm run csp          # 打印内容安全策略
 
 Pyodide 由浏览器宿主管理，主线程只收宿主的帧。`src/shared/` 使用 TypeScript，所用的浏览器全局对象有 `fetch`、`AbortController`、`TextDecoder`、`indexedDB`、`performance` 和定时器。单元测试在 Node 中用替身 `Game` 运行这部分代码。服务端宿主不保存进度。连接服务端宿主时，页面的模型选择只显示提示，模型提供方和密钥由服务端配置。消息类型见 `src/shared/protocol.ts`，协议说明见 [`host_server/lantern_eve/protocol.py`](../host_server/lantern_eve/protocol.py)。
 
+## 旧版本
+
+存档是一份录像，核心重新推演一遍并核对哈希，所以只能在存下它的那个版本里打开。核心版本号的前两段相同、内容摘要也相同的两份存档，算同一版。本版和以后版本的存档放在浏览器的 IndexedDB `lantern-eve-saves` 里。0.1 和 0.2 的存档在 `lantern-eve` 里，页面对它只读不改，只有一个例外：跳到旧版页面之前，把选中的那一份移到最前，让那边的「继续」读到它。
+
+站点把以前版本的构建放在页面旁边，每版一个 `v<版本号>/` 目录，并在 `versions.json` 里列出。开场页、菜单和录像馆按这份清单，把旧版的存档链到对应的目录。站点由 `scripts/assemble-site.mjs` 拼装：
+
+```bash
+node scripts/assemble-site.mjs --dist dist --kept ../kept --out site
+```
+
+`--kept` 指向一个目录，里面每个以前的构建占一个 `v*` 子目录。构建在 `core/manifest.json` 里写明自己的版本号时，还会得到自己的一份 `versions.json`，列出它旁边的其他构建。没有写明的构建（0.2.0 及以前），改由同一目录下的 `kept.json` 说明：`[{"path": "v0.2.0/", "version": "0.2.0", "content": "<内容摘要>"}]`。Pages 工作流从仓库的 `builds` 分支取旧构建。仓库没有这个分支时，发布的就是本版的构建，清单为空。要保留某一版，把它的构建以 `v<版本号>/` 放进这个分支。
+
 ## 各目录里有什么
 
 | 路径 | 里面是什么 |
 |---|---|
 | `src/page/` | 主线程。`client.ts` 发送消息并保存最新状态。`ui/`、`map/`、`style/`、`audio/` 和 `festival/` 分别处理界面、地图、样式、合成音效和灯会演出。断桥案的证言核对见 `case-notes.ts`，《失灯》见 `lantern-days.ts`，《外乡人》见 `stranger.ts`。`preview-bookmark.ts` 读取《失灯》的旧书签 |
 | `src/worker/` | 浏览器宿主：`host.worker.ts` 和 `pyodide-game.ts` |
-| `src/shared/` | 浏览器宿主和页面都用的代码：循环（`runtime.ts`），连到提供方的传输（`transport.ts`、`providers.ts`），录像（`replay.ts`、`player.ts`），存档（`idb-saves.ts`），密钥的处理（`secrets.ts`） |
+| `src/shared/` | 浏览器宿主和页面都用的代码：循环（`runtime.ts`），连到提供方的传输（`transport.ts`、`providers.ts`），录像（`replay.ts`、`player.ts`），存档及其版本（`idb-saves.ts`、`version.ts`），密钥的处理（`secrets.ts`） |
 | `src/i18n/` | 界面上的文字：`zh.ts` 和 `en.ts` 的键一一对应 |
 | `public/` | 字体（只留游戏可能显示的字，见 `tools/fonts`），精灵图集（见 `tools/sprite-kit`），纸张纹理，许可证文本 |
-| `scripts/` | `prepare-assets.mjs`（复制 Pyodide，构建核心 wheel，写 npm 许可证）和 `print-csp.mjs` |
+| `scripts/` | `prepare-assets.mjs`（复制 Pyodide，构建核心 wheel，写 npm 许可证）、`assemble-site.mjs`（拼装带旧版本的站点）和 `print-csp.mjs` |
 | `test/` | `unit/`（在 Node 里跑），`e2e/`（在浏览器里跑），`support/`（两边共用的夹具、服务器和替身宿主），`groups/`（浏览器 spec 的清单，见下文），以及 `live.spec.ts`。`live.spec.ts` 向真实的提供方发三次很短的请求，没设 `LANTERN_LIVE_PROVIDER` 和 `LANTERN_LIVE_KEY` 就跳过 |
 
 ## 测试

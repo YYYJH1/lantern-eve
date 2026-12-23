@@ -16,7 +16,9 @@ everyone starts at, so a stranger has no heart. ``owed`` is the favours the pers
 ``FAVOUR_STEP`` points of trust. What the manager owes the person for a favour is on the card of the
 person and takes no heart away. ``STEP`` points make half a heart, so the first talk of a day with a
 stranger (three points) earns the half heart, a promise made earns one or two, and a lie that is
-found out (25 points) takes four or five.
+found out (25 points) takes four or five. A favour that the person does the manager takes a half
+heart or more away where it uses up one that they owed (the deed of a request that is granted,
+``entrust``).
 
 When a heart is gained or lost, the event ``hearts`` is sent (``sync``), ``{"npc", "delta",
 "hearts", "why"}``, with ``delta`` in half hearts and ``why`` one of ``WHY``. It is a signal, which
@@ -37,7 +39,7 @@ that the person accepted), ``meal`` (a table laid for the two families), ``state
 in public that did not hold), ``overclaim`` (a claim that went further than what a witness saw),
 ``lie`` (a lie of the manager's that the person caught), ``hearsay`` (the person came to believe
 that the manager lied or broke their word), ``blame`` (the manager spoke ill of the person or their
-own) and ``other``.
+own), ``favour`` (the person did what the manager asked and owes less for it) and ``other``.
 """
 
 from __future__ import annotations
@@ -68,6 +70,7 @@ WHY = (
     "lie",
     "hearsay",
     "blame",
+    "favour",
     "other",
 )
 OTHER = "other"
@@ -91,6 +94,12 @@ def count(trust: int, owed: int) -> int:
     stand for."""
     points = trust - repute.STRANGER + FAVOUR_STEP * owed
     return max(0, min(MAX_HEARTS, (points + STEP // 2) // STEP))
+
+
+def of(section: dict[str, Any], person: str) -> int:
+    """The hearts, in half hearts, of ``person`` as the state stands."""
+    index = lore().index[person]
+    return count(repute.trust(section, index), max(0, pledges.balance(section, person)))
 
 
 def now(section: dict[str, Any]) -> list[int]:

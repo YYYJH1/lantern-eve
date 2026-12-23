@@ -1,8 +1,9 @@
 /**
- * When things happen in the festival night, and where the camera is. The night begins with the whole town and the opening line, goes down to the
- * bridgehead and follows the head of the parade along its route to the plaza before the ancestral hall (a parade that does not walk is a tour of the
- * town's doors instead), stays there while the main lantern is lit, goes to the teahouse door for the storyteller if the ending has one, and draws
- * back to the whole town for the closing line. It is a plan in seconds from the start of the show, and has no PixiJS in it.
+ * When things happen in the festival night, and where the camera is. The night begins with the whole town and the opening line, looks at the stalls of
+ * the market where some were given, goes down to the bridgehead and follows the head of the parade along its route to the plaza before the ancestral
+ * hall (a parade that does not walk is a tour of the town's doors instead), stays there while the main lantern is lit, the blessings are spoken and
+ * the first act begins, goes to the teahouse door for the storyteller if the ending has one, and draws back to the whole town for the closing line. It
+ * is a plan in seconds from the start of the show, and has no PixiJS in it.
  *
  * The camera is a chain of anchors: a point (that may move, like the head of the parade) and how close. Each beat takes over from the one before
  * it by an eased blend, so the camera never jumps and the line of its path has no corner that the anchors do not have.
@@ -30,11 +31,14 @@ export interface Beat {
   anchor: (seconds: number) => Eye;
 }
 
+/** How long each of the lines about what was given stays over the map, in seconds. */
+export const GIVEN_SECONDS = { stalls: 4.1, lead: 3.5, light: 3.8, words: 4.5, act: 4 } as const;
+
 /** The words that stand over the map for a stretch of the night. */
 export interface CaptionSpan {
   from: number;
   until: number;
-  kind: "open" | "story" | "close";
+  kind: "open" | "stalls" | "lead" | "light" | "words" | "act" | "story" | "close";
 }
 
 export interface Timeline {
@@ -92,14 +96,27 @@ export function buildTimeline(plan: Plan, scene: Scene, hidden: boolean, town: E
   // The beat that brings the camera to the plaza begins `settle` seconds before the head of the parade is there (a night with no parade has the head there when the camera is).
   const settle = 3.4;
   let plazaFrom: number;
+  // The night looks first at the stalls that were given, and the parade sets out later by the time that takes (`plan.delay`).
+  if (plan.delay > 0) {
+    beats.push({ from: clock, blend: 2.2, anchor: fixed({ ...plan.market, zoom: 2.3 }) });
+    clock += plan.delay;
+    captions.push({ from: clock - GIVEN_SECONDS.stalls - 0.1, until: clock - 0.1, kind: "stalls" });
+  }
+  // Those who walk at the head are named once the camera has settled on them.
+  const headed = plan.cast.some((who) => who.march?.behind === 0);
+  const nameHead = (from: number): void => {
+    if (headed) captions.push({ from, until: from + GIVEN_SECONDS.lead, kind: "lead" });
+  };
 
   if (plan.route === "bridge") {
     beats.push({ from: clock, blend: 3.6, anchor: follow(plan, 2.4) });
+    nameHead(clock + 3.6);
     arrive = headArrives(plan);
     plazaFrom = arrive - settle;
   } else if (plan.route === "lane") {
     beats.push({ from: clock, blend: 2.8, anchor: fixed(broken) });
     beats.push({ from: clock + 5, blend: 4.5, anchor: follow(plan, 2.4) });
+    nameHead(clock + 9.5);
     arrive = headArrives(plan);
     plazaFrom = arrive - settle;
   } else {
@@ -114,7 +131,18 @@ export function buildTimeline(plan: Plan, scene: Scene, hidden: boolean, town: E
   }
   beats.push({ from: plazaFrom, blend: settle + 0.4, anchor: fixed(plazaEye) });
   if (plan.lighters.length > 0 && plan.route !== "none") lightAt = arrive + LIGHT_DELAY;
-  let leave = arrive + 6.6;
+  // In the plaza, one at a time: the lighting, the blessings and the first act. The camera stays until the last of them is over.
+  let told = lightAt ?? arrive + LIGHT_DELAY;
+  const tell = (kind: "light" | "words" | "act"): void => {
+    captions.push({ from: told, until: told + GIVEN_SECONDS[kind], kind });
+    told += GIVEN_SECONDS[kind];
+  };
+  if (plan.route !== "none") {
+    if (lightAt !== null) tell("light");
+    if (plan.speaks) tell("words");
+    if (plan.performer !== "") tell("act");
+  }
+  let leave = Math.max(arrive + 6.6, told + 0.4);
 
   let story: [number, number] | null = null;
   if (hidden) {

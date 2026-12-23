@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import { hasMessage, type Lang, pick, t } from "../../i18n/index.ts";
 import { autosaveWhen } from "../autosave.ts";
-import type { PageState } from "../client.ts";
+import { isRefusal, type PageState } from "../client.ts";
 import type { MapView } from "../map/map-view.ts";
 import type { Ping, Play } from "../play.ts";
 import { failureText } from "../save-notice.ts";
@@ -133,7 +133,7 @@ export function Toasts({ s, play, lang, waits = false }: { s: PageState; play: P
       )}
       {last === undefined || dismissed === last ? null : (
         <p class="toast" role="status" data-testid="host-notice" data-count={count}>
-          <span>{hasMessage(key) ? t(key) : last.message}</span>
+          <span>{isRefusal(last.code) ? t("error.refused") : hasMessage(key) ? t(key) : last.message}</span>
           <button type="button" class="toast-close" aria-label={t("menu.close")} onClick={() => setDismissed(last)}>
             <CloseIcon />
           </button>
@@ -199,8 +199,9 @@ export function Calm({ on }: { on: boolean }) {
 }
 
 /**
- * Who the player is talking to, that the world stands still meanwhile (or that time is passing while an act is paid for, and the
- * acts wait for it), and when the person has to go.
+ * In the head of the talk's sheet: when the person has to go, and that time is passing while an act is paid for (the acts wait for it). Who
+ * the talk is with and that the world stands still are on the page already, in the name of the head and on the bar at the top, so they are
+ * words for a screen reader here.
  */
 export function TalkBadge({ play, scene, lang }: { play: Play; scene: Scene | null; lang: Lang }) {
   const talk = play.state.talk;
@@ -210,16 +211,22 @@ export function TalkBadge({ play, scene, lang }: { play: Play; scene: Scene | nu
   const paying = play.paying;
   return (
     <div class={`talk-badge${signalClass(play, "talk-badge")}`} data-sig="talk-badge" data-testid="talk-badge" data-npc={talk.npc} data-paying={paying}>
-      <div class="talk-badge-text">
-        <strong data-testid="talk-with">{t("talk.with", { name: person === undefined ? talk.npc : pick(person.name, lang) })}</strong>
-        {paying ? <span data-testid="talk-passing">{t("talk.passing")}</span> : <span data-testid="talk-still">{t("talk.still")}</span>}
-      </div>
+      <strong class="sr-only" data-testid="talk-with">
+        {t("talk.with", { name: person === undefined ? talk.npc : pick(person.name, lang) })}
+      </strong>
+      {paying ? (
+        <span class="talk-passing" data-testid="talk-passing">
+          {t("talk.passing")}
+        </span>
+      ) : (
+        <span class="sr-only" data-testid="talk-still">
+          {t("talk.still")}
+        </span>
+      )}
       {leaves === null ? null : (
-        <div class="talk-clock">
-          <span data-testid="talk-leaves" data-hour={leaves.hour} data-minute={leaves.minute}>
-            {t("talk.leaves", { time: clockText(leaves.hour, leaves.minute) })}
-          </span>
-        </div>
+        <span class="talk-leaves" data-testid="talk-leaves" data-hour={leaves.hour} data-minute={leaves.minute}>
+          {t("talk.leaves", { time: clockText(leaves.hour, leaves.minute) })}
+        </span>
       )}
     </div>
   );

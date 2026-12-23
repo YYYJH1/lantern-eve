@@ -23,6 +23,11 @@ made):
 - he knows of the clarification himself (``unaware``): he was there when it was made, or was told;
 - he trusts the manager ``TRUST_MIN`` or more (``distrust``).
 
+While nobody has cleared the rumour in public there is no clarification for him to have missed, and
+the gaps of the preview say so: with ``needs_nod`` among them ``unaware`` is left out, since that
+says it already, and without it the gap is ``not_cleared``. What he answers when he is asked, and
+the code of the refusal, do not depend on which it is: ``gate`` gives ``unaware`` for both.
+
 What he weighs after that, and what he does when he agrees, is that of ``entrust``. The first batch
 he gives is the first promise of the commitments (``batches`` in the script, see ``commitments``):
 four poles of the ten the bridge needs, for the next morning.
@@ -85,23 +90,32 @@ def objection_gone(world_state: dict[str, Any]) -> bool:
 
 
 GAPS = ("needs_nod", "unaware", "distrust")  # what can stand between the manager and Li Da's yes
+NOT_CLEARED = "not_cleared"  # the gap for ``unaware`` while nobody has cleared the rumour in public
 
 
 def gaps(world_state: dict[str, Any]) -> list[str]:
     """Everything that stands between the manager and Li Da's yes now, in the order of ``GAPS``:
     his mother still objects (``needs_nod``), he has not heard of the clarification (``unaware``),
-    he does not trust the manager enough (``distrust``). Empty when he can be asked."""
+    he does not trust the manager enough (``distrust``). While nobody has cleared the rumour in
+    public, ``unaware`` is not one: it is ``not_cleared``, or nothing where ``needs_nod`` says it.
+    Empty when he can be asked."""
     found: list[str] = []
     if not objection_gone(world_state):
         found.append("needs_nod")
     if not clarify.knows_claim(world_state, CARRIER):
-        found.append("unaware")
+        if clarify.cleared_in_public(world_state["player"]):
+            found.append("unaware")
+        elif not found:
+            found.append(NOT_CLEARED)
     if repute.trust(world_state["player"], lore().index[CARRIER]) < TRUST_MIN:
         found.append("distrust")
     return found
 
 
 def gate(world_state: dict[str, Any]) -> str | None:
-    """Why Li Da will not be asked for the bamboo yet: the first of ``gaps``, else None."""
+    """Why Li Da will not be asked for the bamboo yet: the first of ``gaps``, with ``unaware`` for
+    ``not_cleared``, else None."""
     found = gaps(world_state)
-    return found[0] if found else None
+    if not found:
+        return None
+    return "unaware" if found[0] == NOT_CLEARED else found[0]

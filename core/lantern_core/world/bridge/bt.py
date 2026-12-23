@@ -15,8 +15,9 @@ applies wins, and the order of the rules is the priority:
 1. At night everyone but the night shift goes home and sleeps (the curfew).
 2. In heavy rain someone who would be out in the open goes to the nearest roof.
 3. Someone with an errand to run goes and runs it.
-4. Someone on a detour that the night's thinking over chose (``reflection``) goes and takes it.
-5. Otherwise the routine says.
+4. Someone who is expected somewhere this evening since they owned up (``faces``) goes there.
+5. Someone on a detour that the night's thinking over chose (``reflection``) goes and takes it.
+6. Otherwise the routine says.
 
 Nothing in a tree is random and nothing asks a model. A tree is evaluated once per person per
 tick, which is cheap, so no one holds a decision between ticks that could go stale.
@@ -26,7 +27,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
-from lantern_core.world.bridge import clock, weather
+from lantern_core.world.bridge import clock, faces, weather
 
 if TYPE_CHECKING:
     from lantern_core.world.bridge.people import Person
@@ -48,6 +49,7 @@ TREE: Node = (
         (WHEN, "is_curfew", (ACT, "go_home")),
         (WHEN, "is_caught_out_in_heavy_rain", (ACT, "take_shelter")),
         (WHEN, "has_an_errand", (ACT, "run_the_errand")),
+        (WHEN, "is_expected", (ACT, "keep_the_evening")),
         (WHEN, "is_on_a_detour", (ACT, "take_the_detour")),
         (ACT, "follow_the_routine"),
     ),
@@ -67,9 +69,17 @@ class Mind:
         self.job: dict[str, Any] | None = sim.state["tasks"]["jobs"].get(person.id)
         self.routine = person.entry_at(sim.now.cycle_tick)
 
+    def expected(self) -> tuple[str, str] | None:
+        """The act and the place of the evening the person keeps now, if they keep one."""
+        return faces.expected(self.sim.state, self.person.id, self.sim.now)
+
     def intended_place(self) -> str:
-        """Where the person would go if nothing interfered: the errand's place or the routine's."""
-        return self.job["place"] if self.job is not None else self.routine[2]
+        """Where the person would go if nothing interfered: the errand's place, else that of the
+        evening they keep, else the routine's."""
+        if self.job is not None:
+            return self.job["place"]
+        kept = self.expected()
+        return self.routine[2] if kept is None else kept[1]
 
 
 def is_curfew(mind: Mind) -> bool:
@@ -84,6 +94,10 @@ def is_caught_out_in_heavy_rain(mind: Mind) -> bool:
 
 def has_an_errand(mind: Mind) -> bool:
     return mind.job is not None
+
+
+def is_expected(mind: Mind) -> bool:
+    return mind.expected() is not None
 
 
 def detour_of(sim: Sim, person_id: str) -> list[Any] | None:
@@ -116,6 +130,11 @@ def run_the_errand(mind: Mind) -> Decision | None:
     return None if job is None else (TASK, job["act"], job["place"])
 
 
+def keep_the_evening(mind: Mind) -> Decision | None:
+    kept = mind.expected()
+    return None if kept is None else (ROUTINE, kept[0], kept[1])
+
+
 def take_the_detour(mind: Mind) -> Decision | None:
     going = detour_of(mind.sim, mind.person.id)
     return None if going is None else (DETOUR, going[2], going[0])
@@ -129,12 +148,14 @@ CONDITIONS = {
     "is_curfew": is_curfew,
     "is_caught_out_in_heavy_rain": is_caught_out_in_heavy_rain,
     "has_an_errand": has_an_errand,
+    "is_expected": is_expected,
     "is_on_a_detour": is_on_a_detour,
 }
 ACTIONS = {
     "go_home": go_home,
     "take_shelter": take_shelter,
     "run_the_errand": run_the_errand,
+    "keep_the_evening": keep_the_evening,
     "take_the_detour": take_the_detour,
     "follow_the_routine": follow_the_routine,
 }

@@ -14,6 +14,16 @@
 #          under several predicates (broke says damaged and broken), and it is licensed by any.
 #          A predicate whose act is carried by the names it holds (at, located) may have few.
 # motives  for each motive of the table, the words that give that reason.
+# night    words that point to the night of the accident, to the accident as an event, or to
+#          somebody's guilt in it. The sentence a person adds to an answer they have given
+#          (contract.tail) may not use them. It is not one of the classes of `words`: only the
+#          check of that sentence looks for them.
+# goods    words for what is carried, lent and built with. That sentence may not use them either:
+#          what a person says of the bamboo is taken for a fact about it.
+# condition  words that say what has to come first or who decides, or that open the answer up again.
+#          That sentence may use one only if the answer has it, or the manager would take it for a
+#          condition of the person's or for a change of mind. Only the check of that sentence looks
+#          for them. `mask` is as in `words`.
 # aliases  other names for an entity: how people really say it. The labels of the table of
 #          lines are known already. `player` is the festival manager.
 # secrets  words that a person keeps to themselves, over and above what the core works out from
@@ -53,7 +63,8 @@ words:
     mask:
       zh: []
       en: ["so much", "so many", "so far", "so long", "so little", "so few", "so very", "so what",
-           "so be it", "not so", "or so", "so-so", "since last night", "since this morning"]
+           "so be it", "not so", "or so", "so-so", "so kind", "so kindly", "so highly", "so good",
+           "since last night", "since this morning"]
   # Saying that something is not so, or did not happen.
   negation:
     zh: [
@@ -126,7 +137,12 @@ words:
     ]
     mask:
       zh: []
-      en: []
+      # What the manager has just said has been heard, and nothing else.
+      en: [
+        "i heard what you said", "i've heard what you said", "i have heard what you said",
+        "i heard your words", "i've heard your words", "i have heard your words", "i heard you say",
+        "i heard you out", "i've heard you out",
+      ]
   # Saying that the speaker saw or heard it themselves.
   seen:
     zh: [
@@ -140,7 +156,12 @@ words:
       "i was there", "i was right there", "i observed", "i looked",
     ]
     mask:
-      zh: []
+      # What the manager has just said has been heard, and nothing else.
+      zh: [
+        "您这话我听见", "您这话，我听见", "您这话我听到", "您这话，我听到", "您的话我听见", "您的话，我听见",
+        "您的话我听到", "您的话，我听到", "你这话我听见", "你这话，我听见", "你这话我听到", "你这话，我听到",
+        "你的话我听见", "你的话，我听见", "你的话我听到", "你的话，我听到",
+      ]
       en: []
 
 events:
@@ -219,6 +240,12 @@ events:
   left_at:
     zh: ["落在", "丢在", "掉在", "遗落", "忘在", "留在"]
     en: ["left at", "dropped at", "left behind", "forgot at"]
+  owned_up:
+    zh: ["认了", "承认"]
+    en: ["owned up", "admitted"]
+  recorded:
+    zh: ["记在族簿上", "记进了公账"]
+    en: ["entered in the clan book", "entered in the town accounts"]
   set_straight:
     zh: ["当众说清", "说清了", "只看见"]
     en: ["said in public", "set straight", "only saw", "looking for"]
@@ -260,6 +287,47 @@ motives:
   spite:
     zh: ["使坏", "泄愤", "记仇"]
     en: ["spite", "out of spite", "to spite", "nasty"]
+
+night:
+  zh: [
+    "那晚", "那夜", "当晚", "当夜", "那一晚", "那一夜", "昨晚", "昨夜", "昨天", "昨日", "前晚",
+    "前夜", "前天", "前日", "那天", "那日", "那会儿", "当时", "那时", "夜里", "半夜", "出事",
+    "事发", "案发", "动手", "动了手", "动过手", "下手", "亏心", "做错", "犯错", "认罪",
+  ]
+  en: [
+    "that night", "last night", "the night before", "the other night", "that evening",
+    "that day", "yesterday", "the day before", "at the time", "back then", "when it happened",
+    "what happened", "happened", "the accident", "the incident", "midnight", "laid a hand",
+    "lay a hand", "did it", "did wrong", "done wrong", "something wrong", "wrongdoing", "guilty",
+    "guilt", "to blame", "at fault",
+  ]
+
+goods:
+  zh: ["竹料", "竹子", "竹竿", "木料", "木头", "木材", "材料", "料子", "工具", "家伙什"]
+  en: ["bamboo", "poles", "timber", "wood", "lumber", "planks", "materials", "tools"]
+
+condition:
+  zh: [
+    "得等", "得先", "得按", "得问", "得由", "得经", "得她自己", "得他自己", "要等", "要先", "要问过", "等到",
+    "必须", "须得", "务必", "才算", "才行", "才好", "才能", "才肯", "才成", "才动", "才敢", "说了算",
+    "说的算", "做主", "作主", "拿主意", "点头", "点个头", "发话", "吩咐", "松口", "应允", "同意",
+    "再谈", "再说吧", "除非", "只要", "只有", "要是", "如果", "若是", "倘若", "假如",
+    "推辞", "推脱", "推托", "拒绝", "回绝", "难却", "应下", "应承", "就依你", "就依您", "都依你", "都依您",
+    "就听你的", "就听您的", "都听你的", "都听您的", "照办", "商量", "再想想", "想想办法", "破例",
+    "破个例", "帮你这", "帮您这", "走一趟", "跑一趟", "去一趟", "我试试", "试试看",
+  ]
+  en: [
+    "must", "have to", "has to", "need to", "needs to", "until", "till", "unless", "if",
+    "only when", "only after", "decide", "decides", "to decide", "up to", "permission", "approval",
+    "say-so", "nod", "consent", "orders", "instructions", "give the word", "gives the word",
+    "given the word", "refuse", "decline", "turn you down", "turn that down", "turn it down",
+    "say no", "saying no", "as you wish", "have it your way", "think it over", "think about it",
+    "consider", "talk it over", "an exception", "i'll try", "i'll go", "i'll help", "i'll do it",
+    "change my mind",
+  ]
+  mask:
+    zh: []
+    en: ["as if"]
 
 aliases:
   player:

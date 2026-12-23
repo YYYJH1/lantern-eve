@@ -67,7 +67,7 @@ test.describe("an occasion that people are expected at", () => {
 const people = (page: Page, i: number) => page.getByTestId("task-expected-person").nth(i);
 
 test.describe("when a person has to go", () => {
-  test("is the hour on the badge and on the card, there is no countdown, and a frame that does not say shows neither", async ({ lantern }) => {
+  test("is the hour in the head of the talk, once, there is no countdown, and a frame that does not say shows no hour", async ({ lantern }) => {
     const page = lantern.page;
     await fake.openFirstDay(lantern);
     await fake.startTalk(page, "li_laotai");
@@ -76,7 +76,8 @@ test.describe("when a person has to go", () => {
     await expect(badge.getByTestId("talk-still")).toHaveText("Time pauses during conversations");
     await expect(badge.getByTestId("talk-leaves")).toHaveText("Leaves at 15:30");
     await expect(badge.getByTestId("talk-leaves")).toHaveAttribute("data-hour", "15");
-    await expect(page.getByTestId("person-leaves")).toHaveAttribute("data-minute", "30");
+    await expect(badge.getByTestId("talk-leaves")).toHaveAttribute("data-minute", "30");
+    await expect(page.getByTestId("person-card")).toHaveCount(0);
     // The core holds the clock in a talk, so nothing counts down and nothing is a meter.
     await expect(page.getByTestId("talk-left")).toHaveCount(0);
     await expect(badge.locator("progress")).toHaveCount(0);
@@ -92,7 +93,6 @@ test.describe("when a person has to go", () => {
     await fake.feedFrame(page, { player: { ...base, talk: { npc: "li_laotai" } } });
     await expect(badge.getByTestId("talk-with")).toBeVisible();
     await expect(badge.getByTestId("talk-leaves")).toHaveCount(0);
-    await expect(page.getByTestId("person-leaves")).toHaveCount(0);
     expect(lantern.pageErrors).toEqual([]);
   });
 });
@@ -126,7 +126,7 @@ test.describe("a task that cannot be followed", () => {
   test("tells why the followed task is the one it is, for a task that came of the last one finishing, and says nothing for the player's own pick", async ({ lantern }) => {
     const page = lantern.page;
     await fake.openFirstDay(lantern);
-    const reason = { zh: "「借到李家的第一批竹料」办成了。接着办「李二那晚为什么在桥边？」", en: "“Get the first load of bamboo from the Li family” is done. Next is “Why was Li Er by the bridge that night?”" };
+    const reason = { zh: "「借到李家的第一批竹子」办成了。接着办「李二那晚为什么在桥边？」", en: "“Get the first load of bamboo from the Li family” is done. Next is “Why was Li Er by the bridge that night?”" };
     await fake.feedFrame(page, fake.tasks("t_source"), [{ kind: "task_changed", tick: 7, from: "t_bamboo_first", to: "t_source", cause: "chosen", reason }]);
     await expect(page.getByTestId("task-changed")).toHaveCount(0);
     await fake.feedFrame(page, fake.tasks("t_source"), [{ kind: "task_changed", tick: 8, from: "t_bamboo_first", to: "t_source", cause: "done", reason }]);

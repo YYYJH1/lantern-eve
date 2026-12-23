@@ -17,6 +17,9 @@ kept, so the state does not know the voices are there and holds the same line wh
 the words are made in the frame, from the line, as ever. A bubble does not change its words while
 it is on show, because none of the three changes.
 
+Whoever can help also has lines of their own for a yes that waits (``helping`` in
+``content/lines``, see ``willing``): they have no plain voice, and are chosen in the same way.
+
 A person also has their own names for other people (``call`` in ``content/lines``): the second son
 is "老二" to his mother and "李家老二" to a neighbour. ``calls`` is that table, ``called`` looks one
 name up in it and ``names_for`` lays the whole table over the names of the cast. Wherever a person
@@ -40,13 +43,14 @@ from typing import Any
 from lantern_core.cognition.beliefs import SELF_SEEN
 from lantern_core.cognition.lines import frame_key
 from lantern_core.cognition.props import Prop
-from lantern_core.world.bridge import phrases
+from lantern_core.world.bridge import phrases, witnesses
 from lantern_core.world.bridge.lore import lore
 from lantern_core.world.bridge.voice_data import VOICES
 
 MASK = 0xFFFFFFFF
 FNV_OFFSET, FNV_PRIME = 0x811C9DC5, 0x01000193
-LINE, FRAME = "line:", "frame:"  # the two kinds of kind, so that a code and a frame never meet
+# the kinds of kind, so that a code and a frame never meet
+LINE, FRAME, HELPING = "line:", "frame:", "helping:"
 
 
 def _fnv(text: str) -> int:
@@ -91,6 +95,14 @@ def phrase(person: str, code: str, at: int) -> dict[str, str]:
     return options[choose(person, LINE + code, at, len(options))]
 
 
+def helping(person: str, code: str, at: int) -> dict[str, str]:
+    """The two texts of the line ``code`` of a yes that waits as ``person`` says it, for a line kept
+    until the tick ``at``, with its slot still in it (``willing``). Only those who can help have
+    these lines."""
+    options = VOICES[person]["helping"][code]
+    return dict(options[choose(person, HELPING + code, at, len(options))])
+
+
 def frame(person: str, key: str, at: int) -> dict[str, str] | None:
     """The wording of the frame ``key`` that ``person`` uses for a claim made at the tick ``at``,
     or None where they have none of their own."""
@@ -130,22 +142,29 @@ def names_for(person: str) -> Mapping[str, Mapping[str, str]]:
 
 
 @functools.lru_cache(maxsize=4096)
-def rival_words(prop: Prop, teller: str, speaker: str, said_at: int) -> dict[str, str]:
+def rival_words(
+    prop: Prop, teller: str, speaker: str, said_at: int, told: tuple[str, str] | None = None
+) -> dict[str, str]:
     """What ``speaker`` adds, after the belief they hold, of the account ``prop`` that ``teller``
-    told them and they did not take in, in their own voice. ``said_at`` is the tick of the claim.
-    The words are a function of these four things alone, and the result is shared by every caller
-    of the cache: do not change it."""
+    told them and they did not take in, in their own voice. ``said_at`` is the tick of the claim
+    and ``told`` the words it came down to them in, if they are not the prop's (``retold``). The
+    words are a function of these five things alone, and the result is shared by every caller of
+    the cache: do not change it."""
     return lore().lines.rival(
         prop,
         names_for(speaker),
         teller=teller,
         speaker=speaker,
         frame=frame(speaker, "rival", said_at),
+        told=told,
     )
 
 
 def firsthand_words(prop: Prop, speaker: str) -> dict[str, str] | None:
-    """A participant speaks of their own part. The crowd witnessed the correction in town."""
+    """A participant speaks of their own part, and a person with words for what they saw says
+    those (``witnesses.seen_words``). The crowd witnessed the correction in town."""
+    if (seen := witnesses.seen_words(speaker, prop.id)) is not None:
+        return seen
     if speaker == "zhou_huoji" and prop.id in ("pr_liner_at_bridge", "pr_liner_looking"):
         li = called(speaker, "li_er")
         if prop.id == "pr_liner_looking":
@@ -196,12 +215,19 @@ def firsthand_words(prop: Prop, speaker: str) -> dict[str, str] | None:
 
 @functools.lru_cache(maxsize=4096)
 def claim_words(
-    prop: Prop, modality: str, claimed_source: str, speaker: str, pick: int, said_at: int
+    prop: Prop,
+    modality: str,
+    claimed_source: str,
+    speaker: str,
+    pick: int,
+    said_at: int,
+    told: tuple[str, str] | None = None,
 ) -> dict[str, str]:
     """What ``speaker`` says in saying ``prop`` in ``modality``, naming ``claimed_source``, in
-    their own voice. ``pick`` is the number of the claim (it chooses the hedge) and ``said_at``
-    the tick it was made. The words are a function of these six things alone, and the result is
-    shared by every caller of the cache: do not change it."""
+    their own voice. ``pick`` is the number of the claim (it chooses the hedge), ``said_at`` the
+    tick it was made and ``told`` the words it came down to them in, if they are not the prop's
+    (``retold``). The words are a function of these seven things alone, and the result is shared
+    by every caller of the cache: do not change it."""
     key = frame_key(modality, claimed_source, speaker, lore().lines.is_known(prop))
     if key == "seen" and (direct := firsthand_words(prop, speaker)):
         return direct
@@ -214,4 +240,5 @@ def claim_words(
         pick=pick,
         frame=frame(speaker, key, said_at),
         hedges=hedges(speaker),
+        told=told,
     )

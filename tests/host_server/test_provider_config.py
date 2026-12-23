@@ -43,7 +43,7 @@ def test_the_example_file_loads_and_says_what_the_docs_say():
     cheap, strong, local = (config.tiers[t] for t in ("cheap", "strong", "local"))
     assert (cheap.model, strong.model, local.model) == ("qwen-flash", "qwen-plus", "qwen3.5:4b")
     assert (cheap.price_in, cheap.price_out) == (Decimal("0.15"), Decimal("1.5"))
-    assert (strong.price_in, strong.price_out) == (Decimal("0.8"), Decimal("8"))
+    assert (strong.price_in, strong.price_out) == (Decimal("0.8"), Decimal("2"))
     assert local.price_in is None
     queue = config.queue
     assert queue.timeout_s == 8 and queue.thinking_s == 3 and queue.late_s == 30
@@ -321,4 +321,4 @@ def test_the_console_says_which_prices_came_from_a_price_list(tmp_path):
     path.write_text(YAML_PRICES, encoding="utf-8")
     lines = load(EXAMPLE, prices=path).describe()
     assert lines[0].endswith("0.2 / 2 yuan per million tokens (from the price list)")
-    assert lines[1].endswith("0.8 / 8 yuan per million tokens")
+    assert lines[1].endswith("0.8 / 2 yuan per million tokens")

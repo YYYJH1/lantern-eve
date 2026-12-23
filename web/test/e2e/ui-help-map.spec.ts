@@ -108,6 +108,7 @@ test.describe("the strip of acts around the manager", () => {
     await page.getByTestId("verb-listen").click();
     expect((await fake.sentSoFar(page)).at(-1)).toMatchObject({ type: "listen" });
     await page.getByTestId("verb-rally").click();
+    await page.getByTestId("request-confirm").click();
     expect((await fake.sentSoFar(page)).at(-1)).toMatchObject({ type: "rally" });
   });
 

@@ -23,7 +23,7 @@ The browser host runs the core in Pyodide inside a module worker. The server hos
 | `web/` | the web client (TypeScript, PixiJS, Preact) and the browser host |
 | `configs/` | `providers.example.toml`, an example provider file for the server host (see [models.md](models.md)) |
 | `content/` | Predicate and motive tables, sentence patterns, reply checks, entities, scripts, bilingual lines, maps, cast lists, model prompts and compiled JSON |
-| `tools/` | `check_content.py` and `*_content.py` validate and compile content. The asset guides cover [sprites](../tools/sprite-kit/README.md), [fonts](../tools/fonts/README.md), [paper edges and strokes](../tools/ink_ui/README.md) and [README images](../tools/readme_assets/README.md). The rule-based players in `bots/` play full games for `balance.py` and `follow_report.py` |
+| `tools/` | `check_content.py` and `*_content.py` validate and compile content. The asset guides cover [sprites](../tools/sprite-kit/README.md), [fonts](../tools/fonts/README.md), [paper edges, strokes and portraits](../tools/ink_ui/README.md) and [README images](../tools/readme_assets/README.md). The rule-based players in `bots/` play full games for `balance.py` and `follow_report.py` |
 | `tests/` | pytest for the core, the content and the hosts, and the cross-host hash check |
 | `docs/` | the documents, and the pictures they show in `docs/assets/` |
 
@@ -63,4 +63,4 @@ npm --prefix web run test:e2e
 
 `lantern-eve batch` plays the demo scenario `m0` without a page. Use `--scenario bridge` to play Chengxi. The command prints the last tick and state hash for each seed. Repeating a seed produces the same output.
 
-CI runs on pushes to `main` and on pull requests. You can also start it from the Actions tab, including on forks, where dispatch is manual. Python 3.12 and 3.14 jobs run Ruff, content and font checks, and pytest. The Node 22 and Pyodide 314 job treats a skipped cross-host comparison as a failure. Chromium tests run in groups of similar runtime and also have a separate weekly run. See [browser test groups](../web/README.md#tests).
+In a fork, turn on the CI workflow in the Actions tab and start it there. Python 3.12 and 3.14 jobs run Ruff, content and font checks, and pytest. The Node 22 and Pyodide 314 job treats a skipped cross-host comparison as a failure. Chromium tests run in groups of similar runtime. See [browser test groups](../web/README.md#tests).

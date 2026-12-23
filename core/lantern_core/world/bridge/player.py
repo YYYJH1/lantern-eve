@@ -38,10 +38,22 @@ State (``state["world"]["player"]``)::
      "pledges": [pledge], "pseq"              the player's promises, and the next number,
      "asked": {key: signature}                what was asked of whom, and judged (``entrust``),
      "pending": [row], "rseq"                 a yes won by a lie, waiting, and the next number,
+     "willing": {person: [waits, known]}      what the manager was told of those who said yes to
+                              helping and are not in (``willing``; only once one did),
      "nod": {thing: tick}, "won": [person],   what Granny Li has agreed to lend, who was won over,
      "asks": [[by, of, tick]]                 and who was asked by whom (``persuade``),
      "public": {"refuted", "speeches", "seen"}, "meeting": {}   speaking in public (``assembly``),
-     "judgments", "hint"                      what was judged of the notebook (``judge``)}
+     "judgments", "hint"                      what was judged of the notebook (``judge``),
+     "put": {person: [item id]}, "faces": {person: {...}}      what was put to the people the
+                              deed can be laid on, and what they have said (``faces``; only once
+                              there is something to keep),
+     "none_said": [item id]   what the manager was told there is nothing of (``witnesses``; only
+                              once there was),
+     "matter", "sent", "lined" the matter between the families, the pointers of today and the
+                              lines of one person about another that were said first
+                              (``account``; only once there is something to keep),
+     "once": {person: [id]}   the entries of the lists said that are said once (``roles``; only
+                              once there was one)}
 
 The walk. The player steps one cell on the ticks where ``tick % period == 0``, with the period of
 the townsfolk (``move_day`` by day and ``move_night`` by night), along the shortest route over
@@ -59,10 +71,13 @@ Actions
 ``leave``      end the conversation. What the last act owes in time is still paid (``pace``).
                Rejected: ``not_talking``.
 ``ask``        ``{"topic": id}``, in a conversation: ask about a prop, about a subject (a
-               person, a place, a thing) or about a notebook entry, which stands for the prop it
-               says. The person answers from their own beliefs (see ``answers``), and what they
-               say goes into the notebook as heard from them. The ``asked`` event says what came
-               of it. Rejected: ``not_talking``, ``unknown_topic``.
+               person, a place, a thing), about the matter between the families (``account``) or
+               about a notebook entry, which stands for the prop it says. The person answers from
+               their own beliefs (see ``answers``), and what they say goes into the notebook as
+               heard from them. The people of the matter have lines of their own for it, and
+               people have lines of one another (``account``); such a line is answered
+               ``about`` unless it tells a note. Rejected: ``not_talking``, ``unknown_topic``.
+               The ``asked`` event says what came of it.
 
                Every act the person answers takes the minutes the script gives it (``pace``).
                ``ask``, ``ask_source``, ``tell``, ``entrust`` and ``promise`` may also carry
@@ -91,8 +106,11 @@ Actions
                The listener takes it in by the rules of the town, the claim goes into its record
                as the manager's, and a lie may be caught (see ``speak`` and ``lies``). Events:
                ``told`` (the fields of the town's own, and ``how`` and ``outcome``: took, knew,
-               doubted or caught) and ``lie_caught``. Rejected: ``not_talking``, ``no_entry``,
-               ``no_sharpen``, ``bad_claim``, ``refused``.
+               doubted or caught) and ``lie_caught``. A person the deed can be laid on answers
+               some tellings in their own way instead (``faces``): the outcomes ``faced``,
+               ``cleared`` and ``owned``, and with ``owned`` the event ``owned`` (``npc``,
+               ``item``, ``entry``) when a person with a deed owns up. Rejected: ``not_talking``,
+               ``no_entry``, ``no_sharpen``, ``bad_claim``, ``refused``.
 ``entrust``    ``{"kind": kind, "target"?: id, "cite"?: [entry ids]}``, in a conversation: ask the
                person for something. The kinds are ``material``, ``lane``, ``testify``, ``lend``,
                ``join``, ``persuade`` (``target`` is whom to talk round) and ``convene``. The
@@ -113,6 +131,19 @@ Actions
                the day, which adds trust and nothing else (see ``gifts``). One a day in the town
                and two to a person. Takes no time. Events: ``gifted``. Rejected: ``not_talking``,
                ``wrong_person``, ``unknown_item``, ``gift_today``, ``gift_full``.
+``say``        ``{"words": text}``, in a conversation: ask which act of the game a sentence that the
+               manager typed means (see ``heard``). The words are a text of at most 200 characters,
+               kept as plain text; without them, or with a longer text or something that is not one,
+               it is an ``InputError``. It does nothing but ask: it takes no time and changes
+               nothing in the town. The event ``meant`` says what came of it: ``npc``, ``say`` (the
+               ``action_id`` of this action), ``result`` (act, unclear or unheard), ``act`` (ask,
+               ask_source, tell, entrust, promise, gift, leave or null), ``id`` (the topic, the
+               entry or the offer the act is on, or null) and ``cause`` ("" for an act, else reply,
+               none, unsure or id for an answer that was not understood, and timeout, error or a
+               reason of the budget gate for one that did not come). The page shows the player what
+               was heard and, when they say yes, sends the ordinary action. Rejected:
+               ``not_talking``, ``no_words``, ``waiting`` (a request of this conversation is in
+               flight).
 ``judge``      ``{"a": entry id, "b": entry id, "relation": "unsupported" | "contradicts" |
                "mismatch"}``: say how two notes stand to each other, the first being the evidence
                and the second the claim. The core checks the logic of the two and not what is true.
@@ -158,7 +189,8 @@ Chinese and ``lead`` the English).
 Events: ``arrived`` (``x``, ``y``, ``place``), ``talk_start`` (``npc``, ``leaves_at``: ``{"hour",
 "minute"}``), ``talk_end`` (``npc``, ``reason``: ``leave``, or ``timeout`` for the person whose
 routine called them away), ``declined`` (``npc``, ``reason``), ``asked`` (``npc``,
-``topic``, ``answer``: claim, ignorant or evasive, ``path``: belief, lie, ignorance or "", ``prop``,
+``topic``, ``answer``: claim, ignorant, evasive or about (a line of ``account``), ``path``: belief,
+lie, ignorance or "", ``prop``,
 ``source``: who the person says told them, ``entry``, ``new``, and ``pointer``, the id of the
 person they send the manager to, only in an answer that points the way: see ``pointers``),
 ``heard`` (``speaker``,
@@ -171,15 +203,16 @@ and ``inspected`` (``at``,
 ``entrust_withdrawn``, ``testified``, ``convened``, ``pledged``, ``pledge_empty``,
 ``pledge_kept``, ``pledge_broken``, ``spoke``, ``clarified`` and ``feast``, listed with their
 actions above, ``objection_withdrawn`` (``npc``, ``what``: Granny Li no longer objects to lending
-the bamboo, see ``objection``) and ``answered``, when the words a model wrote for a person landed
-(see ``speech``).
+the bamboo, see ``objection``), ``answered``, when the words a model wrote for a person landed
+(see ``speech``), and ``meant``, listed with ``say`` above.
 When the person in the conversation has said the line that answers an action (an answer, a
-refusal, an agreement), the signal ``replied`` (``npc``) comes with it, before those events and
-before the ``action_ack`` (see ``converse``). The state does not count a signal. That line is the
-answer of the rules, and it is acknowledged at once. A model is then asked for the same in the
-person's own words (``replies``); while the request is out the frame says the person is thinking,
-and when the words pass the gate they replace the line on show, with another ``replied`` and the
-event ``answered`` (``speech``). If they do not come, or do not pass, the answer of the rules stays.
+refusal, an agreement), the signal ``replied`` (``npc``, ``text``) comes with it, before those
+events and before the ``action_ack`` (see ``converse``). The state does not count a signal. That
+line is the answer of the rules, and it is acknowledged at once. A model may then be asked for the
+same in the person's own words (``replies`` says for which answers); while the request is out the
+frame says the person is thinking, and when the words pass the gate they replace the line on show,
+with another ``replied`` and the event ``answered`` (``speech``). If they do not come, or do not
+pass, the answer of the rules stays.
 
 What the manager does with people is in modules of its own: ``speak`` (the five ways of telling),
 ``lies`` (getting caught), ``entrust`` and ``persuade`` (asking, the hard conditions and the score),
@@ -195,12 +228,15 @@ is read and written through the functions of ``notebook``, and what a person say
 The frame
 ---------
 ``player``    ``{"x", "y", "activity", "talk", "costs", "look", "offers", "topics",
-              "thinking"}``.
+              "thinking"}``, and ``"listening"`` while a typed sentence is out.
               ``thinking`` is the id of the person in the conversation while a request for their
-              words is in flight, else null. ``activity`` is an
+              words is in flight, else null. ``listening`` is there only while the model is asked
+              what a typed sentence means (``say``): the id of that person. ``activity`` is an
               id of the scene's activities: ``walk`` on the way, ``chat`` in a conversation,
               ``work`` while inspecting, ``rest`` otherwise. ``talk`` is ``{"npc", "costs",
-              "leaves_at"}`` in a conversation and null otherwise: ``costs`` is the game minutes
+              "leaves_at", "account"}`` in a conversation and null otherwise: ``account`` is
+              ``{"zh", "en"}``, the words of the notebook for what the person said of the night,
+              once they have said it (``faces``), and else null; ``costs`` is the game minutes
               of each of ``ask``, ``ask_source``, ``tell``, ``entrust`` and ``promise`` (every
               one is a key), and ``leaves_at`` is ``{"hour", "minute"}``, when the routine of the
               person takes them away (they go when the world runs to it); in a conversation it has
@@ -212,14 +248,19 @@ The frame
               things and places within reach that hold evidence the player has not looked for.
               ``offers`` is ``{verb: [offer]}``
               for ``tell``, ``entrust``, ``promise`` and ``speak``, each offer ``{"id", "label":
-              {"zh", "en"}, "body": {...}}``: what to show and the fields of the action to send
-              (see ``offers``). A verb has offers only where it can be used. ``topics`` is what
-              ``ask`` takes now, ``[{"id", "kind", "label": {"zh", "en"}}]`` with ``kind`` one of
-              ``entry`` (a line of the notebook), ``thing``, ``place`` (the bridge), ``person`` and
-              ``taste`` (what a person likes, ``likes:<person>``, see ``gifts``):
+              {"zh", "en"}, "body": {...}}``: what to show and the fields of the action to send,
+              and an offer of ``tell`` has ``"told": true`` when the person has been told that
+              note before (see ``offers``). A verb has offers only where it can be used.
+              ``topics`` is what ``ask`` takes now, ``[{"id", "kind", "label": {"zh", "en"}}]``
+              with ``kind`` one of
+              ``entry`` (a line of the notebook), ``thing``, ``matter`` (the matter between the
+              families, offered to whoever has something to say of it, see ``account``),
+              ``place`` (the bridge), ``person`` and ``taste`` (what a person likes,
+              ``likes:<person>``, see ``gifts``):
               the whole list in a conversation, and empty outside one. Every id in it is one that
-              ``ask`` answers (a person the script does not name is not in it, and is refused
-              as ``unknown_topic``).
+              ``ask`` answers. A person the script does not name (Shitou) is in it only in a talk
+              with someone who has a line about them (``account``), and is else refused as
+              ``unknown_topic``.
 ``notebook``  the entries, in the order they were written (see ``notebook.wire``).
 ``judgments`` ``[{"a", "b", "relation", "made"}]``, what the manager judged right; ``hint`` the pair
               a hint lit, ``{"a", "b"}`` and ``"relation"`` once asked again, or null (``judge``).
@@ -257,9 +298,10 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import TYPE_CHECKING, Any
 
-from lantern_core.cognition.beliefs import UNKNOWN
+from lantern_core.cognition.beliefs import SELF_SEEN, UNKNOWN
 from lantern_core.inputs import InputError, int_field
 from lantern_core.world.bridge import (
+    account,
     agenda,
     answers,
     assembly,
@@ -269,8 +311,10 @@ from lantern_core.world.bridge import (
     encounters,
     entrust,
     evidence,
+    faces,
     gifts,
     gossip,
+    heard,
     hearts,
     judge,
     lies,
@@ -289,8 +333,10 @@ from lantern_core.world.bridge import (
     speak,
     statement,
     tiers,
+    witnesses,
 )
 from lantern_core.world.bridge.converse import ack, say
+from lantern_core.world.bridge.data import SCRIPT
 from lantern_core.world.bridge.lore import lore
 from lantern_core.world.bridge.reveal import ending_reveal  # noqa: F401  (the hook of goals_ending)
 from lantern_core.world.grid import UNREACHABLE
@@ -520,6 +566,7 @@ def apply_talk(sim: Sim, body: dict[str, Any]) -> None:
     section["goal"] = [section["x"], section["y"]]
     section["dest"] = ""
     until = world.cast.people[index].leaves_at(now)
+    until = faces.leaves_at(sim.state, npc["id"], sim.now, until)
     section["talk"] = {
         "npc": npc["id"],
         "start": now,
@@ -538,7 +585,8 @@ def apply_talk(sim: Sim, body: dict[str, Any]) -> None:
             repute.note(section, index, "talk")
         section["trust"][index] = earned
     encounters.record_talk(section, npc["id"], now)
-    roles.greet(sim, npc["id"], before)  # the people who carry the days greet by the state of it
+    roles.greet(sim, npc["id"], before)  # everybody greets by the state of the town
+    account.met(sim, npc["id"])
     sim.emit("talk_start", npc=npc["id"], leaves_at=_when(until))
     ack(sim, body)
 
@@ -629,6 +677,7 @@ def tick(sim: Sim) -> None:
     entrust.watch(sim)
     objection.watch(sim)
     peace.watch(sim)
+    account.watch(sim)
     hearts.sync(sim)
 
 
@@ -660,11 +709,26 @@ def apply_look(sim: Sim, body: dict[str, Any]) -> None:
         if reason == "refused" and keeper is not None:
             say(section, keeper, now + LINE_TICKS, "text", "keeper_no")
             sim.emit("look_refused", at=body["at"], npc=keeper)
+        elif reason == "closed" and keeper is not None:
+            _say_when(sim, keeper, body["at"])
         return ack(sim, body, reason)
     if choice == "view":
         section["busy"]["interactive"] = True
     sim.emit("look_start", at=body["at"], until=section["busy"]["until"])
     ack(sim, body)
+
+
+def _say_when(sim: Sim, keeper: str, at: str) -> None:
+    """The keeper of a thing that is not to be had at this hour or on this day says when to come
+    back, over their head, if they are awake and within ``TALK_RANGE`` and have a line for it."""
+    section = sim.state["player"]
+    npc = sim.state["npcs"]["list"][sim.world.cast.index[keeper]]
+    if distance(section, npc) > TALK_RANGE or gossip.asleep(npc):
+        return
+    items = [item for item in evidence.items_at(at) if item["id"] not in section["looked"]]
+    line = witnesses.later_line(section, keeper, items, sim.now)
+    if line is not None:
+        say(section, keeper, sim.ctx.tick + LINE_TICKS, witnesses.LATER, *line)
 
 
 def apply_listen(sim: Sim, body: dict[str, Any]) -> None:
@@ -697,7 +761,20 @@ def _converse(
     world_state, section, now = sim.state, sim.state["player"], sim.ctx.tick
     talk = section["talk"]
     partner = talk["npc"]
+    own = faces.asked(sim, partner, topic)
+    if own is not None:  # what they answer for themselves (``faces``)
+        return _answer_for_themselves(sim, body, topic, entry, own)
+    day = sim.now.day
+    if partner in SCRIPT["hubs"]:  # nobody sends the manager there about it again today
+        account.send(section, day, "hub", topic)
+    found = account.asked(sim, partner, topic)  # the matter between the families
+    if found is not None:
+        return _answer_in_the_matter(sim, body, topic, found)
     said = answers.reply(world_state, now, partner, topic, purpose)
+    if purpose == answers.TOPIC:  # and what people say of each other
+        found = account.about(sim, partner, topic, said)
+        if found is not None:
+            return _answer_in_the_matter(sim, body, topic, found)
     written = None
     pointer = None
     if said.claim is None:
@@ -706,6 +783,11 @@ def _converse(
             if said.kind == answers.EVASIVE
             else pointers.direction(world_state, partner, topic)
         )
+        if pointer is not None and pointer.code == pointers.HUB:
+            if topic in account.sent_today(section, day, "hub"):
+                pointer = None  # sent there about it already: they just do not know
+            else:
+                account.send(section, day, "hub", topic)
         if pointer is not None:  # they know nothing, and say whom to ask
             say(section, partner, talk["until"], "point", pointer.code, pointer.who)
         else:
@@ -746,6 +828,52 @@ def _converse(
     replies.after_ask(sim, body, topic, purpose, said)
 
 
+def _answer_for_themselves(
+    sim: Sim,
+    body: dict[str, Any],
+    topic: str,
+    entry: dict[str, Any] | None,
+    own: faces.Answer,
+) -> None:
+    """A person the deed can be laid on answers for the night, their account already written down
+    if this is the time they give it. No model is asked about the line."""
+    partner = sim.state["player"]["talk"]["npc"]
+    converse.reply_line(sim, faces.LINE, own.code)
+    if entry is not None and notebook.frontier(entry) == partner:
+        notebook.extend_trail(entry, partner, own.source or UNKNOWN, own.prop or topic)
+    sim.emit(
+        "asked",
+        npc=partner,
+        topic=topic,
+        answer=own.kind,
+        path=own.path,
+        prop=own.prop,
+        source=own.source,
+        entry=None if own.entry is None else own.entry["id"],
+        new=own.new,
+    )
+    ack(sim, body)
+
+
+def _answer_in_the_matter(sim: Sim, body: dict[str, Any], topic: str, found: account.Said) -> None:
+    """A person says a line of the matter between the families, or of somebody (``account``); the
+    note that it tells is written down already. No model is asked about the line."""
+    partner = sim.state["player"]["talk"]["npc"]
+    converse.reply_line(sim, *found.line)
+    sim.emit(
+        "asked",
+        npc=partner,
+        topic=topic,
+        answer=found.answer,
+        path="belief" if found.prop else "",
+        prop=found.prop,
+        source=SELF_SEEN if found.prop else None,
+        entry=None if found.entry is None else found.entry["id"],
+        new=found.new,
+    )
+    ack(sim, body)
+
+
 def apply_ask(sim: Sim, body: dict[str, Any]) -> None:
     section = sim.state["player"]
     if not section["talk"]:
@@ -756,7 +884,7 @@ def apply_ask(sim: Sim, body: dict[str, Any]) -> None:
     entry = notebook.find(section, topic)  # an entry of the notebook stands for what it says
     if entry is not None:
         topic = entry["prop"]
-    elif not answers.topic_known(topic, notebook.view(sim.state["social"])):
+    elif not answers.topic_known(topic, notebook.view(sim.state["social"]), section["talk"]["npc"]):
         return ack(sim, body, "unknown_topic")
     _converse(sim, body, topic, answers.TOPIC, None)
 
@@ -794,6 +922,7 @@ ACTIONS = {
     "speak": (assembly.validate, pace.timed("speak", assembly.apply)),
     "speak_publicly": (assembly.validate, pace.timed("speak", assembly.apply)),
     **gifts.ACTIONS,  # a gift takes no game time
+    **heard.ACTIONS,  # a typed sentence is only listened to: it takes no time
     **judge.ACTIONS,  # judge and hint take no time: they are not timed
     **statement.ACTIONS,  # nor does choosing an option of the statement card
 }
@@ -896,14 +1025,19 @@ def frame(world: BridgeWorld, state: dict[str, Any], out: dict[str, Any]) -> Non
         "y": section["y"],
         "activity": activity(section),
         "talk": (
-            {"npc": talk["npc"], "costs": pace.costs(), "leaves_at": _when(talk["until"])}
+            {
+                "npc": talk["npc"],
+                "costs": pace.costs(),
+                "leaves_at": _when(talk["until"]),
+                "account": faces.account_text(world_state, talk["npc"]),
+            }
             if talk
             else None
         ),
         "costs": pace.table(),
         "look": looks,
         "offers": offers.build(world, world_state, here),
-        "topics": offers.topics(world, wired, tastes_to_ask(world, world_state, wired))
+        "topics": offers.topics(world, wired, tastes_to_ask(world, world_state, wired), talk["npc"])
         if talk
         else [],
     }

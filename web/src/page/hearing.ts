@@ -62,22 +62,27 @@ export function nextStep({ result: r, proof }: Speech) {
   return "review";
 }
 
-/** Never choose a witness from the hidden story. Even one note may contain several distinct sources. */
+/** Whom the reading of a cause lays the deed on. */
+const DOER: Partial<Record<string, string>> = { boat: "old_he", drunk: "zhou_dalang" };
+
+/** Never choose a witness from the hidden story. Even one note may contain several distinct sources. Once the one it names has owned up, that is the answer. */
 export function questionForLine(line: Speech["lines"][number], entries: readonly NotebookEntry[]) {
   const held = entries.filter(e => line.notes.includes(e.id));
   const readings = held.flatMap(e => e.observations ?? []);
   const topic: "rumour" | "drunk" | "boat" | "flood" = line.part === "rumour" ? "rumour" :
     line.option.startsWith("drunk") ? "drunk" : line.option.startsWith("boat") ? "boat" :
     line.option.startsWith("flood") ? "flood" : "rumour";
+  const admitted = held.find(e => e.caseRole === "admission" && e.source.kind === "heard" && e.source.whoId === DOER[topic]);
+  if (admitted) return { topic, admitted, source: null, id: admitted.id };
   const wanted = { drunk: ["crossing"], boat: ["impact", "pole"], flood: ["overflow", "lamp"], rumour: [] }[topic] as string[];
   for (const kind of wanted) {
     for (const reading of readings) {
       if (reading.kind !== kind || reading.source.kind !== "heard") continue;
       const answer = interview(reading);
-      if (answer) return { topic, source: { ...answer, whoId: reading.source.whoId }, id: reading.entry };
+      if (answer) return { topic, admitted: null, source: { ...answer, whoId: reading.source.whoId }, id: reading.entry };
     }
   }
   const preferred = topic === "rumour" ? held.find(e => e.caseRole === "account") :
     held.find(e => e.observations?.length || e.source.kind === "seen");
-  return { topic, id: (preferred ?? held[0])?.id, source: null };
+  return { topic, admitted: null, id: (preferred ?? held[0])?.id, source: null };
 }

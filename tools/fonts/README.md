@@ -6,9 +6,9 @@ The web client uses LXGW WenKai for body text in both languages and Ma Shan Zhen
 
 | Face | File | Size | Characters |
 |---|---|---|---|
-| LXGW WenKai Regular | `lxgw-wenkai/LXGWWenKai-Regular.subset.woff2` | about 310 KB | about 1,460 |
-| LXGW WenKai Medium | `lxgw-wenkai/LXGWWenKai-Medium.subset.woff2` | about 315 KB | about 1,460 |
-| Ma Shan Zheng | `ma-shan-zheng/MaShanZheng-titles.subset.woff2` | about 80 KB | about 270 |
+| LXGW WenKai Regular | `lxgw-wenkai/LXGWWenKai-Regular.subset.woff2` | about 330 KB | about 1,570 |
+| LXGW WenKai Medium | `lxgw-wenkai/LXGWWenKai-Medium.subset.woff2` | about 335 KB | about 1,570 |
+| Ma Shan Zheng | `ma-shan-zheng/MaShanZheng-titles.subset.woff2` | about 80 KB | about 280 |
 
 See `subsets.json` for exact sizes, character counts and missing glyphs. After editing dialogue or interface text, compile the content before running the font check below.
 

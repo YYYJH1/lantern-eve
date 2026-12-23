@@ -121,6 +121,8 @@ export interface StatedVerdict {
   play: Play;
   card: StatementCard | null;
   last: StatementLast | null;
+  /** Who stood up in the hearing and owned to what had been laid on them, or null. */
+  owned: string | null;
 }
 
 export interface ClarifyViewProps {
@@ -141,6 +143,11 @@ function Verdict({ verdict, scene, lang }: { verdict: StatedVerdict; scene: Scen
   const elder = elderText(last);
   return (
     <div class="stated-verdict" data-testid="stated-verdict" data-told={last.told} data-wrong={last.wrong.join(" ")}>
+      {verdict.owned === null ? null : (
+        <p class="stated-owned" data-testid="stated-owned">
+          {t("hearing.owned", { name: personName(scene, lang, verdict.owned) })}
+        </p>
+      )}
       <p class={`stated-result ${last.told ? "is-told" : "is-not"}`} data-testid="stated-result">
         {t(last.told ? "stated.told" : "stated.notTold")}
       </p>
@@ -407,13 +414,15 @@ export interface NightCardProps {
   scene: Scene | null;
   lang: Lang;
   onClose: () => void;
+  /** Puts the card away and runs on to the next thing. Null where the run is not offered at this moment. */
+  onRest: (() => void) | null;
 }
 
 /**
  * The note at nightfall, on paper under a lamp: one thing that changed today, one obstacle that still stands, and one step for tomorrow. It holds
  * the world until the player puts it away, and the menu can turn it off.
  */
-export function NightCard({ night, scene, lang, onClose }: NightCardProps) {
+export function NightCard({ night, scene, lang, onClose, onRest }: NightCardProps) {
   const sheet = useRef<HTMLElement>(null);
   useSheetKeys(sheet, onClose);
   const step = night.step;
@@ -481,6 +490,11 @@ export function NightCard({ night, scene, lang, onClose }: NightCardProps) {
         <InkAct seed="night" data-testid="night-done" data-sheet-focus onClick={onClose}>
           {t("night.done")}
         </InkAct>
+        {onRest === null ? null : (
+          <InkAct seed="night-rest" data-testid="night-rest" onClick={onRest}>
+            {t("night.rest")}
+          </InkAct>
+        )}
       </div>
     </section>
   );

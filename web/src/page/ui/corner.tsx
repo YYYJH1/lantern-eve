@@ -10,7 +10,8 @@ import { skipLabel } from "./skip-text.ts";
 /**
  * The three things the manager keeps in the corner of the page, drawn from the atlas of the sprite kit like the people and the props of
  * the map: the clan elder's seal (ask the elder), the thread-bound notebook, and the incense burner, which is the way to skip ahead.
- * The burner is always there. It is lit, with its thread of smoke, only while there is something to skip to.
+ * The burner is always there. It is lit, with its thread of smoke, only while there is something to skip to. A word under each says what
+ * it is. Where the longer words for it say more, they are on a slip that shows when the thing is pointed at.
  *
  * The page draws a frame of the atlas into a canvas of its own, from the pictures the map has decoded already (they are fetched and
  * decoded once for the page, at the scale the screen needs). A page without the atlas, or without a map, shows
@@ -137,13 +138,17 @@ export function Corner({ play, lang, skip, onSkip, drawn, onNotebook, notebookOp
   const skipWords = skipLabel(lang, skip);
   const elderWords = t("elder.ask");
   const bookWords = t("notebook.open");
+  const elderWord = t("corner.elder");
+  const bookWord = t("corner.notebook");
+  const skipWord = t(skip.running ? "skip.stop.short" : "corner.incense");
   return (
     <aside class="corner" data-testid="corner" ref={root}>
       <div class="things">
         {guide.active ? (
           <button type="button" class="thing thing-seal" data-testid="btn-elder" aria-label={elderWords} disabled={guide.tutorial.card !== null || guide.endUp || guide.showUp} onClick={() => guide.askElder()}>
             <Thing sprites={["prop.elder_seal"]} sheet={sheet} fallback="族" />
-            <span class="thing-tag">{elderWords}</span>
+            <span class="thing-word">{elderWord}</span>
+            {elderWords === elderWord ? null : <span class="thing-tag">{elderWords}</span>}
           </button>
         ) : null}
         <button
@@ -168,7 +173,8 @@ export function Corner({ play, lang, skip, onSkip, drawn, onNotebook, notebookOp
               ))}
             </span>
           ) : null}
-          <span class="thing-tag">{bookWords}</span>
+          <span class="thing-word">{bookWord}</span>
+          {bookWords === bookWord ? null : <span class="thing-tag">{bookWords}</span>}
         </button>
         {offered ? (
           <button
@@ -183,6 +189,7 @@ export function Corner({ play, lang, skip, onSkip, drawn, onNotebook, notebookOp
             onClick={onSkip}
           >
             <Thing sprites={["prop.incense_unlit", "prop.incense_lit"]} show="prop.incense_lit" sheet={sheet} fallback={skipWords} />
+            <span class="thing-word">{skipWord}</span>
             <span class="thing-tag" data-testid="skip-words">
               {skipWords}
             </span>
@@ -190,6 +197,7 @@ export function Corner({ play, lang, skip, onSkip, drawn, onNotebook, notebookOp
         ) : (
           <span class="thing thing-incense" data-testid="incense" aria-hidden="true">
             <Thing sprites={["prop.incense_unlit", "prop.incense_lit"]} show="prop.incense_unlit" sheet={sheet} fallback="" />
+            <span class="thing-word">{skipWord}</span>
           </span>
         )}
       </div>

@@ -9,7 +9,9 @@ test("a player action the core refuses is dropped with a notice, and the session
 
   // An action type the core does not know. The call that carried it is made again without it.
   await page.evaluate(() => window.__lantern.client.player({ action_id: "bad-1", type: "teleport" }));
-  await expect(page.getByTestId("host-notice")).toContainText("refused 1 player input");
+  // The page says it in its own words, and the console keeps what the host said.
+  await expect(page.getByTestId("host-notice")).toContainText("You can't do that just now.");
+  await expect.poll(() => lantern.consoleLines.some((line) => line.includes("refused 1 player input"))).toBe(true);
   const afterBad = await lantern.tick();
   await lantern.waitForTick(afterBad + 30);
   const snap = await lantern.snapshot();

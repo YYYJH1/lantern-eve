@@ -30,7 +30,7 @@ export function DirectorLayer({ play }: { play: Play }) {
         <button type="button" class="director-veil" data-testid="director-veil" aria-label={t("director.go")} onClick={() => director.skip()} />
       )}
       {text === null ? null : (
-        <p class={caption?.style === "title" ? "director-title" : "paper-slip director-caption"} data-testid="director-caption" data-style={caption?.style ?? "slip"} role="status">
+        <p class={caption?.style === "title" ? "director-title" : "paper-slip director-caption"} data-testid="director-caption" data-style={caption?.style ?? "slip"} data-key={caption?.key} role="status">
           {text}
         </p>
       )}

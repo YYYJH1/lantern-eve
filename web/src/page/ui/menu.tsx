@@ -1,30 +1,27 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import { getLang, type Lang, type MessageKey, t } from "../../i18n/index.ts";
-import type { ProviderId, SaveMeta } from "../../shared/protocol.ts";
+import type { ProviderId } from "../../shared/protocol.ts";
 import { PROVIDER_IDS, PROVIDERS } from "../../shared/providers.ts";
+import { versionOfReady } from "../../shared/version.ts";
 import { SoundSection } from "../audio/sound-menu.tsx";
 import { HostCallError, type HostClient, type PageState } from "../client.ts";
 import type { ViewFrame } from "../frame.ts";
 import { loadFailureOf } from "../load-failure.ts";
+import { continueLink, moveToFront, type OldSave } from "../old-saves.ts";
 import type { Play } from "../play.ts";
 import type { ThemeChoice } from "../prefs.ts";
 import { failureOf, failureText, type SaveFailure } from "../save-notice.ts";
 import { forget, type Remembered, remember } from "../storage.ts";
+import { addressOf, type KeptVersion } from "../versions.ts";
 import { CallLog } from "./calls.tsx";
 import { GuidanceSwitch, HintList } from "./guide.tsx";
-import { tickText } from "./format.ts";
+import { saveText, tickText } from "./format.ts";
 import { CloseCorner } from "./ink.tsx";
 import { CostCard } from "./side.tsx";
 import { LanguageSwitch, type SpeedChoice, SpeedSwitch, ThemeSwitch } from "./topbar.tsx";
+import { useKeptVersions, useOldSaves } from "./use-old-saves.ts";
 
 const ms = (value: number | undefined): string => (value === undefined ? "-" : value.toFixed(2));
-
-/** What a save is called in the list: its name and the game time it was made at. A name that says the time already (an autosave's) is not followed by it. */
-function saveText(save: SaveMeta): string {
-  const when = tickText(getLang(), save.tick);
-  if (save.name === "") return when;
-  return save.name.includes(when) ? save.name : t("menu.saveOption", { name: save.name, when });
-}
 
 function describe(err: unknown): string {
   if (err instanceof HostCallError) return `${err.code}: ${err.message}`;
@@ -156,6 +153,51 @@ function Details({ s }: { s: PageState }) {
   );
 }
 
+/**
+ * The saves of other versions of the game, folded away: each with the link that goes on with it in the version that made it, or the words that the
+ * version is gone. A game is running, so the link opens a tab of its own, and the move of a save of the versions before starts with the press.
+ */
+function OldSaves({ saves, versions, onMoved }: { saves: OldSave[]; versions: KeptVersion[] | null; onMoved: () => void }) {
+  if (saves.length === 0) return null;
+  return (
+    <details class="menu-old" data-testid="menu-old">
+      <summary>{t("menu.old")}</summary>
+      <p class="menu-note">{t("menu.old.note")}</p>
+      <ul>
+        {saves.map((save) => {
+          const address = versions === null ? undefined : addressOf(versions, save.version, document.baseURI);
+          const version = save.version.core;
+          const move = (): void => {
+            if (save.store === "before") void moveToFront(save.id).then(onMoved, () => undefined);
+          };
+          return (
+            <li key={`${save.store}-${save.id}`} data-testid="menu-old-save" data-store={save.store} data-id={save.id} data-version={version}>
+              <span>{saveText(save)}</span>
+              {address === undefined ? null : address === null ? (
+                <span data-testid="menu-old-gone">{t("menu.old.gone", { version })}</span>
+              ) : (
+                <a
+                  class="btn"
+                  data-testid="menu-old-open"
+                  href={continueLink(address, save)}
+                  target="_blank"
+                  rel="noopener"
+                  onClick={move}
+                  onAuxClick={(event) => {
+                    if (event.button === 1) move();
+                  }}
+                >
+                  {t("menu.old.open", { version })}
+                </a>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </details>
+  );
+}
+
 function Controls({ client, play, s, open, onReplays }: { client: HostClient; play: Play; s: PageState; open: boolean; onReplays?: () => void }) {
   const [notice, setNotice] = useState<Said>({ kind: "none" });
   const [name, setName] = useState("");
@@ -163,6 +205,9 @@ function Controls({ client, play, s, open, onReplays }: { client: HostClient; pl
   const ready = s.phase === "ready";
   const loading = ready && s.loadingSave;
   const available = ready && !loading;
+  // The saves of other versions are listed while the menu is open, and where each goes on is asked for once there is one.
+  const old = useOldSaves(versionOfReady(s.ready), open && ready);
+  const versions = useKeptVersions(open && old.saves.length > 0);
   const said = loading ? { plain: t("notice.loadingSave"), detail: "" } : saidWords(notice);
 
   useEffect(() => {
@@ -310,6 +355,7 @@ function Controls({ client, play, s, open, onReplays }: { client: HostClient; pl
             </div>
           </dl>
         )}
+        <OldSaves saves={old.saves} versions={versions} onMoved={old.refresh} />
       </section>
     </>
   );
@@ -419,6 +465,9 @@ function Provider({ client, initial }: { client: HostClient; initial: Remembered
           {spec === null ? "" : spec.needsKey ? (keySet[spec.id] ? t("menu.keyHeld") : t("menu.noKey")) : t("menu.noKeyNeeded")}
         </span>
       </div>
+      <p class="menu-note" data-testid="provider-typed">
+        {t("menu.provider.typed")}
+      </p>
     </section>
   );
 }

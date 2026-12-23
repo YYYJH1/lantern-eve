@@ -32,11 +32,12 @@ from lantern_core.world.bridge import (
     projection,
 )
 from lantern_core.world.bridge import statement as card
+from lantern_core.world.bridge.data import SCRIPT
 
 ROOT = Path(__file__).resolve().parents[2]
 KEYS = {
-    "helpers", "need", "both", "hours", "window", "stop", "deadline", "needs", "statement", "truth",
-    "peace",
+    "helpers", "need", "both", "willing", "called", "hours", "window", "stop", "deadline", "needs",
+    "statement", "truth", "peace",
 }  # fmt: skip
 WINDOW = {"day": 3, "from": 8, "to": 12, "place": "p_bridge"}
 LI = ("li_da", "li_laotai", "li_er", "li_xiaomei")  # the Li family, who can all help
@@ -88,6 +89,7 @@ def test_every_frame_has_the_board_in_the_shape_of_the_contract():
         ("stop_blaming", False),
         ("work_together", False),
         ("witnessed_meal", False),
+        ("mend_book", False),
     ]
     for entry in peace["acts"]:
         assert set(entry) == {"id", "text", "done"} and entry["text"]["zh"] and entry["text"]["en"]
@@ -387,12 +389,14 @@ def test_the_peace_follows_the_grudge_and_the_flags_of_the_festival():
         True,
         False,
         False,
+        False,
     ]  # the truth: nobody blames now
     assert peace["witnessed"] is False
     flags["reconcile_seen"] = at(2, 19)
     state_of(game)["goals"]["metrics"]["grudge"] = 38
     peace = made(game, at(2, 20))["peace"]
-    assert [a["done"] for a in peace["acts"]] == [True, False, True] and peace["witnessed"] is True
+    assert [a["done"] for a in peace["acts"]] == [True, False, True, False]
+    assert peace["witnessed"] is True
     assert peace["state"] == "open"  # seen, and the grudge is not low enough yet
     flags["reconciled"] = at(3, 18)
     state_of(game)["goals"]["metrics"]["grudge"] = 17
@@ -403,8 +407,17 @@ def test_the_peace_follows_the_grudge_and_the_flags_of_the_festival():
 def test_the_acts_that_move_the_peace_are_the_ones_the_core_has_with_their_numbers():
     game = slice_game()
     acts = made(game, 0)["peace"]["acts"]
-    assert [a["id"] for a in acts] == ["stop_blaming", "work_together", "witnessed_meal"]
+    assert [a["id"] for a in acts] == [
+        "stop_blaming",
+        "work_together",
+        "witnessed_meal",
+        "mend_book",
+    ]
     assert str(peace.STOP_DROP) in acts[0]["text"]["en"]
+    grudge = SCRIPT["account"]["scene"]["grudge"]
+    assert all(
+        str(amount) in acts[3]["text"][lang] for amount in grudge.values() for lang in ("zh", "en")
+    )
     assert str(assembly.GRUDGE_DROP) in acts[0]["text"]["zh"]
     assert str(peace.WORK_DROP) in acts[1]["text"]["en"]
     assert str(assembly.MEAL_DROP) in acts[2]["text"]["en"]

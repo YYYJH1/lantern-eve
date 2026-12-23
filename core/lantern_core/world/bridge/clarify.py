@@ -247,6 +247,13 @@ def knows_claim(world_state: Mapping[str, Any], person: str) -> bool:
     return belief is not None and belief.confidence >= KNOWS_AT
 
 
+def cleared_in_public(section: Mapping[str, Any]) -> bool:
+    """Whether the rumour has been cleared in public in this game, by a clarification, by evidence
+    or by a statement: each gives the manager, who made it, a note of ``CLAIM``. ``section`` is the
+    section ``player``."""
+    return notebook.by_prop(section, CLAIM) is not None
+
+
 def stance_before(world_state: Mapping[str, Any], person: str, held: int) -> str:
     if knows_claim(world_state, person):
         return FOR

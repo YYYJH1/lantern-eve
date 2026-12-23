@@ -12,6 +12,8 @@ export interface PickerOption {
   label: string;
   /** A short note under the label, such as who an entry was heard from. */
   badge?: string;
+  /** A mark beside the note: something already true of the choice, such as a line that was told. */
+  mark?: string;
   /** For a choice the core offered: the name, which a talk records, and the fields to send. */
   name: Name;
   body?: Record<string, unknown> | null;
@@ -61,7 +63,7 @@ export function useDismiss(box: { current: HTMLElement | null }, onClose: () => 
     const onDown = (event: PointerEvent): void => {
       const target = event.target;
       if (!(target instanceof Element)) return;
-      if (box.current?.contains(target) === true || target.closest(".verb, .verb-more, .gift-open, .context-more, .talk-context") !== null) return;
+      if (box.current?.contains(target) === true || target.closest(".verb, .verb-more, .gift-open, .context-more, .talk-context, .talk-about") !== null) return;
       onClose();
     };
     window.addEventListener("keydown", onKey, true);
@@ -105,6 +107,11 @@ export function Picker({ testId, title, groups, empty, inline = false, onPick, o
                   <button type="button" class="picker-option ink-act" data-testid="picker-option" data-id={option.id} onClick={() => onPick(option, group)}>
                     <span class="picker-label">{option.label}</span>
                     {option.badge === undefined ? null : <span class="picker-badge">{option.badge}</span>}
+                    {option.mark === undefined ? null : (
+                      <span class="picker-mark" data-testid="picker-mark">
+                        {option.mark}
+                      </span>
+                    )}
                     <Underline seed={option.id} />
                   </button>
                 </li>

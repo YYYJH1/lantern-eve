@@ -78,6 +78,7 @@ test.describe("what a promise is", () => {
 
 const NAMES: Readonly<Record<string, Name>> = {
   cha: { zh: "茶馆老板娘", en: "Teahouse Keeper" },
+  he: { zh: "老何", en: "Old He" },
   p_teahouse: { zh: "茶馆", en: "Teahouse" },
   p_clan_hall: { zh: "祠堂", en: "Ancestral Hall" },
 };
@@ -98,8 +99,45 @@ test.describe("the words for what came of a dealing", () => {
     expect(dealingNote(event("told", { speaker: "player", listener: "cha", outcome: "took" }), ctx)).toMatchObject({ kind: "info", key: "note.told.took", values: { name: NAMES.cha } });
     expect(dealingNote(event("told", { speaker: "player", listener: "cha", outcome: "knew" }), ctx)?.key).toBe("note.told.knew");
     expect(dealingNote(event("told", { speaker: "player", listener: "cha", outcome: "doubted" }), ctx)?.key).toBe("note.told.doubted");
+    // Said to the person it is about: what they make of it is an answer, not a belief.
+    for (const outcome of ["faced", "cleared", "owned"]) {
+      expect(dealingNote(event("told", { speaker: "player", listener: "he", outcome }), ctx)).toMatchObject({ kind: "info", key: `note.told.${outcome}`, values: { name: NAMES.he } });
+    }
     expect(dealingNote(event("told", { speaker: "player", listener: "cha", outcome: "caught" }), ctx)).toBeNull();
     expect(dealingNote(event("lie_caught", { npc: "cha", prop: "p", trust: 4 }), ctx)).toMatchObject({ kind: "bad", key: "note.lieCaught", values: { name: NAMES.cha } });
+  });
+
+  test("a yes to helping from somebody who still waits says what for, and stands where the plain yes would", () => {
+    const yes = (rest: Record<string, unknown>) => dealingNote(event("entrusted", { npc: "he", request: "join", detail: "", result: "agreed", pending: false, ...rest }), ctx);
+    const words = (rest: Record<string, unknown>, lang: "zh" | "en") => {
+      const note = yes(rest);
+      return note === null ? null : said(lang, note.key, note.values);
+    };
+    const friends = { joined: false, called: true, waits: 2, friends: ["cha"] };
+    expect(yes(friends)).toMatchObject({ kind: "info", key: "note.entrust.waits", answer: true });
+    // The friends to be asked are named by id too, so that the sheet can make their names buttons.
+    expect(yes(friends)?.named?.people).toEqual(["cha"]);
+    expect(yes({ ...friends, friends: [] })).not.toHaveProperty("named");
+    expect(words(friends, "zh")).toBe("老何愿意来，还在等两个熟人先去，眼下没算进帮手。可以先去请茶馆老板娘。");
+    expect(words(friends, "en")).toBe("Old He is willing, but is waiting for two more familiar faces at the bridge. Not counted among the helpers yet. You could ask Teahouse Keeper first.");
+    // Nobody of theirs is left to ask: the sentence ends where it is.
+    expect(words({ ...friends, waits: 1, friends: [] }, "zh")).toBe("老何愿意来，还在等一个熟人先去，眼下没算进帮手。");
+    expect(words({ ...friends, waits: 1, friends: [] }, "en")).toBe("Old He is willing, but is waiting for one more familiar face at the bridge. Not counted among the helpers yet.");
+    // Before the manager has called for helpers nobody comes, however few they wait for.
+    expect(yes({ joined: false, called: false, waits: 0, friends: ["cha"] })?.key).toBe("note.entrust.waitsCall");
+    expect(words({ joined: false, called: false, waits: 0, friends: ["cha"] }, "zh")).toBe("老何愿意来。等你召集帮手，就会到。眼下没算进帮手。");
+    expect(yes({ joined: false, called: false, waits: 1, friends: ["cha"] })?.key).toBe("note.entrust.waitsCallFriends");
+    // A helper at once, a yes that is not acted on yet, and a core that does not say: the words of before.
+    expect(yes({ joined: true, called: true, waits: 0, friends: [] })).toMatchObject({ key: "note.entrust.agreed" });
+    expect(yes({ joined: true, called: true, waits: 0, friends: [] })).not.toHaveProperty("answer");
+    expect(yes({ joined: false, called: true, waits: 2, friends: [], pending: true })?.key).toBe("note.entrust.pending");
+    expect(yes({})?.key).toBe("note.entrust.agreed");
+  });
+
+  test("somebody who was sent to persuade another agreed for themselves, and the note is about the one who would help", () => {
+    const note = dealingNote(event("entrusted", { npc: "cha", request: "persuade", detail: "he", result: "agreed", pending: false, joined: false, called: true, waits: 1, friends: [] }), ctx);
+    expect(note).toMatchObject({ key: "note.entrust.waits", values: { name: NAMES.he } });
+    expect(note).not.toHaveProperty("answer");
   });
 
   test("the town's own tellings between neighbours are not the manager's", () => {
@@ -146,6 +184,14 @@ test.describe("the words for what came of a dealing", () => {
     expect(dealingNote(event("feast", { venue: "p_teahouse", named: 6 }), ctx)).toMatchObject({ key: "note.feast", values: { where: { en: "teahouse" } } });
   });
 
+  test("a scene of the clan book that the manager was not at is noted by its title, and one that is seen or not held is not", () => {
+    const lines = [{ npc: "cha", zh: "甲", en: "A" }];
+    expect(dealingNote(event("book_mended", { venue: "p_teahouse", seen: false, lines, named: 4 }), ctx)).toMatchObject({ kind: "info", key: "quarrel.scene.title" });
+    expect(dealingNote(event("book_mended", { venue: "p_teahouse", seen: true, lines, named: 4 }), ctx)).toBeNull();
+    // Put right without the scene: there is none to tell of.
+    expect(dealingNote(event("book_mended", { venue: null, seen: false, lines: [], named: 0 }), ctx)).toBeNull();
+  });
+
   test("an event that is not a dealing has no note here", () => {
     for (const kind of ["dawn", "weather", "task_start", "flag", "goal", "agreed", "asked", "heard"]) expect(dealingNote(event(kind), ctx)).toBeNull();
   });
@@ -155,9 +201,15 @@ test.describe("the words for what came of a dealing", () => {
       event("told", { speaker: "player", listener: "cha", outcome: "took" }),
       event("told", { speaker: "player", listener: "cha", outcome: "knew" }),
       event("told", { speaker: "player", listener: "cha", outcome: "doubted" }),
+      event("told", { speaker: "player", listener: "he", outcome: "faced" }),
+      event("told", { speaker: "player", listener: "he", outcome: "cleared" }),
+      event("told", { speaker: "player", listener: "he", outcome: "owned" }),
       event("lie_caught", { npc: "cha" }),
       event("entrusted", { npc: "cha", request: "lane", result: "agreed", pending: false }),
       event("entrusted", { npc: "cha", request: "lane", result: "agreed", pending: true }),
+      event("entrusted", { npc: "cha", request: "join", result: "agreed", pending: false, joined: false, called: true, waits: 2, friends: ["he"] }),
+      event("entrusted", { npc: "cha", request: "join", result: "agreed", pending: false, joined: false, called: false, waits: 0, friends: [] }),
+      event("entrusted", { npc: "cha", request: "join", result: "agreed", pending: false, joined: false, called: false, waits: 7, friends: [] }),
       event("entrust_done", { npc: "cha", result: "done" }),
       event("entrust_done", { npc: "cha", result: "cannot" }),
       event("entrust_withdrawn", { npc: "cha" }),

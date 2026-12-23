@@ -55,13 +55,18 @@ def board_of(game: Game) -> dict:
 # ---------------------------------------------------------------------------- the acts of the board
 
 
-def test_the_board_lists_the_three_deeds_in_the_order_a_player_does_them():
+def test_the_board_lists_the_deeds_in_the_order_a_player_does_them():
     game = slice_game()
     idle(game)
     acts = board_of(game)["peace"]["acts"]
-    assert [a["id"] for a in acts] == [peace.STOP, peace.WORK, peace.MEAL]
-    assert [a["id"] for a in acts] == ["stop_blaming", "work_together", "witnessed_meal"]
-    assert [a["done"] for a in acts] == [False, False, False]
+    assert [a["id"] for a in acts] == [peace.STOP, peace.WORK, peace.MEAL, peace.BOOK]
+    assert [a["id"] for a in acts] == [
+        "stop_blaming",
+        "work_together",
+        "witnessed_meal",
+        "mend_book",
+    ]
+    assert [a["done"] for a in acts] == [False, False, False, False]
     for act_ in acts:
         assert act_["text"]["zh"] and act_["text"]["en"]
         assert set(act_) == {"id", "text", "done"}  # the shape of the contract
@@ -176,7 +181,7 @@ def test_helpers_of_both_families_at_the_bridge_one_morning_take_off_the_grudge_
     after = grudge_of(game)
     assert [b - a for b, a in zip(before, after, strict=True)] == [peace.WORK_DROP] * 2
     assert peace.eased(state_of(game))["work"] == [3]
-    assert [a["done"] for a in board_of(game)["peace"]["acts"]] == [False, True, False]
+    assert [a["done"] for a in board_of(game)["peace"]["acts"]] == [False, True, False, False]
 
 
 def test_only_the_first_two_mornings_count_and_each_counts_once():
@@ -307,7 +312,7 @@ def test_both_heads_who_were_there_stop_accusing_when_the_clarification_is_taken
     ]
     assert peace.eased(state_of(game))["stop"] == [LI, ZHOU]
     acts = board_of(game)["peace"]["acts"]
-    assert [a["done"] for a in acts] == [True, False, False]
+    assert [a["done"] for a in acts] == [True, False, False, False]
     # the bar fell by the deed in the head who held the larger grudge
     assert state_of(game)["goals"]["metrics"]["grudge"] == 67 - peace.STOP_DROP
 
@@ -445,7 +450,7 @@ def test_the_peace_is_reconciled_when_the_bar_is_under_thirty_and_a_table_was_se
         idle(game)
     assert "reconciled" in state_of(game)["goals"]["flags"]
     assert board_of(game)["peace"]["state"] == "done"
-    assert [a["done"] for a in board_of(game)["peace"]["acts"]][-1] is True
+    assert [a["done"] for a in board_of(game)["peace"]["acts"]][2] is True
 
 
 def test_the_cards_name_the_next_deed(first_evening):

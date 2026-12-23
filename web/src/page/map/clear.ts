@@ -14,6 +14,10 @@ export interface Box {
 
 /** The boxes of paper that lie over the map, as the page marks them with their classes. */
 export const OVER_THE_MAP = ".placard, .slip, .map-tools, .map-legend, .side, .marks";
+/** The buttons that hang over a person or a thing on the map, which the names of people and their words keep clear of. */
+export const BUTTONS_ON_THE_MAP = ".map-chip .chip-stack";
+/** What lies over the map and is the map's own: the buttons that hang over it and the card that follows the pointer. */
+export const OF_THE_MAP = ".chip-layer, .tooltip";
 
 /** The space left between a name and the box it was moved clear of, in pixels. */
 const AIR = 3;

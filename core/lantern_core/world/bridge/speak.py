@@ -32,9 +32,15 @@ record of the town as the manager's (speaker ``"player"``), a prop made on the w
 and the prop is the listener's to tell on, so it spreads. A lie goes into the ledger of ``lies``,
 and the listener may catch it at once.
 
+The people a story can lay the deed on answer some tellings for themselves (``faces``): what is
+put to them of the night, and what is said of themselves, is not taken in as news. A note of the
+matter between the families (``account``) is told as it is, whichever way but ``sharpen``: nobody
+writes it down to tell on, and the person answers as ``account`` says.
+
 Events: ``told`` (``claim``, ``speaker``, ``listener``, ``prop``, ``path``, ``op``, ``modality``,
-and ``how`` and ``outcome``: ``took``, ``knew``, ``doubted`` or ``caught``). Rejected:
-``not_talking``, ``no_entry``, ``no_sharpen``, ``bad_claim``, ``refused``.
+and ``how`` and ``outcome``: ``took``, ``knew``, ``doubted`` or ``caught``, or of a person who
+answers for themselves ``faced``, ``cleared`` or ``owned``). Rejected: ``not_talking``,
+``no_entry``, ``no_sharpen``, ``bad_claim``, ``refused``.
 """
 
 from __future__ import annotations
@@ -47,8 +53,10 @@ from lantern_core.cognition.beliefs import SELF_SEEN, UNKNOWN, Belief, Claim
 from lantern_core.cognition.props import Prop, lineage
 from lantern_core.inputs import InputError
 from lantern_core.world.bridge import (
+    account,
     bonds,
     converse,
+    faces,
     lies,
     notebook,
     notes,
@@ -64,7 +72,13 @@ if TYPE_CHECKING:
 
 HOWS = ("faithful", "as_seen", "sharpen", "hide_source", "fabricate")
 SOURCES = (SELF_SEEN, UNKNOWN)  # what a made-up thing may say about where it comes from
-META = (repute.MADE[repute.LIED], repute.MADE[repute.BROKE])  # not for making up
+# not for making up: what the town says of the manager, and of who has owned up
+META = (
+    repute.MADE[repute.LIED],
+    repute.MADE[repute.BROKE],
+    faces.OWNED_PRED,
+    "recorded",  # the entry of a book, as the matter between the families has it
+)
 BLAME_TRUST = 6  # trust lost with a person who is told that they or their kin did wrong
 TOOK, KNEW, DOUBTED, CAUGHT = "took", "knew", "doubted", "caught"
 REACTIONS = {TOOK: "took_in", KNEW: "knew", DOUBTED: "doubted", CAUGHT: "caught"}
@@ -184,6 +198,8 @@ def plan_of(sim: Sim, body: dict[str, Any]) -> Plan | str:
     if modality == "assert" and prop.neg:
         modality = "deny"
     honest = belief.honest_source()
+    if account.is_note(prop.id):  # a note of the matter is told as it is
+        return "no_sharpen" if how == "sharpen" else Plan(prop, modality, honest, "belief")
     if how == "faithful":
         return Plan(prop, modality, honest, "belief")
     if how == "hide_source":
@@ -230,6 +246,30 @@ def hear(sim: Sim, index: int, plan: Plan, claim: Claim, overlay: notes.PropView
     return TOOK if kept else DOUBTED
 
 
+def _tell_in_the_matter(sim: Sim, body: dict[str, Any], person: str, claim: Claim) -> None:
+    """A note of the matter between the families stays between the manager and the people of its
+    table: the person takes it in, holds nothing that the town can pass on, and answers as
+    ``account`` says."""
+    sim.emit(
+        "told",
+        claim=claim.id,
+        speaker=PLAYER,
+        listener=person,
+        prop=claim.prop,
+        path=claim.path,
+        op=claim.op,
+        modality=claim.modality,
+        how=body["how"],
+        outcome=TOOK,
+    )
+    found = account.told(sim, person, claim.prop)
+    if found is None:
+        converse.reply(sim, REACTIONS[TOOK])
+    else:
+        converse.reply_line(sim, *found.line)
+    converse.ack(sim, body)
+
+
 def apply(sim: Sim, body: dict[str, Any]) -> None:
     section, social, lo = sim.state["player"], sim.state["social"], lore()
     found = converse.partner(sim)
@@ -267,11 +307,15 @@ def apply(sim: Sim, body: dict[str, Any]) -> None:
     section["told"].append([claim.id, person, plan.prop.id, body["how"], int(plan.lie), tick])
     if plan.lie:
         lies.log(section, claim, body["how"])
-    outcome = hear(sim, index, plan, claim, overlay)
-    if outcome != KNEW and blames(lo, plan.prop, person):
+    if account.is_note(plan.prop.id):
+        return _tell_in_the_matter(sim, body, person, claim)
+    own = faces.told(sim, index, person, plan.prop, body["how"])  # their own answer, or None
+    outcome = hear(sim, index, plan, claim, overlay) if own is None else own.outcome
+    blamed = own.unproven if own is not None else outcome != KNEW and blames(lo, plan.prop, person)
+    if blamed:
         repute.nudge(section, index, -BLAME_TRUST, "blame")  # as a neighbour's grudge
     if plan.lie and lies.check(sim, person):
-        outcome = CAUGHT
+        outcome, own = CAUGHT, None
     sim.emit(
         "told",
         claim=claim.id,
@@ -284,6 +328,10 @@ def apply(sim: Sim, body: dict[str, Any]) -> None:
         how=body["how"],
         outcome=outcome,
     )
-    if outcome != CAUGHT:  # a lie that is caught was answered, in the same words, by the catch
+    if outcome == faces.OWNED:
+        faces.own_up(sim, person)
+    if own is not None:
+        converse.reply_line(sim, faces.LINE, own.code)
+    elif outcome != CAUGHT:  # a lie that is caught was answered, in the same words, by the catch
         converse.reply(sim, REACTIONS[outcome])
     converse.ack(sim, body)

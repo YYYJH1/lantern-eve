@@ -74,9 +74,10 @@ test.describe("the button that skips to the next thing, on the real core", () =>
       await letGo(page);
       const waiting = await frameOf(page);
       expect(waiting.time).toMatchObject({ day: 4 });
-      // Nothing is left to do for a stretch: no task has a step now, and the button says when the next thing comes: the statement in public and
-      // the table for the heads are offered for this evening, the first on which they can be had, and for no evening before it.
-      expect(waiting.tasks.filter((t) => (t.state === "open" || t.state === "blocked") && t.action !== null)).toEqual([]);
+      // Nothing has to be done for a stretch: no task has a step now but the matter between the families, which is on the side, and the button says
+      // when the next thing comes: the statement in public and the table for the heads are offered for this evening, the first on which they can be
+      // had, and for no evening before it.
+      expect(waiting.tasks.filter((t) => (t.state === "open" || t.state === "blocked") && t.action !== null).map((t) => t.id)).toEqual(["t_old_account"]);
       const bar = page.getByTestId("btn-skip");
       await expect(bar).toHaveAttribute("aria-label", /^快进到第四天 1[5-7]:\d\d$/);
       await snap(page, "afternoon-waits", "zh-light-1280x760");
@@ -90,7 +91,7 @@ test.describe("the button that skips to the next thing, on the real core", () =>
       expect(seen.time.day).toBe(4);
       expect(seen.time.hour).toBeGreaterThanOrEqual(15);
       expect(seen.time.hour).toBeLessThanOrEqual(17);
-      expect(seen.tasks.some((t) => (t.state === "open" || t.state === "blocked") && t.action !== null)).toBe(true); // something is to be done now
+      expect(seen.tasks.some((t) => t.id !== "t_old_account" && (t.state === "open" || t.state === "blocked") && t.action !== null)).toBe(true); // something is to be done now
       expect(await paces(page)).toEqual([12, 1]);
       // The host ran the hours at the high pace: a long way of the game's clock in a short time.
       const rate = (reached.tick - began.tick) / ((reached.at - began.at) / 1000);

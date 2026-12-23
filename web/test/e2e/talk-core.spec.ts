@@ -39,7 +39,7 @@ test.describe("a request on the real core", () => {
     await untilHeld(page);
 
     // Someone who knows nothing of a matter says whom to ask, and the event of the answer names the person.
-    expect(await askByTag(page, "zhou_erlang")).toBe(true);
+    expect(await askByTag(page, "zhou_niangzi")).toBe(true);
     const asked = (await eventsOf(page, "asked")).at(-1);
     expect(asked).toMatchObject({ npc: "li_laotai", answer: "ignorant", pointer: "cha_laoban" });
     const name = page.getByTestId("talk-line").last().getByTestId("pointer");
@@ -84,23 +84,23 @@ test.describe("a request on the real core", () => {
     for (const verb of ["ask", "tell", "entrust"]) await expect(page.getByTestId(`verb-${verb}`)).toBeDisabled();
     await expect(page.getByTestId("verb-leave")).toBeEnabled();
     await expect(page.getByTestId("talk-time-note")).toHaveAttribute("data-paying", "true");
-    // She says no, in the core's words, where the preview was, and the answer took the minutes the preview said.
-    await expect(card).toHaveAttribute("data-phase", "result");
+    // She says no, in the core's words, under the words that asked, and the answer took the minutes the preview said.
+    await expect(card).toHaveCount(0);
     await expect(page.getByTestId("request-result")).toHaveAttribute("data-ok", "false");
     await expect(page.getByTestId("request-result")).toHaveText("×Granny Li needs you to do something first.");
     await expect(page.getByTestId("request-spent")).toHaveText("That took 20 minutes.");
     await expect(page.getByTestId("request-reply")).not.toBeEmpty();
     if (goes) {
-      // She had to go as it was said, as the card told: the talk is over, the world runs, and the answer is still there to read.
+      // She had to go as it was said, as the card told: the talk is over, the answer is still there to read, and the world waits.
       await expect(badge).toHaveCount(0);
-      await expect(page.getByTestId("talk-ended")).toBeVisible();
-      await expect(card).toHaveAttribute("data-phase", "result");
-      // The column is scrolled to it, where the player is looking, and not left with the card below the fold.
-      await expect(card).toBeInViewport({ ratio: 0.9 });
+      await expect(page.getByTestId("talk-gone")).toBeVisible();
+      // The log is at its foot, where the player is looking.
+      await expect(page.getByTestId("request-result")).toBeInViewport({ ratio: 0.9 });
       await expect(page.getByTestId("request-result")).toHaveText("×Granny Li needs you to do something first.");
-      await expect(page.getByTestId("status")).toHaveText("running");
+      await expect(page.getByTestId("status")).toHaveText("Time paused");
       await page.getByTestId("request-close").click();
-      await expect(page.getByTestId("talk-ended")).toHaveCount(0);
+      await expect(page.getByTestId("talk-gone")).toHaveCount(0);
+      await expect(page.getByTestId("status")).toHaveText("running");
     } else {
       // The world holds again once the minutes are paid for, and the acts are back.
       await expect(badge).toHaveAttribute("data-paying", "false");
@@ -117,7 +117,7 @@ test.describe("a request on the real core", () => {
     expect(lantern.pageErrors).toEqual([]);
   });
 
-  test("says that the person will have to go once a request is said, and the answer stays on the card, in view, when they have gone", async ({ lantern }) => {
+  test("says that the person will have to go once a request is said, and the answer stays on the sheet, in view, when they have gone", async ({ lantern }) => {
     test.setTimeout(300_000);
     const page = lantern.page;
     await startGame(lantern, GAME);
@@ -137,16 +137,17 @@ test.describe("a request on the real core", () => {
     await expect(page.getByTestId("request-leaves")).toHaveText("Granny Li will have to go once this is said");
     await expect(page.getByTestId("late-entrust")).toHaveText("Granny Li will have to go once this is said");
     await page.getByTestId("request-confirm").click();
-    // She says it, and goes: the talk is over and the world runs, and her answer is still where the player can read it.
+    // She says it, and goes: the talk is over, her answer is still where the player can read it, and the world waits until it is put away.
     await expect(page.getByTestId("talk-badge")).toHaveCount(0);
-    await expect(page.getByTestId("talk-ended")).toBeVisible();
-    await expect(card).toHaveAttribute("data-phase", "result");
+    await expect(page.getByTestId("talk-gone")).toBeVisible();
+    await expect(card).toHaveCount(0);
     await expect(page.getByTestId("request-result")).toHaveText("×Granny Li needs you to do something first.");
     await expect(page.getByTestId("request-reply")).not.toBeEmpty();
-    await expect(card).toBeInViewport({ ratio: 0.9 });
-    await expect(page.getByTestId("status")).toHaveText("running");
+    await expect(page.getByTestId("request-result")).toBeInViewport({ ratio: 0.9 });
+    await expect(page.getByTestId("status")).toHaveText("Time paused");
     await page.getByTestId("request-close").click();
-    await expect(page.getByTestId("talk-ended")).toHaveCount(0);
+    await expect(page.getByTestId("talk-gone")).toHaveCount(0);
+    await expect(page.getByTestId("status")).toHaveText("running");
     expect(lantern.pageErrors).toEqual([]);
   });
 
@@ -182,7 +183,8 @@ test.describe("a request on the real core", () => {
     await untilHeld(page);
     // The new card carries the new version.
     await page.getByTestId("request-confirm").click();
-    await expect(card).toHaveAttribute("data-phase", "result");
+    await expect(card).toHaveCount(0);
+    await expect(page.getByTestId("request-result")).toHaveCount(1);
     const sent = (await appliedActions(lantern)).filter((a) => a.type === "entrust");
     expect(sent).toHaveLength(2);
     expect(sent[1]?.version).toBeGreaterThanOrEqual(second.version);
@@ -413,11 +415,13 @@ test.describe("the notebook and the evening on the real core", () => {
     // player asks again at once (a few seconds of the test are hours of the game) and has Li Da before he goes home at eight.
     await talkTo(page, "li_da", 120_000, 300);
     await untilHeld(page);
-    // The card of the person has what the town says of them and, while they are in the talk, the hour they have to go.
-    const person = page.getByTestId("person-card");
-    await expect(person).toHaveAttribute("data-person", "li_da");
-    await expect(person.getByTestId("person-bio-text")).not.toBeEmpty();
-    await expect(person.getByTestId("person-leaves")).toBeVisible();
+    // The sheet has the hour they have to go at its head and what the town says of them behind About, and they have no card beside it.
+    await expect(page.locator('[data-testid="person-card"][data-person="li_da"]')).toHaveCount(0);
+    await expect(page.getByTestId("talk-head").getByTestId("talk-leaves")).toBeVisible();
+    const about = page.getByTestId("talk-about-panel");
+    await page.getByTestId("talk-about").click();
+    await expect(about.getByTestId("person-bio-text")).not.toBeEmpty();
+    await page.getByTestId("talk-about").click();
     await openRequest(page, "material");
     const card = page.getByTestId("request-card");
     await expect(card).toHaveAttribute("data-phase", "preview");
@@ -426,20 +430,18 @@ test.describe("the notebook and the evening on the real core", () => {
     expect(material.asks.en).toContain("they'll bring 4 poles by 7 tomorrow morning");
     expect(material.blockers).toEqual([]);
     await page.getByTestId("request-confirm").click();
-    await expect(card).toHaveAttribute("data-phase", "result");
+    await expect(card).toHaveCount(0);
     await expect(page.getByTestId("request-result")).toHaveAttribute("data-ok", "true");
     await expect(page.getByTestId("request-result")).toHaveText("Li Da agreed.");
     // What was promised is a line in the ledger, which is opened for the look and shut again, since it lies over the talk.
     await page.getByTestId("board-toggle").click();
     await expect(page.getByTestId("commitment")).toHaveCount(1);
     await page.getByTestId("board-toggle").click();
-    // What they agreed is in the card in a sentence: folded while the talk is on, and open when it is over (the twenty minutes the request takes
-    // may be the minutes in which the person has to go).
-    await expect(person).toHaveAttribute("data-person", "li_da");
-    const folded = person.getByTestId("person-facts");
-    if ((await folded.count()) > 0) await folded.locator("summary").click();
-    await expect(person.getByTestId("person-commitment-text")).toHaveText("Agreed to bring 4 poles of bamboo to the Stone Bridge by 7 tomorrow morning");
-    await expect(person.getByTestId("person-commitment")).toHaveAttribute("data-state", "promised");
+    // What they agreed is a sentence of what is known of them, behind About on the sheet, whether the talk is still on or they have gone (the
+    // twenty minutes the request takes may be the minutes in which the person has to go).
+    await page.getByTestId("talk-about").click();
+    await expect(about.getByTestId("person-commitment-text")).toHaveText("Agreed to bring 4 poles of bamboo to the Stone Bridge by 7 tomorrow morning");
+    await expect(about.getByTestId("person-commitment")).toHaveAttribute("data-state", "promised");
     // The hints of the day, in the order the core played it.
     const day = await hintsGiven(page);
     for (const [earlier, later] of [["blocked", "evening"], ["evening", "teach.speak"]] as const) {

@@ -19,7 +19,12 @@
                ``reached`` (the people whose beliefs go back to a telling of the manager's, in
                cast order), ``retold`` (the claims townsfolk made that rest on one), ``furthest``
                (the most hands a telling of the manager's got to, 1 being the person they told
-               themselves) and ``caught`` (``[prop, person, tick]`` for each lie that was caught).
+               themselves), ``caught`` (``[prop, person, tick]`` for each lie that was caught) and
+               ``words``, one for each row of ``told``: the words of the notebook's record that the
+               telling passed on, ``{"zh", "en"}``, where they are not the sentence of the prop (as
+               a boat that hit the railing is not "the boatman broke it"), else null. The record is
+               the one the notebook has of that prop at the end; a heavier or a made-up version
+               passes none on.
 ``said_of_me`` the claims in the record of the town about the manager: ``[claim, speaker,
                listener, prop, tick]``, in the order they were said.
 ``pledges``    the promises: ``[id, person, what, item, due, state]``.
@@ -37,6 +42,8 @@ from lantern_core.cognition.provenance import Trace, walk_back
 from lantern_core.world.bridge import goals_ending, notebook, repute, social
 from lantern_core.world.bridge.lore import PLAYER, lore
 
+AS_RECORDED = ("faithful", "as_seen", "hide_source")  # the ways that pass an entry on as it stands
+
 
 def _hops(trace: Trace) -> list[dict[str, Any]]:
     return [
@@ -52,6 +59,16 @@ def _hops(trace: Trace) -> list[dict[str, Any]]:
         }
         for hop in trace.hops
     ]
+
+
+def _words(mine: dict[str, Any], view: Any, prop_id: str, way: str) -> dict[str, str] | None:
+    """The words of the notebook's record of ``prop_id`` that a telling in ``way`` passed on, where
+    they are not the sentence of the prop."""
+    entry = notebook.by_prop(mine, prop_id)
+    if way not in AS_RECORDED or entry is None:
+        return None
+    said = notebook.record_text(view[prop_id], entry)
+    return None if said == notebook.sentence(view[prop_id]) else said
 
 
 def _true(world_state: dict[str, Any], prop: Prop) -> bool | None:
@@ -151,6 +168,7 @@ def ending_reveal(world_state: dict[str, Any]) -> dict[str, Any]:
             "retold": retold,
             "furthest": furthest,
             "caught": [list(row) for row in mine["caught"]],
+            "words": [_words(mine, view, row[2], row[3]) for row in told],
         },
         "said_of_me": said,
         "pledges": [

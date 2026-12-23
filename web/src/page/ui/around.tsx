@@ -1,14 +1,14 @@
-import { useCallback, useEffect, useState } from "preact/hooks";
-import { type Lang, t } from "../../i18n/index.ts";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
+import { type Lang, pick, t } from "../../i18n/index.ts";
 import { speechOffers } from "../flows.ts";
 import type { ViewFrame } from "../frame.ts";
-import type { Play } from "../play.ts";
+import type { Confirm, Play } from "../play.ts";
 import type { Scene } from "../scene.ts";
 import { type OffReason, readVerbsOff } from "../hud.ts";
 import { signalClass } from "./guide.tsx";
 import { actState, HINT, LABEL, MAP_ACTS, type MapAct, offWords } from "./map-acts.ts";
 import { lookGroups, otherGroups, Picker, type PickerGroup, type PickerOption } from "./picker.tsx";
-import { Underline } from "./ink.tsx";
+import { InkAct, Underline } from "./ink.tsx";
 
 /** Which of the acts outside a talk the frame offers now. */
 export function aroundVerbs(play: Play, enabled: ReadonlySet<string>): readonly MapAct[] {
@@ -17,6 +17,37 @@ export function aroundVerbs(play: Play, enabled: ReadonlySet<string>): readonly 
 }
 
 const PICKER_TITLE = { look: "picker.look.title", speak: "picker.speak.title" } as const;
+
+/** The small confirm of an act that is done at once and not taken back: what it does, where the act needs saying, and the two buttons of a request. */
+function ActConfirm({ confirm, lang, play }: { confirm: Confirm; lang: Lang; play: Play }) {
+  const yes = useRef<HTMLButtonElement>(null);
+  // It takes the keyboard as it opens, so that Enter says yes, and Escape says not now.
+  useLayoutEffect(() => {
+    yes.current?.focus({ preventScroll: true });
+    const onKey = (event: KeyboardEvent): void => {
+      if (event.key !== "Escape") return;
+      event.stopPropagation();
+      play.dismissConfirm();
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [play, confirm.act]);
+  const title = confirm.act === "rally" ? t("act.rally") : pick(confirm.name, lang);
+  return (
+    <section class="request act-confirm paper-slip" data-testid="act-confirm" data-act={confirm.act} role="dialog" aria-label={title}>
+      <h3 class="request-title">{title}</h3>
+      {confirm.act === "meal" ? null : <p class="act-confirm-line">{t(`confirm.${confirm.act}`)}</p>}
+      <div class="request-buttons">
+        <button type="button" class="ink-frame" ref={yes} data-testid="request-confirm" onKeyDown={(event) => (event.repeat ? event.preventDefault() : undefined)} onClick={() => play.confirmAct()}>
+          <span>{t("request.confirm")}</span>
+        </button>
+        <InkAct seed="act-cancel" data-testid="request-cancel" onClick={() => play.dismissConfirm()}>
+          {t("request.cancel")}
+        </InkAct>
+      </div>
+    </section>
+  );
+}
 
 export interface AroundProps {
   lang: Lang;
@@ -51,14 +82,29 @@ export function AroundYou({ lang, scene, frame, play, enabled }: AroundProps) {
   const may = wish !== null && on("speak");
   useEffect(() => {
     if (!may) return;
-    setOnly(play.flows.state.suggest?.kind ?? null);
+    const kind = play.flows.state.suggest?.kind ?? null;
     play.flows.takeSuggestion(null);
+    // The meal is one thing: its button has the confirm of the meal itself, and not a list with a button of the same name.
+    const meal = kind === "meal" ? (frame?.player?.offers.speak ?? []).find((offer) => offer.body?.kind === "meal") : undefined;
+    if (meal?.body != null) {
+      setChoosing(null);
+      play.askFirst({ act: "meal", body: meal.body, name: meal.name });
+      return;
+    }
+    play.dismissConfirm();
+    setOnly(kind);
     setChoosing("speak");
   }, [wish, may]);
   const stillOn = choosing === null || on(choosing);
   useEffect(() => {
     if (!stillOn) setChoosing(null);
   }, [stillOn]);
+  // A confirm goes with its act: what cannot be done any longer is not asked about.
+  const confirm = play.state.confirm;
+  const lapsed = confirm !== null && !on(confirm.act === "rally" ? "rally" : "speak");
+  useEffect(() => {
+    if (lapsed) play.dismissConfirm();
+  }, [lapsed]);
   // The reason is said for a few seconds, and goes when the act can be done after all.
   useEffect(() => {
     if (why === null) return;
@@ -75,6 +121,7 @@ export function AroundYou({ lang, scene, frame, play, enabled }: AroundProps) {
 
   const press = (act: MapAct): void => {
     const state = states.get(act);
+    play.dismissConfirm();
     if (state?.on !== true) {
       setChoosing(null);
       if (state?.reason != null) setWhy({ act, reason: state.reason });
@@ -89,7 +136,7 @@ export function AroundYou({ lang, scene, frame, play, enabled }: AroundProps) {
     }
     setChoosing(null);
     if (act === "listen") play.listen();
-    else play.rally();
+    else play.askRally();
   };
 
   const groups = (verb: "look" | "speak"): PickerGroup[] => {
@@ -102,6 +149,8 @@ export function AroundYou({ lang, scene, frame, play, enabled }: AroundProps) {
     if (verb === "look") play.look(option.id);
     // The full statement is made on the statement card, where the manager is asked first and sees the three choices.
     else if (option.body?.kind === "statement") play.flows.onCard?.();
+    // Laying out all that is held is asked about first. One piece of it is shown at once.
+    else if (option.body?.kind === "evidence" && option.body.evidence === undefined) play.askFirst({ act: "show", body: option.body, name: option.name });
     else if (option.body != null) play.other("speak", option.body, option.name);
     else play.other("speak", group.id === "notebook" ? { entry: option.id } : { choice: option.id }, option.name);
   };
@@ -136,6 +185,11 @@ export function AroundYou({ lang, scene, frame, play, enabled }: AroundProps) {
         <p class="around-why" role="status" data-testid="around-why" data-act={why.act} data-reason={why.reason}>
           {offWords(why.act, why.reason)}
         </p>
+      )}
+      {confirm === null || lapsed ? null : (
+        <div class="slips">
+          <ActConfirm confirm={confirm} lang={lang} play={play} />
+        </div>
       )}
       {choosing === null ? null : (
         <div class="slips">

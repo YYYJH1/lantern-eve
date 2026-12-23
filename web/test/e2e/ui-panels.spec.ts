@@ -146,7 +146,7 @@ test.describe("the bar under the page and the acts of the player", () => {
     await lantern.open(TOWN, { menu: false });
     await lantern.waitForTick(300);
     await fake.startTalk(page, "li_laotai", {}, ["leave", "ask", "tell", "promise"]);
-    const words = { en: { ask: "Ask around", entrust: "Ask a favour", tell: "Tell", leave: "Take your leave" }, zh: { ask: "打听", entrust: "请帮忙", tell: "说", leave: "告辞" } } as const;
+    const words = { en: { ask: "Ask around", entrust: "Ask a favour", tell: "Share a clue", leave: "Take your leave" }, zh: { ask: "打听", entrust: "请帮忙", tell: "讲见闻", leave: "告辞" } } as const;
     for (const verb of ["ask", "tell", "leave"] as const) {
       await expect(page.getByTestId(`verb-${verb}`)).toBeEnabled();
       await expect(page.getByTestId(`verb-${verb}`)).toHaveAttribute("title", /.+/);

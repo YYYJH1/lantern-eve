@@ -49,7 +49,7 @@ def test_a_call_costs_its_tokens_at_the_price_of_its_tier_rounded_up_in_each_par
     config = DEFAULT_CONFIG
     assert pricing.cost(config, "cheap", 1000, 0) == 150  # 0.15 yuan a million tokens in
     assert pricing.cost(config, "cheap", 0, 1000) == 1_500
-    assert pricing.cost(config, "strong", 1000, 1000) == 800 + 8_000
+    assert pricing.cost(config, "strong", 1000, 1000) == 800 + 2_000
     assert pricing.cost(config, "cheap", 1, 0) == 1  # 0.15 micro-yuan, rounded up
     assert pricing.cost(config, "cheap", 0, 1) == 2  # 1.5 micro-yuan, rounded up
     assert pricing.cost(config, "cheap", 1, 1) == 3  # the parts are rounded one by one

@@ -65,11 +65,11 @@ test.describe("the topic tags of a talk", () => {
     await expect(page.getByTestId("talk-line")).toHaveCount(2);
     await minutesPaid(page);
     const topics = await page.evaluate(() => (window.__lantern.client.state.frame?.player as { topics: Array<{ id: string; kind: string; label: { zh: string; en: string } }> }).topics);
-    // The core also lists what a person likes (`taste`), and the others have a group for it.
-    expect(new Set(topics.map((t) => t.kind))).toEqual(new Set(["entry", "thing", "place", "person", "taste"]));
+    // The core also lists what a person likes (`taste`) and the matter between the two families (`matter`), and the others have a group for each.
+    expect(new Set(topics.map((t) => t.kind))).toEqual(new Set(["entry", "thing", "matter", "place", "person", "taste"]));
 
     const chips = page.getByTestId("topic-chips");
-    const headings = { en: ["What you have noted", "Things", "Places", "People", "Likes"], zh: ["记下的事", "物件", "地方", "人", "喜好"] } as const;
+    const headings = { en: ["What you have noted", "Things", "Places", "People", "Likes", "Old matters"], zh: ["记下的事", "物件", "地方", "人", "喜好", "旧事"] } as const;
     const listed = topics.filter((t) => t.id !== "cha_laoban");
     for (const lang of ["en", "zh"] as const) {
       await lantern.setLang(lang);
@@ -281,7 +281,7 @@ test.describe("what the town says back to the dealings of the manager", () => {
     const cha = { zh: "茶馆老板娘", en: "Teahouse Keeper" };
     const happen = (event: Record<string, unknown>) => feed(page, [{ tick: 1, ...event }]);
     const cases: Array<[Record<string, unknown>, string, string]> = [
-      [{ kind: "told", speaker: "player", listener: "cha_laoban", outcome: "took" }, `${cha.en} believes it.`, `${cha.zh}信了。`],
+      [{ kind: "told", speaker: "player", listener: "cha_laoban", outcome: "took" }, `${cha.en} took it in.`, `${cha.zh}听进去了。`],
       [{ kind: "told", speaker: "player", listener: "cha_laoban", outcome: "knew" }, `${cha.en} knew that already.`, `${cha.zh}早就知道这事。`],
       [{ kind: "told", speaker: "player", listener: "cha_laoban", outcome: "doubted" }, `${cha.en} doubts it.`, `${cha.zh}不大信这话。`],
       [{ kind: "lie_caught", npc: "cha_laoban", prop: "p", trust: 2 }, `${cha.en} caught you in a lie.`, `${cha.zh}拆穿了你的谎话。`],
@@ -414,8 +414,9 @@ test.describe("the promises in the side column", () => {
     await expect(page.getByTestId("request-card")).toHaveAttribute("data-phase", "preview");
     await expect(page.getByTestId("pledge")).toHaveCount(0);
     await page.getByTestId("request-confirm").click();
-    // The note says what was promised, by which day: the one the town offered.
-    await expect(notes(page).filter({ hasText: "You promised" }).last()).toHaveText(`You promised Teahouse Keeper the honour of lighting the main lantern by day ${due}.`);
+    // The line under the words says what was promised, by which day (the one the town offered), and no note over the map says it a second time.
+    await expect(page.getByTestId("request-facts").last()).toHaveText(`You promised Teahouse Keeper the honour of lighting the main lantern by day ${due}.`);
+    await expect(notes(page).filter({ hasText: "You promised" })).toHaveCount(0);
     // The promises are in the ledger, which is open for the look and shut again, since it lies over the talk.
     await page.getByTestId("board-toggle").click();
     await expect(page.getByTestId("pledge")).toHaveCount(1);
@@ -445,7 +446,8 @@ test.describe("the promises in the side column", () => {
     await page.getByTestId("verb-context").click();
     await expect(page.getByTestId("request-card")).toHaveAttribute("data-phase", "preview");
     await page.getByTestId("request-confirm").click();
-    await expect(notes(page).last()).toHaveText("You've kept your promise to Teahouse Keeper.");
+    await expect(page.getByTestId("request-facts").last()).toHaveText("You've kept your promise to Teahouse Keeper.");
+    await expect(notes(page).filter({ hasText: "kept your promise" })).toHaveCount(0);
     await expect(page.getByTestId("pledge")).toHaveCount(0);
     // The promises are in the ledger, which the player opens to look.
     await page.getByTestId("board-toggle").click();
@@ -482,6 +484,7 @@ test.describe("the promises in the side column", () => {
 });
 
 test.describe("a reply that is slow to come", () => {
+  // These are the frames of a core that does not say who is thinking (no `player.thinking`), so that the notice of the host is what says it.
   const notice = (page: Page, code = "thinking") =>
     page.evaluate((c) => (window.__lantern.client as unknown as { onMessage(message: unknown): void }).onMessage({ type: "notice", code: c, message: "a reply is taking a while (r3)" }), code);
   test("is a calm line over the talk, in both languages, and not a toast; the person speaking ends it", async ({ lantern }) => {
@@ -494,9 +497,10 @@ test.describe("a reply that is slow to come", () => {
         ([line, happened]) => {
           const client = window.__lantern.client as unknown as { onMessage(message: unknown): void };
           const base = window.__lantern.client.state.frame as Record<string, unknown>;
+          const { thinking: _, ...player } = base.player as Record<string, unknown>;
           const frame = {
             ...base,
-            player: { ...(base.player as object), activity: "chat", talk: { npc: "cha_laoban", leaves_at: { hour: 12, minute: 5 } } },
+            player: { ...player, activity: "chat", talk: { npc: "cha_laoban", leaves_at: { hour: 12, minute: 5 } } },
             bubbles: line === null ? [] : [{ npc: "cha_laoban", until: 99999, text: line }],
           };
           client.onMessage({ type: "frame", tick: window.__lantern.client.state.simTick + 1, advanced: false, frame, events: happened, clock: { paused: true, rate: [1, 1] } });
@@ -549,7 +553,8 @@ test.describe("a reply that is slow to come", () => {
     await page.evaluate(() => {
       const client = window.__lantern.client as unknown as { onMessage(message: unknown): void };
       const base = window.__lantern.client.state.frame as Record<string, unknown>;
-      const frame = { ...base, player: { ...(base.player as object), activity: "chat", talk: { npc: "cha_laoban", leaves_at: { hour: 12, minute: 5 } } } };
+      const { thinking: _, ...player } = base.player as Record<string, unknown>;
+      const frame = { ...base, player: { ...player, activity: "chat", talk: { npc: "cha_laoban", leaves_at: { hour: 12, minute: 5 } } } };
       client.onMessage({ type: "frame", tick: window.__lantern.client.state.simTick + 1, advanced: false, frame, events: [], clock: { paused: true, rate: [1, 1] } });
     });
     await expect(page.getByTestId("dialogue-line")).toHaveText("What would you like to ask Teahouse Keeper?");

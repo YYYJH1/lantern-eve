@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Prepares what the page loads at run time but does not bundle, and the licence texts of what it carries:
 //   public/pyodide/       the Pyodide runtime, copied from node_modules/pyodide
-//   public/core/          the lantern-core wheel, built with uv, plus a manifest naming it
+//   public/core/          the lantern-core wheel, built with uv, plus a manifest naming it, with the version of the game it holds
 //   public/licenses/npm/  the licence text of every package the page is built from, copied from node_modules
 //                         (the texts of Pyodide and Python sit in public/licenses/ in git, and the fonts carry theirs)
 // Usage: node scripts/prepare-assets.mjs [pyodide|wheel|licenses]   (no argument does all three)
@@ -39,6 +39,25 @@ const PYODIDE_FILES = [
 
 const sha256 = (file) => createHash("sha256").update(readFileSync(file)).digest("hex");
 
+// Which version of the game the wheel holds: the version of the core and the digest of the content of the game the page plays. The page
+// compares both with those of a save, and `assemble-site.mjs` names each kept build by them. The core has no dependency, so it runs from the wheel.
+const DESCRIBE = `
+import json, sys
+sys.path.insert(0, sys.argv[1])
+import lantern_core
+from lantern_core import api
+print(json.dumps({"version": lantern_core.__version__, "content": api.Game(0, "bridge").header()["content_hash"]}))
+`;
+
+function describeWheel(file) {
+  const result = spawnSync("uv", ["run", "--no-project", "--python", ">=3.12", "python", "-I", "-c", DESCRIBE, file], {
+    encoding: "utf8",
+  });
+  if (result.error) throw result.error;
+  if (result.status !== 0) throw new Error(`could not read the version of the core wheel: ${result.stderr}`);
+  return JSON.parse(result.stdout.trim().split("\n").at(-1));
+}
+
 function preparePyodide() {
   if (!existsSync(join(pyodideSrc, "pyodide.mjs"))) {
     throw new Error("node_modules/pyodide is missing, run `npm ci` first");
@@ -74,9 +93,9 @@ function prepareWheel() {
   if (wheels.length !== 1) throw new Error(`expected one wheel in public/core, found ${wheels.length}`);
   const wheel = wheels[0];
   const file = join(coreOut, wheel);
-  const manifest = { wheel, sha256: sha256(file), bytes: statSync(file).size };
+  const manifest = { wheel, sha256: sha256(file), bytes: statSync(file).size, ...describeWheel(file) };
   writeFileSync(join(coreOut, "manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`);
-  console.log(`core wheel: ${wheel} (${manifest.bytes} bytes)`);
+  console.log(`core wheel: ${wheel} (${manifest.bytes} bytes), version ${manifest.version}`);
 }
 
 // The standard MIT text without its copyright line, for a package that declares MIT and ships no licence file.

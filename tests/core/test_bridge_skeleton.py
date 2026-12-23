@@ -32,6 +32,7 @@ from lantern_core.kernel import Kernel
 from lantern_core.replay import Recorder, rebuild
 from lantern_core.world import SCENARIOS, create_world
 from lantern_core.world.bridge import clock, order, weather
+from lantern_core.world.bridge import world as bridge_world
 from lantern_core.world.bridge.world import DEFAULT_CONFIG, FRAME_KEYS, BridgeWorld
 
 TESTS = Path(__file__).resolve().parents[1]
@@ -451,7 +452,7 @@ def test_the_scenario_is_registered_next_to_m0_and_the_config_has_its_defaults()
         "price_cheap_in": 150_000,
         "price_cheap_out": 1_500_000,
         "price_strong_in": 800_000,
-        "price_strong_out": 8_000_000,
+        "price_strong_out": 2_000_000,
     }
     game = bridge(1)
     assert game.header()["config"] == DEFAULT_CONFIG and game.header()["scenario"] == "bridge"
@@ -480,18 +481,26 @@ def test_the_content_hash_covers_the_town_the_cast_the_script_the_clock_and_the_
     assert world.content_hash() == canon.digest(changed)
 
 
-def test_the_revised_introductions_keep_the_published_bridge_save_hash():
+def test_a_save_carries_the_digest_of_its_own_content():
     game = bridge(1)
     world = world_of(game)
-    published = "b15fc24032bd7d6b08c89a44c0b42543fefefc7c6599b692240bb91f656f8123"
-    assert world.content_hash() == published
-    assert canon.digest(world.content()) != published
+    digest = canon.digest(world.content())
+    assert world.content_hash() == digest
     state = json.loads(game.snapshot_json())
-    assert state["content_hash"] == published
+    assert state["content_hash"] == digest
     assert Kernel.restore(state).hash() == game.hash()
     state["content_hash"] = "0" * 64
     with pytest.raises(ValueError, match="different scenario content"):
         Kernel.restore(state)
+
+
+def test_a_change_of_words_can_keep_the_digest_the_saves_carry(monkeypatch):
+    world = BridgeWorld()
+    earlier = "0" * 64
+    monkeypatch.setitem(
+        bridge_world._COMPATIBLE_CONTENT_HASHES, canon.digest(world.content()), earlier
+    )
+    assert world.content_hash() == earlier
 
 
 # ------------------------------------------------------------------------------ determinism

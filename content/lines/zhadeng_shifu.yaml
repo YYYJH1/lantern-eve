@@ -136,6 +136,11 @@ lines:
   gift_dislike:
     - {zh: "{item}我这儿用不上，灯可不喝这个。", en: "I've no use for {item}. Lanterns don't drink."}
     - {zh: "{item}我不沾，扎灯得手稳。心意我领了。", en: "I don't touch {item}. Lantern work needs a steady hand. Thank you all the same."}
+helping:
+  will_wait:
+    - {zh: "好，我愿意去。再有{n}个熟人先去，我放下手上这盏灯就来。", en: "Very well, I'm willing. When I see {faces} there, I'll put this lantern down and come."}
+  will_call:
+    - {zh: "好，我愿意去。你一招呼，我放下手上这盏灯就来。", en: "Very well, I'm willing. Put out the call, and I'll put this lantern down and come."}
 frames:
   seen:
     - {zh: "{line}。我当时就在一旁，看得仔细。", en: "{line}. I got a good look at it."}
@@ -167,3 +172,64 @@ frames:
 hedges:
   - {zh: 我估摸着, en: "I'd guess"}
   - {zh: 大约, en: "I'd say"}
+greet:
+  - id: new
+    when: [{kind: acquainted, is: new}]
+    lines:
+      - {zh: "总管来啦？我正忙着灯呢，看归看，可别上手。", en: "Is that the Manager? I'm busy with the lanterns. Look all you like, but don't touch."}
+  - id: broken
+    when: [{kind: promised, state: broken}]
+    lines:
+      - {zh: "你应下的事没影儿，灯可不等人。", en: "There's no sign of what you promised, and lanterns won't wait."}
+  - id: tonight
+    when: [{kind: after, day: 5, hour: 6}, {kind: wish_granted}]
+    once: true
+    lines:
+      - {zh: "头灯我挑好了，竹骨轻，举一路也不累。", en: "I've picked out the first lantern. The frame's light. I can carry it the whole way."}
+  - id: taken
+    when: [{kind: after, day: 5, hour: 6}, {kind: role_taken, role: lead_lanterns}]
+    once: true
+    lines:
+      - {zh: "领队给了别人呀。行，跟那位说一声，灯要举稳，架子轻，怕晃。", en: "Somebody else is leading, then. Fine. Tell whoever it is to hold the lantern steady. The frame's light, and it sways."}
+  - id: festival
+    when: [{kind: after, day: 5, hour: 15}]
+    lines:
+      - {zh: "主灯抬过去了，就等点灯了。", en: "The main lantern's in place. All it needs now is lighting."}
+  - id: truth
+    when: [{kind: flag, flag: truth_told}]
+    once: true
+    lines:
+      - {zh: "桥的事说清了就好，李二也能安心糊灯了。", en: "I'm glad the bridge business is settled. Now Li Er can paste lanterns in peace."}
+  - id: bridge
+    when: [{kind: flag, flag: bridge_fixed}]
+    once: true
+    lines:
+      - {zh: "桥通了，灯队不用绕路。灯怕磕，少走一步是一步。", en: "With the bridge open the parade can go straight over. Lanterns can't take knocks. Every step saved helps."}
+  - id: kept
+    when: [{kind: promised, state: kept}]
+    once: true
+    lines:
+      - {zh: "你说话算数，扎灯坊的人都看在眼里。", en: "You kept your word. Everyone at the workshop noticed."}
+  - id: again
+    when: [{kind: acquainted, is: today}]
+    lines:
+      - {zh: "还要问？你说吧。", en: "Something else? Go on."}
+  - id: plain
+    lines:
+      - {zh: "你说，我听着呢。灯的事回头再忙。", en: "Go on, I'm listening. The lanterns can wait a minute."}
+      - {zh: "等灯纸干，我还有一会儿工夫。", en: "I've a moment while the paper dries."}
+chat:
+  - id: festival
+    when: [{kind: after, day: 5, hour: 15}]
+    lines:
+      - {zh: "晚上看灯，站远一步才好看。", en: "Stand one step further back tonight. Lanterns look best that way."}
+  - id: plain
+    lines:
+      - {zh: "我糊灯去了。", en: "Back to my lanterns."}
+      - {zh: "路上当心。", en: "Careful as you go."}
+epilogue:
+  - id: night
+    when: [{any: [{kind: flag, flag: bridge_fixed}, {kind: flag, flag: detour_done}]}]
+    text: {zh: "灯会散了，扎灯师傅挨家去收灯架，一边收一边琢磨明年扎什么。", en: "When it was over, the lantern maker went from door to door collecting the frames, already working out what to make next year."}
+  - id: plain
+    text: {zh: "主灯一夜没点。扎灯师傅给它罩上布，在旁边坐了很久。", en: "The main lantern was never lit. The lantern maker covered it with a cloth and sat beside it for a long while."}

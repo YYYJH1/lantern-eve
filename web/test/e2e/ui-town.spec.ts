@@ -1,7 +1,7 @@
 import { chromium, type Page } from "@playwright/test";
 import { CELL, CELL_DEPTH } from "../../src/page/map/projection.ts";
 import { expect, LanternPage, type LanternPage as Lantern, test } from "../support/fixtures.ts";
-import { clearTheMap } from "../support/play.ts";
+import { clearTheMap, clickCell, riverCell } from "../support/play.ts";
 
 // This spec looks at the map, so its pages draw it.
 test.use({ map: true });
@@ -410,7 +410,8 @@ test.describe("the town on the map", () => {
     await lantern.setLang("zh");
     await expect(page.getByTestId("person-name")).toHaveText("茶馆老板娘");
 
-    await canvas.click({ position: { x: 20, y: 20 } });
+    const water = await riverCell(page);
+    await clickCell(page, water.x, water.y);
     await expect.poll(async () => (await canvasData(page)).selected).toBe("");
     await expect(page.getByTestId("person-card")).toHaveCount(0);
     // The tooltip and the cards are placed by script, which the policy allows, as it allows no style attribute.

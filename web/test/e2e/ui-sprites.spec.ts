@@ -4,7 +4,7 @@ import { pieceColour } from "../../src/page/map/palette.ts";
 import { CELL, CELL_DEPTH } from "../../src/page/map/projection.ts";
 import { NAMED_FIGURES, PLAYER_SPRITE } from "../../src/page/map/sprites.ts";
 import { expect, LanternPage, test } from "../support/fixtures.ts";
-import { hideTheSlip, mouseOnMap, onTheMap } from "../support/play.ts";
+import { clickCell, hideTheSlip, mouseOnMap, onTheMap, riverCell } from "../support/play.ts";
 import * as fake from "../support/slice.ts";
 import { alphaOfFrame, atlasTexel, clearPoint, clearStage, drawing, flatPoint, inject, mapStats, MANIFEST, MORNING, near, NIGHT, sampleAt, solidPoints, spread, stand } from "../support/sprites.ts";
 import { scaled } from "../support/time-scale.ts";
@@ -520,7 +520,8 @@ test.describe("a person who is picked or under the pointer is outlined and named
       await canvasOf(lantern).hover({ position: other });
       await expect.poll(async () => (await drawing(page)).nameTags.map((t) => [t.name, t.picked]).sort()).toEqual([[names.li_er, true], [names[otherId], false]].sort());
       // The empty ground takes the pick away, and the outline and the tags with it.
-      await canvasOf(lantern).click({ position: { x: 5, y: 5 } });
+      const water = await riverCell(page);
+      await clickCell(page, water.x, water.y);
       await expect.poll(async () => (await drawing(page)).nameTags).toEqual([]);
       expect((await drawing(page)).people.some((p) => p.outlined)).toBe(false);
       expect(lantern.pageErrors).toEqual([]);
@@ -635,6 +636,9 @@ test.describe("picking on the map", () => {
     const page = lantern.page;
     await openTown(lantern);
     await spyOnGround(page);
+    // The tag of a person is that person, so everyone stands in a far corner while the buildings are clicked.
+    const people = await page.evaluate(() => (window.__lantern.client.state.frame as unknown as { npcs: Array<{ id: string }> }).npcs.map((n) => n.id));
+    await stand(page, Object.fromEntries(people.map((id) => [id, { x: 55, y: 33 }])));
     // The cells of a footprint are the building, for the houses, the teahouse and the pier.
     const clicks: Array<[string, number, number]> = [
       ["p_li_house", 4, 3],

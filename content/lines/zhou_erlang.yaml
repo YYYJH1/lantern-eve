@@ -140,6 +140,11 @@ lines:
   gift_dislike:
     - {zh: "对不住，{item}我不沾。您的心意我领了。", en: "Sorry, I don't touch {item}. But thank you for the thought."}
     - {zh: "{item}就不用了，对不住。我哥倒是爱喝。", en: "No {item} for me, sorry. My brother's the one who drinks."}
+helping:
+  will_wait:
+    - {zh: "我愿意去的。容我等一等，再有{n}个熟人先去，我就跟上。", en: "I'd be glad to. Let me wait until I see {faces} there, and then I'll come."}
+  will_call:
+    - {zh: "我愿意去的。等您招呼街坊，我就跟着来。", en: "I'd be glad to. When you call the neighbours out, I'll come with them."}
 frames:
   seen:
     - {zh: "{line}。正巧那时我也在场。", en: "{line}. I happened to see it too."}
@@ -171,3 +176,70 @@ frames:
 hedges:
   - {zh: 怕是, en: I think}
   - {zh: 多半, en: "I'd guess"}
+greet:
+  - id: new
+    when: [{kind: acquainted, is: new}]
+    lines:
+      - {zh: "总管好，我是周家老二。家里的事我做不得主，跑跑腿还行。", en: "Hello, Manager. I'm the younger Zhou son. I've no say at home, but I can run errands."}
+  - id: broken
+    when: [{kind: promised, state: broken}]
+    lines:
+      - {zh: "总管，上回说好的那件事……对不住，我不是催您。", en: "About what you promised, Manager... Sorry. I don't mean to press you."}
+  - id: tonight
+    when: [{kind: after, day: 5, hour: 6}, {kind: wish_granted}]
+    once: true
+    lines:
+      - {zh: "今晚我上去吹笛子。要是吹错了，您就当没听见。", en: "I'm playing the flute tonight. If I hit a wrong note, please pretend you didn't hear."}
+  # once, at the first talk after they know of the clan book: the words are `account.after`
+  - {id: book, when: [{kind: book_mended}], once: true, words: account}
+  - id: festival
+    when: [{kind: after, day: 5, hour: 15}]
+    lines:
+      - {zh: "今晚的灯，我想到桥头去看。", en: "I'd like to watch the lanterns from the bridge tonight."}
+  - id: truth
+    when: [{kind: flag, flag: truth_told}]
+    once: true
+    lines:
+      - {zh: "事情讲清楚了，两家往后说话也容易些。", en: "Now that it's been explained, it will be easier for the families to talk."}
+  - id: peace
+    when: [{kind: flag, flag: reconcile_seen}]
+    once: true
+    lines:
+      - {zh: "李家的竹子好，这话是我爹说的。我还是头一回听见。", en: "My father said that the Lis grow good bamboo. That's a first."}
+  - id: bridge
+    when: [{kind: flag, flag: bridge_fixed}]
+    once: true
+    lines:
+      - {zh: "桥修好了，去对岸办事不用等船了。", en: "With the bridge mended I needn't wait for the ferry to do my errands."}
+  - id: kept
+    when: [{kind: promised, state: kept}]
+    once: true
+    lines:
+      - {zh: "叫您费心了，我记着。", en: "You went to some trouble for that. I won't forget it."}
+  - id: again
+    when: [{kind: acquainted, is: today}]
+    lines:
+      - {zh: "总管，还有什么我能帮上的？", en: "Is there something else I can do, Manager?"}
+  - id: plain
+    lines:
+      - {zh: "总管请说。", en: "Please go on, Manager."}
+      - {zh: "您别客气，问就是了。", en: "Don't stand on ceremony. Just ask."}
+chat:
+  - id: festival
+    when: [{kind: after, day: 5, hour: 15}]
+    lines:
+      - {zh: "晚上桥头见。", en: "I'll see you at the bridge tonight."}
+  - id: plain
+    lines:
+      - {zh: "那我不耽搁您了。", en: "I won't keep you."}
+      - {zh: "您慢走。", en: "Goodbye, Manager."}
+epilogue:
+  - id: peace
+    when: [{kind: flag, flag: reconciled}]
+    text: {zh: "周家二郎往后去对岸办事，能从李家门前走，不用再绕路了。", en: "From then on Zhou Erlang could walk past the Li house on an errand, and no longer went the long way round."}
+  - id: bridge_apart
+    when: [{kind: flag, flag: bridge_fixed}, {not: {kind: flag, flag: reconciled}}, {not: {kind: slighted, family: fam_zhou}}]
+    at: east
+    text: {zh: "周家二郎在桥头看灯，看到很晚。家里人出来叫了两回，二郎才肯回家。", en: "Zhou Erlang watched the lanterns from the bridge until late. Someone from home had to come out and call twice before Zhou Erlang would go in."}
+  - id: plain
+    text: {zh: "周家二郎那晚没出门。屋里有人吹笛子，吹了半支就停了。", en: "Zhou Erlang stayed in that night. Somebody in the house was playing the flute, and stopped halfway through the tune."}

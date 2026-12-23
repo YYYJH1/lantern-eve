@@ -52,7 +52,7 @@ const NAMED = [
   { npc: "mujiang", place: "p_carpenter_home" },
 ];
 
-const festival = (over: Partial<Festival> = {}): Festival => ({ route: "bridge", together: true, lighter: ["li_laotai", "zhou_zhanggui"], bearers: BEARERS, named: NAMED, ...over });
+const festival = (over: Partial<Festival> = {}): Festival => ({ route: "bridge", together: true, lighter: ["li_laotai", "zhou_zhanggui"], bearers: BEARERS, named: NAMED, given: false, beside: [], leader: "", gong: "", speaker: "", words: null, stalls: [], programme: [], slighted: "", ...over });
 
 const total = (bearers: Record<string, number>): number => Object.values(bearers).reduce((sum, n) => sum + n, 0);
 const SCENE = TOWN_SCENE;
@@ -205,7 +205,7 @@ test.describe("how many people are drawn, and where they live", () => {
     const kinds = new Set(plan.bearers.map((b) => b.kind));
     expect(kinds).toEqual(new Set(["townsman", "townswoman", "child"]));
     for (const b of plan.bearers) {
-      expect(b.glow).toBe(b.district === "p_li_house" ? "red" : b.district === "p_zhou_house" ? "blue" : "gold");
+      expect(b.glow).toBe(b.district === "p_li_house" ? "blue" : b.district === "p_zhou_house" ? "red" : "gold");
       // the houses west of the river are the Li side, those east of it the Zhou side
       const west = ["p_li_house", "p_accountant_home", "p_carpenter_home", "p_xiaoman_home"].includes(b.district);
       expect(b.camp).toBe(west ? "li" : "zhou");

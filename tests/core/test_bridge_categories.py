@@ -15,9 +15,10 @@ ROOT = Path(__file__).resolve().parents[2]
 CLASSES = (1, 2, 3, 4)  # the classes a host has
 
 
-def test_the_names_are_the_four_kinds_of_asking_with_the_class_of_each():
+def test_the_names_are_the_kinds_of_asking_with_the_class_of_each():
     assert categories.QUEUE_CLASS == {
         "reply": 1,  # the reply the player waits for
+        "intent": 1,  # what a typed sentence means, which the player waits for too
         "prefetch": 2,  # made ahead, near the player
         "director": 3,
         "paper": 3,
@@ -26,6 +27,7 @@ def test_the_names_are_the_four_kinds_of_asking_with_the_class_of_each():
     named = tuple(categories.QUEUE_CLASS)
     assert named == (
         categories.REPLY,
+        categories.INTENT,
         categories.PREFETCH,
         categories.DIRECTOR,
         categories.PAPER,

@@ -38,12 +38,15 @@ score of ``persuade`` fell short, ``refused``), today, and the numbers have not 
 request would only be answered with "I have said it already"), if the script gives them a return
 (``ask`` of the cast, one promise: a stall, a role, a wage or a place in the programme) and the
 manager still holds it. Of several such requests it is the one turned down last. ``wants`` is then
-``{"key", "token", "asks", "request": offer, "offer": offer}``: the request they turned down
-(``asks`` is its words, naming the person) and the promise to make, as an offer of ``promise``. The
-promise is made with the action ``promise`` and its body; a promise moves the numbers (a promise in
-hand counts, ``persuade.weigh``), so ``wants`` is gone and the request, put again or previewed again
-(``preview``), is weighed anew. What is promised is counted for nothing until it is made. The return
-asked is kept when it is asked (``note_ask``, called where the request is turned down), so that the
+``{"key", "token", "asks", "request": offer, "offer": offer, "again": bool}``: the request they
+turned down (``asks`` is its words, naming the person) and the promise to make, as an offer of
+``promise``, and in ``again`` whether the manager has promised them the same thing already (the same
+``what`` and ``item``, in a promise that is open or kept), so that it is more of it that they ask.
+The promise is made with the action ``promise`` and its body; a promise moves the numbers (a
+promise in hand counts, ``persuade.weigh``), so ``wants`` is gone and the request, put again or
+previewed again (``preview``), is weighed anew. What is promised is counted for nothing until it is
+made. The return asked is kept when it is asked (``note_ask``, called where the request is turned
+down), so that the
 book of the people can say what each person asked after the talk is over (``encounters``); nothing
 reads that record but the frame. ``token`` changes whenever the numbers move and the person turns
 the request down again, so a page that has put the answer aside can tell a new question from the old
@@ -284,8 +287,15 @@ def wants(
             "asks": request["label"],
             "request": request,
             "offer": offer,
+            "again": _again(section, person, offer),
         }
     return None
+
+
+def _again(section: dict[str, Any], person: str, offer: dict[str, Any]) -> bool:
+    """Whether the manager has promised ``person`` what ``offer`` would promise already."""
+    body = offer["body"]
+    return pledges.promised(section, person, body["what"], body.get("item", ""))
 
 
 def note_ask(
@@ -306,7 +316,8 @@ def note_ask(
     if offer is None or any(pending["npc"] == person for pending in section["pending"]):
         return
     target = detail if kind == "persuade" else ""
-    encounters.record_ask(section, person, tick, offer["body"], kind, target)
+    again = _again(section, person, offer)
+    encounters.record_ask(section, person, tick, offer["body"], kind, target, again)
 
 
 def refused_for_trust(world: Any, world_state: dict[str, Any], person: str, day: int) -> bool:

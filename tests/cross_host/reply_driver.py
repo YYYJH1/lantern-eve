@@ -5,10 +5,15 @@ under CPython and under Pyodide.
 a conversation) with a host that answers the requests of the core. The manager's words go with the
 actions that take words, so that the judge of the wording is asked as well. The host is a table:
 what a request gets, and how many calls later, depends only on its id and on how many requests came
-before it, so a run is a function of the seed. A request is answered with a line that passes, a line
-that is refused and then repaired, a line that is refused twice, text that is no reply at all, a
-timeout or an error; a judgement with a score, a score past the limit, something that is no
-judgement, or nothing at all.
+before it, so a run is a function of the seed. An added sentence (below) is short and is back at the
+next call: the script goes on to its next action at once, and a later one would mostly find another
+line on show. A question or a telling is answered with a line
+that passes, the line it was given over again, a line that is refused and then repaired, a line that
+is refused twice, text that is no reply at all, a timeout or an error. The sentence added to the
+answer to a request or a promise gets a table of its own: a sentence that passes, two empty strings
+(nothing to add), a sentence about that night that is then repaired or refused again, text that is
+no JSON, a timeout or an error. A judgement gets a score, a score past the limit, something that is
+no judgement, or nothing at all.
 
 ``run`` returns the state hash after every call, which is what the cross-host test compares call for
 call, and a summary of what happened.
@@ -21,6 +26,8 @@ import json
 from typing import Any
 
 import persuade_driver as base
+
+from lantern_core.world.bridge import prompts, replies
 
 SEED = base.SEED
 TICKS = 2070  # the first day: the talks with the head of the Zhou family, Granny Li, the watchman
@@ -52,10 +59,32 @@ SPLICE = json.dumps(
     },
     ensure_ascii=False,
 )
+AGAIN = "again"  # stands for the plain words of the request, said over again
 # what a first try gets, in turn; and what a repair gets after a first try that failed
-REPLIES = (WINDY, HEARD, SPLICE, "no json here", ("timeout", ""), ("error", "http_500"), HEARD)
+REPLIES = (SPLICE, HEARD, AGAIN, "no json here", ("timeout", ""), ("error", "http_500"), HEARD)
+REPAIRS = (WINDY, "{")
+# the same for the sentence that is added to the answer to a request or a promise
+SENTENCE = '{"line": {"zh": "您有心了。", "en": "That is kind of you."}}'
+NIGHT = '{"line": {"zh": "那晚我在家呢。", "en": "I was at home that night."}}'
+NOTHING = '{"line": {"zh": "", "en": ""}}'
+TAILS = (SENTENCE, NIGHT, NOTHING, "no json here", ("timeout", ""), ("error", "http_500"))
+TAIL_REPAIRS = (NIGHT, SENTENCE)
 JUDGEMENTS = ('{"score": 7}', ("timeout", ""), '{"score": -4}', '{"score": 25}', "nothing useful")
+TABLES = {
+    "judge": JUDGEMENTS,
+    "reply": REPLIES,
+    "repair": REPAIRS,
+    "tail": TAILS,
+    "tail_repair": TAIL_REPAIRS,
+}
 DELAYS = (1, 2, 4, 1, 3, 6)
+TAIL_DELAY = 1
+
+
+def over_again(request: dict[str, Any]) -> str:
+    """The reply that says the plain words of the request over again."""
+    line = prompts.offered(request["messages"]).line
+    return json.dumps({"acts": [], "line": line}, ensure_ascii=False)
 
 
 def with_words() -> list[base.Beat]:
@@ -73,7 +102,7 @@ class Host:
     def __init__(self) -> None:
         self.waiting: list[tuple[int, dict[str, Any], str, str]] = []
         self.taken = 0
-        self.counts = {"judge": 0, "repair": 0, "reply": 0}
+        self.counts = dict.fromkeys(TABLES, 0)
         self.kinds: dict[str, int] = {}
 
     def take(self, requests: list[dict[str, Any]], calls: int) -> None:
@@ -82,14 +111,22 @@ class Host:
             self.taken += 1
             verb = request["interaction_id"].split(":", 1)[0]
             repair = request["messages"][-1]["content"].startswith("[contract check]")
-            kind = "judge" if verb == "judge" else "repair" if repair else "reply"
-            table = {"judge": JUDGEMENTS, "repair": (WINDY, "{"), "reply": REPLIES}[kind]
+            if verb == "judge":
+                kind = "judge"
+            elif verb in replies.WORDED:
+                kind = "tail_repair" if repair else "tail"
+            else:
+                kind = "repair" if repair else "reply"
+            table = TABLES[kind]
             item = table[self.counts[kind] % len(table)]
+            if item is AGAIN:
+                item = over_again(request)
             self.counts[kind] += 1
             status, text = ("ok", item) if isinstance(item, str) else item
             key = f"{kind}:{status}"
             self.kinds[key] = self.kinds.get(key, 0) + 1
-            self.waiting.append((calls + DELAYS[n % len(DELAYS)], request, status, text))
+            delay = TAIL_DELAY if verb in replies.WORDED else DELAYS[n % len(DELAYS)]
+            self.waiting.append((calls + delay, request, status, text))
 
     def due(self, calls: int) -> list[dict[str, Any]]:
         """The bodies of the results that fall due at the next call."""

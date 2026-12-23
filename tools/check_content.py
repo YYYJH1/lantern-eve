@@ -63,11 +63,11 @@ import town_content
 import voice_content
 from lantern_core import canon
 from lantern_core.cognition._fields import ShapeError
+from lantern_core.cognition.props import AT_PRED, mutation_problem
 from lantern_core.cognition.props import Prop as CoreProp
 from lantern_core.cognition.props import PropBook as CoreBook
 from lantern_core.cognition.props import Registry as CoreRegistry
 from lantern_core.cognition.props import Tables as CoreTables
-from lantern_core.cognition.props import mutation_problem
 from lantern_core.cognition.rules import SpecRule as CoreRule
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -239,7 +239,15 @@ class Evidence(Strict):
     label_en: str
     supports: list[str] = Field(min_length=1)
     refutes: list[str] = Field(default_factory=list)
-    acquire: Acquire
+    # how the item is got; an item without it is had only as a person owns up (`faces`)
+    acquire: Acquire | None = None
+
+    @model_serializer(mode="wrap")
+    def leave_out_acquire_if_unset(self, handler: Any) -> dict[str, Any]:
+        data: dict[str, Any] = handler(self)
+        if data.get("acquire") is None:
+            data.pop("acquire", None)
+        return data
 
 
 class EvidenceSet(Strict):
@@ -427,6 +435,8 @@ class TaskWindow(Strict):
     # Conditions that, all holding today, spend today's time: the window is then that of the next
     # day (a window of every day) or none (a window of one day). Left out where a window has none.
     unless: list[dict[str, Any]] = Field(default_factory=list)
+    # Conditions under which the task has the window at all. Left out where a window has none.
+    when: list[dict[str, Any]] = Field(default_factory=list)
 
     @model_serializer(mode="wrap")
     def leave_out_what_is_not_said(self, handler: Any) -> dict[str, Any]:
@@ -435,6 +445,8 @@ class TaskWindow(Strict):
             data.pop("days", None)
         if not data.get("unless"):
             data.pop("unless", None)
+        if not data.get("when"):
+            data.pop("when", None)
         return data
 
 
@@ -459,6 +471,7 @@ class Task(Strict):
     done: list[dict[str, Any]] = Field(default_factory=list)
     stale: list[dict[str, Any]] = Field(default_factory=list)
     again: bool = False  # opens again, as a new round, when `appears` holds once more
+    aside: bool = False  # never followed in the place of another task
     # A task of the manager's promises is written once, with `per: pledge`, and made into one task
     # for each of the first PLEDGE_CARDS promises (`expand_pledge_tasks`): `t_keep` is `t_keep_1`
     # to `t_keep_20`, each with `pledge` the number of its promise. `lapse` is what the bar says
@@ -466,6 +479,7 @@ class Task(Strict):
     per: Literal["pledge"] | None = None
     pledge: int | None = Field(default=None, ge=1, le=PLEDGE_CARDS)
     lapse: Words | None = None
+    panel: Literal["tonight"] | None = None  # the sheet the page opens from the card of the task
 
     @field_validator("why", "next", "action", mode="before")
     @classmethod
@@ -477,7 +491,9 @@ class Task(Strict):
         data: dict[str, Any] = handler(self)
         if not data.get("again"):
             data.pop("again", None)
-        for key in ("per", "pledge", "lapse"):  # only the tasks of the promises say them
+        if not data.get("aside"):
+            data.pop("aside", None)
+        for key in ("per", "pledge", "lapse", "panel"):  # only the tasks that have them say them
             if data.get(key) is None:
                 data.pop(key, None)
         return data
@@ -665,6 +681,192 @@ class Gift(Strict):
     gain: int = Field(ge=1, le=30)
 
 
+class Laters(Strict):
+    """A person with two lines for coming back: ``days`` before the day it opens, ``hours`` on a
+    day it opens or has been open."""
+
+    days: Words
+    hours: Words
+
+
+class SeenWords(Words):
+    who: str
+    prop: str
+
+
+class Witnesses(Strict):
+    """What the people who saw something say (``world/bridge/witnesses.py``)."""
+
+    say: dict[str, Words] = Field(default_factory=dict)  # by item, when it is handed over
+    none: dict[str, Words] = Field(default_factory=dict)  # by item, when the story lacks it
+    later: dict[str, Words | Laters] = Field(default_factory=dict)  # by person, {when}
+    seen: list[SeenWords] = Field(default_factory=list)  # asked, what they saw and no more
+
+
+class FaceThing(Words):
+    topics: list[str] = Field(min_length=1)
+
+
+class FaceRow(Words):
+    """A reply to what is put to a person: once all of ``items`` have been, or to a ``note``."""
+
+    items: list[str] = Field(default_factory=list)
+    note: list[str] = Field(default_factory=list)
+
+
+class FaceSet(Words):
+    items: list[str] = Field(min_length=1)  # evidence items, and ``account``
+
+
+class FaceCleared(Words):
+    item: str
+
+
+class Yields(Strict):
+    item: str
+    prop: str
+    note: Words
+
+
+class Appears(Strict):
+    place: str
+    act: str  # what they are doing there, a word of the routines of the cast
+    from_: int = Field(alias="from", ge=0, le=23)
+    to: int = Field(ge=1, le=24)
+
+
+class Face(Strict):
+    """A person a story can lay the deed on, as they answer (``world/bridge/faces.py``)."""
+
+    deed: str
+    night: str
+    about: list[str] = Field(default_factory=list)
+    account: Words
+    account_again: Words
+    thing: FaceThing | None = None
+    no_proof: Words
+    shown: list[FaceRow] = Field(min_length=1)
+    own_when: list[FaceSet] = Field(min_length=1)
+    own: Words
+    join: Words
+    after: Words
+    cleared: FaceCleared
+    stand: Words
+    yields: Yields
+    invited: bool = False  # called to the hall with the others, once they have owned up
+    appears: Appears | None = None  # where they are then, at those hours
+
+
+class Confession(Strict):
+    """The person a rumour is about, who keeps the script's lie until told one of the notes."""
+
+    own_when_note: list[str] = Field(min_length=1)
+    own: Words
+    adds: str
+
+
+class AccountTopic(Words):
+    id: str
+
+
+class AccountPeople(Strict):
+    """Who holds which step (`world/bridge/account.py`), who keeps up with the town and who writes
+    the paper."""
+
+    granny: str
+    elder: str
+    accountant: str
+    shopkeeper: str
+    hub: str
+    writer: str
+
+
+class AccountNote(Words):
+    prop: str
+
+
+class AccountNotes(Strict):
+    told_by_granny: AccountNote
+    clan_book: AccountNote
+    town_accounts: AccountNote
+
+
+class AccountSteps(Strict):
+    granny_early: Words
+    granny: Words
+    granny_again: Words
+    elder_book: Words
+    accountant: Words
+    elder_yes: Words
+    elder_yes_now: Words
+    elder_yes_tomorrow: Words
+    elder_yes_late: Words
+    shopkeeper: Words
+    shopkeeper_heard: Words
+
+
+class AccountScene(Strict):
+    prop: str  # the note of the scene, seen or missed
+    place: str
+    from_: int = Field(alias="from", ge=DAY_START, le=DAY_END)
+    to: int = Field(ge=DAY_START, le=DAY_END)
+    trust: dict[str, int]
+    grudge: dict[str, int]
+    title: Words
+    elder: Words
+    granny: Words
+    shopkeeper: Words
+    missed: Words
+    paper: Words
+
+
+class AccountLine(Words):
+    npc: str
+
+
+class AccountMeal(Strict):
+    plain: list[AccountLine] = Field(min_length=1)
+    mended: list[AccountLine] = Field(min_length=1)
+
+
+class Account(Strict):
+    """What came between the two families (`world/bridge/account.py`)."""
+
+    topic: AccountTopic
+    who: AccountPeople
+    granny_from: int = Field(ge=1)
+    granny_about: list[str] = Field(min_length=1)
+    accounts_with: str  # the item of evidence whose opening opens the town accounts
+    shopkeeper_trust: int = Field(ge=0, le=100)
+    notes: AccountNotes
+    steps: AccountSteps
+    scene: AccountScene
+    table: AccountMeal
+    after: dict[str, Words]
+    after_late: dict[str, Words] = Field(default_factory=dict)
+    board: Words
+
+
+class About(Strict):
+    """What people say of each other (`world/bridge/account.py`)."""
+
+    families: dict[str, str] = Field(default_factory=dict)
+    quarrel: dict[str, str]
+    lines: dict[str, dict[str, Words]]
+    after: dict[str, dict[str, Words]] = Field(default_factory=dict)
+    stale: dict[str, list[str]] = Field(default_factory=dict)
+    first: dict[str, list[str]] = Field(default_factory=dict)
+
+
+class NightTable(Strict):
+    """The words of the last night (``world/bridge/festival.py``)."""
+
+    watchman: str
+    roles: dict[str, Words]
+    blessings: dict[str, Words]
+    given: dict[str, dict[str, Words]]
+
+
 class Script(Strict):
     id: str
     label: str
@@ -697,6 +899,11 @@ class Script(Strict):
     statement: Statement | None = None  # the statement card
     paper: PaperRules | None = None  # the morning gazette and the night summary
     gifts: list[Gift] = Field(default_factory=list)  # the small things of the day
+    witnesses: Witnesses | None = None
+    faces: dict[str, Face | Confession] | None = None
+    account: Account | None = None
+    about: About | None = None
+    night: NightTable | None = None
     # the days between which every story can first be told apart, as the evidence opens (`since`
     # of the items): [earliest, latest]. A script that says nothing is not held to it. It is a
     # check of the build and is not compiled.
@@ -710,7 +917,8 @@ class Script(Strict):
     @model_serializer(mode="wrap")
     def leave_out_what_is_not_said(self, handler: Any) -> dict[str, Any]:
         data: dict[str, Any] = handler(self)
-        for key in ("statement", "paper"):  # the other scripts compile as they did
+        # the other scripts compile as they did
+        for key in ("statement", "paper", "witnesses", "faces", "account", "about", "night"):
             if data.get(key) is None:
                 data.pop(key, None)
         if not data.get("gifts"):
@@ -753,6 +961,7 @@ TASK_TERMS: dict[str, dict[str, str]] = {
     "clarified": {"props?": "known_props"},
     "commitment": {"by": "person", "item": "item", "state": "commitment_state", "latest?": "yes"},
     "turned_down": {"npc": "person", "request?": "request"},
+    "nothing_to_tell": {"npc": "person"},
     "can_promise": {"npc": "person"},
     "helper_waits": {},
     "crew": {},
@@ -778,9 +987,20 @@ TASK_TERMS: dict[str, dict[str, str]] = {
     # the peace by deeds (``world/bridge/peace.py``)
     "eased": {"act": "deed"},
     "called": {},
+    # the people a story can blame (``world/bridge/faces.py``)
+    "face_waiting": {},
+    "face_next": {"npc": "person"},
+    "owned": {"npc": "person"},
+    # what came between the two families (``world/bridge/account.py``)
+    "book": {"is": "book_state"},
+    # the minutes of the day, from midnight
+    "minutes": {"from": "minute", "to": "minute"},
+    # what is still to be given out for the last night (``world/bridge/festival.py``)
+    "role_asked": {},
+    "roles_free": {},
 }
 TASK_TERMS_LATER: dict[str, str] = {}
-# The terms that the conditions of the lists of the people who carry the days are written in
+# The terms that the conditions of the lists of the people of the town are written in
 # (``content/lines``, ``world/bridge/roles.py``): the terms of the tasks that speak of the town in
 # public, and a few of the person's own. A test holds the names equal to the core's.
 ROLE_VOCABULARY: dict[str, dict[str, str]] = {
@@ -789,7 +1009,8 @@ ROLE_VOCABULARY: dict[str, dict[str, str]] = {
 }
 SKIES = ("clear", "light_rain", "heavy_rain")
 REQUESTS = ("material", "lane", "testify", "look", "convene")  # what a task can find turned down
-DEEDS = ("stop_blaming", "work_together", "witnessed_meal")  # the deeds of ``peace.ACTS``
+DEEDS = ("stop_blaming", "work_together", "witnessed_meal", "mend_book")  # ``peace.ACTS``
+BOOK_STATES = ("agreed", "today")  # the values of the term ``book`` (``account.holds``)
 # The names the words of a task may write in braces (``world/bridge/agenda_facts.py`` fills them).
 AGENDA_FACTS = (
     "bamboo_site", "bamboo_need", "bamboo_lack", "bamboo_open", "bamboo_next",
@@ -797,15 +1018,22 @@ AGENDA_FACTS = (
     "helpers", "crew", "li_helpers", "zhou_helpers", "needy", "hours", "hours_need", "work_from",
     "work_to", "deadline", "helper", "hours_left", "morning", "work_mornings",
     *(f"pledge{n}_{part}" for n in range(1, PLEDGE_CARDS + 1) for part in ("to", "what", "due")),
-    "grudge",
+    "grudge", "asker", "thing", "open",
 )  # fmt: skip
+NIGHT_FACTS = ("asker", "thing", "open")  # of the words of the last night, the table `night`
+NIGHT_TERMS = ("role_asked", "roles_free")  # the terms that need that table
+# the things a person can be given for the night (``festival.JOBS``) and the two ends of the
+# bridge (``festival.SPOTS``), as the content names them; a test holds both equal
+NIGHT_JOBS = ("light", "lead", "speak", "front", "slot", "back")
+SPOTS = ("west", "east")
 RELATIONS = ("unsupported", "contradicts", "mismatch")
 # What the last statement in public may have fallen short of (``assembly.MISSED``).
 MISSED_CODES = ("parts", "proof", "named", "accepted", "elder_absent", "elder_refused")
 COMMITMENT_STATES = ("promised", "delivered", "broken", "withdrawn")
 # The kinds of event the core emits, and those it will emit once the terms read later are read.
 EVENT_KINDS = (
-    "action_ack", "agreed", "answered", "arrived", "asked", "budget_stage", "clarified",
+    "action_ack", "agreed", "answered", "arrived", "asked", "book_mended", "budget_stage",
+    "clarified",
     "commitment", "conflict", "convened", "dawn", "declined", "delivered", "downgrade", "dusk",
     "eased", "ending", "entrust_done", "entrust_withdrawn", "entrusted", "feast", "flag", "goal",
     "heard",
@@ -847,6 +1075,7 @@ PRONOUNS = {"zh": re.compile("[他她]"), "en": re.compile(r"\b(?:he|she|his|her
 FRONTIER = "$frontier"
 HELPER = "$helper"
 PLEDGE = "$pledge"  # a promise of the manager: the person it was made to (a task of a promise)
+OWNED_PRED = "owned_up"  # what somebody who owns up has done, as the manager writes it down
 TOPIC_KINDS = ("person", "thing", "place")  # what a question of the manager can be about
 NEEDS_NPC = ("talk", "ask", "ask_source", "tell", "entrust", "promise")
 SLOT_NAME = re.compile(r"\{(\w+)\}")
@@ -1167,6 +1396,10 @@ class ScriptChecker:
         phrases: dict[str, Any] | None = None,
         items: set[str] | None = None,
         voices: dict[str, Any] | None = None,
+        routines: dict[str, list[tuple[int, str]]] | None = None,
+        townsfolk: list[str] | None = None,
+        places: set[str] | None = None,
+        asks: dict[str, str] | None = None,
     ):
         self.name = name
         self.s = script
@@ -1176,6 +1409,10 @@ class ScriptChecker:
         self.phrases = phrases or {}
         self.items = items or set()  # the items of the cast that goes with the script
         self.voices = voices or {}  # content/lines by person, for the script that the cast names
+        self.routines = routines or {}  # (hour, place) of each person of the cast of the script
+        self.townsfolk = set(townsfolk or ())  # the people who walk the town, cast or not
+        self.places = places or set()  # the places of the map of the script
+        self.asks = asks or {}  # what each person of the cast asks for, ``ask.what``
         self.refs: dict[str, str] = {}
         self.props: dict[str, PropIn] = {}
         self.positive: dict[tuple[Any, ...], PropIn] = {}
@@ -1236,6 +1473,11 @@ class ScriptChecker:
             self.check_observations,
             self.check_evidence,
             self.check_sets,
+            self.check_witnesses,
+            self.check_faces,
+            self.check_account,
+            self.check_about,
+            self.check_night,
             self.check_lies,
             self.check_openings,
             self.check_state,
@@ -1688,6 +1930,10 @@ class ScriptChecker:
                 )
                 ok = False
             ac = ev.acquire
+            if ac is None:
+                if ok:
+                    self.note_real(ev, where)
+                continue
             self.use(ac.from_, f"{where} acquire.from")
             if ac.gatekeeper is not None:
                 self.use_typed(ac.gatekeeper, "person", f"{where} gatekeeper")
@@ -1702,20 +1948,11 @@ class ScriptChecker:
             if ac.since is not None and ac.until is not None and ac.since >= ac.until:
                 self.err(f"{where}: 'since' {ac.since} is not before 'until' {ac.until}")
             if ok:
-                self.real_in[ev.id] = {
-                    v
-                    for v, truth in self.truth.items()
-                    if set(ev.supports) <= truth and not set(ev.refutes) & truth
-                }
-                if not self.real_in[ev.id]:
-                    self.err(
-                        f"{where}: cannot exist in any variant (it needs everything it supports "
-                        "to be true and nothing it refutes)"
-                    )
+                self.note_real(ev, where)
         ids = {ev.id for ev in self.s.evidence}
-        needs = {ev.id: ev.acquire.needs for ev in self.s.evidence}
+        needs = {ev.id: ev.acquire.needs if ev.acquire else [] for ev in self.s.evidence}
         for ev in self.s.evidence:
-            for need in ev.acquire.needs:
+            for need in needs[ev.id]:
                 if need not in ids or need == ev.id:
                     self.err(
                         f"evidence {ev.id}: acquire.needs names '{need}', "
@@ -1742,6 +1979,19 @@ class ScriptChecker:
                         seen.add(nxt)
                         stack.append(nxt)
 
+    def note_real(self, ev: Evidence, where: str) -> None:
+        """The stories in which the item can exist."""
+        self.real_in[ev.id] = {
+            v
+            for v, truth in self.truth.items()
+            if set(ev.supports) <= truth and not set(ev.refutes) & truth
+        }
+        if not self.real_in[ev.id]:
+            self.err(
+                f"{where}: cannot exist in any variant (it needs everything it supports "
+                "to be true and nothing it refutes)"
+            )
+
     def bottleneck(self, ev_id: str) -> str:
         ac = next(e.acquire for e in self.s.evidence if e.id == ev_id)
         return ac.gatekeeper or ac.from_
@@ -1767,7 +2017,8 @@ class ScriptChecker:
                 continue
             good = True
             for item in es.items:
-                for need in by_id[item].acquire.needs:
+                acquire = by_id[item].acquire
+                for need in acquire.needs if acquire else []:
                     if need not in es.items:
                         self.err(
                             f"{where}: item '{item}' needs '{need}' first, "
@@ -1800,7 +2051,13 @@ class ScriptChecker:
                     f"variant {v} has no evidence set that tells it apart from every other variant"
                 )
                 continue
-            keyed = [{self.bottleneck(i) for i in es.items} for es in self.valid_sets[v]]
+            # a set of an item that is had only by owning up is not counted: it takes the items
+            # of another set first
+            sets = [es for es in self.valid_sets[v] if all(by_id[i].acquire for i in es.items)]
+            if not sets:
+                self.err(f"variant {v}: no evidence set of items that can be had tells it apart")
+                continue
+            keyed = [{self.bottleneck(i) for i in es.items} for es in sets]
             best = 1
             for r in range(2, len(keyed) + 1):
                 for combo in itertools.combinations(keyed, r):
@@ -1812,11 +2069,10 @@ class ScriptChecker:
                     f"variant {v}: only {best} evidence route without a shared gatekeeper or holder"
                 )
             self.min_minutes[v] = min(
-                sum(by_id[i].acquire.minutes for i in es.items) for es in self.valid_sets[v]
+                sum(by_id[i].acquire.minutes for i in es.items) for es in sets
             )
             self.first_day[v] = min(
-                max((by_id[i].acquire.since or 0) // DAY + 1 for i in es.items)
-                for es in self.valid_sets[v]
+                max((by_id[i].acquire.since or 0) // DAY + 1 for i in es.items) for es in sets
             )
         self.check_tell_days()
 
@@ -1836,6 +2092,452 @@ class ScriptChecker:
                     f"variant {v}: the quickest evidence set is complete on day {day}, "
                     f"outside tell_days {days}"
                 )
+
+    # -- witnesses --------------------------------------------------------------------------
+
+    def told_by(self) -> dict[str, list[Evidence]]:
+        """For each person, the items of evidence the person can be asked to tell."""
+        found: dict[str, list[Evidence]] = {}
+        for ev in self.s.evidence:
+            if ev.acquire and self.e.kind.get(ev.acquire.from_) == "person":
+                found.setdefault(ev.acquire.from_, []).append(ev)
+        return found
+
+    def check_witnesses(self) -> None:
+        w = self.s.witnesses
+        if w is None:
+            return
+        told = self.told_by()
+        items = {ev.id: who for who, rows in told.items() for ev in rows}
+        for part, words in (("say", w.say), ("none", w.none)):
+            for item, text in words.items():
+                where = f"witnesses {part} {item}"
+                if item not in items:
+                    self.err(f"{where}: not an item of evidence that a person tells")
+                elif part == "none" and len(self.real_in.get(item, ())) == len(self.truth):
+                    self.err(f"{where}: every story has it, so these words are never said")
+                self.no_slots(text, where)
+        keepers = {
+            ev.acquire.gatekeeper
+            for ev in self.s.evidence
+            if ev.acquire and self.e.kind.get(ev.acquire.from_) != "person"
+        }
+        for person, lines in w.later.items():
+            where = f"witnesses later {person}"
+            if person not in told and person not in keepers:
+                self.err(f"{where}: '{person}' tells no item of evidence and keeps none")
+            pairs = [lines] if isinstance(lines, Words) else [lines.days, lines.hours]
+            for text in pairs:
+                for lang in ("zh", "en"):
+                    said = getattr(text, lang)
+                    if SLOT_NAME.findall(said) != ["when"]:
+                        self.err(f"{where}: {said!r} must have the slot {{when}}, once")
+        seen: set[tuple[str, str]] = set()
+        for row in w.seen:
+            where = f"witnesses seen {row.who} {row.prop}"
+            if (row.who, row.prop) in seen:
+                self.err(f"{where}: said twice")
+            seen.add((row.who, row.prop))
+            if self.prop_ok(row.prop, where) and not any(
+                row.prop in ev.supports for ev in told.get(row.who, [])
+            ):
+                self.err(f"{where}: no item of theirs shows that they saw this")
+            self.no_slots(row, where)
+
+    def no_slots(self, words: Words, where: str) -> None:
+        for lang in ("zh", "en"):
+            if "{" in getattr(words, lang):
+                self.err(f"{where}: the line has no slots, got {getattr(words, lang)!r}")
+
+    # -- faces ------------------------------------------------------------------------------
+
+    def check_faces(self) -> None:
+        faces = self.s.faces or {}
+        items = {ev.id: ev for ev in self.s.evidence}
+        yielded = {f.yields.item for f in faces.values() if isinstance(f, Face)}
+        for ev in self.s.evidence:
+            if ev.acquire is None and ev.id not in yielded:
+                self.err(f"evidence {ev.id}: it cannot be had, and no one of `faces` yields it")
+        for person, face in faces.items():
+            where = f"faces {person}"
+            if not self.use_typed(person, "person", where):
+                continue
+            if isinstance(face, Face):
+                self.check_face(person, face, items, where)
+            else:
+                self.check_confession(person, face, where)
+
+    def own_prop(self, pid: str, person: str, where: str) -> PropIn | None:
+        if not self.prop_ok(pid, where):
+            return None
+        prop = self.props[pid]
+        if prop.args.get("who") != person:
+            self.err(f"{where}: {pid} is not about {person}")
+            return None
+        return prop
+
+    def check_confession(self, person: str, face: Confession, where: str) -> None:
+        for pid in face.own_when_note:
+            self.prop_ok(pid, f"{where} own_when_note")
+        if self.own_prop(face.adds, person, f"{where} adds") and not self.true_in_all(face.adds):
+            self.err(f"{where} adds: {face.adds} must hold in every story")
+        self.no_slots(face.own, f"{where} own")
+
+    def check_face(self, person: str, face: Face, items: dict[str, Evidence], where: str) -> None:
+        for name in ("account", "account_again", "no_proof", "own", "join", "after", "stand"):
+            self.no_slots(getattr(face, name), f"{where} {name}")
+        for words in [face.cleared, face.yields.note, *face.shown, *face.own_when]:
+            self.no_slots(words, where)
+        deed = self.own_prop(face.deed, person, f"{where} deed")
+        blamed = {v for v, truth in self.truth.items() if face.deed in truth}
+        if deed is not None and not blamed:
+            self.err(f"{where} deed: no story lays {face.deed} on {person}")
+        night = self.own_prop(face.night, person, f"{where} night")
+        if night is not None:
+            if night.pred != AT_PRED or night.neg:
+                self.err(f"{where} night: the account is of where they were, not {face.night}")
+            claimed = any(
+                t.kind == "claim" and t.prop == face.night
+                for holder in self.s.lies
+                if holder.holder == person
+                for t in holder.templates
+            )
+            if not claimed and not self.true_in_all(face.night):
+                self.err(f"{where} night: no lie of theirs claims {face.night} where it is false")
+        topics = [*face.about, *(face.thing.topics if face.thing else [])]
+        for topic in topics:
+            if topic not in self.props and topic not in self.e.kind:
+                self.err(f"{where}: '{topic}' is neither a prop nor an entity")
+        if face.thing:
+            self.no_slots(face.thing, f"{where} thing")
+
+        got = {i for i, ev in items.items() if ev.acquire}
+        rows: set[str] = set()
+        for n, row in enumerate(face.shown):
+            if bool(row.items) == bool(row.note):
+                self.err(f"{where} shown {n}: a row is of items or of a note, one of the two")
+            for item in row.items:
+                if item not in got:
+                    self.err(f"{where} shown {n}: {item!r} is not an item that can be had")
+            for pid in row.note:
+                self.prop_ok(pid, f"{where} shown {n}")
+            if len(row.items) == 1:
+                rows.add(row.items[0])
+        known = {i for row in face.shown for i in row.items}
+        for n, one in enumerate(face.own_when):
+            at = f"{where} own_when {n}"
+            held = [i for i in one.items if i != "account"]
+            if not held:
+                self.err(f"{at}: a set holds an item of evidence")
+            if any(i not in got for i in held):
+                self.err(f"{at}: {[i for i in held if i not in got]} cannot be had")
+                continue
+            known |= set(held)
+            if not blamed or not held or any(i not in self.real_in for i in held):
+                continue
+            if not blamed >= set.intersection(*(self.real_in[i] for i in held)):
+                self.err(f"{at}: the set can be complete in a story that does not blame {person}")
+            if self.s.tell_days is not None:
+                days = [(items[i].acquire.since or 0) // DAY + 1 for i in held]
+                if max(days) < self.s.tell_days[0]:
+                    self.err(f"{at}: it can be complete before day {self.s.tell_days[0]}")
+        for item in sorted(known & got):
+            if item not in rows:
+                self.err(f"{where}: '{item}' has no row of its own in `shown`")
+
+        cleared = items.get(face.cleared.item)
+        if cleared is None or not cleared.acquire or face.night not in cleared.supports:
+            self.err(f"{where} cleared: {face.cleared.item!r} does not bear out the account")
+
+        given = items.get(face.yields.item)
+        if given is None or given.acquire is not None:
+            self.err(f"{where} yields: {face.yields.item!r} must be an item with no `acquire`")
+        else:
+            if face.deed not in given.supports:
+                self.err(f"{where} yields: {given.id} must support {face.deed}")
+            alone = {es.tells for es in self.s.evidence_sets if es.items == [given.id]}
+            if alone != blamed:
+                self.err(
+                    f"{where} yields: {given.id} must be a set by itself in the stories that "
+                    f"blame {person}, {sorted(blamed)}"
+                )
+        prop = self.own_prop(face.yields.prop, person, f"{where} yields")
+        if prop is not None and (
+            prop.pred != OWNED_PRED or any(prop.id in t for t in self.truth.values())
+        ):
+            self.err(f"{where} yields: {prop.id} is made in play: `{OWNED_PRED}`, in no story")
+        if face.appears is not None:
+            self.use_typed(face.appears.place, "place", f"{where} appears")
+            if face.appears.from_ >= face.appears.to:
+                self.err(f"{where} appears: the hours must run forward")
+
+    # -- the account book and what people say of each other -----------------------------------
+
+    def holders(self) -> tuple[str, str, str, str]:
+        who = self.s.account.who
+        return (who.granny, who.elder, who.accountant, who.shopkeeper)
+
+    def named_person(self, ent: str, where: str) -> bool:
+        """A person of the town, whether or not the script casts them: what is said of them or by
+        them is all that reads it."""
+        if self.e.kind.get(ent) != "person":
+            self.err(f"{where}: '{ent}' is not a person")
+            return False
+        return True
+
+    def check_account(self) -> None:
+        a = self.s.account
+        if a is None:
+            return
+        topic = a.topic.id
+        taken = topic in self.e.kind or topic in self.props
+        if bad_id(topic) or taken or any(ev.id == topic for ev in self.s.evidence):
+            self.err(f"account topic: '{topic}' must be a snake_case name of its own")
+        who = a.who
+        for role in ("granny", "elder", "accountant", "shopkeeper", "hub", "writer"):
+            self.use_typed(getattr(who, role), "person", f"account who {role}")
+        if len(set(self.holders())) != 4:
+            self.err("account who: the four who hold a step are four people")
+        if who.hub not in self.s.hubs:
+            self.err(f"account who hub: '{who.hub}' is not one of `hubs`")
+        if a.granny_from > self.s.days:
+            self.err(f"account granny_from: day {a.granny_from} is after the game")
+        for ent in a.granny_about:
+            self.use_typed(ent, ["person", "family"], "account granny_about")
+        item = next((ev for ev in self.s.evidence if ev.id == a.accounts_with), None)
+        if item is None or item.acquire is None:
+            self.err(f"account accounts_with: '{a.accounts_with}' is not an item that opens")
+        for name, words in self.account_words():
+            for lang in ("zh", "en"):
+                if "{" in getattr(words, lang):
+                    self.err(f"account {name}: the line has no slots")
+        self.check_account_notes()
+        self.check_account_scene()
+        heads = {who.granny, who.shopkeeper}
+        for part in ("plain", "mended"):
+            said = [row.npc for row in getattr(a.table, part)]
+            if sorted(said) != sorted(heads):
+                self.err(f"account table {part}: each head of the two says one line, got {said}")
+        spoken = set(self.holders()) | set(self.s.about.quarrel if self.s.about else {})
+        for person in sorted(spoken - set(a.after)):
+            self.err(f"account after: {person} answers the quarrel and has no line for after")
+        for person in sorted(set(a.after)):
+            self.named_person(person, "account after")
+        for person in sorted(set(a.after_late) - set(a.after)):
+            self.err(f"account after_late: {person} has no line in `after`")
+        if self.voices:
+            self.check_account_greetings()
+
+    def account_words(self) -> list[tuple[str, Words]]:
+        """Every text of the table, with the place where it is."""
+        a = self.s.account
+        found: list[tuple[str, Words]] = [("topic", a.topic), ("board", a.board)]
+        found += [(f"notes {name}", getattr(a.notes, name)) for name in AccountNotes.model_fields]
+        found += [(f"steps {name}", getattr(a.steps, name)) for name in AccountSteps.model_fields]
+        for name in ("title", "elder", "granny", "shopkeeper", "missed", "paper"):
+            found.append((f"scene {name}", getattr(a.scene, name)))
+        for part in ("plain", "mended"):
+            found += [(f"table {part} {r.npc}", r) for r in getattr(a.table, part)]
+        for part in ("after", "after_late"):
+            found += [(f"{part} {p}", words) for p, words in sorted(getattr(a, part).items())]
+        return found
+
+    def check_account_notes(self) -> None:
+        """The notes are true in every story and are nothing but notes: no observation, no item
+        of evidence, no lie and nothing else of the script holds them."""
+        a = self.s.account
+        ids = [getattr(a.notes, name).prop for name in AccountNotes.model_fields]
+        ids.append(a.scene.prop)
+        if len(set(ids)) != len(ids):
+            self.err("account: the notes and the note of the scene are different props")
+        for pid in ids:
+            if not self.prop_ok(pid, "account notes"):
+                continue
+            prop = self.props[pid]
+            if prop.neg or not self.true_in_all(pid):
+                self.err(f"account notes: '{pid}' must hold in every story")
+        data = self.s.model_dump(by_alias=True, mode="json")
+        aside = ("account", "about", "props", "shared", "tasks")
+        for key, value in data.items():
+            if key not in aside:
+                for pid in sorted(set(ids) & strings_in(value)):
+                    self.err(f"{key}: '{pid}' is a note of `account` and nothing else holds it")
+
+    def check_account_scene(self) -> None:
+        a = self.s.account
+        scene = a.scene
+        self.use_typed(scene.place, "place", "account scene place")
+        if scene.from_ >= scene.to:
+            self.err("account scene: `from` comes before `to`")
+        heads = {a.who.granny, a.who.shopkeeper}
+        for name, table in (("trust", scene.trust), ("grudge", scene.grudge)):
+            for person, amount in sorted(table.items()):
+                self.use_typed(person, "person", f"account scene {name}")
+                if not 1 <= amount <= 100:
+                    self.err(f"account scene {name} {person}: from 1 to 100, got {amount}")
+        if set(scene.grudge) != heads:
+            self.err(f"account scene grudge: of the two heads, {sorted(heads)}")
+        cast = [a.who.elder, a.who.granny, a.who.shopkeeper]
+        # a script whose cast is missing has no routines, and that is reported as what it is
+        if self.routines and not common_minutes(
+            self.routines, cast, scene.place, scene.from_, scene.to
+        ):
+            self.err(
+                f"account scene: {', '.join(cast)} are never at {scene.place} together between "
+                f"{scene.from_} and {scene.to}, so nobody can attend it"
+            )
+
+    def check_account_greetings(self) -> None:
+        """Each person of `after` has one entry of `greet` that says the line, once, when they
+        know of the book, and no other entry of a list takes its words from the table."""
+        a = self.s.account
+        for person, raw in sorted(self.voices.items()):
+            if not isinstance(raw, dict):
+                continue
+            mine = []
+            for kind in voice_content.ROLE_LISTS:
+                for entry in raw.get(kind) or []:
+                    if isinstance(entry, dict) and entry.get("words") == "account":
+                        where = f"lines/{person}.yaml {kind} {entry.get('id')}"
+                        conds = entry.get("when") or []
+                        if kind != "greet" or person not in a.after:
+                            self.err(f"{where}: only a greeting of a person of `after` says it")
+                        elif not entry.get("once") or {"kind": "book_mended"} not in conds:
+                            self.err(f"{where}: said once, when the person knows of the book")
+                        mine.append(where)
+            if person in a.after and len(mine) != 1:
+                self.err(f"lines/{person}.yaml: one greeting says the line of `after`")
+
+    def check_about(self) -> None:
+        about = self.s.about
+        if about is None:
+            return
+        for family, head in sorted(about.families.items()):
+            where = f"about families {family}"
+            named = self.use_typed(family, "family", where)
+            if (
+                self.use_typed(head, "person", where)
+                and named
+                and self.e.family.get(head) != family
+            ):
+                self.err(f"{where}: {head} is not of that family")
+        for asked, subjects in sorted(about.lines.items()):
+            self.of_the_town(asked, "about lines")
+            for subject, words in sorted(subjects.items()):
+                self.of_the_town(subject, f"about lines {asked}")
+                if subject == asked:
+                    self.err(f"about lines {asked}: nobody is asked about themselves")
+                self.no_slots(words, f"about lines {asked} {subject}")
+        for asked, subject in sorted(about.quarrel.items()):
+            self.named_person(asked, "about quarrel")
+            if subject not in about.lines.get(asked, {}):
+                self.err(f"about quarrel {asked}: there is no line about '{subject}'")
+        a = self.s.account
+        if a is None:
+            if about.quarrel or about.after or about.stale:
+                self.err("about: `quarrel`, `after` and `stale` need the table `account`")
+            return
+        for name, table in (("stale", about.stale), ("first", about.first)):
+            for asked, subjects in sorted(table.items()):
+                for subject in subjects:
+                    if subject not in about.lines.get(asked, {}):
+                        self.err(f"about {name} {asked}: there is no line about '{subject}'")
+        for asked, subjects in sorted(about.after.items()):
+            for subject, words in sorted(subjects.items()):
+                if subject not in about.stale.get(asked, []):
+                    self.err(f"about after {asked} {subject}: the pair is not in `stale`")
+                self.no_slots(words, f"about after {asked} {subject}")
+        for asked, subjects in sorted(about.stale.items()):
+            for subject in subjects:
+                if subject not in about.after.get(asked, {}) and asked not in a.after:
+                    self.err(f"about stale {asked} {subject}: there is nothing to say instead")
+
+    def of_the_town(self, ent: str, where: str) -> None:
+        """A person who is asked, or asked about, in the streets: somebody who walks the town. That
+        the script's own cast walks it is checked with the town."""
+        if not self.named_person(ent, where) or ent in self.s.cast:
+            return
+        if self.townsfolk and ent not in self.townsfolk:
+            self.err(f"{where}: '{ent}' is not one of the town")
+
+    # -- the last night --------------------------------------------------------------------
+
+    def check_night(self) -> None:
+        """The table of the last night: every person has a line for the stage, the three roles
+        have their names, and ``given`` has a line for each thing a person can be given."""
+        night = self.s.night
+        if night is None:
+            used = sorted(
+                {name for task in self.s.tasks for name in self.slots_of(task)} & set(NIGHT_FACTS)
+                | {name for task in self.s.tasks for name in terms_of(task)} & set(NIGHT_TERMS)
+            )
+            if used:
+                self.err(f"tasks: {', '.join(used)} need the table `night`")
+            return
+        townsfolk = set(self.routines)  # of the casts that name the script
+        listed = townsfolk | {e for e in self.s.cast if self.e.kind.get(e) == "person"}
+
+        def stranger(person: str) -> bool:
+            # with no cast at all, or a person missing from it, the check of the town says so
+            return bool(townsfolk) and person not in listed
+
+        if stranger(night.watchman):
+            self.err(f"night watchman: '{night.watchman}' is not a person of the cast")
+        roles = town_content.ASK_ROLES
+        if sorted(night.roles) != sorted(roles):
+            self.err(f"night roles: the three are {', '.join(roles)}, got {sorted(night.roles)}")
+        for role, words in sorted(night.roles.items()):
+            self.no_slots(words, f"night roles {role}")
+        # a thing or a name that only the cast has is for the check of the town to report
+        owed = {p for p in townsfolk if self.e.kind.get(p) == "person"}
+        for person in sorted(owed - set(night.blessings)):
+            self.err(f"night blessings: {person} has no blessing")
+        for person, words in sorted(night.blessings.items()):
+            where = f"night blessings {person}"
+            if stranger(person):
+                self.err(f"{where}: not a person of the cast")
+            self.night_line(words, where, frozenset())
+        for job in sorted(set(night.given) - {"any", *NIGHT_JOBS}):
+            self.err(f"night given: nobody can be given '{job}' (a thing is one of {NIGHT_JOBS})")
+        anyone = night.given.get("any", {})
+        if sorted(anyone) != sorted(NIGHT_JOBS):
+            self.err(f"night given any: a line for each of {NIGHT_JOBS}, got {sorted(anyone)}")
+        for job, words in sorted(anyone.items()):
+            slots = frozenset({"name", "n"} if job == "slot" else {"name"})
+            self.night_line(words, f"night given any {job}", slots, epilogue=True)
+        for job in NIGHT_JOBS:
+            for key, words in sorted(night.given.get(job, {}).items()):
+                where = f"night given {job} {key}"
+                person = key.removesuffix("_cleared")
+                if stranger(person):
+                    self.err(f"{where}: '{person}' is not a person of the cast")
+                self.night_line(words, where, frozenset(), epilogue=True)
+
+    def night_line(
+        self, words: Words, where: str, slots: frozenset[str], *, epilogue: bool = False
+    ) -> None:
+        """A line of the table: ``slots`` written once each in both languages and no other, the
+        punctuation the same way in both, and for a line of the ending page (``epilogue``) short
+        enough for it, of two sentences at most and with no pronoun for a person."""
+        filled = {}
+        for lang in ("zh", "en"):
+            text = getattr(words, lang)
+            found = sorted(SLOT_NAME.findall(text))
+            if found != sorted(slots) or "{" in SLOT_NAME.sub("", text):
+                names = ", ".join("{" + name + "}" for name in sorted(slots)) or "no slot"
+                self.err(f"{where} ({lang}): takes {names}, once each, got {text!r}")
+            filled[lang] = SLOT_NAME.sub("某" if lang == "zh" else "Somebody", text)
+        limits = voice_content.EPILOGUE_LIMIT
+        for lang, text in filled.items():
+            if len(text) > limits[lang]:
+                self.err(f"{where} ({lang}): longer than {limits[lang]} characters")
+            if epilogue and voice_content.has_pronoun(lang, text):
+                self.err(f"{where} ({lang}): a person is never he or she, got {text!r}")
+            most = voice_content.EPILOGUE_SENTENCES
+            if epilogue and len(voice_content.SENTENCE[lang].findall(text)) > most:
+                self.err(f"{where} ({lang}): at most {voice_content.EPILOGUE_SENTENCES} sentences")
+        for problem in voice_content.pair_problems(where, filled["zh"], filled["en"]):
+            self.err(problem)
 
     # -- lies -------------------------------------------------------------------------------
 
@@ -2358,6 +3060,10 @@ class ScriptChecker:
                 self.use_typed(value, "family", where)
             else:
                 self.err(f"{where}: expected a family, got {value!r}")
+        elif want == "role":
+            if value not in town_content.ASK_ROLES:
+                known = ", ".join(town_content.ASK_ROLES)
+                self.err(f"{where}: expected one of {known}, got {value!r}")
         elif want == "evidence_items":
             known = {item.id for item in self.s.evidence}
             if not isinstance(value, list) or not value:
@@ -2381,6 +3087,12 @@ class ScriptChecker:
         elif want == "deed":
             if value not in DEEDS:
                 self.err(f"{where}: expected one of {', '.join(DEEDS)}, got {value!r}")
+        elif want == "book_state":
+            if value not in BOOK_STATES:
+                self.err(f"{where}: expected one of {', '.join(BOOK_STATES)}, got {value!r}")
+        elif want == "minute":
+            if type(value) is not int or not DAY_START <= value <= DAY_END + 3 * 60:
+                self.err(f"{where}: expected a minute of the day from 360 to 1440, got {value!r}")
         elif want == "claims":
             if not isinstance(value, list) or not value:
                 self.err(f"{where}: expected a non-empty list of props")
@@ -2457,7 +3169,9 @@ class ScriptChecker:
             elif action.verb == "move":
                 self.err(f"{aw}: the verb move needs a place")
             if action.verb == "ask":  # the topic of a question: a person, a thing or a place
-                if action.item is not None and self.e.kind.get(action.item) not in TOPIC_KINDS:
+                if action.item is not None and not (
+                    self.e.kind.get(action.item) in TOPIC_KINDS or action.item == self.matter()
+                ):
                     self.err(f"{aw}: {action.item!r} is no topic (a person, a thing or a place)")
             elif action.verb == "tell":  # the note to tell, named by its prop
                 if action.item is not None:
@@ -2468,6 +3182,10 @@ class ScriptChecker:
                 self.err(f"{aw}: {action.item!r} is neither an item of the cast nor a thing")
             if action.verb == "look" and action.item is None and action.place is None:
                 self.err(f"{aw}: the verb look needs a thing or a place")
+
+    def matter(self) -> str | None:
+        """The topic of the manager's questions that is no thing of the world (`account`)."""
+        return None if self.s.account is None else self.s.account.topic.id
 
     def check_action_extras(self, action: ActionIf, aw: str) -> None:
         """The fields ``request``, ``kind`` and ``target`` go with the verbs they belong to."""
@@ -2550,6 +3268,7 @@ class ScriptChecker:
                             f"game's {self.s.days} days, got {task.window.days}"
                         )
                 self.check_terms(task.window.unless, f"{where} window unless")
+                self.check_terms(task.window.when, f"{where} window when")
             if task.expected is not None:
                 if task.window is None:
                     self.err(f"{where}: 'expected' is the people at the place of the window")
@@ -2668,7 +3387,7 @@ class ScriptChecker:
         return found
 
     def check_roles(self) -> None:
-        """The conditions of the lists of the people who carry the days (``content/lines``): terms
+        """The conditions of the lists of the people of the town (``content/lines``): terms
         of ``ROLE_VOCABULARY`` with arguments of this script. A person some story blames reads
         nothing of what anyone believes, and only a claim that was made in public may be asked
         after (``voice_content.KNOWABLE``): the lists tell nothing of which story is true."""
@@ -2685,8 +3404,14 @@ class ScriptChecker:
                     if not isinstance(conds, list):
                         continue  # the shape is the model's to refuse
                     self.check_terms(conds, where, ROLE_VOCABULARY)
+                    at = entry.get("at")
+                    if at is not None and at not in SPOTS and at not in self.places:
+                        self.err(
+                            f"{where}: `at` is a place of the map, or west or east, got {at!r}"
+                        )
                     for leaf in condition_leaves(conds):
                         name = leaf.get("kind")
+                        self.check_own_term(leaf, person, where)
                         if name == "acquainted" and kind != "greet":
                             self.err(f"{where}: only a greeting knows if the talk is a first one")
                         if name in voice_content.BELIEF_TERMS and person in culprits:
@@ -2702,6 +3427,20 @@ class ScriptChecker:
                                     f"ask if a person knows it (known: "
                                     f"{', '.join(voice_content.KNOWABLE)})"
                                 )
+
+    def check_own_term(self, leaf: dict[str, Any], person: str, where: str) -> None:
+        """A term of a list that reads something of its person must have it to read."""
+        name = leaf.get("kind")
+        # a person who is in no cast is for the check of the town to report
+        unmet = person in self.routines and self.asks.get(person) not in ("role", "stall", "slot")
+        if name == "wish_granted" and unmet:
+            self.err(f"{where}: {person} asks for nothing the night can give (`ask` of the cast)")
+        if name == "testified" and not any(
+            ev.acquire is not None and ev.acquire.from_ == person for ev in self.s.evidence
+        ):
+            self.err(f"{where}: no item of evidence is got from {person}")
+        if name == "slighted" and "family" not in leaf and self.e.family.get(person) is None:
+            self.err(f"{where}: {person} is of no family")
 
     def check_commitments(self) -> None:
         rules = self.s.commitments
@@ -3022,6 +3761,83 @@ def table_coverage(checkers: list[ScriptChecker], tables: Tables, ents: Entities
 # --------------------------------------------------------------------------------------
 
 
+def strings_in(value: Any) -> set[str]:
+    """Every string of plain values, keys included."""
+    if isinstance(value, str):
+        return {value}
+    if isinstance(value, dict):
+        return set().union(*(strings_in(v) for v in (*value.keys(), *value.values())), set())
+    if isinstance(value, list):
+        return set().union(*(strings_in(v) for v in value), set())
+    return set()
+
+
+def common_minutes(
+    routines: dict[str, list[tuple[int, str]]],
+    people: list[str],
+    place: str,
+    start: int,
+    end: int,
+) -> int:
+    """How many minutes of the day from ``start`` to ``end`` all the ``people`` are at ``place``,
+    by their routines. An entry holds until the next one, the last until the night begins."""
+    shared = set(range(start, min(end, DAY_END) + 1))
+    for person in people:
+        rows = routines.get(person) or []
+        there: set[int] = set()
+        for n, (hour, spot) in enumerate(rows):
+            until = rows[n + 1][0] * 60 if n + 1 < len(rows) else DAY_END
+            if spot == place:
+                there.update(range(hour * 60, until))
+        shared &= there
+    return len(shared)
+
+
+def routines_of(casts: dict[str, Any], script: str) -> dict[str, list[tuple[int, str]]]:
+    """(hour, place) of each person of the cast that names ``script``, as far as it is written."""
+    found: dict[str, list[tuple[int, str]]] = {}
+    for cast in casts.values():
+        if not isinstance(cast, dict) or cast.get("script") != script:
+            continue
+        for person in cast.get("people") or []:
+            if not isinstance(person, dict):
+                continue
+            rows = [
+                (entry["hour"], entry["place"])
+                for entry in person.get("routine") or []
+                if isinstance(entry, dict)
+                and isinstance(entry.get("hour"), int)
+                and isinstance(entry.get("place"), str)
+            ]
+            found[str(person.get("id"))] = rows
+    return found
+
+
+def places_of(maps: dict[str, Any], casts: dict[str, Any], script: str) -> set[str]:
+    """The places of the maps of the scenarios whose cast names ``script``."""
+    found: set[str] = set()
+    for cast in casts.values():
+        if not isinstance(cast, dict) or cast.get("script") != script:
+            continue
+        map_id = town_content.SCENARIOS.get(cast.get("scenario"), (None,))[0]
+        town = maps.get(map_id)
+        if isinstance(town, dict):
+            found |= {str(p.get("id")) for p in town.get("places") or [] if isinstance(p, dict)}
+    return found
+
+
+def asks_of(casts: dict[str, Any], script: str) -> dict[str, str]:
+    """What each person of the casts that name ``script`` asks for, as far as it is written."""
+    found: dict[str, str] = {}
+    for cast in casts.values():
+        if not isinstance(cast, dict) or cast.get("script") != script:
+            continue
+        for person in cast.get("people") or []:
+            if isinstance(person, dict) and isinstance(person.get("ask"), dict):
+                found[str(person.get("id"))] = str(person["ask"].get("what"))
+    return found
+
+
 def validate(src: Sources) -> Report:
     """Validate raw sources. On success ``outputs`` holds every compiled file."""
     rep = Report()
@@ -3048,7 +3864,21 @@ def validate(src: Sources) -> Report:
             for item in cast.get("items", [])
         }
         voiced_by = src.voices if name == voice_content.cast_script(src.casts) else None
-        ck = ScriptChecker(name, script, tables, ents, rep, src.phrases, items, voiced_by)
+        routines = routines_of(src.casts, name)
+        ck = ScriptChecker(
+            name,
+            script,
+            tables,
+            ents,
+            rep,
+            src.phrases,
+            items,
+            voiced_by,
+            routines,
+            voice_content.cast_people(src.casts),
+            places_of(src.maps, src.casts, name),
+            asks_of(src.casts, name),
+        )
         ck.run()
         checkers.append(ck)
     if rep.errors:

@@ -86,6 +86,12 @@ export interface SkipView {
 }
 
 /**
+ * Whether a task has something for the player to do now that a skip would run past. A matter on the side can be left alone, and the people it
+ * asks can be asked another day: it has that only when an evening it leads to has come, and its step is to go to a place.
+ */
+const presses = (task: Task): boolean => task.action !== null && (task.aside !== true || task.action.verb === "move");
+
+/**
  * Whether the button is offered, and the time it says. It is when every task that is open or blocked only waits, which is to say it
  * has no action to do now (its window is ahead, or it waits on a promise that is not due), or none is open or blocked and the festival
  * has not come, in a game whose frames carry the tasks and the board of the days after the first. It is not in a talk, which holds the
@@ -96,8 +102,8 @@ export function skipOffer(view: SkipView): SkipOffer | null {
   const tasks = view.slice.tasks;
   if (tasks === null || view.slice.board === null || view.time === null) return null;
   const live = tasks.list.filter(isLive);
-  if (live.some((task) => task.action !== null)) return null;
-  return { until: nextStop(live, view.slice.commitments ?? [], view.time) };
+  if (live.some(presses)) return null;
+  return { until: nextStop(live.filter((task) => task.action === null), view.slice.commitments ?? [], view.time) };
 }
 
 /** Why a run ended: the player pressed the button again, or paused; something is to be done, the followed task changed, a person came to talk, a card or a sheet holds the world, the ending came, or a new game or a loaded one began. */
@@ -143,13 +149,16 @@ export class Skip {
     if (!this.running) this.play.hostClient.setPace(pace);
   }
 
-  /** The button: begins a run where the button is offered and can be used, and ends the run that is going. */
-  press(): void {
+  /**
+   * The button: begins a run where the button is offered and can be used, and ends the run that is going. `letGo` is for a press that puts away a card
+   * as it asks for the run: the page lets its hold for the card go in that press, before the host has said that it has.
+   */
+  press(letGo = false): void {
     if (this.running) {
       this.stop("pressed");
       return;
     }
-    if (this.offer() === null || !this.usable()) return;
+    if (this.offer() === null || !this.usable(letGo)) return;
     const client = this.play.hostClient;
     this.running = true;
     this.ended = null;
@@ -189,12 +198,12 @@ export class Skip {
   }
 
   /** Whether a press would begin a run: the host is up, the world runs or the player paused it, and no card or sheet is up. */
-  private usable(): boolean {
+  private usable(letGo = false): boolean {
     const play = this.play;
     const s = play.hostClient.state;
     if (s.phase !== "ready") return false;
     const by = stoppedBy(s);
-    return (by === null || by === "player") && !this.covered();
+    return (by === null || by === "player" || (letGo && by === "page")) && !this.covered();
   }
 
   /** A card of the help or a sheet of the page is up: what the elder says, a step of the tutorial, the end of the first day, the recap, what the people said. */

@@ -22,6 +22,7 @@ class FakeClient {
   }
   touch(): void {}
   pause(): void {}
+  resume(): void {}
   newActionId(): string {
     return `n${++this.ids}`;
   }
@@ -59,7 +60,7 @@ const SCENE = {
 
 const REQUEST: Offer = { id: "material", name: { zh: "请周掌柜把木料送到桥边", en: "Ask Shopkeeper Zhou to bring the timber to the bridge" }, body: { kind: "material" } };
 const STALL: Offer = { id: "stall:front", name: { zh: "许李老太一个前排摊位", en: "Promise Granny Li a front-row stall" }, body: { op: "make", due: 3, what: "stall", item: "front" } };
-const WANTS: Wants = { key: "zhou_zhanggui|material|timber", token: "572e6130", asks: REQUEST.name, request: { ...REQUEST, status: "refused", task: null }, offer: STALL };
+const WANTS: Wants = { key: "zhou_zhanggui|material|timber", token: "572e6130", asks: REQUEST.name, request: { ...REQUEST, status: "refused", task: null }, offer: STALL, again: false };
 
 let tickNo = 0;
 let day = 1;
@@ -217,19 +218,25 @@ test.describe("a gift", () => {
 });
 
 test.describe("the hearts", () => {
-  test("that move are said on the spot in the talk with the person, with the reason", () => {
+  test("that move are written in the talk with the person, under the words they came with, with the reason", () => {
     const { client, play } = setup();
     step(client, true, [{ kind: "hearts", tick: tickNo, npc: "zhou_zhanggui", delta: 2, hearts: 4, why: "kept" }]);
-    expect(play.state.pops).toMatchObject([{ npc: "zhou_zhanggui", delta: 2, why: "kept" }]);
+    expect(play.state.talk?.openingCame).toEqual({ hearts: [{ delta: 2, why: "kept" }] });
     expect(play.state.notes).toEqual([]);
+    play.gift("tea", { zh: "茶叶", en: "tea leaves" });
+    const reaction = { npc: "zhou_zhanggui", until: 99_999, text: { zh: "多谢！", en: "Thank you!" } };
+    step(client, true, [{ kind: "hearts", tick: tickNo, npc: "zhou_zhanggui", delta: 1, hearts: 5, why: "gift" }, ack(client.last.action_id, "applied")], [reaction]);
+    expect(play.state.talk?.lines.at(-1)?.came).toEqual({ hearts: [{ delta: 1, why: "gift" }] });
+    expect(play.state.talk?.openingCame).toEqual({ hearts: [{ delta: 2, why: "kept" }] });
   });
 
   test("that move for somebody else, or outside a talk, are not said: a speech in public moves the hearts of everybody who heard it", () => {
     const { client, play } = setup();
     step(client, true, [{ kind: "hearts", tick: tickNo, npc: "cha_laoban", delta: -1, hearts: 1, why: "hearsay" }]);
-    expect(play.state.pops).toEqual([]);
+    expect(play.state.talk?.openingCame).toBeUndefined();
     step(client, false, [{ kind: "hearts", tick: tickNo, npc: "zhou_zhanggui", delta: 1, hearts: 3, why: "kept" }]);
-    expect(play.state.pops).toEqual([]);
+    expect(play.state.talk).toBeNull();
+    expect(play.state.gone).toBeNull();
     expect(play.state.notes).toEqual([]);
   });
 

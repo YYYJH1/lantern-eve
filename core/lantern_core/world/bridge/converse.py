@@ -6,8 +6,10 @@ words (see ``player``), and the frame makes the words (``words``). The actions t
 a conversation also need to know whom the manager is talking to.
 
 When the person in the conversation has said the line that answers an action (an answer, a
-refusal, an agreement), the call also has the signal ``replied`` (``npc``), so that a page that
-is waiting for that line can stop waiting at once, even if the line is the one they said before.
+refusal, an agreement), the call also has the signal ``replied`` (``npc`` and ``text``, the words
+in both languages), so that a page that is waiting for that line can stop waiting at once, even if
+the line is the one they said before, and has the words even where the person, whose hour has come,
+says another line in the same call.
 A signal is not counted in the state (``Ctx.signal``). The line is made here (``reply``) or by
 ``player`` for an answer to a question, and the signal comes with it, before the event that says
 what came of the action and before its ``action_ack``.
@@ -22,7 +24,16 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any
 
 from lantern_core.inputs import InputError
-from lantern_core.world.bridge import notebook, phrases, voices
+from lantern_core.world.bridge import (
+    account,
+    faces,
+    notebook,
+    phrases,
+    retold,
+    voices,
+    willing,
+    witnesses,
+)
 from lantern_core.world.bridge.lore import lore
 from lantern_core.world.bridge.prompts import MAX_WORDS, tidy
 
@@ -68,10 +79,15 @@ def partner(sim: Sim) -> tuple[int, dict[str, Any]] | None:
 
 
 def words_field(body: dict[str, Any], where: str) -> str:
-    """The manager's words of an action, as plain text, or "" if it has none."""
+    """The manager's words of an action, as plain text, or "" if it has none. A text with a lone
+    surrogate has no UTF-8 form, which a request needs, and is an ``InputError``."""
     value = body.get("words", "")
     if not isinstance(value, str):
         raise InputError(f"{where}: words must be a text")
+    try:
+        value.encode("utf-8")
+    except UnicodeEncodeError:
+        raise InputError(f"{where}: words holds a lone surrogate") from None
     text = tidy(value)
     if len(" ".join(value.split())) > MAX_WORDS:
         raise InputError(f"{where}: words must be at most {MAX_WORDS} characters")
@@ -172,11 +188,18 @@ def words(
     ``commitments.say_goods``), the time of the promise said as a person says it on the day
     ``today``, or by the date of the game where no day is named. A ``claim`` is a claim kept as an
     answer (``arg`` is its id), said in the person's voice, with the people it names called what
-    that person calls them, and opened by the phrase ``lead`` if there is one, and followed by the
+    that person calls them, in the words of the one who saw it where it goes back to one
+    (``retold``), and opened by the phrase ``lead`` if there is one, and followed by the
     account somebody else told them if they said one with it (``notebook.twin_of``), a ``role`` is
     an entry (``lead``) of the list ``arg`` (``greet`` or ``chat``) of the person, which the state
     of the game chose (``roles``), and a ``said`` is a line a model wrote or the core made from the
     acts of a reply: ``arg`` is the Chinese and ``lead`` the English, as they passed the check.
+    The kinds of ``witnesses.LINES`` are the lines of the people who saw something, made by
+    ``witnesses.words``, ``faces.LINE`` that of the lines of the people a story can lay the
+    deed on, made by ``faces.words``, ``willing.LINE`` that of a yes to helping which leaves
+    the person waiting (``arg`` is ``will_wait`` or ``will_call`` and ``lead`` the number they wait
+    for), made by ``willing.words``, and ``account.LINE`` that of the matter between the
+    families, made by ``account.words``.
     With ``plain`` a ``text``, a ``point`` and a ``claim`` are said in the plain words of the
     town, with the names of the cast, and not in a voice of their own, which is what a prompt is
     made from, so that the state does not know there are voices (a ``role`` has no plain words of
@@ -199,10 +222,19 @@ def words(
         return roles.words(npc, arg, lead, until, plain)
     if kind == "said":
         return {"zh": arg, "en": lead}
+    if kind in witnesses.LINES:  # what a person who saw something says (``witnesses``)
+        return witnesses.words(npc, kind, arg, lead, until)
+    if kind == faces.LINE:  # what a person the deed can be laid on says (``faces``)
+        return faces.words(npc, arg)
+    if kind == willing.LINE:  # a yes to helping that leaves the person waiting (``willing``)
+        return willing.words(npc, arg, lead, until)
+    if kind == account.LINE:  # the matter between the families
+        return account.words(npc, arg)
     section = world_state["player"]
     claim = notebook.answer(section, arg)
     lo = lore()
     prop = notebook.view(world_state["social"])[claim.prop]
+    prop, told = retold.account(world_state, claim.speaker, prop)
     if plain:
         said = lo.saved_lines.say(
             prop,
@@ -211,13 +243,14 @@ def words(
             claimed_source=claim.claimed_source,
             speaker=claim.speaker,
             pick=int(arg[1:]),
+            told=told,
         )
         opener = phrases.phrase(lead) if lead else None
         out = phrases.joined(opener, said) if opener else dict(said)
         return _with_rival(world_state, out, arg, plain=True)
     spoken = None if lead or notebook.twin_of(section, arg) else _opening_account(section, claim)
     said = spoken or voices.claim_words(
-        prop, claim.modality, claim.claimed_source, claim.speaker, int(arg[1:]), claim.tick
+        prop, claim.modality, claim.claimed_source, claim.speaker, int(arg[1:]), claim.tick, told
     )
     out = phrases.joined(voices.phrase(npc, lead, claim.tick), said) if lead else dict(said)
     return _with_rival(world_state, out, arg, plain=False)
@@ -234,20 +267,28 @@ def _with_rival(
         return said
     rival, lo = notebook.answer(world_state["player"], twin), lore()
     prop = notebook.view(world_state["social"])[rival.prop]
+    prop, told = retold.account(world_state, rival.speaker, prop)
     if plain:
         tail = lo.saved_lines.rival(
-            prop, lo.names, teller=rival.claimed_source, speaker=rival.speaker
+            prop, lo.names, teller=rival.claimed_source, speaker=rival.speaker, told=told
         )
     else:
-        tail = voices.rival_words(prop, rival.claimed_source, rival.speaker, rival.tick)
+        tail = voices.rival_words(prop, rival.claimed_source, rival.speaker, rival.tick, told)
     return phrases.joined(said, tail)
 
 
 def replied(sim: Sim, npc_id: str) -> None:
-    """Tell the host that ``npc_id``, who is in the conversation, has said the line that answers.
-    The call counts it too (``Sim.replies``), for the rules, which may not read the signal."""
+    """Tell the host that ``npc_id``, who is in the conversation, has said the line that answers,
+    and in which words (``text``). The frame has only the last line of a call, and a person whose
+    hour has come says another in the call of the answer. The call counts it too
+    (``Sim.replies``), for the rules, which may not read the signal."""
     sim.replies += 1
-    sim.signal("replied", npc=npc_id)
+    section = sim.state["player"]
+    line = section["line"]
+    said = {}
+    if section["talk"] and line and line[0] == npc_id:
+        said["text"] = words(sim.state, line, today=sim.now.day)
+    sim.signal("replied", npc=npc_id, **said)
 
 
 def reply(sim: Sim, code: str) -> None:
@@ -256,6 +297,15 @@ def reply(sim: Sim, code: str) -> None:
     section = sim.state["player"]
     talk = section["talk"]
     say(section, talk["npc"], talk["until"], "text", code)
+    replied(sim, talk["npc"])
+
+
+def reply_line(sim: Sim, kind: str, arg: str, lead: str = "") -> None:
+    """The person answers with a line of the kind ``kind`` (``words``) until the conversation is
+    over."""
+    section = sim.state["player"]
+    talk = section["talk"]
+    say(section, talk["npc"], talk["until"], kind, arg, lead)
     replied(sim, talk["npc"])
 
 

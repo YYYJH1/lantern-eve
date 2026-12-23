@@ -46,7 +46,11 @@ def test_the_live_routine_plays_a_talk_within_eight_capped_calls():
         ("promise", "applied"),
     ]
     assert [a["result"] for a in report.answers] == ["line"] * 4
-    assert {(a["zh"], a["en"]) for a in report.answers} == {("今天风很大。", "Windy today.")}
+    lines = [(a["zh"], a["en"]) for a in report.answers]
+    assert lines[:2] == [("今天风很大。", "Windy today.")] * 2  # a reply is the whole line
+    for zh, en in lines[2:]:  # to a request and to a promise it is added after the answer
+        assert zh.endswith("今天风很大。") and zh != "今天风很大。"
+        assert en.endswith(" Windy today.")
     assert report.ledger["cheap"]["input_tokens"] > 0
     assert report.counts["judge"] == {"asked": 1, "scored": 1, "unscored": 0}
 

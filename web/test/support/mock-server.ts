@@ -23,6 +23,8 @@ import type { AddressInfo } from "node:net";
  *   redirect      302 to the redirect target
  *   ollama        like ok, but refuses any Origin that is not on the allow list with a 403 and no
  *                 CORS headers, as OLLAMA_ORIGINS does, preflight included
+ *   scripted      answers each request by what it holds, with the text of `script`, as the ok mode
+ *                 streams its own
  */
 export type MockMode =
   | "ok"
@@ -39,7 +41,11 @@ export type MockMode =
   | "reset"
   | "malformed"
   | "redirect"
-  | "ollama";
+  | "ollama"
+  | "scripted";
+
+/** What the mode `scripted` answers to the body of a request: the text of the reply, or the status of an error. */
+export type Script = (body: Record<string, unknown>) => string | number;
 
 export interface RecordedRequest {
   id: number;
@@ -67,6 +73,8 @@ export interface MockServer {
   preflights(): RecordedRequest[];
   allowOllamaOrigins(origins: readonly string[]): void;
   setRedirectTarget(url: string): void;
+  /** What the mode `scripted` answers. Without one it answers 500. */
+  script(answer: Script): void;
   reset(): void;
   close(): Promise<void>;
 }
@@ -78,6 +86,7 @@ export async function startMockServer(): Promise<MockServer> {
   let nextId = 1;
   let ollamaOrigins = new Set<string>();
   let redirectTarget = "";
+  let answerOf: Script | null = null;
 
   const corsHeaders = (origin: string | undefined): Record<string, string> => ({
     "Access-Control-Allow-Origin": origin ?? "*",
@@ -244,6 +253,23 @@ export async function startMockServer(): Promise<MockServer> {
         record.completed = true;
         return;
       }
+      case "scripted": {
+        const answer = answerOf === null || record.body === undefined ? 500 : answerOf(record.body);
+        if (typeof answer === "number") {
+          finish(answer, json, JSON.stringify({ error: { message: "Scripted error." } }));
+          return;
+        }
+        record.status = 200;
+        res.writeHead(200, { ...cors, "Content-Type": "text/event-stream", "Cache-Control": "no-cache" });
+        res.write(chunk(model, { role: "assistant", content: "" }, null));
+        res.write(chunk(model, { content: answer }, null));
+        res.write(chunk(model, {}, "stop"));
+        res.write(`data: ${JSON.stringify({ id: "mock-1", object: "chat.completion.chunk", created: 0, model, choices: [], usage: { prompt_tokens: 11, completion_tokens: 5, total_tokens: 16 } })}\n\n`);
+        res.write("data: [DONE]\n\n");
+        res.end();
+        record.completed = true;
+        return;
+      }
       case "ok":
       case "nousage":
       case "ollama": {
@@ -304,8 +330,12 @@ export async function startMockServer(): Promise<MockServer> {
     setRedirectTarget(target) {
       redirectTarget = target;
     },
+    script(answer) {
+      answerOf = answer;
+    },
     reset() {
       requests.length = 0;
+      answerOf = null;
     },
     close: () =>
       new Promise<void>((resolve) => {

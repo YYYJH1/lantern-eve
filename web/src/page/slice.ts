@@ -82,6 +82,10 @@ export interface Task {
   waiting?: "delivery" | "rain";
   /** The people expected at the window, for a task of an occasion that is open or blocked. Null where the task has none. */
   expected: Expected[] | null;
+  /** A sheet of its own that the slip of the task opens: tonight's arrangements. */
+  panel?: "tonight";
+  /** A matter on the side, which the player may leave alone. */
+  aside?: true;
 }
 
 export interface Tasks {
@@ -137,6 +141,8 @@ export function readTasks(frame: Record<string, unknown>): Tasks | null {
       window: readWindow(raw.window),
       ...((raw.waiting === "delivery" || raw.waiting === "rain") && raw.state === "open" && raw.action == null && raw.window == null ? { waiting: raw.waiting } : {}),
       expected: readExpected(raw.expected),
+      ...(raw.panel === "tonight" ? { panel: "tonight" as const } : {}),
+      ...(raw.aside === true ? { aside: true as const } : {}),
     });
   }
   return { list, tracked: typeof frame.tracked === "string" && frame.tracked !== "" ? frame.tracked : null };
@@ -402,6 +408,10 @@ export interface Board {
   need: number | null;
   /** Whether both families have at least one helper. */
   both: boolean | null;
+  /** The people who said yes to helping and are not helpers yet, in the order the core gives. Null from a core that does not send them. */
+  willing: string[] | null;
+  /** Whether the manager has called for helpers. */
+  called: boolean | null;
   /** The work hours done at the bridge and the hours it takes. */
   hours: { done: number; need: number } | null;
   /** The next time work is done at the bridge. */
@@ -415,7 +425,8 @@ export interface Board {
   /** The three columns of the statement, which a later core sends. Null before that, and the board shows the state of the truth in its place. */
   statement: StatementColumn[] | null;
   truth: { state: "open" | "done"; last: TruthLast | null } | null;
-  peace: { state: "open" | "done" | null; grudge: number | null; acts: PeaceAct[]; witnessed: boolean | null } | null;
+  /** `goal` is the number the grudge has to fall below for the peace, which a later core sends. */
+  peace: { state: "open" | "done" | null; grudge: number | null; goal: number | null; acts: PeaceAct[]; witnessed: boolean | null } | null;
 }
 
 const openOrDone = (value: unknown): "open" | "done" | null => (value === "open" || value === "done" ? value : null);
@@ -470,6 +481,7 @@ export function readBoard(frame: Record<string, unknown>): Board | null {
     ? {
         state: openOrDone(raw.peace.state),
         grudge: whole(raw.peace.grudge) === null ? null : Math.min(100, Math.max(0, whole(raw.peace.grudge) ?? 0)),
+        goal: whole(raw.peace.goal),
         acts: (Array.isArray(raw.peace.acts) ? raw.peace.acts : []).filter(isRecord).flatMap((a): PeaceAct[] => (typeof a.id === "string" ? [{ id: a.id, text: readName(a.text), done: a.done === true }] : [])),
         witnessed: typeof raw.peace.witnessed === "boolean" ? raw.peace.witnessed : null,
       }
@@ -478,6 +490,8 @@ export function readBoard(frame: Record<string, unknown>): Board | null {
     helpers,
     need: whole(raw.need),
     both: typeof raw.both === "boolean" ? raw.both : null,
+    willing: Array.isArray(raw.willing) ? raw.willing.filter(isRecord).flatMap((w): string[] => (typeof w.npc === "string" && w.npc !== "" ? [w.npc] : [])) : null,
+    called: typeof raw.called === "boolean" ? raw.called : null,
     hours,
     window: readWindow(raw.window),
     stop: isRecord(raw.stop) ? nameOrNull(raw.stop) : null,

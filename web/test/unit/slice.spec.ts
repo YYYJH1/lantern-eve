@@ -182,7 +182,7 @@ test.describe("the board of the days after the first", () => {
       state: "open",
       last: { day: 3, hour: 18, venue: "p_teahouse", named: 4, accepted: 2, percent: 50, elder: "absent", why: fake.SHORT_WHY },
     });
-    expect(board?.peace).toEqual({ state: "open", grudge: 55, acts: [
+    expect(board?.peace).toEqual({ state: "open", grudge: 55, goal: 30, acts: [
       { id: "stop_blaming", text: fake.PEACE_ACTS[0]?.text, done: true },
       { id: "work_together", text: fake.PEACE_ACTS[1]?.text, done: true },
       { id: "witnessed_meal", text: fake.PEACE_ACTS[2]?.text, done: false },
@@ -202,18 +202,19 @@ test.describe("the board of the days after the first", () => {
     expect(readBoard(frameOf({}))).toBeNull();
     expect(readBoard(frameOf({ board: null }))).toBeNull();
     expect(readBoard(frameOf({ board: "no" }))).toBeNull();
-    expect(readBoard(frameOf({ board: {} }))).toEqual({ helpers: null, need: null, both: null, hours: null, window: null, stop: null, deadline: null, needs: null, statement: null, truth: null, peace: null });
+    expect(readBoard(frameOf({ board: {} }))).toEqual({ helpers: null, need: null, both: null, willing: null, called: null, hours: null, window: null, stop: null, deadline: null, needs: null, statement: null, truth: null, peace: null });
   });
 
   test("keeps what is there when a field is missing or wrong, and drops what it cannot read", () => {
     // A frame of a shorter shape: the helpers, the window and the peace, without the rest of the board.
     const old = readBoard(frameOf({ board: { helpers: [{ family: "fam_li", count: 1 }], need: 5, window: { day: 3, from: 6, to: 11, place: "p_bridge" }, peace: { grudge: 62, acts: [{ id: "a", text: { zh: "甲", en: "A" }, done: false }] } } }));
     expect(old).toMatchObject({ helpers: [{ family: "fam_li", count: 1 }], need: 5, both: null, hours: null, stop: null, deadline: null, truth: null, window: { day: 3 } });
-    expect(old?.peace).toEqual({ state: null, grudge: 62, acts: [{ id: "a", text: { zh: "甲", en: "A" }, done: false }], witnessed: null });
+    expect(old?.peace).toEqual({ state: null, grudge: 62, goal: null, acts: [{ id: "a", text: { zh: "甲", en: "A" }, done: false }], witnessed: null });
     // A grudge past the ends is held to them, and what is not a number is none.
     expect(readBoard(frameOf({ board: { peace: { grudge: 250, acts: [] } } }))?.peace?.grudge).toBe(100);
     expect(readBoard(frameOf({ board: { peace: { grudge: -4, acts: [] } } }))?.peace?.grudge).toBe(0);
-    expect(readBoard(frameOf({ board: { peace: { grudge: "high", acts: "none" } } }))?.peace).toEqual({ state: null, grudge: null, acts: [], witnessed: null });
+    expect(readBoard(frameOf({ board: { peace: { grudge: 40, goal: 30, acts: [] } } }))?.peace?.goal).toBe(30);
+    expect(readBoard(frameOf({ board: { peace: { grudge: "high", acts: "none" } } }))?.peace).toEqual({ state: null, grudge: null, goal: null, acts: [], witnessed: null });
     // A state that is neither open nor done is no state; a truth with none is no truth.
     expect(readBoard(frameOf({ board: { truth: { state: "maybe", last: null }, peace: { state: "fine" } } }))).toMatchObject({ truth: null, peace: { state: null } });
     // Hours and a deadline need both numbers, a stop needs words, and a statement that has no day and hour says nothing of when.

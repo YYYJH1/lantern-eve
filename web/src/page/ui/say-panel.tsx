@@ -25,15 +25,20 @@ export interface SayPanelProps {
 /** Whether the town lets the manager tell this line as if they had seen it: it does not for a line they saw. */
 export const canTellAsSeen = (offers: readonly Offer[], entry: NotebookEntry): boolean => offers.some((offer) => offer.id === `${entry.id}:as_seen`);
 
+/** Whether the person of the talk has been told this line already, as the offers of telling say. */
+export const toldBefore = (offers: readonly Offer[], entry: NotebookEntry): boolean => offers.some((offer) => offer.told === true && offer.body?.entry === entry.id);
+
 /**
  * What to tell: a line of the notebook, and then how. Telling it as it is, the default, is the only way for a line the manager saw themselves.
- * Telling it as if seen is a lie where the manager did not see it, and the card says what that risks.
+ * Telling it as if seen is a lie where the manager did not see it, and the card says what that risks. A line the person has been told has a
+ * mark and stands after the others, and it can be told again.
  */
 export function SayPanel({ entries, offers, lang, name, disabled, onTell, onClose }: SayPanelProps) {
   const [picked, setPicked] = useState<string | null>(null);
   const entry = picked === null ? undefined : entries.find((e) => e.id === picked);
   if (entry === undefined) {
-    const options: PickerOption[] = entries.map((e) => ({ id: e.id, label: pick(e.text, lang), badge: sourceWords(e.source, lang) ?? undefined, name: e.text }));
+    const lines = [...entries.filter((e) => !toldBefore(offers, e)), ...entries.filter((e) => toldBefore(offers, e))];
+    const options: PickerOption[] = lines.map((e) => ({ id: e.id, label: pick(e.text, lang), badge: sourceWords(e.source, lang) ?? undefined, mark: toldBefore(offers, e) ? t("talk.told_before") : undefined, name: e.text }));
     return (
       <Picker
         inline

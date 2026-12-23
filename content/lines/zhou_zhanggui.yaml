@@ -141,6 +141,11 @@ lines:
   gift_dislike:
     - {zh: "{item}我不碰。不过这份心意，我记着。", en: "I don't touch {item}. But I'll remember the thought."}
     - {zh: "{item}就免了吧。还是谢谢你。", en: "No {item} for me. Thank you all the same."}
+helping:
+  will_wait:
+    - {zh: "来可以来。我得先看看还有谁肯去，再有{n}个熟人到场，我就来。", en: "I can come. I want to see who else does first. When I count {faces} there, I'll join them."}
+  will_call:
+    - {zh: "来可以来。总管在镇上招呼一声，周某就到。", en: "I can come. Put out the call in town, Manager, and I'll be there."}
 frames:
   seen:
     - {zh: "{line}。当时我就在跟前，亲眼所见。", en: "{line}. I saw it for myself at close quarters."}
@@ -185,24 +190,44 @@ greet:
     when: [{kind: promised, state: broken}]
     lines:
       - {zh: "总管，上回应下的事还欠着。周某可没销这笔账。", en: "That promise of yours is still outstanding, Manager. I haven't crossed it off the books."}
+  - id: slighted
+    when: [{kind: after, day: 5, hour: 6}, {kind: slighted}]
+    once: true
+    lines:
+      - {zh: "主灯归了李家？周家总不能一件差事也没有吧。", en: "So the main lantern goes to the Lis? Surely the Zhous should have something to do tonight."}
+  - id: tonight
+    when: [{kind: after, day: 5, hour: 6}, {kind: wish_granted}]
+    once: true
+    lines:
+      - {zh: "前排那个摊，周某挑的都是好货。总管晚上来看看？", en: "I've picked out good stock for that front-row stall. Will you come by tonight, Manager?"}
+  # once, at the first talk after they know of the clan book: the words are `account.after`
+  - {id: book, when: [{kind: book_mended}], once: true, words: account}
   - id: festival
     when: [{kind: after, day: 5, hour: 15}]
     lines:
       - {zh: "今晚游灯，铺子关了半天门。生意先放一放。", en: "The shop shut half the day for the lanterns tonight. Trade can wait."}
   - id: peace
     when: [{kind: flag, flag: reconcile_seen}]
+    once: true
     lines:
       - {zh: "这顿饭吃得值。李家人肯同桌，往后就还有生意可谈。", en: "That meal was worth it. If the Lis will share our table, we can do business again."}
   - id: truth
     when: [{kind: flag, flag: truth_told}]
+    once: true
     lines:
       - {zh: "当众讲清楚也好，省得一个人来买木料，带进铺里一桩新说法。", en: "Good to have it out in the open. Every customer who came in for timber brought a new story."}
+  - id: bridge
+    when: [{kind: flag, flag: bridge_fixed}]
+    once: true
+    lines:
+      - {zh: "桥修好了，周家的木料都用在正处。这笔买卖做得值。", en: "The bridge is mended, and every piece of our timber went where it was needed. That was a good piece of business."}
   - id: timber
     when: [{kind: commitment, by: zhou_zhanggui, item: timber, state: delivered}]
     lines:
       - {zh: "木料送到桥边了。数目我点过，您也去验一验。", en: "The timber's at the bridge. I've counted it. Go and see if it tallies."}
   - id: kept
     when: [{kind: promised, state: kept}]
+    once: true
     lines:
       - {zh: "你应的事办到了。下回有什么买卖，尽管来谈。", en: "You did as you promised. Next time you've got business, come see me."}
   - id: stopped
@@ -229,10 +254,11 @@ chat:
       - {zh: "晚上灯会上见。", en: "See you at the lanterns tonight."}
   - id: peace
     when: [{kind: flag, flag: reconcile_seen}]
+    once: true
     lines:
       - {zh: "跟李家吃过那顿饭，这事就搁下吧。", en: "We've shared a meal with the Lis. Let's leave it at that."}
   - id: timber
-    when: [{kind: commitment, by: zhou_zhanggui, item: timber, state: delivered}]
+    when: [{kind: commitment, by: zhou_zhanggui, item: timber, state: delivered}, {not: {kind: flag, flag: bridge_fixed}}]
     lines:
       - {zh: "木头已经送到，剩下的看你了。", en: "The timber is delivered. The rest is up to you."}
   - id: plain
@@ -240,23 +266,32 @@ chat:
       - {zh: "恕我失陪，铺里还有一笔账等着核。", en: "You'll excuse me. I have an account to check at the shop."}
       - {zh: "好走。铺子要开门了。", en: "Mind the step. The shop must open."}
 epilogue:
+  - id: slighted
+    when: [{kind: slighted}]
+    text: {zh: "主灯让李家的人点了，周家什么也没轮上。周掌柜整晚在家里打算盘，一笔也没打对。", en: "The Lis were given the main lantern and the Zhous were given nothing. Shopkeeper Zhou sat at home all evening with the abacus and did not get one sum right."}
   - id: word_broken
     when: [{kind: promised, state: broken}]
     text: {zh: "周掌柜翻到总管那一页。应下的事还没办，那笔账也就没销。", en: "Shopkeeper Zhou turned to the Manager's page in the ledger. The promise still stood, and so did the entry."}
   - id: full_kept
     when: [{kind: flag, flag: bridge_fixed}, {kind: flag, flag: truth_told}, {kind: flag, flag: reconciled}, {kind: promised, state: kept}]
-    text: {zh: "周掌柜在桥头跟李老太拱了拱手。总管答应的事都办到了，周掌柜记下了这份情。", en: "Shopkeeper Zhou bowed to Granny Li at the bridgehead. The Manager kept every promise, and the shopkeeper will not forget it."}
+    text: {zh: "周掌柜在桥头跟李老太拱了拱手。总管应下的事办到了，周掌柜记下了这份情。", en: "Shopkeeper Zhou bowed to Granny Li at the bridgehead. The Manager had kept the promise, and the shopkeeper will not forget it."}
   - id: full
     when: [{kind: flag, flag: bridge_fixed}, {kind: flag, flag: truth_told}, {kind: flag, flag: reconciled}]
     text: {zh: "周掌柜在桥头跟李老太拱了拱手，铺子的灯也挂到了桥边。", en: "Shopkeeper Zhou bowed to Granny Li at the bridgehead, and a lantern from the shop hung at the bridge too."}
   - id: bridge_peace
     when: [{kind: flag, flag: bridge_fixed}, {kind: flag, flag: reconciled}]
     text: {zh: "周掌柜过了桥，跟李家人聊了几句买卖上的闲话。", en: "Shopkeeper Zhou crossed the bridge and passed a few words of shop talk with the Li family."}
+  - id: bridge_alone
+    when: [{kind: flag, flag: bridge_fixed}, {kind: slighted, family: fam_li}]
+    at: east
+    text: {zh: "周掌柜在桥那头看灯过桥。李家的人，一个也没有过来。", en: "From the far end of the bridge, Shopkeeper Zhou watched the lanterns cross. Not one of the Li family came over."}
   - id: bridge
     when: [{kind: flag, flag: bridge_fixed}]
+    at: east
     text: {zh: "周掌柜在桥那头看灯过桥，没跟李家人搭话。", en: "Shopkeeper Zhou watched the lanterns cross from the far bank and did not speak to the Li family."}
   - id: detour
     when: [{kind: flag, flag: detour_done}]
+    at: p_clan_hall
     text: {zh: "周掌柜也从夹道过去了。送去修桥的那批木料还没用上。", en: "Shopkeeper Zhou took the lane too. The timber sent for the bridge still lay unused."}
   - id: apart
     text: {zh: "周掌柜关了铺门，把周家的灯挂在了自家屋檐下。", en: "Shopkeeper Zhou shut the shop and hung the Zhou family's lanterns under the eaves at home."}

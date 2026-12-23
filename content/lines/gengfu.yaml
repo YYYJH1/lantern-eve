@@ -11,8 +11,8 @@ lines:
     - {zh: "一阵轻鼾。", en: "A quiet snore."}
     - {zh: "喊了也没醒。", en: "You call out. The Night Watchman sleeps on."}
   busy:
-    - {zh: "我正当着值，回头再说。", en: "I'm on duty. Later."}
-    - {zh: "你让我先巡完这一圈，有话等我回头再讲。", en: "Let me finish this round. I'll hear you when I get back."}
+    - {zh: "这会儿脱不开身，回头再说。", en: "Can't get away just now. Later."}
+    - {zh: "你让我先把手头这件弄完，有话等会儿讲。", en: "Let me finish what I'm at. I'll hear you after."}
   timeout:
     - {zh: "该敲更了，得走了。", en: "Time to strike the watch. Got to go."}
     - {zh: "天亮前还得再巡两趟……", en: "Two more rounds before dawn..."}
@@ -133,6 +133,11 @@ lines:
   gift_dislike:
     - {zh: "{item}我不大喝……还是谢了。", en: "I'm not much of a one for {item}... thanks all the same."}
     - {zh: "{item}啊……要是换成酒就好了。算了，谢谢。", en: "Some {item}, eh... wine would have been better. Never mind, thanks."}
+helping:
+  will_wait:
+    - {zh: "能去。再有{n}个熟人到了，我就来。", en: "I can do it. I'll come when I see {faces} there."}
+  will_call:
+    - {zh: "能去。镇上一招呼，我就来。", en: "I can do it. Once the call is out, I'll come."}
 frames:
   seen:
     - {zh: "{line}。我巡到那儿，亲眼所见。", en: "{line}. I saw it on my rounds."}
@@ -179,24 +184,33 @@ greet:
     when: [{kind: promised, state: broken}]
     lines:
       - {zh: "总管，我巡更不能误时辰。你应下的事，也该办了。", en: "I have to be on time for my rounds, Manager. That promise of yours is overdue."}
+  - id: taken
+    when: [{kind: after, day: 5, hour: 6}, {kind: role_taken, role: lead_lanterns}]
+    once: true
+    lines:
+      - {zh: "今夜领队的是别人，我跟在后头敲锣。也好，走在头里风大。", en: "Somebody else is out in front tonight, and I'll be behind with the gong. Suits me. It's windy at the head of the line."}
   - id: festival
     when: [{kind: after, day: 5, hour: 15}]
     lines:
       - {zh: "今夜游灯，我敲锣开道。酒……明天再喝。", en: "Tonight I strike the gong at the head of the lantern parade. The drink... can wait till tomorrow."}
   - id: truth
     when: [{kind: flag, flag: truth_told}]
+    once: true
     lines:
       - {zh: "往后夜里巡到桥边，再有人问，我也能把那晚的事说清楚了。", en: "If anyone stops me on my rounds now, I can tell them what happened at the bridge that night."}
   - id: bridge
     when: [{kind: flag, flag: bridge_fixed}]
+    once: true
     lines:
       - {zh: "从前夜里走到桥边，我总得留神脚下。这会儿桥修好了，巡起夜来也踏实。", en: "I used to watch every step near the bridge on my rounds. With it mended, I can walk there easy."}
   - id: kept
     when: [{kind: promised, state: kept}]
+    once: true
     lines:
       - {zh: "你答应的事都办妥了，这份情我领。", en: "You did what you said you'd do, and I appreciate it."}
   - id: cleared
     when: [{kind: cleared}]
+    once: true
     lines:
       - {zh: "更铺也听说了。有人见过李二在桥边，至于栏杆怎么断的，还得另问。", en: "Word reached the watch post too. Someone saw Li Er at the bridge. How the railing broke is another question."}
   - id: again
@@ -219,6 +233,7 @@ chat:
       - {zh: "锣一响，你就跟上。", en: "When the gong sounds, fall in."}
   - id: truth
     when: [{kind: flag, flag: truth_told}]
+    once: true
     lines:
       - {zh: "桥的事说清了，我也能安心喝一口了。", en: "Now that the bridge business is settled, I can have a drink in peace."}
   - id: plain
@@ -226,11 +241,20 @@ chat:
       - {zh: "到时辰了，我得去巡更。想起别的，再告诉您。", en: "Time for my rounds. If anything comes back to me, I'll let you know."}
       - {zh: "我得去眯一会儿。", en: "I must catch some sleep."}
 epilogue:
+  - id: heard_home
+    when: [{kind: flag, flag: truth_told}, {not: {any: [{kind: flag, flag: bridge_fixed}, {kind: flag, flag: detour_done}]}}]
+    text: {zh: "灯没有游成。更夫照旧打更，讲起桥的事，没人再打岔了。", en: "There was no parade. The Night Watchman made the usual rounds, and nobody talked over the watchman about the bridge any more."}
+  - id: follow_kept
+    when: [{kind: flag, flag: truth_told}, {kind: promised, state: kept}, {kind: role_taken, role: lead_lanterns}, {any: [{kind: flag, flag: bridge_fixed}, {kind: flag, flag: detour_done}]}]
+    text: {zh: "总管守了约。更夫敲着锣跟在灯队里，说起那晚的见闻，路边有人停下脚来听。", en: "The Manager kept the promise. As the Night Watchman walked with the parade and struck the gong, people stopped to listen to the story of that night's rounds."}
   - id: heard_kept
-    when: [{kind: flag, flag: truth_told}, {kind: promised, state: kept}]
+    when: [{kind: flag, flag: truth_told}, {kind: promised, state: kept}, {any: [{kind: flag, flag: bridge_fixed}, {kind: flag, flag: detour_done}]}]
     text: {zh: "总管守了约。更夫敲锣领着游灯队，说起那晚的见闻，路边有人停下脚来听。", en: "The Manager kept the promise. As the watchman led the parade, people stopped to listen to the story of that night's rounds."}
+  - id: follow
+    when: [{kind: flag, flag: truth_told}, {kind: role_taken, role: lead_lanterns}, {any: [{kind: flag, flag: bridge_fixed}, {kind: flag, flag: detour_done}]}]
+    text: {zh: "更夫打着锣跟在灯队里。这一夜讲起桥的事，没人再打岔了。", en: "The Night Watchman walked with the parade and struck the gong. When the watchman spoke about the bridge that night, nobody cut in."}
   - id: heard
-    when: [{kind: flag, flag: truth_told}]
+    when: [{kind: flag, flag: truth_told}, {any: [{kind: flag, flag: bridge_fixed}, {kind: flag, flag: detour_done}]}]
     text: {zh: "更夫打着锣走在游灯队前头。这一夜讲起桥的事，没人再打岔了。", en: "The Night Watchman led the parade with the gong. When the watchman spoke about the bridge that night, nobody cut in."}
   - id: bridge
     when: [{kind: flag, flag: bridge_fixed}]
@@ -239,4 +263,5 @@ epilogue:
     when: [{kind: flag, flag: detour_done}]
     text: {zh: "更夫提着灯笼巡了夹道，嘟囔着这条路太窄。", en: "The watchman walked the lane with a lantern, muttering that it was too narrow."}
   - id: alone
+    at: west
     text: {zh: "更夫独自敲着锣，从空荡荡的桥头走了过去。", en: "The watchman went past the empty bridgehead alone, striking the gong."}

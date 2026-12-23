@@ -136,6 +136,7 @@ test.describe("teaching an act", () => {
     await expect(pill).toContainText(en["teach.rally.text"]);
     await expect(page.getByTestId("verb-rally")).toHaveClass(/is-signal/);
     await page.getByTestId("verb-rally").click();
+    await page.getByTestId("request-confirm").click();
     expect((await fake.sentSoFar(page)).at(-1)).toMatchObject({ type: "rally" });
     await expect(pill).toHaveCount(0);
     // Talking to the elder, who can be asked to call the clan: the request is taught, and then its kind.

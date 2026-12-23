@@ -169,3 +169,67 @@ frames:
 hedges:
   - {zh: 我猜, en: I guess}
   - {zh: 好像是, en: I think}
+greet:
+  - id: new
+    when: [{kind: acquainted, is: new}]
+    lines:
+      - {zh: "你就是总管？我叫石头！你会打水漂吗？", en: "Are you the Manager? I'm Shitou! Can you skip stones?"}
+  - id: broken
+    when: [{kind: promised, state: broken}]
+    lines:
+      - {zh: "你骗人！说好的呢？", en: "You lied! What about what you promised?"}
+  - id: tonight
+    when: [{kind: after, day: 5, hour: 6}, {kind: wish_granted}]
+    once: true
+    lines:
+      - {zh: "今晚我要翻三个跟头！你一定要来看！", en: "I'm doing three somersaults tonight! You have to come and watch!"}
+  # once, at the first talk after they know of the clan book: the words are `account.after`
+  - {id: book, when: [{kind: book_mended}], once: true, words: account}
+  - id: festival
+    when: [{kind: after, day: 5, hour: 15}]
+    lines:
+      - {zh: "今晚我可不睡觉！", en: "I'm not going to bed tonight!"}
+  - id: truth
+    when: [{kind: flag, flag: truth_told}]
+    once: true
+    lines:
+      - {zh: "二叔没弄断栏杆！我早就说了！", en: "My uncle didn't break the railing! I told you so!"}
+  - id: bridge
+    when: [{kind: flag, flag: bridge_fixed}]
+    once: true
+    lines:
+      - {zh: "桥好了！我一口气跑了八趟！", en: "The bridge is fixed! I ran across it eight times without stopping!"}
+  - id: kept
+    when: [{kind: promised, state: kept}]
+    once: true
+    lines:
+      - {zh: "你真的办到啦！", en: "You did it!"}
+  - id: again
+    when: [{kind: acquainted, is: today}]
+    lines:
+      - {zh: "总管总管，又有什么事？", en: "Manager, Manager, what is it now?"}
+  - id: plain
+    lines:
+      - {zh: "快说快说，我还要去玩呢。", en: "Quick, quick, I want to go and play."}
+      - {zh: "你问我呀？", en: "You're asking me?"}
+chat:
+  - id: festival
+    when: [{kind: after, day: 5, hour: 15}]
+    lines:
+      - {zh: "晚上见！", en: "See you tonight!"}
+  - id: plain
+    lines:
+      - {zh: "我走啦！", en: "Bye!"}
+      - {zh: "别告诉我爹我没写字。", en: "Don't tell my father I haven't done my writing."}
+epilogue:
+  - id: peace
+    when: [{kind: flag, flag: reconciled}]
+    text: {zh: "石头长这么大，头一回进周家的院子，出来时两个兜都塞满了糖。", en: "Shitou went into the Zhous' yard for the first time ever, and came out with both pockets full of sweets."}
+  - id: slighted
+    when: [{kind: slighted}]
+    text: {zh: "石头爬上院墙去看灯，只看见远远一串亮光，一盏也看不清。", en: "Shitou climbed the yard wall to see the lanterns. There was only a string of lights, too far off to make out a single one."}
+  - id: called_off
+    when: [{not: {any: [{kind: flag, flag: bridge_fixed}, {kind: flag, flag: detour_done}]}}]
+    text: {zh: "石头提着小灯在院里转圈，转了一晚上，灯队也没有来。", en: "Shitou ran round the yard with a little lantern all evening, but no parade came."}
+  - id: plain
+    text: {zh: "石头说好要看到最后一盏灯，没一会儿就靠着墙根睡着了，怀里还抱着自己那盏。", en: "Shitou swore to stay up until the last lantern had gone by, and was soon asleep against a wall, still hugging a little lantern."}

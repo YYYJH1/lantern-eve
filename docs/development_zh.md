@@ -23,7 +23,7 @@
 | `web/` | 网页客户端（TypeScript、PixiJS、Preact）和浏览器宿主 |
 | `configs/` | `providers.example.toml`，服务端宿主的提供方文件示例（见 [models_zh.md](models_zh.md)） |
 | `content/` | 谓词和动机表、句式、回答校验词表、实体、剧本、双语台词、地图、人物表、模型提示词和编译后的 JSON |
-| `tools/` | `check_content.py` 和 `*_content.py` 校验并编译内容。[精灵](../tools/sprite-kit/README_zh.md)、[字库](../tools/fonts/README_zh.md)、[纸边和笔画](../tools/ink_ui/README_zh.md)、[README 配图](../tools/readme_assets/README_zh.md)各有生成脚本。`bots/` 里的自动玩家按规则行动，`balance.py` 和 `follow_report.py` 运行并统计整局结果 |
+| `tools/` | `check_content.py` 和 `*_content.py` 校验并编译内容。[精灵](../tools/sprite-kit/README_zh.md)、[字库](../tools/fonts/README_zh.md)、[纸边、笔画和头像](../tools/ink_ui/README_zh.md)、[README 配图](../tools/readme_assets/README_zh.md)各有生成脚本。`bots/` 里的自动玩家按规则行动，`balance.py` 和 `follow_report.py` 运行并统计整局结果 |
 | `tests/` | 核心、内容和两种宿主的 pytest，以及跨宿主的哈希比对 |
 | `docs/` | 文档，以及文档里的配图（在 `docs/assets/`） |
 
@@ -63,4 +63,4 @@ npm --prefix web run test:e2e
 
 `lantern-eve batch` 默认跑演示场景 `m0`，加 `--scenario bridge` 可跑澄溪镇。批跑不需要打开页面。命令为每个种子打印最后的拍号和状态哈希，同一个种子重复运行的输出应当一致。
 
-推送到 `main` 或打开 pull request 时会运行 CI，也可以在 Actions 页面手动启动。Fork 里的工作流只手动运行。Python 3.12 和 3.14 上检查 Ruff、内容、字体和 pytest。Node 22 和 Pyodide 314 上做跨宿主比对，跳过比对也算失败。浏览器测试使用 Chromium，按耗时分给多台运行机，每周还会独立跑一轮。[浏览器测试清单](../web/README_zh.md#测试)
+Fork 以后，可以在 Actions 页面启用 CI，再手动运行。Python 3.12 和 3.14 上检查 Ruff、内容、字体和 pytest。Node 22 和 Pyodide 314 上做跨宿主比对，跳过比对也算失败。浏览器测试使用 Chromium，按耗时分给多台运行机。[浏览器测试清单](../web/README_zh.md#测试)

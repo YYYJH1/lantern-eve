@@ -460,6 +460,28 @@ def test_the_bamboo_arrives_with_a_word_over_the_head_of_whoever_brought_it_for_
     assert arrived["tick"] == ended
 
 
+def test_what_he_says_to_the_manager_is_on_show_before_the_word_of_the_arrival():
+    game, log, _ = promised_in_the_evening()
+    while row_of(game)["state"] != "delivered":
+        out = log.feed(json.loads(game.step()))
+    arrived = voices.variants(LI_DA, "bamboo_arrived")
+
+    def over_his_head(out: dict) -> dict:
+        (bubble,) = [b for b in out["frame"]["bubbles"] if b["npc"] == LI_DA]
+        return bubble["text"]
+
+    def said() -> dict:
+        return converse.words(state_of(game), me(game)["line"], today=2)
+
+    assert over_his_head(out) in arrived
+    greeting = over_his_head(meet(game, LI_DA))
+    assert greeting == said() and greeting not in arrived
+    answer = over_his_head(act(game, "ask", topic="t_rail"))
+    assert answer == said() and answer not in (greeting, *arrived)
+    assert over_his_head(json.loads(game.step())) == answer
+    assert game.tick < row_of(game)["ended"] + commitments.ARRIVAL_TICKS
+
+
 # ------------------------------------------------------------------------------ the recap
 
 

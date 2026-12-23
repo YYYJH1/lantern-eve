@@ -140,6 +140,11 @@ lines:
   gift_dislike:
     - {zh: "{item}我不沾。你拿回去吧。", en: "I don't touch {item}. Take it back."}
     - {zh: "{item}啊……我这把年纪不碰了。心意领了。", en: "Ah, {item}... not at my age. I'll take the thought."}
+helping:
+  will_wait:
+    - {zh: "我肯去。再有{n}个熟人先到，老婆子就来。", en: "I'm willing. When I see {faces} there, I'll come."}
+  will_call:
+    - {zh: "我肯去。总管在镇上招呼一声，老婆子听见就来。", en: "I'm willing. Put out the call in town, and when I hear it I'll come."}
 frames:
   seen:
     - {zh: "{line}。这一点，我能作证。", en: "{line}. I saw that much and can vouch for it."}
@@ -184,28 +189,54 @@ greet:
     when: [{kind: promised, state: broken}]
     lines:
       - {zh: "总管，你上回应我的事，老婆子还在等个回音。", en: "I'm still waiting to hear about that promise of yours, Manager."}
+  - id: slighted
+    when: [{kind: after, day: 5, hour: 6}, {kind: slighted}]
+    once: true
+    lines:
+      - {zh: "主灯给了周家？李家的人，一个都没叫上。", en: "So the main lantern goes to the Zhous? And not one of us has been asked to do anything."}
+  - id: tonight
+    when: [{kind: after, day: 5, hour: 6}, {kind: wish_granted}]
+    once: true
+    lines:
+      - {zh: "今晚点灯，老婆子把压箱底的衣裳翻出来了。", en: "I'm lighting the lantern tonight. I've got out the good clothes from the bottom of the chest."}
+  - id: taken
+    when: [{kind: after, day: 5, hour: 6}, {kind: role_taken, role: t_honor_light}]
+    once: true
+    lines:
+      - {zh: "点主灯的人定了？……总管自有总管的道理。", en: "So it's settled who lights the main lantern?... You have your reasons, I'm sure."}
+  # once, at the first talk after they know of the clan book: the words are `account.after`
+  - {id: book, when: [{kind: book_mended}], once: true, words: account}
   - id: festival
     when: [{kind: after, day: 5, hour: 15}]
     lines:
       - {zh: "你来了。今晚要游灯，我门口那盏一早就挂好了。", en: "There you are. The lantern walk is tonight. I hung mine by the door first thing."}
   - id: peace
     when: [{kind: flag, flag: reconcile_seen}]
+    once: true
     lines:
       - {zh: "周掌柜既肯同我们吃这顿饭，老婆子也就不翻旧账了。", en: "If Shopkeeper Zhou can sit down to a meal with us, I can let an old quarrel rest."}
   - id: truth
     when: [{kind: flag, flag: truth_told}]
+    once: true
     lines:
       - {zh: "大伙儿现在都晓得桥是怎么坏的，李家人也能抬着头出门了。", en: "Everyone knows how the bridge broke now. My family can go out with their heads up again."}
   - id: kept
     when: [{kind: promised, state: kept}]
+    once: true
     lines:
       - {zh: "答应我的事你办成了，李家记你的好。", en: "You did what you promised me. The Li house won't forget it."}
+  - id: bridge
+    when: [{kind: flag, flag: bridge_fixed}]
+    once: true
+    lines:
+      - {zh: "桥修好了，我上去走过一趟。李家的竹子，绑得结实。", en: "The bridge is mended. I've walked over it, and our bamboo is bound on good and tight."}
   - id: bamboo
     when: [{kind: commitment, by: li_da, item: bamboo, state: delivered}]
     lines:
       - {zh: "老大说竹子已经送到了。总管，桥上还缺些什么？", en: "My eldest tells me the bamboo has arrived. What else do you need for the bridge?"}
   - id: cleared
     when: [{kind: knows, props: [pr_set_straight]}]
+    once: true
     lines:
       - {zh: "听说您当着街坊的面，替老二问清了那句话。总管，劳您费心了。", en: "I hear you asked about that story in front of the neighbours. Thank you for taking the trouble, Manager."}
   - id: again
@@ -228,10 +259,11 @@ chat:
       - {zh: "晚上灯会上见，总管。", en: "See you at the lanterns tonight, Manager."}
   - id: truth
     when: [{kind: flag, flag: truth_told}]
+    once: true
     lines:
       - {zh: "话说开了，我也踏实了。", en: "It's out in the open, and I can rest."}
   - id: bamboo
-    when: [{kind: commitment, by: li_da, item: bamboo, state: delivered}]
+    when: [{kind: commitment, by: li_da, item: bamboo, state: delivered}, {not: {kind: flag, flag: bridge_fixed}}]
     lines:
       - {zh: "桥上的活，别误了。", en: "Don't let the work at the bridge slip."}
   - id: plain
@@ -239,9 +271,12 @@ chat:
       - {zh: "去吧，别误了正事。", en: "Go on, and don't neglect the work."}
       - {zh: "总管慢走，老婆子就不远送了。", en: "Take care on your way, Manager. This is as far as I'll see you out."}
 epilogue:
+  - id: slighted
+    when: [{kind: slighted}]
+    text: {zh: "主灯让周家的人点了，李家什么也没轮上。李老太早早关了门，外头锣响的时候，屋里谁也没说话。", en: "The Zhous were given the main lantern and the Lis were given nothing. Granny Li shut the gate early, and when the gong sounded outside nobody in the house said a word."}
   - id: word_broken
     when: [{kind: promised, state: broken}]
-    text: {zh: "总管应下的事一直没办。游灯时李老太只在自家门口站了一会儿。", en: "The Manager's promise went unkept. During the parade Granny Li came out to the door for a moment and went no farther."}
+    text: {zh: "总管应下的事一直没办。李老太嘴上不提，心里记着。", en: "The Manager's promise went unkept. Granny Li said nothing about it, and did not forget."}
   - id: full_kept
     when: [{kind: flag, flag: bridge_fixed}, {kind: flag, flag: truth_told}, {kind: flag, flag: reconciled}, {kind: promised, state: kept}]
     text: {zh: "李老太拄着拐杖，慢慢走过了石桥。总管答应的事办到了，老人家点了点头。", en: "Granny Li crossed the Stone Bridge slowly, leaning on a stick. The Manager had kept the promise, and the old woman nodded."}
@@ -253,15 +288,19 @@ epilogue:
     text: {zh: "李老太过了桥，在桥头跟周掌柜说了几句家常。", en: "Granny Li crossed the bridge and chatted a while with Shopkeeper Zhou at the far end."}
   - id: bridge
     when: [{kind: flag, flag: bridge_fixed}]
+    at: west
     text: {zh: "李老太站在桥头，看着李家借出的竹子绑在栏杆上。灯过去了，老人家没有过桥。", en: "Granny Li stood at the bridgehead and looked at the bamboo that the Li house had lent, tied into the railing. The lanterns went by, and the old woman did not cross."}
   - id: unused
     when: [{kind: flag, flag: detour_done}, {kind: commitment, by: li_da, item: bamboo, state: delivered}]
+    at: p_clan_hall
     text: {zh: "桥没修成，李家借出的竹料还堆在桥边。李老太跟着灯，从庙后的夹道走了一趟。", en: "The bridge was not mended, and the bamboo that the Li house had lent still lay by the bridge. Granny Li followed the lanterns along the lane behind the temple."}
   - id: detour
     when: [{kind: flag, flag: detour_done}]
+    at: p_clan_hall
     text: {zh: "李老太跟着灯，从庙后的夹道慢慢走了一趟。", en: "Granny Li walked slowly behind the lanterns along the lane behind the temple."}
   - id: lent_apart
     when: [{kind: commitment, by: li_da, item: bamboo, state: delivered}]
+    at: west
     text: {zh: "李老太看着桥边那堆没用上的竹料，一句话也没说。", en: "Granny Li looked at the unused bamboo by the bridge and said nothing."}
   - id: apart
     text: {zh: "李老太守着李家的灯，没有往桥边去。", en: "Granny Li kept the Li family's lanterns at home and did not go to the bridge."}

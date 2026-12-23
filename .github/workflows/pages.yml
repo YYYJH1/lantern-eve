@@ -38,9 +38,23 @@ jobs:
       - run: npm ci
       # Package the core, Pyodide, and dependency licences with the production build.
       - run: npm run build
+      # A save opens in the version that made it: the builds of earlier versions, kept on the branch `builds`, are published beside the new one.
+      - name: fetch the builds of earlier versions
+        working-directory: .
+        run: |
+          # ls-remote ends in 2 where there is no such branch. Any other failure stops the publishing, so that no old version drops off the site.
+          status=0
+          git ls-remote --exit-code origin refs/heads/builds > /dev/null || status=$?
+          if [ "$status" -eq 0 ]; then
+            git fetch --depth 1 origin builds
+            git worktree add --detach kept FETCH_HEAD
+          elif [ "$status" -ne 2 ]; then
+            exit "$status"
+          fi
+      - run: node scripts/assemble-site.mjs --dist dist --kept ../kept --out site
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: web/dist
+          path: web/site
 
   deploy:
     name: deploy to GitHub Pages

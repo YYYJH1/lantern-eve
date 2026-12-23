@@ -165,3 +165,71 @@ frames:
 hedges:
   - {zh: 大概是, en: I guess}
   - {zh: 我觉得是, en: I think}
+greet:
+  - id: new
+    when: [{kind: acquainted, is: new}]
+    lines:
+      - {zh: "你就是新来的总管呀……我昨晚没睡，有点困。", en: "So you're the new Manager... I was up all night. I'm a bit sleepy."}
+  - id: broken
+    when: [{kind: promised, state: broken}]
+    lines:
+      - {zh: "你说好的，没有办。", en: "You said you would, and you didn't."}
+  - id: tonight
+    when: [{kind: after, day: 5, hour: 6}, {kind: wish_granted}]
+    once: true
+    lines:
+      - {zh: "晚上我上去学水鸟叫，学了好几天了。", en: "I'm going up tonight to do my water-bird call. I've been practising for days."}
+  - id: festival
+    when: [{kind: after, day: 5, hour: 15}]
+    lines:
+      - {zh: "今晚河里也有灯，比街上的还多。", en: "There'll be lanterns in the river tonight too. More than in the street."}
+  - id: truth_saw
+    when: [{kind: flag, flag: truth_told}, {kind: testified}]
+    once: true
+    lines:
+      - {zh: "我把看见的都讲了。这回大人没说是小孩子话。", en: "I told them what I saw. This time the grown-ups didn't say it was just a child talking."}
+  - id: truth
+    when: [{kind: flag, flag: truth_told}]
+    once: true
+    lines:
+      - {zh: "那晚的事大家都晓得了，是不是就不吵了？", en: "Everyone knows about that night now. Does that mean they'll stop arguing?"}
+  - id: bridge
+    when: [{kind: flag, flag: bridge_fixed}]
+    once: true
+    lines:
+      - {zh: "桥修好了，桥底下的鱼又回来了。", en: "The bridge is mended, and the fish under it have come back."}
+  - id: kept
+    when: [{kind: promised, state: kept}]
+    once: true
+    lines:
+      - {zh: "你说话算数。", en: "You kept your promise."}
+  - id: again
+    when: [{kind: acquainted, is: today}]
+    lines:
+      - {zh: "你又来啦。", en: "You're back."}
+  - id: plain
+    lines:
+      - {zh: "嗯……你说。", en: "Mm... go on."}
+      - {zh: "我听着呢，就是有点困。", en: "I'm listening. I'm just sleepy."}
+chat:
+  - id: truth
+    when: [{kind: flag, flag: truth_told}]
+    once: true
+    lines:
+      - {zh: "往后河边有什么新鲜事，我告诉你。", en: "If anything happens down by the river, I'll tell you."}
+  - id: plain
+    lines:
+      - {zh: "我困了，回头见。", en: "I'm sleepy. See you."}
+      - {zh: "下回钓着大鱼，给你看。", en: "If I catch a big one, I'll show you."}
+epilogue:
+  - id: saw
+    when: [{kind: flag, flag: truth_told}, {kind: testified}]
+    at: p_riverbank
+    text: {zh: "小满把那晚看见的讲了出来，这回没人当是孩子话。夜里，小满照旧去河滩钓鱼。", en: "Xiaoman told the town about that night, and this time nobody called it a child's talk. The night fishing went on as before."}
+  - id: truth
+    when: [{kind: flag, flag: truth_told}]
+    at: p_riverbank
+    text: {zh: "小满夜里照旧去河滩钓鱼。有人路过，总要问一句今晚鱼上钩没有。", en: "Xiaoman still fished by the river at night. People going by would stop to ask whether the fish were biting."}
+  - id: plain
+    at: p_riverbank
+    text: {zh: "小满还在河滩上钓鱼。那晚的事，再没有人来问。", en: "Xiaoman went on fishing by the river. Nobody came to ask about that night any more."}

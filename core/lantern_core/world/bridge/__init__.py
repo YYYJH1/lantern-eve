@@ -13,10 +13,10 @@ Modules
               fixed words of the town and frames what they tell, and the names each uses for the
               others, with ``voices`` (the choice among them: by the person, the kind of line and
               a tick, in integers, so that the state never knows)
-``roles``     the ten people who carry the five days: the lists of their own in ``content/lines``
-              (a greeting as a talk opens, a last word as the manager leaves, an epilogue for the
-              ending page), each chosen by the state of the game as the first entry whose
-              conditions hold, and the epilogue of the last night
+``roles``     the lists of their own that the twenty people have in ``content/lines`` (a greeting
+              as a talk opens, a last word as the manager leaves, an epilogue for the ending
+              page), each chosen by the state of the game as the first entry whose conditions
+              hold, and the epilogue of the last night
 ``clock``     the day (06:00 to 21:00, 120 ticks an hour) and the night (30 ticks an hour), and the
               time that the acts of the manager owe
 ``weather``   clear, light rain or heavy rain: planned from the seed, in force from dawn to dawn
@@ -37,6 +37,8 @@ Modules
               with ``notebook`` (what the player knows and the marks of it), ``judge`` (how the
               manager says two notes stand to each other, and the hint) and ``marks`` (what the
               entries show of that), ``answers`` (what a person answers, by the paths of gossip),
+              ``witnesses`` (what a person who saw something says), ``faces`` (what a person the
+              deed can be laid on answers, and when they own up),
               ``pointers`` (where a person who knows nothing sends the manager), ``overhear``
               (listening), ``evidence`` (what a place or a thing shows) and ``phrases`` (the fixed
               words in two languages)
@@ -62,7 +64,8 @@ Modules
               materials, the work on the bridge and the detour (``goals_work``), the flags, metrics
               and goals of the script (``goals_rules``, ``goals_state``), the turnout and the
               ending with its reveal (``goals_ending``) and the festival of the last night, which
-              a page stages from it (``festival``), and the moments of the game that the page
+              a page stages from what the manager gave out for it and says of it beforehand
+              (``festival``), and the moments of the game that the page
               shows and the world is held for (``moments``)
 ``agenda``     the tasks the manager is told to do and the one they follow (``agenda_terms`` is the
               vocabulary their conditions are written in, and ``agenda_facts`` the numbers their
@@ -80,8 +83,9 @@ Modules
               the fixed line when that fails, the counts (see ``cognition.contract``), and the
               landing of a reply in the talk it was asked in
 ``replies``   asking a model for the words of a person in a talk, and for how far the manager's
-              words move them, with ``tiers`` (which tier answers for whom: a fixed rule),
-              ``prompts`` (the messages of a request, from the templates of
+              words move them, with ``tails`` (the sentence that a person adds to the written
+              answer to a request or a promise), ``tiers`` (which tier answers for whom: a fixed
+              rule), ``prompts`` (the messages of a request, from the templates of
               ``content/prompts``, compiled into ``prompt_data``) and ``recall`` (the facts a
               person may say, and what has reached them lately)
 ``order``     the sections of the state and the subsystems, in their fixed order
@@ -182,9 +186,10 @@ and these three, which the subsystems of the festival manager and of the festiva
 (see ``player`` and ``goals``)::
 
     "player"   {"x": int, "y": int, "activity": str, "talk": {"npc": id, "costs": {act: minutes},
-                "leaves_at": {"hour": int, "minute": int}} | null,
+                "leaves_at": {"hour": int, "minute": int},
+                "account": {"zh": str, "en": str} | null} | null,
                 "costs": {act: minutes}, "look": [id], "offers": {verb: [offer]},
-                "topics": [topic], "thinking": id | null}   where the player
+                "topics": [topic], "thinking": id | null, "tonight"?: {...}}   where the player
                     stands, what they are doing, the conversation they are in, the game minutes of
                     all six acts (``ask``, ``ask_source``, ``tell``, ``entrust``, ``promise`` and
                     ``speak``, the last of which is made outside a conversation), always present,
@@ -193,7 +198,13 @@ and these three, which the subsystems of the festival manager and of the festiva
                     verbs that take one, what they can ask about (a ``topic`` is ``{"id",
                     "kind": "entry" | "thing" | "place" | "person", "label": {"zh", "en"}}``; the
                     list is empty outside a conversation), and the person of the conversation
-                    while a model is asked for their words (``replies``), else null
+                    while a model is asked for their words (``replies``), else null; from 06:00 of
+                    the last day until the ending also ``tonight``, what is settled and what is
+                    not of the night: ``{"way": "bridge" | "lane" | "none", "together": bool,
+                    "slighted": family or "", "light": {"npc": person or null, "asked": [person]},
+                    "lead": the same, "speak": the same, "front": {"npcs": [person], "left": int,
+                    "asked": [person]}, "back": the same, "slots": {"npcs": [{"npc", "slot"}],
+                    "left": int, "asked": [person]}}`` (``festival.tonight``)
     "notebook" [{"id": str, "text": {"zh": str, "en": str},
                  "source": {"kind": "seen"} | {"kind": "heard", "who": name, "how": "saw" |
                  "heard" | "unsure", "via"?: name},
@@ -207,18 +218,26 @@ and these three, which the subsystems of the festival manager and of the festiva
                     ``ending`` event as it was emitted (``{"kind", "tick", "ending", "label",
                     "hidden", "inputs", "passage", "promised", "turnout", "festival", "reveal",
                     "epilogue"}``; the ``festival`` is ``{"route": "bridge" | "lane" | "none",
-                    "together": bool, "lighter": [person], "bearers": {place: int}, "named":
-                    [{"npc", "place"}]}`` (``festival``); the ``epilogue`` is ``[{"npc", "id",
-                    "text": {"zh", "en"}}]``, one or two sentences for each of the ten people who
-                    carry the days, in the order of the cast), and in every frame after it the
-                    same without ``"reveal"`` and ``"epilogue"``; ``Game.ending_json()`` has the
-                    whole ending at any time
+                    "together": bool, "lighter": [person], "given": bool, "beside": [person],
+                    "leader": person or "", "gong": person or "", "speaker": person or "",
+                    "words": {"zh", "en"} | null, "stalls": [{"npc", "row": "front" | "back"}],
+                    "programme": [{"npc", "slot": int}], "slighted": family or "", "bearers":
+                    {place: int}, "named": [{"npc", "place", "spot"?: "west" | "east"}]}``
+                    (``festival``); the ``epilogue`` is ``[{"npc", "id", "text": {"zh", "en"}}]``,
+                    one or two sentences for each of the twenty, first for those who had something
+                    to do that night (``id`` is ``given:<job>``), then for a family that was given
+                    nothing (``slighted``), then for the rest, in the order that ``roles`` says),
+                    and in every frame after it the same without ``"reveal"`` and ``"epilogue"``;
+                    ``Game.ending_json()`` has the whole ending at any time
 
 and these three, which ``agenda`` adds (the shapes are in its docstring and in ``cards``)::
 
     "tasks"    [{"id", "kind", "job", "text", "why", "next", "state", "blocker", "action",
-                 "window", "expected"?, "waiting"?}, ...]   the tasks that have
-                    appeared, the most urgent first; ``state`` is ``open``, ``blocked``, ``done``
+                 "window", "expected"?, "waiting"?, "panel"?, "aside"?}, ...]   the tasks that
+                    have appeared, the most urgent first; ``panel`` is the sheet that the page
+                    opens with the card (``tonight``, the card of the night), present only on the
+                    task that has one; ``aside`` is true, and present, only for a task the player
+                    may leave alone; ``state`` is ``open``, ``blocked``, ``done``
                     or ``stale``, and a task that is done or stale has no ``why``, ``next``,
                     ``blocker`` or ``action``; ``window`` is that of the promise the task waits
                     on, else its own, else where and when to find the person of its action;
@@ -323,17 +342,21 @@ and this one, which ``board`` adds to the frame of a world that keeps the goals 
 (the shape and what each part is made of are in its docstring)::
 
     "board"    {"helpers": [{"family": id | null, "count": int}], "need": int, "both": bool,
+                "willing": [{"npc": id, "waits": int}], "called": bool,
                 "hours": {"done": int, "need": int}, "window": {"day", "from", "to", "place"} |
                 null, "stop": {"zh", "en"} | null, "deadline": {"day", "hour"},
                 "needs": {item: int}, "statement": [{"part", "support", "against", "gap"}],
                 "truth": {"state": "open" | "done", "last": {"day", "hour", "venue", "named",
                 "accepted", "percent", "elder": "absent" | "refused" | "accepted", "why": {"zh",
                 "en"} | null} | null}, "peace": {"state": "open" | "done", "grudge": int | null,
-                "acts": [{"id", "text": {"zh", "en"}, "done": bool}], "witnessed": bool}}   how
-                    the work on the bridge stands (the helpers who agreed by family, the hours,
-                    the next time work is done and why the last did none, and how much of each
-                    item the bridge takes), the last statement in public and what it fell short
-                    of, and the grudge between the families with the acts that lower it
+                "goal": int, "acts": [{"id", "text": {"zh", "en"}, "done": bool}],
+                "witnessed": bool}}   how
+                    the work on the bridge stands (the helpers who agreed by family, those who
+                    said yes and are not in yet, with how many they wait for, and whether the
+                    manager has called, the hours, the next time work is done and why the last
+                    did none, and how much of each item the bridge takes), the last statement in
+                    public and what it fell short of, and the grudge between the families with
+                    the number it must fall below and the acts that lower it
 
 ``activity`` is an id from the scene's ``activities`` (``walk`` and ``carry`` for a person on
 the way, ``shelter`` for one under a roof from the rain). ``status`` is left out when there is
@@ -379,7 +402,12 @@ is true in the game, or what a person believes, changes neither::
     player                  known   x y activity talk costs   where the manager stands, whom they
                                     look offers topics        talk to, what acts cost, what is in
                                                               reach, what to say
+    player.tonight          known   all                       on the last day, what the manager has
+                                                              given out for the night and who asked
+                                                              for it
     player.thinking         public  all                       whose words are being waited for
+    player.listening        public  all                       who is listening to a sentence the
+                                                              manager typed
     people[]                known   id known hearts           who each person is, how close they
                                     likes_known gifts card    stand, what the manager learned of
                                     met asked                 them, where they met
@@ -398,8 +426,8 @@ is true in the game, or what a person believes, changes neither::
                                                               last statement
     tasks[]                 known   id kind job text why      from the notebook, the manager's
                                     next state blocker        actions, the clock, routines,
-                                    action window expected    positions and accepted jobs
-                                    waiting
+                                    action window panel       positions and accepted jobs
+                                    aside expected waiting
     tracked                 known   all                       the task the manager follows
     commitments[]           known   id by to what item        what people promised the manager, and
                                     amount due state reason   whether it came
@@ -420,9 +448,10 @@ is true in the game, or what a person believes, changes neither::
                                     stance agreed
     ending                  known   all                       null before the last night, then how
                                                               the night went, and the reveal with it
-    board                   known   helpers need both hours   how the three jobs stand: the helpers,
-                                    window stop deadline      the work, the last statement in
-                                    needs statement truth     public, the grudge
+    board                   known   helpers need both         how the three jobs stand: helpers, who
+                                    willing called hours      said yes and is not in, work,
+                                    window stop deadline      statement, grudge
+                                    needs statement truth
                                     peace
     moments[]               known   kind tick place x y prop  the moments of the festival so far,
                                     from round                and for an echo who brought the words
@@ -439,11 +468,12 @@ The events, by kind (``projection.visible`` tells the ones a page may show)::
                                                             shows
     action_ack arrived talk_start talk_end          known   what the manager did, and what came of
     declined asked heard look_start look_refused            it
-    boat_view inspected
+    boat_view inspected meant
     told[manager] lie_caught entrusted              known   the dealings of the manager with people
     entrust_done entrust_withdrawn testified
     convened pledged pledge_empty pledge_kept
-    pledge_broken spoke stated feast answered
+    pledge_broken spoke stated feast book_mended
+    answered
     hearts gifted                                   known   how close a person stands to the manager
                                                             now, and how a small thing was taken
     rally joined promised agreed flag goal ending   known   the state of the festival, and the deeds
@@ -522,6 +552,8 @@ the talk (see ``social``), the events of the festival manager (``arrived``, ``ta
 ``entrusted``, ``entrust_done``,
 ``entrust_withdrawn``, ``testified``, ``convened``, ``pledged``, ``pledge_empty``,
 ``pledge_kept``, ``pledge_broken``, ``spoke``, ``stated`` and ``feast``, see ``player``),
+``book_mended`` (the clan book was put right: ``venue``, ``lines``, ``seen`` and ``named``, see
+``account``),
 ``reflected`` and ``errand`` (the night's thinking over of a person and the end of the errand they
 chose, both for tools, see ``reflection``), ``clarified`` (a clarification was made in public, see
 ``clarify``), ``objection_withdrawn``
@@ -538,9 +570,9 @@ see ``agenda``), ``commitment`` (a promise made to the manager, broken
 or taken back: ``id``, ``by``, ``state``, ``item``, ``amount``, ``reason``) and ``recap`` (the
 recap of the morning was made: ``lines``), see ``commitments`` (where ``delivered`` also has the
 ``id`` and the ``amount`` of the promise it keeps), and the ``downgrade`` and ``budget_stage``
-events of the budget (see ``budget``). The signal ``replied`` (``npc``) tells the host that the
-person the manager talks to has said the line that answers an action; the state does not count it
-(see ``converse``).
+events of the budget (see ``budget``). The signal ``replied`` (``npc``, ``text``) tells the host
+that the person the manager talks to has said the line that answers an action, and in which words;
+the state does not count it (see ``converse``).
 
 The hud
 -------
@@ -567,7 +599,7 @@ their thinking over at night (``reflection``): with 0 a night is only sleep. The
 (see ``budget``): ``budget_cap`` (3,000,000, which is three yuan) and the prices of the two cloud
 tiers in micro-yuan per million tokens, ``price_cheap_in`` (150,000), ``price_cheap_out``
 (1,500,000), ``price_strong_in``
-(800,000) and ``price_strong_out`` (8,000,000), the list prices of qwen-flash and qwen-plus when
+(800,000) and ``price_strong_out`` (2,000,000), the list prices of qwen-flash and qwen-plus when
 they were set: a host with a provider file replaces them with its own. All of these are ints, and
 every game has all of them.
 

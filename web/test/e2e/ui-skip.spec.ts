@@ -153,7 +153,7 @@ test.describe("the incense that skips to the next thing", () => {
     await feed(page, { ...waiting(at(5, 6, 20)), player: { ...(await fake.playerOf(page)), talk: null } });
     await expect(button).toHaveCount(1);
     // A frame with no board does not say what lies ahead, so there is nothing to skip to.
-    await feed(page, { ...nothing(at(1, 15)), tasks: [task("t_bamboo_first", "done", n("借到李家的第一批竹料", "Get the first load of bamboo from the Li family"))], board: null });
+    await feed(page, { ...nothing(at(1, 15)), tasks: [task("t_bamboo_first", "done", n("借到李家的第一批竹子", "Get the first load of bamboo from the Li family"))], board: null });
     await expect(page.getByTestId("topbar-task")).toHaveAttribute("data-state", "idle");
     await expect(button).toHaveCount(0);
     // The festival is over once the ending is there.

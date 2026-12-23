@@ -1,6 +1,7 @@
 inputs.spec.ts
 keys.spec.ts
 load.spec.ts
+old-saves.spec.ts
 replays.spec.ts
 transport.spec.ts
 ui-help-map.spec.ts
@@ -9,4 +10,5 @@ ui-panels.spec.ts
 ui-paper.spec.ts
 ui-save-failed.spec.ts
 ui-statement.spec.ts
+ui-talk-sheet.spec.ts
 ui-task-actions.spec.ts

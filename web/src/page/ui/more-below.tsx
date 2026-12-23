@@ -11,9 +11,17 @@ const LEAST_TURN = 40;
 /** The tallest button that is a part of its own: a line with its padding or its frame. A taller one (an option of a list that runs to several lines, the box of an answer) is kept whole by its lines. */
 const MOST_BUTTON = 48;
 
+/** Whether `node` is held by a fold that is closed: what such a fold holds has boxes, although none of it is shown. */
+function folded(node: Node, paper: HTMLElement): boolean {
+  for (let above = node.parentElement; above !== null && above !== paper; above = above.parentElement) {
+    if (above instanceof HTMLDetailsElement && !above.open && above.querySelector(":scope > summary")?.contains(node) !== true) return true;
+  }
+  return false;
+}
+
 /**
- * Every line of text on a paper, and its marks and the controls that are a line tall: each box is a part. A paper whose parts are bigger than a line (a list of choices,
- * whose rows are kept whole) has a `PartsOf` of its own.
+ * Every line of text on a paper, and its marks and the controls that are a line tall: each box is a part. What a closed fold holds is left out. A paper whose parts are bigger
+ * than a line (a list of choices, whose rows are kept whole) has a `PartsOf` of its own.
  */
 export function linesOf(paper: HTMLElement): Part[] {
   const origin = paper.getBoundingClientRect().top + paper.clientTop - paper.scrollTop;
@@ -25,7 +33,7 @@ export function linesOf(paper: HTMLElement): Part[] {
   const walker = document.createTreeWalker(paper, NodeFilter.SHOW_TEXT);
   for (let node = walker.nextNode() as Text | null; node !== null; node = walker.nextNode() as Text | null) {
     const parent = node.parentElement;
-    if (parent === null || node.data.trim() === "" || parent.closest(".turn") !== null) continue;
+    if (parent === null || node.data.trim() === "" || parent.closest(".turn") !== null || folded(node, paper)) continue;
     // words that are there for a reader of the screen only have a box of a pixel
     const frame = parent.getBoundingClientRect();
     if (frame.width < 2 || frame.height < 2) continue;
@@ -34,7 +42,7 @@ export function linesOf(paper: HTMLElement): Part[] {
   }
   for (const control of Array.from(paper.querySelectorAll("button, summary, input, select, textarea, img, canvas, svg"))) {
     // a mark inside a control is a part of the control, and the phrase itself is not a part of what it turns
-    if (control.closest(".turn") !== null || (control.tagName === "svg" && (control.parentElement?.closest("button, summary") ?? null) !== null)) continue;
+    if (control.closest(".turn") !== null || (control.tagName === "svg" && (control.parentElement?.closest("button, summary") ?? null) !== null) || folded(control, paper)) continue;
     const box = control.getBoundingClientRect();
     if (box.height <= MOST_BUTTON || !control.matches("button, summary")) add(box);
   }

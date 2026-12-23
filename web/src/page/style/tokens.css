@@ -58,12 +58,10 @@
   --seal-soft: transparent;
   --seen: var(--dailan);
   --heard: var(--ink);
-  --fam-li: var(--dailan);
-  --fam-zhou: var(--ink);
   --veil: color-mix(in srgb, var(--wuhei) 34%, transparent);
   --shadow: none;
   --serif: "WenKai", "LXGW WenKai", "Kaiti SC", "STKaiti", "KaiTi", "Noto Serif CJK SC", "Source Han Serif SC", serif;
-  --brush: "Brush", "Ma Shan Zheng", "STKaiti", "KaiTi", "Noto Serif CJK SC", serif;
+  --brush: "Brush", "WenKai", "LXGW WenKai", "STKaiti", "KaiTi", "Noto Serif CJK SC", serif;
 
   /* The sizes of the frame of the page. */
   --topbar-h: 26px; /* the roof line, which what hangs from it and what lies under it is measured from */
@@ -73,7 +71,7 @@
   --notebook-w: 540px;
   --placard-w: 118px;
   --marks-w: 64px;
-  --corner-bottom: 22px;
+  --corner-bottom: 18px;
 }
 
 /* Night, the dark theme, is the default. */

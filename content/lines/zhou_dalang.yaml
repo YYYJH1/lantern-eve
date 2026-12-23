@@ -140,6 +140,11 @@ lines:
   gift_dislike:
     - {zh: "{item}？我不喝这个。", en: "Some {item}? I don't drink that."}
     - {zh: "拿{item}来干什么？我又不是老头子。", en: "What would I want with {item}? I'm no old man."}
+helping:
+  will_wait:
+    - {zh: "去就去。不过别叫我在那儿干站着，再有{n}个熟人到了我再来。", en: "Fine, I'll go. But I'm not standing about on my own. I'll come when I see {faces} there."}
+  will_call:
+    - {zh: "去就去。等你招呼人了，我再来。", en: "Fine, I'll go. I'll come once you've put out the call."}
 frames:
   seen:
     - {zh: "{line}。我就在跟前，能看错？", en: "{line}. I was right there. How could I have missed it?"}
@@ -174,8 +179,9 @@ hedges:
 # What he says by the state of the game (world/bridge/roles.py): a greeting as a talk opens, a last
 # word as the manager leaves, and the epilogue of the ending page. The first entry whose conditions
 # all hold is the one. Some story of the script blames him, so his lists read nothing of what he or
-# anyone believes: only flags, the clock and the promises. His epilogue says who broke the rail only
-# if the truth was told in public and it named him.
+# anyone believes: only flags, the clock, the promises and whether he has owned up (to the manager,
+# or to the town). His greetings and epilogue say who broke the rail only if the truth was told in
+# public and it named him, or he stood up and owned to it.
 greet:
   - id: new
     when: [{kind: acquainted, is: new}]
@@ -185,28 +191,45 @@ greet:
     when: [{kind: promised, state: broken}]
     lines:
       - {zh: "你说话不算数，我记着。", en: "Your word counts for nothing. I remember."}
+  # once, at the first talk after they know of the clan book: the words are `account.after`
+  - {id: book, when: [{kind: book_mended}], once: true, words: account}
   - id: festival
     when: [{kind: after, day: 5, hour: 15}]
     lines:
       - {zh: "今晚游灯，我滴酒不沾。", en: "Not a drop for me tonight. The parade's on."}
+  - id: owned_told
+    when: [{kind: owned}, {kind: told_cause, is: drunk}]
+    once: true
+    lines:
+      - {zh: "我爹骂了我半宿。骂完了，倒也没别的话。", en: "My father shouted at me half the night, and that was the end of it."}
+  - id: named
+    when: [{kind: told_cause, is: drunk}]
+    once: true
+    lines:
+      - {zh: "都知道了？……是我踢的，行了吧。", en: "So everyone knows?... Yes, I kicked it. Happy now?"}
   - id: truth
     when: [{kind: flag, flag: truth_told}]
+    once: true
     lines:
       - {zh: "桥的事都说清了。还盯着我干什么？", en: "They've sorted out what happened to the bridge. What are you still looking at me for?"}
   - id: peace
     when: [{kind: flag, flag: reconcile_seen}]
+    once: true
     lines:
       - {zh: "两家坐一桌了。哼，也行。", en: "Both houses at one table. Hm. Fine."}
   - id: bridge
     when: [{kind: flag, flag: bridge_fixed}]
+    once: true
     lines:
       - {zh: "栏杆修好了？桥边那些木头，我可没少扛。", en: "The railing's mended? I carried my share of that timber."}
   - id: kept
     when: [{kind: promised, state: kept}]
+    once: true
     lines:
       - {zh: "你倒真守了约。这份情，我记下了。", en: "So you kept your word. I owe you one."}
   - id: cleared
     when: [{kind: cleared}]
+    once: true
     lines:
       - {zh: "我听说了。只见李家老二到过桥边，怎么就把断栏的账算到李家头上？", en: "I heard. Someone saw Li Er by the bridge. How did the Lis end up taking the blame?"}
   - id: again
@@ -229,6 +252,7 @@ chat:
       - {zh: "灯会上见，别迟到。", en: "See you at the lanterns. Don't be late."}
   - id: peace
     when: [{kind: flag, flag: reconcile_seen}]
+    once: true
     lines:
       - {zh: "都坐一桌吃过饭了，旧账别再翻了。", en: "We've eaten at the same table now. Let the quarrel rest."}
   - id: plain
@@ -236,17 +260,27 @@ chat:
       - {zh: "我得回去扛木头了。借过。", en: "Back to hauling timber. Let me through."}
       - {zh: "话说完了？", en: "Done talking?"}
 epilogue:
+  - id: owned_public
+    when: [{kind: owned_public}]
+    text: {zh: "周家大郎当着街坊认了那一脚。木匠来结工钱，大郎自己掏的钱，周掌柜在一旁看着，没拦。", en: "Zhou Dalang owned up to that kick in front of the neighbours. When the carpenter came to collect, the money came out of Dalang's own purse, and Shopkeeper Zhou looked on and did not object."}
   - id: owned
     when: [{kind: told_cause, is: drunk}]
-    text: {zh: "周家大郎认下了酒后踢断栏杆的事。木匠来结工钱时，大郎自己掏了钱。", en: "Zhou Dalang admitted kicking the railing while drunk. When the carpenter came to collect, Dalang paid the bill in person."}
+    text: {zh: "周家大郎认下了酒后踢断栏杆的事。木匠来结工钱时，大郎自己掏了钱。", en: "Zhou Dalang admitted kicking the railing while drunk. When the carpenter came to collect, the money came out of Dalang's own purse."}
+  - id: slighted
+    when: [{kind: slighted}]
+    text: {zh: "外头锣响的时候，周家大郎坐在自家门槛上，把酒坛推得远远的。", en: "When the gong sounded outside, Zhou Dalang was sitting on the doorstep at home, with the wine jar pushed well out of reach."}
   - id: cleared
     when: [{any: [{kind: told_cause, is: boat}, {kind: told_cause, is: flood}]}]
+    at: east
     text: {zh: "周家大郎提灯站在桥头。街坊从身旁走过，没再提起酒气的事。", en: "Zhou Dalang stood at the bridge with a lantern. The neighbours passed without a word about the smell of wine."}
   - id: bridge
     when: [{kind: flag, flag: bridge_fixed}]
+    at: p_tavern
     text: {zh: "周家大郎在桥边搬完最后一捆木料，转身进了酒肆。", en: "Zhou Dalang finished hauling the last bundle of timber at the bridge and turned into the tavern."}
   - id: detour
     when: [{kind: flag, flag: detour_done}]
+    at: p_temple_lane
     text: {zh: "周家大郎扛着木料走了夹道，一路没停脚。", en: "Zhou Dalang shouldered timber along the lane and never broke stride."}
   - id: apart
+    at: p_tavern
     text: {zh: "周家大郎蹲在酒肆门口，望着桥那边的灯。一句话没说。", en: "Zhou Dalang squatted at the door of the tavern, watched the lights at the bridge, and said nothing."}

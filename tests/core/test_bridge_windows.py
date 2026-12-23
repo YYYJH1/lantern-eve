@@ -192,6 +192,6 @@ def test_a_window_the_script_leaves_with_no_days_and_no_conditions_is_what_it_wa
         if window is None:
             continue
         extra = set(window) - {"day", "from", "to", "place"}
-        assert extra <= {"days", "unless"}, task["id"]
+        assert extra <= {"days", "unless", "when"}, task["id"]
         if task["id"] in ("t_clear_rumour", "t_tea_tonight", "t_festival_night"):
             assert not extra, task["id"]

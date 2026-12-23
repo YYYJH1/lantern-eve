@@ -139,6 +139,17 @@ def test_the_fields_of_the_host_are_not_overridden_by_the_provider_ones():
     assert sent["model"] == "real" and sent["stream"] is False
 
 
+def test_a_typed_sentence_is_asked_for_at_temperature_0_unless_the_provider_sets_another():
+    plain = Provider("p", "openai", "http://127.0.0.1:1/v1")
+    typed = {**request(), "category": "intent"}
+    assert request_body(plain, "m", typed, None)["temperature"] == 0
+    unnamed = {key: value for key, value in request().items() if key != "category"}
+    for other in (request(), {**request(), "category": "reply"}, unnamed):
+        assert "temperature" not in request_body(plain, "m", other, None)
+    warm = Provider("p", "openai", "http://127.0.0.1:1/v1", extra_body={"temperature": 1})
+    assert request_body(warm, "m", typed, None)["temperature"] == 1
+
+
 @pytest.mark.parametrize(
     ("status", "zero"),
     [(400, True), (401, True), (404, True), (429, True), (500, False), (503, False)],

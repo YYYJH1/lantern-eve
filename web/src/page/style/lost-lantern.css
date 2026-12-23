@@ -159,14 +159,25 @@
   list-style: none;
   margin: 0;
   padding: 0;
-  gap: 12px;
   align-items: center;
 }
-.days-calendar li { padding: 1px 9px; }
-.days-calendar [aria-current] {
-  color: var(--paper);
-  background: var(--ink);
+.days-calendar li { white-space: nowrap; }
+.days-calendar li + li::before {
+  content: "";
+  display: inline-block;
+  width: 14px;
+  height: 1px;
+  margin: 0 6px;
+  vertical-align: middle;
+  background: var(--structure);
 }
+.days-calendar [aria-current] {
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+.days-calendar [aria-current] ~ li { color: color-mix(in srgb, var(--ink) 55%, var(--paper)); }
 .days-ledger {
   border-block: 1px solid var(--structure);
   margin: 12px 0 0;
@@ -200,4 +211,80 @@
 @keyframes lantern-reflection {
   from { opacity: .36; }
   to { opacity: .74; }
+}
+
+.days-hello { margin: -4px 0 14px; text-align: center; text-wrap: balance; }
+
+/* The rules of the day stand under the errands, in small type. */
+.days-rules {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  padding-top: 8px;
+  border-top: 1px solid var(--structure);
+  font-size: .86em;
+}
+.days-rules:empty { display: none; }
+
+/* The notebook while somebody is questioned: one row for each record. */
+.face-journal {
+  align-self: start;
+  /* A record that is cut to one line must not widen its column. */
+  min-width: 0;
+  padding-right: 18px;
+  border-right: 1px solid var(--structure);
+}
+.face-journal h2 { margin: 0 0 6px; font-size: 1.2em; font-weight: 500; }
+.face-journal button, .face-journal p {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 6px 8px;
+  border: 0;
+  border-bottom: 1px solid var(--structure);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-wrap: pretty;
+}
+.face-journal button { cursor: pointer; }
+.face-journal button:is(:hover, :focus-visible) { outline: 1px dashed var(--ink); }
+.face-journal strong { margin-right: .8em; color: var(--ink); font-weight: 500; }
+.face-journal p:is(.is-missed, .is-hit) { display: flex; align-items: baseline; gap: 10px; }
+.face-journal p > :is(s, span) { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.face-journal small { flex: none; font-size: .85em; }
+.face-journal .is-missed > s { opacity: .6; }
+.face-journal .is-hit {
+  background: color-mix(in srgb, var(--rouge) 10%, var(--paper));
+  box-shadow: inset 3px 0 var(--rouge);
+}
+.face-rule { display: grid; gap: 2px; }
+.face-rule p + p { font-size: .88em; }
+.face-hint { padding: 5px 12px; border-left: 2px solid var(--rouge); }
+/* A record that is reached with the keyboard stops above the phrase that turns the page. */
+.case-book.five-days[data-stage="confront"] { scroll-padding-bottom: 52px; }
+/* The phrase that turns the page sticks under the padding of the paper, so that no line of the rest shows below it. */
+.case-book.five-days .turn { bottom: -20px; }
+/* What the phrase lies over cannot be seen, so it takes no pointer: no frame stands round a record under the phrase. */
+.case-book.five-days .turn-bar { pointer-events: auto; }
+.case-book.five-days .lost-story .lost-choice { text-wrap: pretty; }
+
+/* The end of the story, and the way into another. */
+.days-fin {
+  justify-self: stretch;
+  padding-top: 10px;
+  border-top: 1px solid var(--structure);
+  font-size: 1.3em;
+  letter-spacing: .08em;
+  text-align: center;
+}
+:root:lang(zh) .days-fin { letter-spacing: .5em; text-indent: .5em; }
+.days-again { display: flex; align-items: center; gap: 14px; }
+.days-again button { flex: none; }
+.days-again p { font-size: .9em; }
+@media (max-height: 680px) {
+  .days-hello { margin-bottom: 8px; }
+  .face-journal button, .face-journal p { padding: 4px 6px; }
+  .case-book.five-days .turn { bottom: -7px; }
 }

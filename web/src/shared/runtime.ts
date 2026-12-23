@@ -31,6 +31,7 @@ import {
 import { ReplayError, runReplay, sortedHashes, validateReplay } from "./replay.ts";
 import { describeError, redact } from "./secrets.ts";
 import type { ModelCall, ModelOutcome, Transport } from "./transport.ts";
+import { sameVersion, versionOfHeader } from "./version.ts";
 
 /** Calls made in one pass of the loop at most, so that messages and timers get their turn. */
 const MAX_BURST = 10;
@@ -201,6 +202,11 @@ export class HostRuntime {
 
   constructor(private readonly env: RuntimeEnv) {
     this.pauseAtTick = env.pauseAtTick;
+  }
+
+  /** The digest of the content of the game that runs, as its header says. */
+  get content(): string | undefined {
+    return this.header?.content_hash;
   }
 
   // --- Lifecycle ----------------------------------------------------------------------------
@@ -403,7 +409,7 @@ export class HostRuntime {
           result = await this.loadGame(call.id);
           break;
         case "list-saves":
-          result = await this.env.saves.list();
+          result = await this.listSaves();
           break;
         case "delete-save":
           await this.env.saves.remove(call.id);
@@ -711,10 +717,27 @@ export class HostRuntime {
     const replay = this.buildReplay();
     const label = name === undefined ? "" : name.trim();
     const notes = keptNotes(page);
+    const made = versionOfHeader(replay.header);
     return this.env.saves.put(
-      { name: label, savedAt: this.env.wallClockIso(), tick: replay.final.tick, hash: replay.final.hash, ...(notes === undefined ? {} : { page: notes }) },
+      {
+        name: label,
+        savedAt: this.env.wallClockIso(),
+        tick: replay.final.tick,
+        hash: replay.final.hash,
+        ...(made === null ? {} : { made }),
+        ...(notes === undefined ? {} : { page: notes }),
+      },
       replay,
     );
+  }
+
+  /**
+   * The saves of the version of the game that runs: the list of the menu, what *Continue* picks from and what the autosaves are pruned from.
+   * The saves of other versions stay in the store, for the page to show as such.
+   */
+  private async listSaves(): Promise<SaveMeta[]> {
+    const own = versionOfHeader(this.header);
+    return (await this.env.saves.list()).filter((save) => sameVersion(save.made, own));
   }
 
   private cancelLoad(): void {

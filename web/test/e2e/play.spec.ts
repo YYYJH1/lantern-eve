@@ -1,6 +1,6 @@
 import { expect, test } from "../support/fixtures.ts";
 import * as fake from "../support/slice.ts";
-import { arrive, atTheTeahouse, canvasData, clickCell, clickMap, hold, mapDrawn, notes, riverCell, run } from "../support/play.ts";
+import { arrive, atTheTeahouse, canvasData, clickCell, clickMap, hold, mapDrawn, notes, riverCell, roofOf, run } from "../support/play.ts";
 import { openTopic } from "../support/real.ts";
 
 // This spec looks at the map, so its pages draw it.
@@ -64,10 +64,11 @@ test.describe("the player on the map", () => {
     const page = lantern.page;
     await lantern.open(TOWN, { menu: false });
     await lantern.waitForTick(60);
-    const building = await page.evaluate(() => window.__lantern.play.scene?.buildings.find((b) => b.place === "p_teahouse"));
     const door = await page.evaluate(() => window.__lantern.play.scene?.places.find((p) => p.id === "p_teahouse")?.door);
-    if (building === undefined || door == null) throw new Error("no teahouse");
-    await clickCell(page, building.x + 1, building.y + 1);
+    if (door == null) throw new Error("no teahouse");
+    // The keeper stands before her house and her name hangs over the lower part of the roof: a click there means her.
+    const roof = await roofOf(page, "p_teahouse");
+    await clickCell(page, roof.x, roof.y);
     await expect.poll(async () => (await canvasData(page)).destination).toBe(`${door[0]},${door[1]}`);
     expect(await page.evaluate(() => window.__lantern.play.state.destination?.place)).toBe("p_teahouse");
     await run(page);
@@ -140,8 +141,9 @@ test.describe("a talk", () => {
     await expect(page.getByTestId("talk-leaves")).toHaveText("Leaves at 12:05");
     await expect(page.getByTestId("calm")).toHaveAttribute("data-on", "true");
     expect((await canvasData(page)).talking).toBe("cha_laoban");
-    await expect(page.getByTestId("card-talk")).toHaveText("Talking now");
-    await expect(page.getByTestId("card-talk")).toBeDisabled();
+    // The sheet has who it is, and the card of the person is not drawn for the person talked to.
+    await expect(page.getByTestId("talk-name")).toHaveText("Teahouse Keeper");
+    await expect(page.getByTestId("person-card")).toHaveCount(0);
     // The madam greets the manager as the talk opens, and her greeting is the line of the bar until she answers something (the core chose it by the state of the game: a first meeting).
     await expect(page.getByTestId("dialogue-line")).toHaveText("Teahouse Keeper: “Come in, Manager. There's a quiet seat by the window. If it's news you're after, sit by me.”");
     await expect(page.getByTestId("talk-area")).toBeVisible();
@@ -196,8 +198,8 @@ test.describe("a talk", () => {
     // A walk is refused in a talk, with the reason of the core. (The strip of the talk lies over the left of the map, where the cell is, so the page is asked for the walk as a click on the map would ask.)
     await page.evaluate(() => window.__lantern.play.goTo({ x: 20, y: 10, place: null }));
     await expect(notes(page).last()).toHaveText("Finish this conversation first.");
-    // The partner stays picked while the talk lasts.
-    await expect(page.getByTestId("person-name")).toHaveText("Teahouse Keeper");
+    // Still no card of the partner beside the sheet.
+    await expect(page.getByTestId("person-card")).toHaveCount(0);
 
     // Ask about a thing of the story with a tag, from the list that the act opens: the three that matter most, and the others behind a word. No
     // minutes are written on it, and the world runs as long as the question takes.
@@ -221,11 +223,14 @@ test.describe("a talk", () => {
     await expect(page.getByTestId("talk-badge")).toBeVisible();
     await expect(page.getByTestId("status")).toHaveText("Time paused");
     await expect(page.getByTestId("btn-pause")).toHaveText("Pause");
-    // Her answer is on the map as a bubble and in the bar, twice: as the line on top and as the last line of the talk.
+    // Her answer is the last line of the talk, and is not drawn a second time over her head on the map, though the core has it there.
     const answer = (await page.getByTestId("talk-line").last().textContent()) ?? "";
     expect(answer.length).toBeGreaterThan(5);
     await expect(page.getByTestId("dialogue-line")).toContainText(answer);
-    await expect.poll(() => page.evaluate(() => window.__lantern.view.texts().bubbles)).toContain(answer);
+    await expect.poll(() => page.evaluate(() => ((window.__lantern.client.state.frame?.bubbles ?? []) as Array<{ text: { en: string } }>).map((b) => b.text.en))).toContain(answer);
+    // Two frames on, the map has drawn what the core has.
+    await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+    expect(await page.evaluate(() => window.__lantern.view.texts().bubbles)).not.toContain(answer);
 
     // The answer went into the notebook, and the button for it shows that something is new.
     await expect(page.getByTestId("notebook-count")).toHaveText("1");
@@ -283,7 +288,7 @@ test.describe("a talk", () => {
     await expect(page.getByTestId("talk-line").first()).toHaveText("你问起渡船");
     await expect(page.getByTestId("verb-leave")).toHaveText("告辞");
     await expect(page.getByTestId("verb-ask")).toHaveText("打听");
-    await expect(page.getByTestId("card-talk")).toHaveText("正在说话");
+    await expect(page.getByTestId("talk-name")).toHaveText("茶馆老板娘");
     await page.getByTestId("verb-ask").click();
     await expect(page.getByTestId("topic-chips")).toHaveAttribute("aria-label", "打听什么");
     await lantern.setLang("en");
@@ -387,7 +392,7 @@ test.describe("listening, looking and calling for helpers", () => {
     // The player is busy for the while it takes, and the core does not offer the act meanwhile.
     await expect(page.getByTestId("verb-look")).toHaveAttribute("data-off", "busy");
     await run(page);
-    await expect(notes(page).filter({ hasText: /^(New clues in your notebook: \d+|You found no further clues)\.$/ })).toHaveCount(1, { timeout: 30_000 });
+    await expect(notes(page).filter({ hasText: /^(New clues in your notebook: \d+|You looked closely and found no clues)\.$/ })).toHaveCount(1, { timeout: 30_000 });
     // What the core says it wrote is what the notebook holds.
     const written = await page.evaluate(() => {
       const found = window.__lantern.client.state.events.filter((e) => e.kind === "inspected");
@@ -427,6 +432,7 @@ test.describe("listening, looking and calling for helpers", () => {
     await expect(page.getByTestId("hud-festival").getByTestId("stat-bridge")).toHaveCount(0);
     await expect(page.getByTestId("hud-festival").locator("progress")).toHaveCount(0);
     await page.getByTestId("verb-rally").click();
+    await page.getByTestId("request-confirm").click();
     await expect(notes(page).first()).toHaveText("You called on the town to come and help.");
     // It can be done once: the act stays, grey, and says it is done.
     await expect(page.getByTestId("verb-rally")).toHaveAttribute("data-off", "done");
@@ -578,10 +584,10 @@ test.describe("the ending", () => {
     await expect(page.getByTestId("ending-title")).toHaveText(label.en);
     await expect(page.getByTestId("ending-promised")).toContainText("household");
     await expect(page.getByTestId("ending-turnout")).toContainText("people");
-    // What became of the ten people who carry the days, in the order of the cast, as the event says it, in the language of the page.
+    // What became of everybody: nobody was promised a part in this night, so they come in the order of the cast, as the event says it, in the language of the page.
     const epilogue = event?.epilogue as Array<{ npc: string; id: string; text: { zh: string; en: string } }>;
-    expect(epilogue.map((line) => line.npc)).toEqual(["li_laotai", "li_da", "li_er", "zhou_zhanggui", "zhou_dalang", "zhou_huoji", "cha_laoban", "old_he", "zuzhang", "gengfu"]);
-    await expect(page.getByTestId("epilogue-line")).toHaveCount(10);
+    expect(epilogue.map((line) => line.npc)).toEqual(await page.evaluate(() => (window.__lantern.play.scene?.cast ?? []).map((person) => person.id)));
+    await expect(page.getByTestId("epilogue-line")).toHaveCount(20);
     await expect(page.locator('[data-testid="epilogue-line"] .epilogue-text')).toHaveText(epilogue.map((line) => line.text.en));
     await expect(page.getByTestId("reveal-epilogue")).not.toContainText(/[一-鿿]/);
     const inputs = event?.inputs as Record<string, boolean>;

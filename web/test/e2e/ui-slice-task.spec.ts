@@ -17,7 +17,7 @@ test.describe("the task card", () => {
     const card = page.getByTestId("task-card");
     const words = {
       en: { title: "Now", text: "Get the first load of bamboo from the Li family", why: "The town is saying Li Er broke the bridge. Granny Li is angry that you, the manager, have said nothing.", next: "Find out who started that talk.", when: "Li Family House, 08:00 to 17:00", button: "Talk to Granny Li", state: "blocked", job: "The bridge" },
-      zh: { title: "眼下", text: "借到李家的第一批竹料", why: "镇上都在传李二毁了桥。李老太怪你这个总管一声不吭。", next: "问清这话是谁先说的。", when: "李家宅，辰时 08:00 到 17:00", button: "去找李老太说话", state: "卡住了", job: "修桥" },
+      zh: { title: "眼下", text: "借到李家的第一批竹子", why: "镇上都在传李二毁了桥。李老太怪你这个总管一声不吭。", next: "问清这话是谁先说的。", when: "李家宅，辰时 08:00 到 17:00", button: "去找李老太说话", state: "卡住了", job: "修桥" },
     } as const;
     for (const theme of ["light", "dark"] as const) {
       await lantern.setTheme(theme);
@@ -389,7 +389,7 @@ test.describe("the card of a person", () => {
     // Li Er has no task, no promise and nothing learned: the card is what it was before the slice.
     await pickOnMap(lantern, "li_er");
     await expect(card.getByTestId("person-name")).toHaveText("Li Er");
-    for (const id of ["person-find", "person-routine", "person-wants", "person-agreed", "person-favours", "person-stance", "person-task", "person-leaves"]) await expect(card.getByTestId(id)).toHaveCount(0);
+    for (const id of ["person-find", "person-routine", "person-wants", "person-agreed", "person-favours", "person-stance", "person-task"]) await expect(card.getByTestId(id)).toHaveCount(0);
     await expect(card.getByTestId("card-talk")).toBeVisible();
   });
 

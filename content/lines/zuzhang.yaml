@@ -135,6 +135,11 @@ lines:
   gift_dislike:
     - {zh: "{item}我不喝。心意我领了。", en: "I don't drink {item}. I accept the thought."}
     - {zh: "{item}就不必了。拿去给用得上的人吧。", en: "No need for {item}. Give it to someone who can use it."}
+helping:
+  will_wait:
+    - {zh: "老夫肯去。再有{n}个熟人到场，老夫就来。", en: "I'm willing. When I see {faces} there, I'll come myself."}
+  will_call:
+    - {zh: "老夫肯去。总管在镇上招呼一声，老夫就来。", en: "I'm willing. Put out the call in town, Manager, and I'll come."}
 frames:
   seen:
     - {zh: "{line}。此事老夫亲见，愿为之作证。", en: "{line}. I saw it myself and will bear witness."}
@@ -179,16 +184,30 @@ greet:
     when: [{kind: promised, state: broken}]
     lines:
       - {zh: "你答应人家的事没办。祠堂里定下的，说话要算数。", en: "You haven't done what you promised. The hall holds that a word given must be kept."}
+  - id: tonight
+    when: [{kind: after, day: 5, hour: 6}, {kind: wish_granted}]
+    once: true
+    lines:
+      - {zh: "今晚老夫走在头里。走得慢，总管别催。", en: "I'll be walking in front tonight. I walk slowly. Don't hurry me."}
+  - id: taken
+    when: [{kind: after, day: 5, hour: 6}, {kind: role_taken, role: lead_lanterns}]
+    once: true
+    lines:
+      - {zh: "领队的人定了？好。老夫上了年纪，正好站在边上看灯。", en: "You've settled who leads? Good. At my age I'd sooner stand and watch."}
+  # once, at the first talk after they know of the clan book: the words are `account.after`
+  - {id: book, when: [{kind: book_mended}], once: true, words: account}
   - id: festival
     when: [{kind: after, day: 5, hour: 15}]
     lines:
       - {zh: "今晚游灯，族里老老少少都出来了。你辛苦了。", en: "The lantern parade is tonight and the whole clan is out, young and old. You've worked hard."}
   - id: peace
     when: [{kind: flag, flag: reconcile_seen}]
+    once: true
     lines:
       - {zh: "等了这些日子，李、周两家总算肯坐下来，同吃一桌饭了。", en: "After all this time, the Lis and the Zhous have finally shared a meal."}
   - id: truth
     when: [{kind: flag, flag: truth_told}]
+    once: true
     lines:
       - {zh: "断栏的前因后果，你当众讲得明白。族里也好有个交代。", en: "You gave a clear account of the broken railing. Now I can answer the clan's questions."}
   - id: called
@@ -197,10 +216,12 @@ greet:
       - {zh: "族人都到了，在祠堂等你。你有什么要当着大伙儿讲的，这就去讲吧。", en: "The clan is all here and waiting for you at the hall. Say what you came to tell them."}
   - id: kept
     when: [{kind: promised, state: kept}]
+    once: true
     lines:
       - {zh: "你答应的事办到了，老夫记在族簿上了。", en: "You did what you promised. I've written it in the clan book."}
   - id: cleared
     when: [{kind: knows, props: [pr_set_straight]}]
+    once: true
     lines:
       - {zh: "有人见过李二在桥边，这句话已问明白了。至于栏杆为何会断，你查得怎样了？", en: "We've established that Li Er was seen by the bridge. What have you found out about the broken railing?"}
   - id: again
@@ -223,6 +244,7 @@ chat:
       - {zh: "今晚祠堂的灯和街上的灯一起亮。", en: "Tonight the lanterns in the hall and the lanterns in the street are lit together."}
   - id: truth
     when: [{kind: flag, flag: truth_told}]
+    once: true
     lines:
       - {zh: "讲明白的事，族里会记着。", en: "What has been made plain, the clan will remember."}
   - id: plain
@@ -232,10 +254,12 @@ chat:
 epilogue:
   - id: full_kept
     when: [{kind: flag, flag: bridge_fixed}, {kind: flag, flag: truth_told}, {kind: flag, flag: reconciled}, {kind: promised, state: kept}]
-    text: {zh: "族长在桥头点亮了头一盏灯，李、周两家一同提灯过了桥。总管答应的事都办到了，族簿上记了一笔。", en: "The elder lit the first lantern at the bridgehead, and the Li and Zhou families crossed together. The Manager kept every promise, and the clan book has a line for it."}
+    at: east
+    text: {zh: "族长站在桥头，看着李、周两家一同提灯过了桥。总管应下的事办到了，族长把总管的名字记进了族簿。", en: "The elder stood at the bridgehead and watched the Li and Zhou families cross together with their lanterns. The Manager had kept the promise, and the elder wrote the Manager's name into the clan book."}
   - id: full
     when: [{kind: flag, flag: bridge_fixed}, {kind: flag, flag: truth_told}, {kind: flag, flag: reconciled}]
-    text: {zh: "族长在桥头点亮了头一盏灯。李、周两家的人提着灯，一起走过了石桥。", en: "The elder lit the first lantern at the bridgehead. The Li and Zhou families crossed the Stone Bridge together with lanterns in hand."}
+    at: east
+    text: {zh: "族长站在桥头，看着李、周两家的人提着灯，一起走过了石桥。", en: "The elder stood at the bridgehead and watched the Li and Zhou families cross the Stone Bridge together, lanterns in hand."}
   - id: truth_bridge
     when: [{kind: flag, flag: bridge_fixed}, {kind: flag, flag: truth_told}]
     text: {zh: "族长看着灯过了桥。桥的事讲明白了，两家却还是各走各的。", en: "The elder watched the lanterns cross. The bridge business was settled, but the two families still went their own ways."}
@@ -244,6 +268,8 @@ epilogue:
     text: {zh: "灯虽从修好的桥上过去了，族里还是没人说得准栏杆是怎么断的。", en: "The lanterns crossed the repaired bridge, though nobody in the clan had settled how the railing broke."}
   - id: detour
     when: [{kind: flag, flag: detour_done}]
-    text: {zh: "桥没修好，族长领着族人走了庙后的夹道。", en: "The bridge was not mended, so the elder led the clan through the lane behind the temple."}
+    at: p_clan_hall
+    text: {zh: "桥没修好。族长走了庙后的夹道，早早到祠堂前等着灯来。", en: "The bridge was not mended. The elder took the lane behind the temple and was at the hall early, waiting for the lanterns."}
   - id: apart
+    at: p_clan_hall
     text: {zh: "桥没有通，夹道也没收拾出来，族长在祠堂坐到很晚，殿里始终没点灯。", en: "The bridge was shut and the lane wasn't ready. The elder sat in the hall until late, with the lamps still unlit."}

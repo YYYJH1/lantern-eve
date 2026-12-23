@@ -47,6 +47,8 @@ interface Welcome {
   python: string;
   host: { name: string; version: string };
   transport: string;
+  /** Whether the server has a model that can be asked. */
+  model?: boolean;
 }
 
 interface State {
@@ -339,6 +341,7 @@ export class WsHostPort implements HostPort {
         wheel: { name: "server", bytes: 0, sha256: "" },
         seed: welcome.seed,
         scenario: welcome.scenario,
+        model: welcome.model,
       };
       this.local({ type: "ready", ...ready });
     }

@@ -47,7 +47,7 @@ async function boot(init: InitMessage): Promise<void> {
       onStage: (stage, ms) => post({ type: "boot", stage, ms }),
       log,
     });
-    const ready = (instance: { handle(message: PageToHost): void }, coreMs: number, game: { seed: number; scenario: string }): void => {
+    const ready = (instance: { handle(message: PageToHost): void }, coreMs: number, game: { seed: number; scenario: string }, content?: string): void => {
       runtime = instance;
       post({
         type: "ready",
@@ -64,6 +64,7 @@ async function boot(init: InitMessage): Promise<void> {
         wheel: core.wheel,
         seed: game.seed,
         scenario: game.scenario,
+        ...(content === undefined ? {} : { content }),
       });
       log(
         "info",
@@ -119,7 +120,7 @@ async function boot(init: InitMessage): Promise<void> {
     const coreStart = performance.now();
     const instance = new HostRuntime(env);
     const game = instance.start(init.seed, init.scenario, init.hidden, init.preset);
-    ready(instance, core.timings.importMs + (performance.now() - coreStart), game);
+    ready(instance, core.timings.importMs + (performance.now() - coreStart), game, instance.content);
   } catch (err) {
     log("error", `boot failed: ${describeError(err)}`);
     post({ type: "fatal", code: "boot_failed", message: describeError(err) });

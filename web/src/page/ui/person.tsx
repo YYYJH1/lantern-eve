@@ -2,8 +2,8 @@ import { type Lang, pick, t } from "../../i18n/index.ts";
 import type { ViewFrame } from "../frame.ts";
 import { TALK_RANGE } from "../play.ts";
 import type { Play } from "../play.ts";
-import type { Scene } from "../scene.ts";
-import { buttonTasks, type CardNotes, commitmentsOf, type SliceFrame, tasksAbout, windowOf } from "../slice.ts";
+import type { Person, Scene } from "../scene.ts";
+import { buttonTasks, type CardNotes, commitmentsOf, type SliceFrame, type Task, tasksAbout, windowOf } from "../slice.ts";
 import { placeName } from "./common.tsx";
 import { agreedText, clockText, dayLabel, minutesText, roleText } from "./format.ts";
 import { Hearts } from "./hearts.tsx";
@@ -16,8 +16,6 @@ import { actionLabel, CommitmentReason, CommitmentState } from "./taskcard.tsx";
 export interface TalkControl {
   /** Whether the player can start a talk now (they are free to walk, and not talking already). */
   can: boolean;
-  /** Whether this is the person they are talking to. */
-  talking: boolean;
   onTalk(id: string): void;
 }
 
@@ -83,34 +81,44 @@ export interface PersonCardProps {
   control: TalkControl | null;
 }
 
-/** The person the player picked on the map: who they are, where to find them, what they agreed, and what can be done with them. */
-export function PersonCard({ id, frame, scene, slice, lang, play, control }: PersonCardProps) {
-  const person = id === null ? undefined : scene?.cast.find((p) => p.id === id);
-  if (scene === null || person === undefined) return null;
+interface AboutProps {
+  person: Person;
+  frame: ViewFrame | null;
+  scene: Scene;
+  slice: SliceFrame;
+  lang: Lang;
+}
+
+/** What the town says of a person, what they lean to, and what is known of them: where to find them, what they want, what they agreed, and what they said last. */
+export function PersonAbout({ person, frame, scene, slice, lang }: AboutProps) {
   const here = frame?.people.find((p) => p.id === person.id);
-  const me = frame?.player ?? null;
-  const near = me !== null && here !== undefined && Math.max(Math.abs(me.x - here.x), Math.abs(me.y - here.y)) <= TALK_RANGE;
   const activity = here === undefined || here.activity === "" ? undefined : scene.activities.get(here.activity);
   const family = person.family === null ? undefined : scene.families.get(person.family);
   const window = windowOf(slice, person.id);
   const notes = slice.cards?.get(person.id) ?? null;
   const agreed = commitmentsOf(slice, person.id);
   const today = frame?.time.day ?? null;
-  const leaves = me?.talk?.npc === person.id ? me.talk.leavesAt : null;
   const bio = pick(person.bio, lang);
-  const role = roleText(person, lang);
-  const relation = frame?.relations.get(person.id);
   const rows: Array<[string, string | null]> = [
     [t("person.activity"), activity === undefined ? null : pick(activity, lang)],
     [t("person.family"), family === undefined ? null : pick(family, lang)],
     [t("person.home"), placeName(scene, lang, person.home)],
     [t("person.work"), placeName(scene, lang, person.work)],
   ];
-  // The buttons of the tasks that are about this person are buttons for the next act, which a player who chose the brief guidance does not get.
-  const tasks = play.guide.brief ? [] : buttonTasks(tasksAbout(slice, person.id).filter((task) => task.action !== null && task.action.verb !== "talk"));
-  const talking = control?.talking === true;
-  const facts = (
-    <dl class="facts">
+  return (
+    <>
+      {bio === "" ? null : (
+        <div class="person-bio" data-testid="person-bio" data-folded="false">
+          <h3 class="person-subtitle" data-testid="person-bio-title">
+            {t("person.bio")}
+          </h3>
+          <p class="person-bio-text" data-testid="person-bio-text">
+            {bio}
+          </p>
+        </div>
+      )}
+      <Lean notes={notes} lang={lang} />
+      <dl class="facts">
         {window === null ? null : (
           <div data-testid="person-find">
             <dt>{t("person.find")}</dt>
@@ -177,8 +185,24 @@ export function PersonCard({ id, frame, scene, slice, lang, play, control }: Per
               <dd>{value}</dd>
             </div>
           ))}
-    </dl>
+      </dl>
+    </>
   );
+}
+
+/** The buttons of the tasks that are about this person are buttons for the next act, which a player who chose the brief guidance does not get. */
+export const personTasks = (play: Play, slice: SliceFrame, id: string): Task[] => (play.guide.brief ? [] : buttonTasks(tasksAbout(slice, id).filter((task) => task.action !== null && task.action.verb !== "talk")));
+
+/** The person the player picked on the map: who they are, where to find them, what they agreed, and what can be done with them. */
+export function PersonCard({ id, frame, scene, slice, lang, play, control }: PersonCardProps) {
+  const person = id === null ? undefined : scene?.cast.find((p) => p.id === id);
+  if (scene === null || person === undefined) return null;
+  const here = frame?.people.find((p) => p.id === person.id);
+  const me = frame?.player ?? null;
+  const near = me !== null && here !== undefined && Math.max(Math.abs(me.x - here.x), Math.abs(me.y - here.y)) <= TALK_RANGE;
+  const role = roleText(person, lang);
+  const relation = frame?.relations.get(person.id);
+  const tasks = personTasks(play, slice, person.id);
   return (
     <section class="person-note paper-slip" data-testid="person-card" data-person={person.id} data-family={person.family ?? ""}>
       <div class="person-head">
@@ -197,45 +221,11 @@ export function PersonCard({ id, frame, scene, slice, lang, play, control }: Per
           )}
         </div>
       </div>
-      {bio === "" ? null : talking ? (
-        // In a talk the controls of the talk sit under the card, so what the town says is one line that opens on a click.
-        <details class="person-bio person-bio-fold" data-testid="person-bio" data-folded="true">
-          <summary class="person-subtitle" data-testid="person-bio-title">
-            {t("person.bio")}
-          </summary>
-          <p class="person-bio-text" data-testid="person-bio-text">
-            {bio}
-          </p>
-        </details>
-      ) : (
-        <div class="person-bio" data-testid="person-bio" data-folded="false">
-          <h3 class="person-subtitle" data-testid="person-bio-title">
-            {t("person.bio")}
-          </h3>
-          <p class="person-bio-text" data-testid="person-bio-text">
-            {bio}
-          </p>
-        </div>
-      )}
-      <Lean notes={notes} lang={lang} />
-      {leaves === null ? null : (
-        <p class="person-leaves" data-testid="person-leaves" data-hour={leaves.hour} data-minute={leaves.minute}>
-          <span>{t("person.leaves")}</span>
-          <strong>{clockText(leaves.hour, leaves.minute)}</strong>
-        </p>
-      )}
-      {talking ? (
-        <details class="facts-fold" data-testid="person-facts">
-          <summary>{t("person.details", { name: pick(person.name, lang) })}</summary>
-          {facts}
-        </details>
-      ) : (
-        facts
-      )}
+      <PersonAbout person={person} frame={frame} scene={scene} slice={slice} lang={lang} />
       {control === null ? null : (
         <div class="card-actions" data-testid="person-actions">
-          <InkAct seed="card-talk" data-testid="card-talk" data-near={near} disabled={control.talking || !control.can} onClick={() => control.onTalk(person.id)}>
-            {control.talking ? t("person.talking") : near ? t("person.talk") : t("person.walk")}
+          <InkAct seed="card-talk" data-testid="card-talk" data-near={near} disabled={!control.can} onClick={() => control.onTalk(person.id)}>
+            {near ? t("person.talk") : t("person.walk")}
           </InkAct>
           {tasks.map((task) => (
             <InkAct key={task.id} seed={task.id} data-testid="person-task" data-id={task.id} data-verb={task.action?.verb} onClick={() => play.flows.run(task)}>

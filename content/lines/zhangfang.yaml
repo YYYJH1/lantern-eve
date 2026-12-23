@@ -133,6 +133,11 @@ lines:
   gift_dislike:
     - {zh: "{item}我用不着。心意我领了。", en: "I've no use for {item}. Thank you for the thought."}
     - {zh: "{item}就不必了。还是谢谢您。", en: "No need for {item}. Thank you all the same."}
+helping:
+  will_wait:
+    - {zh: "我愿意，账上先空着。再有{n}个熟人到场，我就来。", en: "I'm willing, but don't enter my name yet. I'll come when I see {faces} there."}
+  will_call:
+    - {zh: "我愿意。您招呼一声，我合上账本就来。", en: "I'm willing. Put out the call, and I'll close the book and come."}
 frames:
   seen:
     - {zh: "{line}。这件事我亲眼见过，敢作证。", en: "{line}. I saw it and can vouch for it."}
@@ -164,3 +169,57 @@ frames:
 hedges:
   - {zh: 我估计, en: I think}
   - {zh: 大概, en: "I'd say"}
+greet:
+  - id: new
+    when: [{kind: acquainted, is: new}]
+    lines:
+      - {zh: "您就是新来的总管。往后支钱，先到我这儿登个名字。", en: "So you're the new Manager. When you need money, sign for it with me first."}
+  - id: broken
+    when: [{kind: promised, state: broken}]
+    lines:
+      - {zh: "总管欠着一笔，我这儿记着呢。", en: "You owe on a promise, Manager. I have it written down."}
+  - id: tonight
+    when: [{kind: after, day: 5, hour: 6}, {kind: wish_granted}]
+    once: true
+    lines:
+      - {zh: "后排那个摊，桌子我自己带。灯油算公账还是私账？", en: "About the stall in the back row. I'll bring my own table. Does the lamp oil go on the town's account or mine?"}
+  # once, at the first talk after they know of the clan book: the words are `account.after`
+  - {id: book, when: [{kind: book_mended}], once: true, words: account}
+  - id: festival
+    when: [{kind: after, day: 5, hour: 15}]
+    lines:
+      - {zh: "灯会的花销，今晚要算到半夜。", en: "I'll be adding up the festival's costs until midnight."}
+  - id: truth
+    when: [{kind: flag, flag: truth_told}]
+    once: true
+    lines:
+      - {zh: "桥是怎么断的有了准话，这笔账才好归类。", en: "Now that we know how the bridge broke, I know which column to put it in."}
+  - id: bridge
+    when: [{kind: flag, flag: bridge_fixed}]
+    once: true
+    lines:
+      - {zh: "修桥一项结清了，没超支。", en: "The bridge account is closed. We didn't overspend."}
+  - id: kept
+    when: [{kind: promised, state: kept}]
+    once: true
+    lines:
+      - {zh: "您答应的那笔，销了。", en: "That promise of yours is crossed off."}
+  - id: again
+    when: [{kind: acquainted, is: today}]
+    lines:
+      - {zh: "还查哪一笔？", en: "Which entry now?"}
+  - id: plain
+    lines:
+      - {zh: "有账说账。", en: "If it's about the accounts, go ahead."}
+      - {zh: "您说，我听着，手上不停。", en: "Go on. I can listen while I count."}
+chat:
+  - id: plain
+    lines:
+      - {zh: "慢走。账上有事再来。", en: "Goodbye. Come back if it's about the accounts."}
+      - {zh: "我接着算。", en: "Back to my sums."}
+epilogue:
+  - id: bridge
+    when: [{kind: flag, flag: bridge_fixed}]
+    text: {zh: "修桥的账结清了。账房把算盘一推，难得早早收了工。", en: "The bridge account was closed. The accountant pushed the abacus aside and, for once, finished early."}
+  - id: plain
+    text: {zh: "修桥的账没有结。账房在那一页夹了张纸条，留着来年再算。", en: "The bridge account stayed open. The accountant slipped a note between the pages and left it for next year."}

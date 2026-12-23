@@ -3,8 +3,9 @@
  * lets a test feed the page messages as the host would. The saves are a list in memory, numbered from 1, that `save` adds to and
  * `deleteSave` takes from, with the notes the page kept with each.
  */
+import { emptyLog } from "../../src/page/calls.ts";
 import type { HostClient } from "../../src/page/client.ts";
-import type { CoreEvent, Frame, HostToPage, PageNotes, SaveMeta } from "../../src/shared/protocol.ts";
+import type { CoreEvent, Frame, HostToPage, PageNotes, ProviderId, ReadyInfo, SaveMeta } from "../../src/shared/protocol.ts";
 
 export class FakeClient {
   readonly state = {
@@ -14,7 +15,12 @@ export class FakeClient {
     stats: null as { reasons: string[] } | null,
     saves: [] as SaveMeta[],
     preset: "slice" as string | null,
+    model: { provider: null as ProviderId | null, keys: {} as Partial<Record<ProviderId, boolean>> },
+    ready: null as ReadyInfo | null,
+    calls: emptyLog(),
   };
+  /** Whether there is a model to ask (`HostClient.hasModel`): off unless a test sets it. */
+  hasModel = false;
   readonly sent: Array<Record<string, unknown>> = [];
   /** `pause` and `resume` as they were asked, with the reason. */
   readonly holds: string[] = [];

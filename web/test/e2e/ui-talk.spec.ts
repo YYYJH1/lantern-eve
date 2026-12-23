@@ -7,8 +7,8 @@ import * as fake from "../support/slice.ts";
 test.use({ map: true });
 
 const WORDS = {
-  en: { ask: "Ask around", entrust: "Ask a favour", tell: "Tell", leave: "Take your leave" },
-  zh: { ask: "打听", entrust: "请帮忙", tell: "说", leave: "告辞" },
+  en: { ask: "Ask around", entrust: "Ask a favour", tell: "Share a clue", leave: "Take your leave" },
+  zh: { ask: "打听", entrust: "请帮忙", tell: "讲见闻", leave: "告辞" },
 } as const;
 
 const n = (zh: string, en: string): { zh: string; en: string } => ({ zh, en });
@@ -23,7 +23,7 @@ async function talkKeys(page: Page, keys: Record<string, unknown>): Promise<void
 }
 
 test.describe("the acts of a talk", () => {
-  test("are four, with the one thing the talk puts forward under them, and no minutes on any of them, in both languages and both themes", async ({ lantern }) => {
+  test("are five in one row, with the one thing the talk puts forward beside it, and no minutes on any of them, in both languages and both themes", async ({ lantern }) => {
     const page = lantern.page;
     await fake.openFirstDay(lantern);
     await fake.recordSent(page);
@@ -32,8 +32,8 @@ test.describe("the acts of a talk", () => {
     for (const verb of ["ask", "entrust", "tell", "leave", "context"]) await expect(page.getByTestId(`verb-${verb}`)).toHaveCount(0);
     await fake.startTalk(page, "li_laotai");
     await expect(page.getByTestId("talk-area")).toBeVisible();
-    // Four acts, and the one thing put forward is a fifth word that is not one of the four.
-    await expect(page.locator('[data-testid="talk-verbs"] > .verb')).toHaveCount(4);
+    // Five acts in the row (ask, favour, tell, give something, leave), and the one thing put forward is not one of them.
+    await expect(page.locator('[data-testid="talk-verbs"] > .verb')).toHaveCount(5);
     await expect(page.getByTestId("talk-context")).toHaveAttribute("data-count", "1");
     for (const theme of ["light", "dark"] as const) {
       await lantern.setTheme(theme);
@@ -114,20 +114,20 @@ test.describe("the acts of a talk", () => {
     expect(lantern.pageErrors).toEqual([]);
   });
 
-  test("keep the person's card short in a talk, with when they have to go in front, and the hearts on it", async ({ lantern }) => {
+  test("draw no card for the person talked to: when they have to go, the hearts and what is known of them are at the head of the sheet", async ({ lantern }) => {
     const page = lantern.page;
     await fake.openFirstDay(lantern);
     await fake.startTalk(page, "li_laotai");
-    await expect(page.getByTestId("person-card")).toHaveAttribute("data-person", "li_laotai");
-    await expect(page.getByTestId("person-leaves")).toContainText("15:30");
-    await expect(page.getByTestId("person-hearts").getByTestId("hearts")).toHaveAttribute("data-value", "3");
+    await expect(page.getByTestId("talk-area")).toBeVisible();
+    await expect(page.getByTestId("person-card")).toHaveCount(0);
+    const head = page.getByTestId("talk-head");
+    await expect(head.getByTestId("talk-leaves")).toContainText("15:30");
+    await expect(head.getByTestId("hearts")).toHaveAttribute("data-value", "3");
     await lantern.setLang("zh");
-    await expect(page.getByTestId("person-leaves")).toContainText("什么时候走");
+    await expect(head.getByTestId("talk-leaves")).toHaveText("15:30 要走");
     await lantern.setLang("en");
-    const facts = page.getByTestId("person-facts");
-    await expect(facts.locator("summary")).toHaveText("About Granny Li");
-    await expect(page.getByTestId("card-talk")).toHaveText("Talking now");
-    // The talk is a strip over the bottom of the map, and the note of the slip is put away while it goes on.
+    await expect(page.getByTestId("talk-about")).toHaveText("About Granny Li");
+    // The talk is a sheet over the bottom of the map, and the note of the slip is put away while it goes on.
     const talk = await page.getByTestId("talk-area").boundingBox();
     const map = await page.getByTestId("map").boundingBox();
     if (talk === null || map === null) throw new Error("no box");
@@ -151,6 +151,7 @@ test.describe("the acts of a talk", () => {
     await expect(page.locator('[data-testid="around"] .verb:disabled')).toHaveCount(0);
     await page.getByTestId("verb-listen").click();
     await page.getByTestId("verb-rally").click();
+    await page.getByTestId("request-confirm").click();
     expect((await fake.sentSoFar(page)).map((s) => s.type)).toEqual(["listen", "rally"]);
     await page.getByTestId("verb-look").click();
     await expect(page.getByTestId("picker-look")).toBeVisible();
@@ -206,12 +207,15 @@ test.describe("asking around", () => {
     await expect(page.locator('.chip-group[data-kind="taste"] .chip-group-label')).toHaveText("喜好");
     await lantern.setLang("en");
     await page.getByTestId("verb-ask").click();
-    // A topic asks, and the list stays for the next question. The tasks of the day speak of Li Er and Li Da, so those lead; the rail is among the others.
+    // A topic asks, and the list goes: the answer comes into the log, where it is read. The tasks of the day speak of Li Er and Li Da, so those lead; the rail is among the others.
     await page.getByTestId("ask-more").click();
     await page.locator('[data-testid="topic-chip"][data-id="t_rail"]').click();
     expect((await fake.sentSoFar(page)).at(-1)).toMatchObject({ type: "ask", topic: "t_rail" });
-    await expect(page.getByTestId("topic-chips")).toBeVisible();
+    await expect(page.getByTestId("topic-chips")).toHaveCount(0);
+    await expect(page.getByTestId("talk-log")).toBeVisible();
     // A list that is pressed again is shut, and so it is by Escape.
+    await page.getByTestId("verb-ask").click();
+    await expect(page.getByTestId("topic-chips")).toBeVisible();
     await page.getByTestId("verb-ask").click();
     await expect(page.getByTestId("topic-chips")).toHaveCount(0);
     await page.getByTestId("verb-ask").click();
@@ -234,6 +238,8 @@ test.describe("asking around", () => {
     expect((await top())[0]).toBe("zhou_huoji");
     // Once it is asked it goes after the others.
     await page.locator('[data-testid="topic-chip"][data-id="zhou_huoji"]').click();
+    await page.getByTestId("verb-ask").click();
+    await expect(page.getByTestId("ask-top")).toBeVisible();
     await expect.poll(async () => (await top()).includes("zhou_huoji")).toBe(false);
     await page.getByTestId("ask-more").click();
     await expect(page.locator('[data-testid="topic-chip"][data-id="zhou_huoji"]')).toHaveCount(1);

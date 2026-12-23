@@ -288,9 +288,8 @@ def beats() -> list[Beat]:
         Do("card-rumour", "statement", op="choose", part="rumour", option="grew"),
         Do("hall-statement", "speak", kind="statement"),
         Do("hall-meal", "speak", kind="meal"),
-        # a lie: the boatman broke the rail. The town knows better since the statement, and so
-        # does he
-        Meet("old_he"),
+        # a lie: the boatman broke the rail. The elder knows better since the statement
+        Meet("zuzhang"),
         Do("old-lie", "tell", how="fabricate", pred="damaged", subject="old_he", object="t_rail"),
         Leave(),  # and the world goes on to the last night
     ]

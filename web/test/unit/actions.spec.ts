@@ -51,7 +51,10 @@ test.describe("the button of a task that asks a person for something", () => {
     ["lane", act("entrust", { npc: "miaozhu", request: "lane" }), "请庙祝打开庙后的夹道", "Ask Temple Keeper to open the lane behind the temple"],
     ["testify", act("entrust", { npc: "gengfu", request: "testify" }), "请更夫作证", "Ask Watchman to testify"],
     ["join", act("entrust", { npc: "zhou_dalang", request: "join" }), "请周家大郎来帮忙", "Ask Zhou Dalang to help out"],
-    ["persuade", act("entrust", { npc: "li_xiaomei", request: "persuade", target: "zhou_erlang" }), "请李小妹去劝周家二郎", "Ask Li Xiaomei to talk Zhou Erlang round"],
+    ["persuade", act("entrust", { npc: "li_xiaomei", request: "persuade", target: "zhou_erlang" }), "请李小妹去劝周家二郎来帮忙", "Ask Li Xiaomei to talk Zhou Erlang into helping"],
+    ["persuade, the elder for the bamboo", act("entrust", { npc: "zuzhang", request: "persuade", target: "li_laotai" }), "请族长去劝李老太借出竹子", "Ask Clan Elder to talk Granny Li into lending the bamboo"],
+    ["persuade, the elder for a helper", act("entrust", { npc: "zuzhang", request: "persuade", target: "li_da" }), "请族长去劝李大来帮忙", "Ask Clan Elder to talk Li Da into helping"],
+    ["persuade, Granny Li by another", act("entrust", { npc: "li_xiaomei", request: "persuade", target: "li_laotai" }), "请李小妹去劝李老太来帮忙", "Ask Li Xiaomei to talk Granny Li into helping"],
     ["convene", act("entrust", { npc: "zuzhang", request: "convene" }), "请族长召集族人", "Ask Clan Elder to call the clan"],
   ];
 
@@ -63,8 +66,8 @@ test.describe("the button of a task that asks a person for something", () => {
   }
 
   test("says what the request is about by the target it names, and a different target is a different button", () => {
-    expect(label(act("entrust", { npc: "li_xiaomei", request: "persuade", target: "zhou_dalang" }), "zh")).toBe("请李小妹去劝周家大郎");
-    expect(label(act("entrust", { npc: "li_xiaomei", request: "persuade", target: "zhou_dalang" }), "en")).toBe("Ask Li Xiaomei to talk Zhou Dalang round");
+    expect(label(act("entrust", { npc: "li_xiaomei", request: "persuade", target: "zhou_dalang" }), "zh")).toBe("请李小妹去劝周家大郎来帮忙");
+    expect(label(act("entrust", { npc: "li_xiaomei", request: "persuade", target: "zhou_dalang" }), "en")).toBe("Ask Li Xiaomei to talk Zhou Dalang into helping");
   });
 
   test("is the plain request for a task that names no request, one the page does not know, or one that lacks what it is about", () => {

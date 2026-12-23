@@ -141,6 +141,11 @@ lines:
   gift_dislike:
     - {zh: "{item}我用不上……可也不敢不收。", en: "I've no use for {item}... but I wouldn't dare refuse."}
     - {zh: "{item}啊……铺子里用不着这个。谢谢您想着。", en: "Ah, {item}... the shop has no use for that. Thank you for thinking of me."}
+helping:
+  will_wait:
+    - {zh: "小的愿意去。只是怕掌柜的问起来，人多些好交代。再有{n}个熟人先到，小的就来。", en: "I'm willing. But the shopkeeper may ask questions, and that's easier to answer when I'm not the only one. I'll come as soon as I see {faces} there."}
+  will_call:
+    - {zh: "小的愿意去。您招呼一声，小的跟掌柜的说过就来。", en: "I'm willing. Put out the call, and I'll come as soon as I've told the shopkeeper."}
 frames:
   seen:
     - {zh: "{line}。旁的小的不敢作证。", en: "{line}. That's as much as I can swear to."}
@@ -185,24 +190,30 @@ greet:
     when: [{kind: promised, state: broken}]
     lines:
       - {zh: "上回您答应的事，小的一直记着，就是没敢再来问。", en: "I haven't forgotten your promise, but I didn't dare come and ask you about it again."}
+  # once, at the first talk after they know of the clan book: the words are `account.after`
+  - {id: book, when: [{kind: book_mended}], once: true, words: account}
   - id: festival
     when: [{kind: after, day: 5, hour: 15}]
     lines:
       - {zh: "您去看灯吧，掌柜的叫小的今晚留下来看铺子。", en: "Go and see the lanterns. The shopkeeper asked me to stay and mind the shop tonight."}
   - id: truth
     when: [{kind: flag, flag: truth_told}]
+    once: true
     lines:
       - {zh: "断栏的事总算讲清了。小的当初回掌柜的话，您这回也听明白了吧？", en: "Now the railing's been explained, do you see what I meant when I spoke to the shopkeeper?"}
   - id: peace
     when: [{kind: flag, flag: reconcile_seen}]
+    once: true
     lines:
       - {zh: "两家肯来往，小的在铺里见着李家人，也好招呼了。", en: "Now the families are on speaking terms, I can greet the Lis when they come into the shop."}
   - id: kept
     when: [{kind: promised, state: kept}]
+    once: true
     lines:
       - {zh: "您还惦记着答应小的那件事，多谢总管。", en: "You remembered what you promised me. Thank you, Manager."}
   - id: cleared
     when: [{kind: knows, props: [pr_set_straight]}]
+    once: true
     lines:
       - {zh: "我回掌柜的原话，是在桥边见过李家老二。多谢总管替小的问清楚。", en: "All I told the shopkeeper was that I saw Li Er by the bridge. Thank you for clearing that up, Manager."}
   - id: again
@@ -225,10 +236,12 @@ chat:
       - {zh: "我看铺子去了，您慢走。", en: "I'll go and mind the shop. Mind your step."}
   - id: truth
     when: [{kind: flag, flag: truth_told}]
+    once: true
     lines:
       - {zh: "您当众说了，我就不怕了。", en: "You said it in public, so I'm not afraid any more."}
   - id: cleared
     when: [{kind: knows, props: [pr_set_straight]}]
+    once: true
     lines:
       - {zh: "小的回掌柜的，就那一句。", en: "That's all I told the shopkeeper."}
   - id: plain

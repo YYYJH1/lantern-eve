@@ -10,6 +10,7 @@ import { knownIds, type Relation, readRelations } from "./relations.ts";
 import { type Name, readName } from "./scene.ts";
 import { readTasks, trackedTask } from "./slice.ts";
 import { readTalkMore, type TalkMore } from "./talk-frame.ts";
+import { readTonight, type Tonight } from "./tonight.ts";
 
 export interface FramePerson {
   id: string;
@@ -56,11 +57,16 @@ export interface Offer {
   name: Name;
   /** The fields of the action when the choice is made. Without them the action carries the id as `choice`. */
   body: Record<string, unknown> | null;
+  /** On an offer of telling: the person of the talk has been told this note already. */
+  told?: boolean;
 }
 
-/** What a topic of a question is: a line of the notebook, a thing of the story, a place, a person, or what a person likes (`likes:<person>`). */
-export type AskKind = "entry" | "thing" | "place" | "person" | "taste";
-export const ASK_KINDS: readonly AskKind[] = ["entry", "thing", "place", "person", "taste"];
+/**
+ * What a topic of a question is: a line of the notebook, a thing of the story, a matter between people that only some can speak of, a place,
+ * a person, or what a person likes (`likes:<person>`).
+ */
+export type AskKind = "entry" | "thing" | "matter" | "place" | "person" | "taste";
+export const ASK_KINDS: readonly AskKind[] = ["entry", "thing", "matter", "place", "person", "taste"];
 
 /** Something the player can ask about in a talk: `player.topics` of the frame. */
 export interface Topic {
@@ -101,6 +107,8 @@ export interface FrameTalk {
   leavesAt: LeavesAt | null;
   /** The request put forward, what the person asks in return, the promises to keep and make, and the order they are shown in. Null where the frame has none of it. */
   more: TalkMore | null;
+  /** What the person has said of the night, in the words of the notebook, once they have said it. No key before, or from a core that has none. */
+  account?: Name;
 }
 
 /** Where the player stands, what they are doing, the talk they are in and what they could look at. */
@@ -117,6 +125,12 @@ export interface FramePlayer {
   offers: Record<string, Offer[]>;
   /** What the player can ask about: the whole list in a talk, none outside one. */
   topics: Topic[];
+  /** The person a reply is awaited from, or null. Undefined where the frame does not say (no such key). */
+  thinking: string | null | undefined;
+  /** The person who is listening to a sentence the player typed, or null. */
+  listening: string | null;
+  /** What is settled for the last night and what is not, from 6:00 of the last day until the ending. */
+  tonight?: Tonight;
 }
 
 export interface ViewFrame {
@@ -161,7 +175,7 @@ function readOffers(value: unknown): Record<string, Offer[]> {
     const offers: Offer[] = [];
     for (const raw of Array.isArray(list) ? list : []) {
       if (!isRecord(raw) || typeof raw.id !== "string") continue;
-      offers.push({ id: raw.id, name: readName(isRecord(raw.label) ? raw.label : raw, raw.id), body: isRecord(raw.body) ? raw.body : null });
+      offers.push({ id: raw.id, name: readName(isRecord(raw.label) ? raw.label : raw, raw.id), body: isRecord(raw.body) ? raw.body : null, ...(raw.told === true ? { told: true } : {}) });
     }
     out[verb] = offers;
   }
@@ -200,13 +214,16 @@ export function readLeavesAt(value: unknown): LeavesAt | null {
 
 function readTalk(value: unknown): FrameTalk | null {
   if (!isRecord(value) || typeof value.npc !== "string") return null;
-  return { npc: value.npc, costs: readCosts(value.costs), leavesAt: readLeavesAt(value.leaves_at), more: readTalkMore(value) };
+  const account = isRecord(value.account) ? readName(value.account) : null;
+  return { npc: value.npc, costs: readCosts(value.costs), leavesAt: readLeavesAt(value.leaves_at), more: readTalkMore(value), ...(account === null || (account.zh === "" && account.en === "") ? {} : { account }) };
 }
 
 function readPlayer(value: unknown): FramePlayer | null {
   if (!isRecord(value) || typeof value.x !== "number" || typeof value.y !== "number") return null;
   const talk = readTalk(value.talk);
+  const tonight = readTonight(value.tonight);
   return {
+    ...(tonight === null ? {} : { tonight }),
     x: value.x,
     y: value.y,
     activity: str(value.activity),
@@ -215,6 +232,8 @@ function readPlayer(value: unknown): FramePlayer | null {
     look: Array.isArray(value.look) ? value.look.filter((id): id is string => typeof id === "string") : [],
     offers: readOffers(value.offers),
     topics: readTopics(value.topics),
+    thinking: "thinking" in value ? (typeof value.thinking === "string" ? value.thinking : null) : undefined,
+    listening: typeof value.listening === "string" ? value.listening : null,
   };
 }
 

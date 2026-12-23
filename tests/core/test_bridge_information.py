@@ -543,7 +543,7 @@ def noon_with(who: str) -> Game:
 
 def test_a_person_who_knows_nothing_sends_the_manager_to_the_hub_the_script_marks():
     assert SCRIPT["hubs"] == ["cha_laoban"]
-    for who in ("zhou_dalang", "li_da", "mujiang", "zhou_erlang"):
+    for who in ("zhou_dalang", "li_da", "mujiang", "zhou_huoji"):  # none has a line about Xiaomei
         game = noon_with(who)
         out = act(game, "ask", topic="li_xiaomei")
         (asked,) = events(out, "asked")
@@ -634,16 +634,17 @@ def test_someone_who_keeps_something_back_points_nowhere():
 
 
 def test_one_who_pretends_not_to_know_points_as_one_who_does_not():
-    """The boatman keeps back what he did, and says he knows nothing of it. He is sent to the same
-    place as a man who truly knows nothing, so that the direction does not tell the two apart."""
+    """The boatman keeps back what is known of the damage, and says there is nothing known. The
+    boatman is sent to the same place as a man who truly knows nothing, so that the direction does
+    not tell the two apart."""
     pretender = noon_with("old_he")
-    out = act(pretender, "ask", topic="pr_boat_damaged")
+    out = act(pretender, "ask", topic="pr_liner_damaged")
     (asked,) = events(out, "asked")
     assert (asked["answer"], asked["path"]) == ("ignorant", "ignorance")
     assert asked["pointer"] == "cha_laoban"
     says_pointing(out, "old_he", "point_hub", "cha_laoban")
     honest = noon_with("li_da")
-    out = act(honest, "ask", topic="pr_boat_damaged")
+    out = act(honest, "ask", topic="pr_liner_damaged")
     (asked,) = events(out, "asked")
     assert (asked["answer"], asked["path"]) == ("ignorant", "")
     assert asked["pointer"] == "cha_laoban"  # the same event as the pretender's

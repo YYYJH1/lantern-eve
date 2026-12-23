@@ -22,6 +22,11 @@ call that made them (like ``recap``)::
                 "blocked": {"id", "text", "blocker"} | null,   the most urgent task that is blocked
                 "step": {"id", "text", "window"} | null}   the first thing to do tomorrow
 
+*The clan book.* The morning and the night after it was put right have it as news, in the words
+of the table of ``account``, and a manager who was not there reads of it in the paper of the
+morning (``account.paper``). A card that stands ``aside`` comes after the others among those with a
+time.
+
 *The items.* An item is a thing that happened in a stretch of the game, with a ``kind``, words, and
 the numbers of the events it is made from (none for a thing the town saw in public that no event of
 the journal carries). The record of the recap keeps the numbers, as the lines of the recap do; the
@@ -94,6 +99,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
 from lantern_core.world.bridge import (
+    account,
     agenda,
     agenda_facts,
     assembly,
@@ -104,6 +110,7 @@ from lantern_core.world.bridge import (
     goals,
     notebook,
     reflection,
+    retold,
     weather,
 )
 from lantern_core.world.bridge.data import SCRIPT
@@ -118,6 +125,7 @@ RANK = (
     "bridge_mended",
     "truth_told",
     "reconciled",
+    "book_mended",
     "statement",
     "evidence",
     "meal",
@@ -292,6 +300,19 @@ def the_two_accounts(world_state: dict[str, Any], until: int) -> list[tuple[str,
     return rows[:2] if len(rows) >= 2 else []
 
 
+def _as_said(world_state: dict[str, Any], prop_id: str) -> tuple[Any, tuple[str, str] | None]:
+    """An account as the people who gave it out put it, for ``Lines.statement``: in the words of the
+    one who saw it, if it came down to any of them from there (``retold``)."""
+    social = world_state["social"]
+    prop, aloud = notebook.view(social)[prop_id], social["aloud"]
+    ways = [
+        retold.account(world_state, speaker, prop)
+        for speaker in sorted(aloud)
+        if aloud[speaker][0] == prop_id
+    ]
+    return next((way for way in ways if way[1] is not None), (prop, None))
+
+
 def _accounts(world_state: dict[str, Any], until: int) -> list[Item]:
     """The item that says the street has two stories, unless the last paper said it of these two."""
     rows = the_two_accounts(world_state, until)
@@ -300,10 +321,11 @@ def _accounts(world_state: dict[str, Any], until: int) -> list[Item]:
     last = world_state[commitments.SECTION]["recap"].get("accounts")
     if last == sorted(row[0] for row in rows):
         return []
-    lo, view = lore(), notebook.view(world_state["social"])
-    first, second = (lo.lines.statement(view[row[2]], lo.names) for row in rows)
+    lo = lore()
+    said = [_as_said(world_state, row[2]) for row in rows]
+    first, second = (lo.lines.statement(prop, lo.names, told=told) for prop, told in said)
     words = commitments.fill(rules().news["two_accounts"], first=first, second=second)
-    first, second = (lo.saved_lines.statement(view[row[2]], lo.names) for row in rows)
+    first, second = (lo.saved_lines.statement(prop, lo.names, told=told) for prop, told in said)
     archived = commitments.fill(rules().news["two_accounts"], first=first, second=second)
     return [Item("two_accounts", words, order=until, archived=archived)]
 
@@ -334,6 +356,9 @@ def _public(
         found.append(Item("reconciled", said["reconciled"], order=raised["reconciled"]))
     elif "reconcile_seen" in raised:
         found.append(Item("meal", said["meal"], order=raised["reconcile_seen"]))
+    book = world_state["player"]["public"].get(account.BOOK)
+    if book is not None and since < book["tick"] <= until:
+        found.append(Item("book_mended", account.news_text(), order=book["tick"]))
     last = assembly.last_statement(world_state)
     if last is not None and since < last["tick"] <= until and not (told and last["cleared"]):
         kind = "statement" if last["accepted"] > 0 else "statement_refused"
@@ -523,6 +548,7 @@ def print_morning(sim: Sim, last: dict[str, Any], journal: list[list[Any]]) -> d
     world, world_state = sim.world, sim.state
     if not goals.keeps_the_goals(world_state):
         return {}
+    account.paper(sim)  # a manager who missed the scene of the clan book reads of it
     tick = sim.ctx.tick
     items = collect(world, world_state, journal, last["tick"], tick, MORNING)
     before = last.get("street")
@@ -565,17 +591,27 @@ def _live(out: dict[str, Any]) -> list[dict[str, Any]]:
     return [row for row in out.get("tasks") or [] if row["state"] in agenda.LIVE]
 
 
+def _by_time(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Tasks with a time, the earliest first; those that stand ``aside`` come after the others."""
+    by_id = agenda.book().by_id
+    return sorted(
+        rows,
+        key=lambda row: (bool(by_id.get(row["id"], {}).get("aside")), row["window"]["from"]),
+    )
+
+
 def _today(out: dict[str, Any], day: int) -> tuple[dict[str, Any] | None, list[dict[str, Any]]]:
     """What is to be done today and the other chances today (see the module)."""
     live = _live(out)
     chosen = next((row for row in live if row["id"] == out.get("tracked")), None)
     chosen = chosen or (live[0] if live else None)
-    timed = [
-        row
-        for row in live
-        if row is not chosen and row["window"] is not None and row["window"]["day"] == day
-    ]
-    timed.sort(key=lambda row: row["window"]["from"])
+    timed = _by_time(
+        [
+            row
+            for row in live
+            if row is not chosen and row["window"] is not None and row["window"]["day"] == day
+        ]
+    )
     seen = [] if chosen is None else [chosen["window"]]  # one chance for each time and place
     more = []
     for row in timed:
@@ -634,10 +670,9 @@ def _night(
     items = collect(world, world_state, section["journal"], since, now.tick, NIGHT)
     live = _live(out)
     stuck = next((row for row in live if row["state"] == agenda.BLOCKED), None)
-    tomorrow = [
-        row for row in live if row["window"] is not None and row["window"]["day"] == now.day + 1
-    ]
-    tomorrow.sort(key=lambda row: row["window"]["from"])
+    tomorrow = _by_time(
+        [row for row in live if row["window"] is not None and row["window"]["day"] == now.day + 1]
+    )
     follows = next((row for row in live if row["id"] == out.get("tracked")), None)
     step = tomorrow[0] if tomorrow else follows
     return {

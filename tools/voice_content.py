@@ -13,6 +13,13 @@ the frames that wrap what they tell (``seen``, ``heard`` and the rest of ``sente
 the words they hedge a guess in. Each has at least two variants in both languages, and the core
 picks one by the person, the tick and the kind (``world.bridge.voices``).
 
+Whoever can help at the bridge (everyone but the children) also has the lines of a yes that waits
+(``helping``: ``will_wait`` and ``will_call``, see ``world.bridge.willing``). ``will_wait`` writes
+the number of people still waited for, ``{n}`` in the Chinese and ``{faces}`` in the English, and
+``will_call`` writes no slot. What is checked for them: whoever can help has both and the children
+neither, each writes its slot once and no other, and otherwise they meet what a variant of a fixed
+line meets, at a length that leaves room for the number.
+
 What is checked, in short: every person of the cast has a file, and every file is a person of the
 cast; every code of ``phrases.py`` and every frame has at least two variants, each in both
 languages; the Chinese is Chinese and the English is not; a variant has no semicolon, no dash and
@@ -35,18 +42,19 @@ pronoun for a person), no two keys share a name in a language, no name is the ca
 someone else, and only a member of a family calls it 我们家. A person without a table has no
 ``call`` in the compiled document.
 
-The ten people who carry the five days have three lists more in their files (see
-``world.bridge.roles``): ``greet`` and ``chat`` (what they say as a talk opens and as the manager
-leaves) and ``epilogue`` (what is said of them on the ending page). Each is a series of entries in
-the order they are tried, with the conditions under which the entry is the one (``when``, checked
-by ``check_content`` against the terms of ``ROLE_TERMS`` and the flags of the script) and its
-words: ``lines``, one or more variants, for ``greet`` and ``chat``, and ``text`` for
-``epilogue``. What is checked for them, in short: the ids are words and not repeated, the last
-entry of a list has no condition (so that one always holds), each text is Chinese and English and
-ends a sentence the same way in both, has no semicolon, no dash, no pronoun for a person, no slot,
-and is short enough (a line of a bubble, an epilogue of two sentences), no person says one text
-twice or says in a list the words of one of their fixed lines, and no two people say the same words
-in the lists; a person who has one list has all three.
+The people of the cast have three lists more in their files (see ``world.bridge.roles``):
+``greet`` and ``chat`` (what they say as a talk opens and as the manager leaves) and ``epilogue``
+(what is said of them on the ending page). Each is a series of entries in the order they are
+tried, with the conditions under which the entry is the one (``when``, checked by
+``check_content`` against the terms of ``ROLE_TERMS`` and the flags of the script) and its words:
+``lines``, one or more variants, for ``greet`` and ``chat``, and ``text`` for ``epilogue``, whose
+entries may say ``at``, where the person was that night. What is checked for them, in short: the
+ids are words and not repeated, the last entry of a list has no condition (so that one always
+holds), each text is Chinese and English and ends a sentence the same way in both, has no
+semicolon, no dash, no pronoun for a person, no slot, and is short enough (a line of a bubble, an
+epilogue of two sentences), no person says one text twice or says in a list the words of one of
+their fixed lines, and no two people say the same words in the lists; a person who has one list
+has all three.
 """
 
 from __future__ import annotations
@@ -55,7 +63,7 @@ import importlib.util
 import re
 from collections.abc import Callable
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import Field, ValidationError
 
@@ -82,6 +90,12 @@ LINE_SLOTS = {
     "gift_neutral": {"item"},
     "gift_dislike": {"item"},
 }
+# the lines of a yes to helping that waits (``world.bridge.willing``), the slots that each writes
+# once in each language, and the people who cannot help and so have none: the core's
+# ``willing.CODES`` and ``goals_call.CHILDREN``, and a test holds them equal
+HELPING_SLOTS = {"will_wait": {"zh": ("n",), "en": ("faces",)}, "will_call": {"zh": (), "en": ()}}
+CHILDREN = ("shitou", "xiao_man")
+HELPING_LIMIT = {"zh": 60, "en": 150}  # characters with the slot: it grows by about 20 when filled
 FRAME_LIMIT = {"zh": 40, "en": 90}  # characters of a frame, apart from its slots
 CALL_LIMIT = {"zh": 12, "en": 40}  # characters of a name one person uses for another
 CALL_PLAYER = "player"  # whom everyone calls the manager, so that no table lists them
@@ -108,7 +122,7 @@ FRAME_NEEDS = {
 FRAMES = tuple(FRAME_NEEDS)
 assert set(FRAMES) == set(sc.FRAME_SLOTS)  # one table of frames, here and in sentence_content
 END = {"zh": "。！？…）", "en": ".!?…)"}
-# The lists of the people who carry the days (``world.bridge.roles``), and what they are held to.
+# The lists that a person has of their own (``world.bridge.roles``), and what they are held to.
 ROLE_LISTS = ("greet", "chat", "epilogue")
 EPILOGUE_LIMIT = {"zh": 90, "en": 230}  # characters of an epilogue: one or two sentences
 EPILOGUE_SENTENCES = 2
@@ -122,8 +136,16 @@ ROLE_TERMS: dict[str, dict[str, str]] = {
     "promised": {"state": "pledge_state"},
     "knows": {"props": "claims", "min?": "int"},
     "stopped": {},
+    "owned": {},
+    "owned_public": {},
     "cleared": {},
     "told_cause": {"is": "cause"},
+    "book_mended": {},
+    "wish_granted": {},
+    "role_taken": {"role": "role"},
+    "slighted": {"family?": "family"},
+    "busy": {"who": "person"},
+    "testified": {},
 }
 # The terms of the tasks that a list may use as well: they speak of the town in public. The terms
 # that read what the manager holds (``note``, ``evidence``), the events the agenda keeps and the
@@ -150,19 +172,26 @@ HEDGE_EN = re.compile(r"I[ ']")  # "I guess", "I'd say": it reads after "and" an
 
 
 class Mood(sc.Strict):
-    """An entry of ``greet`` or ``chat``: the conditions, and the variants of what is said."""
+    """An entry of ``greet`` or ``chat``: the conditions, and the variants of what is said. An
+    entry with ``once`` is not chosen again for the person once it has been said. An entry with
+    ``words`` has no variants of its own: the script says what is said (``world.bridge.roles``)."""
 
     id: str
     when: list[dict[str, Any]] = Field(default_factory=list)
-    lines: list[sc.Pair]
+    lines: list[sc.Pair] = Field(default_factory=list)
+    once: bool = False
+    words: Literal["account"] | None = None
 
 
 class After(sc.Strict):
-    """An entry of ``epilogue``: the conditions, and the one or two sentences."""
+    """An entry of ``epilogue``: the conditions, and the one or two sentences. ``at`` says where
+    the person was on the night, where the words say so: a place of the town, or ``west`` or
+    ``east``, an end of the bridge (``world.bridge.festival``)."""
 
     id: str
     when: list[dict[str, Any]] = Field(default_factory=list)
     text: sc.Pair
+    at: str | None = None
 
 
 class VoiceFile(sc.Strict):
@@ -170,6 +199,7 @@ class VoiceFile(sc.Strict):
     voice: sc.Pair
     call: dict[str, sc.Pair] = Field(default_factory=dict)
     lines: dict[str, list[sc.Pair]]
+    helping: dict[str, list[sc.Pair]] = Field(default_factory=dict)
     frames: dict[str, list[sc.Pair]]
     hedges: list[sc.Pair]
     greet: list[Mood] = Field(default_factory=list)
@@ -286,6 +316,11 @@ def _pair_problems(at: str, pair: sc.Pair) -> list[str]:
     return out
 
 
+def pair_problems(at: str, zh: str, en: str) -> list[str]:
+    """What a text of another table meets as any variant does: see ``_pair_problems``."""
+    return _pair_problems(at, sc.Pair(zh=zh, en=en))
+
+
 def _line_problems(at: str, pair: sc.Pair, slots: frozenset[str] = frozenset()) -> list[str]:
     """A fixed line has no slot, except that the lines which name a person write ``slots`` once
     each, and it is short enough for a bubble. A name does not start an English sentence."""
@@ -304,6 +339,46 @@ def _line_problems(at: str, pair: sc.Pair, slots: frozenset[str] = frozenset()) 
     for match in SLOT.finditer(pair.en):
         if match.start() == 0 or SENTENCE_END.search(pair.en[: match.start()]):
             out.append(f"{at} (en): {{{match.group(1)}}} starts a sentence, put it after a word")
+    return out
+
+
+def _helping_line_problems(at: str, code: str, pair: sc.Pair) -> list[str]:
+    """A line of a yes that waits writes its slots once each and no other, and the English does
+    not start a sentence with one."""
+    out = _pair_problems(at, pair)
+    for lang in ("zh", "en"):
+        text = getattr(pair, lang)
+        slots = HELPING_SLOTS[code][lang]
+        if sorted(SLOT.findall(text)) != sorted(slots) or re.search(
+            r"[{}\[\]]", SLOT.sub("", text)
+        ):
+            wanted = ", ".join("{" + slot + "}" for slot in slots) or "no slot"
+            out.append(f"{at} ({lang}): writes {wanted}, once, got {text!r}")
+        if len(text) > HELPING_LIMIT[lang]:
+            out.append(f"{at} ({lang}): longer than {HELPING_LIMIT[lang]} characters: {text!r}")
+    for match in SLOT.finditer(pair.en):
+        if match.start() == 0 or SENTENCE_END.search(pair.en[: match.start()]):
+            out.append(f"{at} (en): {{{match.group(1)}}} starts a sentence, put it after a word")
+    return out
+
+
+def _helping_problems(person: str, vf: VoiceFile) -> list[str]:
+    """Whoever can help has every line of a yes that waits, and the children have none."""
+    where = f"lines/{person}.yaml"
+    if person in CHILDREN:
+        return (
+            [f"{where}: {person} cannot help and has no lines of 'helping'"] if vf.helping else []
+        )
+    out = [
+        f"{where}: no '{code}' in helping" for code in sorted(set(HELPING_SLOTS) - set(vf.helping))
+    ]
+    for code in sorted(set(vf.helping) - set(HELPING_SLOTS)):
+        out.append(f"{where}: '{code}' is not a line of 'helping'")
+    for code in sorted(set(HELPING_SLOTS) & set(vf.helping)):
+        if not vf.helping[code]:
+            out.append(f"{where}: helping {code} has no variant")
+        for number, pair in enumerate(vf.helping[code], 1):
+            out += _helping_line_problems(f"{where}: helping {code} #{number}", code, pair)
     return out
 
 
@@ -492,6 +567,7 @@ def _voice_problems(
         plain = plain_frames.get(frame)
         if isinstance(plain, dict) and all(isinstance(plain.get(k), str) for k in ("zh", "en")):
             out += _plain_problems(f"{where}: frame {frame}", vf.frames[frame], plain)
+    out += _helping_problems(person, vf)
     out += _hedge_problems(f"{where}: hedges", vf.hedges)
     out += _kinds_apart_problems(where, vf)
     out += _role_problems(person, vf)
@@ -508,18 +584,24 @@ def _plain_problems(at: str, variants: list[sc.Pair], plain: dict[str, str]) -> 
     ]
 
 
+def _fixed(vf: VoiceFile) -> list[tuple[str, sc.Pair]]:
+    """Every variant of a fixed line of a person, with the code of its line: those of ``lines``
+    and, told apart from them by name, those of ``helping``."""
+    found = [(code, pair) for code in sorted(vf.lines) for pair in vf.lines[code]]
+    return found + [(f"helping {c}", pair) for c in sorted(vf.helping) for pair in vf.helping[c]]
+
+
 def _kinds_apart_problems(where: str, vf: VoiceFile) -> list[str]:
     """A person never says two different fixed lines in the same words, so that the words tell
     the line."""
     out: list[str] = []
     for lang in ("zh", "en"):
         seen: dict[str, str] = {}
-        for code in sorted(vf.lines):
-            for pair in vf.lines[code]:
-                key = _normal(getattr(pair, lang))
-                other = seen.setdefault(key, code)
-                if other != code:
-                    out.append(f"{where}: '{other}' and '{code}' are the same words ({lang})")
+        for code, pair in _fixed(vf):
+            key = _normal(getattr(pair, lang))
+            other = seen.setdefault(key, code)
+            if other != code:
+                out.append(f"{where}: '{other}' and '{code}' are the same words ({lang})")
     return out
 
 
@@ -531,7 +613,7 @@ def has_pronoun(lang: str, text: str) -> bool:
 
 
 def _role_text_problems(at: str, pair: sc.Pair, kind: str) -> list[str]:
-    """What a text of a list of the people who carry the days must meet: what any variant meets, no
+    """What a text of a list of a person's own must meet: what any variant meets, no
     slot, no pronoun for a person, short enough, and for an epilogue at most two sentences."""
     out = _pair_problems(at, pair)
     for lang in ("zh", "en"):
@@ -565,7 +647,9 @@ def _role_problems(person: str, vf: VoiceFile) -> list[str]:
     where = f"lines/{person}.yaml"
     out: list[str] = []
     present = [kind for kind in ROLE_LISTS if getattr(vf, kind)]
-    if present and len(present) != len(ROLE_LISTS):
+    # a person with nothing but greetings said once has no lists of the days
+    passing = present == ["greet"] and all(entry.once for entry in vf.greet)
+    if present and not passing and len(present) != len(ROLE_LISTS):
         missing = ", ".join(sorted(set(ROLE_LISTS) - set(present)))
         out.append(f"{where}: a person who carries the days has all three lists, missing {missing}")
     for kind in present:
@@ -576,14 +660,17 @@ def _role_problems(person: str, vf: VoiceFile) -> list[str]:
         for entry in entries:
             if not ID.match(entry.id):
                 out.append(f"{where}: {kind} id '{entry.id}' is not a lower-case snake_case word")
-        if entries[-1].when:
-            out.append(f"{where}: the last entry of {kind} has no condition, so that one holds")
+        if not passing and (entries[-1].when or getattr(entries[-1], "once", False)):
+            out.append(f"{where}: the last entry of {kind} has no condition and is not said once")
+        for entry in entries if kind != "epilogue" else []:
+            if bool(entry.lines) == bool(entry.words):
+                out.append(f"{where}: {kind} '{entry.id}' has lines, or takes its words from one")
         for entry in entries[:-1]:
             if not entry.when:
                 out.append(f"{where}: {kind} '{entry.id}' has no condition and is not the last")
     for kind, at, pair in _role_texts(vf):
         out += _role_text_problems(f"{where}: {at}", pair, kind)
-    fixed = [pair for variants in vf.lines.values() for pair in variants]
+    fixed = [pair for _, pair in _fixed(vf)]
     for lang in ("zh", "en"):
         seen: dict[str, str] = {_normal(getattr(pair, lang)): "a fixed line" for pair in fixed}
         for _, at, pair in _role_texts(vf):
@@ -611,7 +698,7 @@ def _role_distinct_problems(voices: dict[str, VoiceFile]) -> list[str]:
 def _distinct_problems(voices: dict[str, VoiceFile]) -> list[str]:
     """No two people say a code, or a frame, in the same words: the voices must tell apart."""
     out: list[str] = []
-    for table in ("lines", "frames"):
+    for table in ("lines", "helping", "frames"):
         kinds = sorted({k for vf in voices.values() for k in getattr(vf, table)})
         for kind in kinds:
             for lang in ("zh", "en"):
@@ -677,7 +764,8 @@ def check(
 
 
 def compile_voices(voices: dict[str, VoiceFile]) -> dict[str, Any]:
-    """``{person: {"lines": {code: [pair]}, "frames": {frame: [pair]}, "hedges": {lang: [text]}}}``.
+    """``{person: {"lines": {code: [pair]}, "frames": {frame: [pair]}, "hedges": {lang: [text]}}}``,
+    with ``helping``, ``{code: [pair]}``, for those who can help.
 
     The note on how a person talks (``voice``) is for whoever edits the files and stays out.
     """
@@ -685,26 +773,45 @@ def compile_voices(voices: dict[str, VoiceFile]) -> dict[str, Any]:
 
 
 def _compile_one(vf: VoiceFile) -> dict[str, Any]:
-    """One person's compiled voice. The lists of the people who carry the days are there for them
-    alone: another person's document has only the three keys of the lists of lines, and ``call``
+    """One person's compiled voice. The lists of a person's own are there only where the source has
+    them: without them the document has only the three keys of the lists of lines, and ``call``
     only where the person has names of their own for others."""
     doc: dict[str, Any] = {
         "lines": {k: [p.model_dump() for p in v] for k, v in sorted(vf.lines.items())},
         "frames": {k: [p.model_dump() for p in v] for k, v in sorted(vf.frames.items())},
         "hedges": {"en": [h.en for h in vf.hedges], "zh": [h.zh for h in vf.hedges]},
     }
+    if vf.helping:
+        doc["helping"] = {k: [p.model_dump() for p in v] for k, v in sorted(vf.helping.items())}
     if vf.call:
         doc["call"] = {other: pair.model_dump() for other, pair in sorted(vf.call.items())}
     for kind in ("greet", "chat"):
         if getattr(vf, kind):
-            doc[kind] = [
-                {"id": e.id, "when": e.when, "lines": [p.model_dump() for p in e.lines]}
-                for e in getattr(vf, kind)
-            ]
+            doc[kind] = [_compile_mood(e) for e in getattr(vf, kind)]
     if vf.epilogue:
-        doc["epilogue"] = [
-            {"id": e.id, "when": e.when, "text": e.text.model_dump()} for e in vf.epilogue
-        ]
+        doc["epilogue"] = [_compile_after(e) for e in vf.epilogue]
+    return doc
+
+
+def _compile_after(entry: After) -> dict[str, Any]:
+    """An entry of ``epilogue``. ``at`` is there only where set."""
+    doc: dict[str, Any] = {"id": entry.id, "when": entry.when, "text": entry.text.model_dump()}
+    if entry.at:
+        doc["at"] = entry.at
+    return doc
+
+
+def _compile_mood(entry: Mood) -> dict[str, Any]:
+    """An entry of ``greet`` or ``chat``. ``once`` and ``words`` are there only where set."""
+    doc: dict[str, Any] = {
+        "id": entry.id,
+        "when": entry.when,
+        "lines": [p.model_dump() for p in entry.lines],
+    }
+    if entry.once:
+        doc["once"] = True
+    if entry.words:
+        doc["words"] = entry.words
     return doc
 
 
@@ -717,8 +824,9 @@ def render_module(doc: dict[str, Any]) -> bytes:
         "``VOICES`` is the compiled document that ``world.bridge.voices`` reads: for each person\n"
         "of the cast, at least two variants in both languages of every fixed line of the town\n"
         "(``lines``) and of every frame that wraps what they tell (``frames``), the words\n"
-        "they hedge a guess in (``hedges``), and where they have them the names they use for\n"
-        "other people (``call``).\n\n"
+        "they hedge a guess in (``hedges``), for those who can help the lines of a yes that\n"
+        "waits (``helping``), and where they have them the names they use for other people\n"
+        "(``call``).\n\n"
         "Generated by tools/check_content.py from content/lines/*.yaml. Do not edit it: change\n"
         "the YAML and run the tool. The core cannot read files, so the compiled content travels\n"
         "inside the package. A test holds it equal to content/compiled/voices.json.\n"

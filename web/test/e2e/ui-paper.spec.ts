@@ -49,7 +49,7 @@ const ZH = {
   talk: ["街坊议起灯会，已经有人在数各家门前挂几盏灯。", "街上分成了两拨，一拨向着李家，一拨向着周家。谁也说不服谁。"],
   title: "镇报",
   issue: "第二天，清晨",
-  today: "凑齐竹料",
+  today: "凑齐竹子",
   when: "石桥，卯时 06:00 到 09:00",
   next: "接着办「按约好的时间去桥边，看竹料送到没有。」",
   more: "当众把桥的事说清楚",
@@ -210,7 +210,7 @@ const NIGHT_EN = {
   step: "Get the first load of bamboo from the Li family",
   when: "Stone Bridge, 06:00 to 07:00",
   none: ["No work is held up tonight.", "Check in tomorrow morning to see what needs doing."],
-  done: "Rest for the night",
+  done: "Got it",
 } as const;
 
 const NIGHT_ZH = {
@@ -218,10 +218,10 @@ const NIGHT_ZH = {
   changed: "李大答应送来四根竹料。",
   blocked: "取得周家的木料",
   blocker: "周掌柜还没松口",
-  step: "借到李家的第一批竹料",
+  step: "借到李家的第一批竹子",
   when: "石桥，卯时 06:00 到 07:00",
   none: ["今日各项差事都还顺当。", "明早再看有何差事。"],
-  done: "去歇着",
+  done: "知道了",
 } as const;
 
 test.describe("the summary of the night", () => {

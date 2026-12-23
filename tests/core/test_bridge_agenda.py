@@ -50,8 +50,14 @@ BRIDGE_DAYS_2_TO_5 = (
     "t_detour",
 )
 # the tasks of the truth and the peace: the lead on how the bridge broke, the statement in public,
-# the peace between the families and the festival night
-TRUTH_DAYS_2_TO_5 = ("t_how_broke", "t_tell_town", "t_make_peace", "t_festival_night")
+# the peace between the families, what came between them and the festival night
+TRUTH_DAYS_2_TO_5 = (
+    "t_how_broke",
+    "t_tell_town",
+    "t_make_peace",
+    "t_old_account",
+    "t_festival_night",
+)
 # the tasks that keep the manager's promises, one for each of the first twenty
 KEEP_PROMISES = tuple(f"t_keep_{n}" for n in range(1, 21))
 NO_OPENING = "t_see_for_yourself"  # the first days of a game with no opening rumour
@@ -117,6 +123,7 @@ def test_the_script_has_the_tasks_of_the_slice_in_the_kinds_of_the_contract():
         *KEEP_PROMISES,
         NO_OPENING,
         CALL,
+        "t_face",  # what is in hand to put to those the deed can be laid on
     ]
     assert {t["kind"] for t in tasks.values()} == {"obstacle", "lead", "need", "promise", "venue"}
     assert {t["job"] for t in tasks.values()} <= {"bridge", "truth", "peace", None}
@@ -144,6 +151,7 @@ def test_the_book_keeps_what_the_content_asks_about_and_orders_the_tasks_by_urge
     assert book.record == {
         "action_ack": ("reason",),
         "agreed": ("npc", "what"),
+        "book_mended": (),
         "clarified": ("accepted", "prop"),
         "commitment": ("id",),
         "entrusted": ("npc", "pledges", "reason", "request", "result"),
@@ -169,7 +177,9 @@ def test_the_book_keeps_what_the_content_asks_about_and_orders_the_tasks_by_urge
         TEAHOUSE,
         "t_how_broke",
         CALL,
+        "t_face",
         "t_tell_town",
+        "t_old_account",
         "t_make_peace",
         *KEEP_PROMISES,
         "t_festival_night",
@@ -192,7 +202,7 @@ def test_the_game_starts_following_the_first_task_and_says_nothing_about_it():
     # it has no window of its own, so its window is where and when to find the person its button
     # goes to: Granny Li is at home until she goes to the temple at seven
     assert task["window"] == {"day": 1, "from": 6, "to": 7, "place": "p_li_house"}
-    assert zh(task["text"]) == "借到李家的第一批竹料"
+    assert zh(task["text"]) == "借到李家的第一批竹子"
     assert zh(task["why"]) == "修补石桥的栏杆要用竹料。李家的竹料由李老太做主。"
     assert zh(task["next"]) == "去李家，请李老太借竹料。"
     assert task["action"] == {"verb": "entrust", "npc": "li_laotai", "item": "bamboo"}
@@ -369,7 +379,7 @@ def test_a_followed_task_that_goes_stale_hands_over_to_the_most_urgent_open_one(
         seen += changed(idle(game))
     (event,) = seen
     assert (event["from"], event["to"], event["cause"]) == (TEAHOUSE, BAMBOO, "stale")
-    assert event["reason"]["zh"] == "「今晚去茶馆」已过期。改办「借到李家的第一批竹料」"
+    assert event["reason"]["zh"] == "「今晚去茶馆」已过期。改办「借到李家的第一批竹子」"
     assert event["reason"]["en"] == (
         "Time ran out for “To the teahouse tonight”. "
         "Next is “Get the first load of bamboo from the Li family”"

@@ -1,5 +1,5 @@
-"""The ten people who carry the five days: what they say by the state of the game, what each of them
-wants, and what is said of each of them at the end.
+"""The twenty people of the cast: what they say by the state of the game, what each of the ten who
+carry the days wants, and what is said of each of them at the end.
 
 ``roles`` chooses, from the lists in ``content/lines``, the first entry whose conditions hold: a
 greeting as a talk opens, a last word as the manager leaves, an epilogue for the ending page. The
@@ -30,12 +30,13 @@ from lantern_core.world.bridge import (
     agenda_terms,
     assembly,
     clock,
+    evidence,
     notebook,
     notes,
     projection,
     roles,
 )
-from lantern_core.world.bridge.data import SCRIPT
+from lantern_core.world.bridge.data import CAST, SCRIPT
 from lantern_core.world.bridge.lore import lore
 from lantern_core.world.bridge.voice_data import VOICES
 
@@ -51,6 +52,7 @@ TEN = (
     "zuzhang",
     "gengfu",
 )
+TWENTY = tuple(lore().people)  # everyone of the cast, in its order
 CLAIM = "pr_set_straight"
 VARIANTS = ("v_boat", "v_flood", "v_drunk")
 # words that tell which story is true: no line of the lists says one unless the truth was told
@@ -71,15 +73,21 @@ def raise_flag(game: Game, flag: str) -> None:
     state_of(game)["goals"]["flags"][flag] = 1
 
 
-def pledge(game: Game, to: str, state: str) -> None:
-    """A promise of the manager to ``to`` in that state (a stall, as the offers make it)."""
+def give(game: Game, to: str, what: str, item: str = "", state: str = "open") -> None:
+    """A promise of the manager's to ``to``: a role, a stall, a place in the programme or a wage."""
     rows = me(game)["pledges"]
     rows.append(
         {
-            "id": f"k{len(rows) + 1}", "to": to, "what": "stall", "item": "back", "amount": 0,
-            "size": 1, "made": 0, "due": 2, "state": state, "ended": 0,
+            "id": f"k{len(rows) + 1}", "to": to, "what": what, "item": item,
+            "amount": 20 if what == "wage" else 0, "size": 1, "made": 0, "due": 2,
+            "state": state, "ended": 0,
         }
     )  # fmt: skip
+
+
+def pledge(game: Game, to: str, state: str) -> None:
+    """A promise of a wage to ``to`` in that state: nothing to be done on the night."""
+    give(game, to, "wage", state=state)
 
 
 def hold(game: Game, person: str, prop: str, confidence: int = 90) -> None:
@@ -120,29 +128,28 @@ def leaves(conds: list) -> list[dict]:
 # ------------------------------------------------------------------------------ the lists
 
 
-def test_ten_people_of_the_cast_carry_the_days_and_nobody_else():
-    assert roles.people() == TEN
-    assert [p for p in lore().people if p in TEN] == list(TEN)  # in the order of the cast
-    for person in lore().people:
-        voice = VOICES[person]
-        carries = person in TEN
-        assert all((kind in voice) == carries for kind in roles.LISTS), person
+def test_all_twenty_of_the_cast_have_lists_of_their_own_and_ten_of_them_carry_the_days():
+    assert roles.people() == TWENTY and len(TWENTY) == 20
+    assert set(TEN) < set(TWENTY)
+    for person in TWENTY:
+        assert all(kind in VOICES[person] for kind in roles.LISTS), person
 
 
-@pytest.mark.parametrize("person", TEN)
+@pytest.mark.parametrize("person", TWENTY)
 def test_a_list_is_tried_in_order_and_its_last_entry_always_holds(person):
     for kind in roles.LISTS:
         entries = roles.entries(person, kind)
-        assert len(entries) >= 4, (person, kind)
+        assert len(entries) >= (4 if person in TEN else 1), (person, kind)
         ids = [e["id"] for e in entries]
         assert len(set(ids)) == len(ids), (person, kind)
         assert entries[-1]["when"] == [], (person, kind)
         assert all(e["when"] for e in entries[:-1]), (person, kind)
         for entry in entries:
-            assert entry["text" if kind == "epilogue" else "lines"], (person, kind, entry["id"])
+            said = entry["text"] if kind == "epilogue" else entry["lines"] or entry["words"]
+            assert said, (person, kind, entry["id"])
 
 
-@pytest.mark.parametrize("person", TEN)
+@pytest.mark.parametrize("person", TWENTY)
 def test_a_greeting_starts_with_the_first_meeting_and_ends_with_the_plain_one(person):
     entries = roles.entries(person, roles.GREET)
     assert entries[0]["id"] == "new" and entries[0]["when"] == [{"kind": "acquainted", "is": "new"}]
@@ -160,7 +167,7 @@ def test_the_terms_of_the_lists_are_those_of_the_checker_and_the_checker_knows_e
 
 
 def test_every_condition_of_every_list_is_a_term_of_that_vocabulary():
-    for person in TEN:
+    for person in TWENTY:
         for kind in roles.LISTS:
             for entry in roles.entries(person, kind):
                 for leaf in leaves(entry["when"]):
@@ -180,7 +187,7 @@ def test_the_people_some_story_blames_are_those_the_roles_name_and_their_lists_r
 def test_only_a_claim_made_in_public_is_asked_after():
     asked = {
         prop
-        for person in TEN
+        for person in TWENTY
         for kind in roles.LISTS
         for entry in roles.entries(person, kind)
         for leaf in leaves(entry["when"])
@@ -191,23 +198,24 @@ def test_only_a_claim_made_in_public_is_asked_after():
 
 
 def test_only_a_greeting_asks_if_the_talk_is_a_first_one():
-    for person in TEN:
+    for person in TWENTY:
         for kind in ("chat", "epilogue"):
             for entry in roles.entries(person, kind):
                 assert all(leaf["kind"] != "acquainted" for leaf in leaves(entry["when"]))
 
 
 def test_no_line_of_the_lists_says_which_story_is_true_unless_the_truth_was_told():
-    for person in TEN:
-        for kind in ("greet", "chat"):
+    """A line or an epilogue says what happened only if the town heard it (``told_cause``), or the
+    person said it themselves (``owned`` to the manager, ``owned_public`` before the town)."""
+    said_it = {"told_cause", "owned", "owned_public"}
+    for person in TWENTY:
+        for kind in roles.LISTS:
             for entry in roles.entries(person, kind):
-                for pair in entry["lines"]:
-                    assert not STORY.search(pair["zh"] + pair["en"]), (person, kind, entry["id"])
-        for entry in roles.entries(person, "epilogue"):
-            said = entry["text"]["zh"] + entry["text"]["en"]
-            if STORY.search(said):
-                kinds = {leaf["kind"] for leaf in leaves(entry["when"])}
-                assert "told_cause" in kinds, (person, entry["id"])
+                pairs = [entry["text"]] if kind == "epilogue" else entry["lines"]
+                if any(STORY.search(pair["zh"] + pair["en"]) for pair in pairs):
+                    kinds = {leaf["kind"] for leaf in leaves(entry["when"])}
+                    assert kinds & said_it, (person, kind, entry["id"])
+                    assert person in roles.CULPRITS, (person, kind, entry["id"])
 
 
 # ------------------------------------------------------------------------------ the choice
@@ -239,7 +247,7 @@ def test_the_first_entry_whose_conditions_hold_is_the_one_and_a_state_further_do
 
 def test_a_state_that_nothing_in_a_list_speaks_for_gets_the_plain_entry():
     game = slice_game()
-    for person in TEN:
+    for person in TWENTY:
         for kind in ("greet", "chat"):
             assert pick(game, person, kind, 1, at(2, 7, 0)) == "plain", (person, kind)
         assert pick(game, person, "greet", 1, at(1, 7, 0)) == "again", person
@@ -286,16 +294,16 @@ def test_the_rumour_is_cleared_when_somebody_took_a_clarification_in_or_the_trut
 def test_what_a_person_knows_moves_their_own_choice_and_only_theirs():
     game = slice_game()
     when = at(1, 8, 0)
-    before = {p: pick(game, p, "greet", 1, when) for p in TEN}
+    before = {p: pick(game, p, "greet", 1, when) for p in TWENTY}
     hold(game, "li_da", CLAIM)
-    after = {p: pick(game, p, "greet", 1, when) for p in TEN}
+    after = {p: pick(game, p, "greet", 1, when) for p in TWENTY}
     assert before["li_da"] == "again" and after["li_da"] == "cleared"
-    assert {p for p in TEN if before[p] != after[p]} == {"li_da"}
+    assert {p for p in TWENTY if before[p] != after[p]} == {"li_da"}
     hold(game, "li_da", CLAIM, confidence=10)  # a claim held too weakly is not known
     assert pick(game, "li_da", "greet", 1, when) == "again"
 
 
-def test_the_truth_told_names_its_cause_for_the_epilogue_and_no_greeting_asks_for_it():
+def test_the_truth_told_names_its_cause_for_the_epilogue_and_the_two_it_may_name():
     game = slice_game()
     raise_flag(game, "truth_told")
     for cause, wants in (("boat", "owned"), ("flood", "flood"), ("drunk", "drunk")):
@@ -303,6 +311,30 @@ def test_the_truth_told_names_its_cause_for_the_epilogue_and_no_greeting_asks_fo
         assert pick(game, "old_he", "epilogue") == wants
     me(game)["public"].pop(roles.TOLD_CAUSE)
     assert pick(game, "old_he", "epilogue") == "busy"
+    greeted = {
+        entry["id"]
+        for person in TEN
+        for entry in roles.entries(person, "greet")
+        if any(leaf["kind"] == "told_cause" for leaf in leaves(entry["when"]))
+        and person in roles.CULPRITS
+    }
+    assert greeted == {"owned_told", "named"}
+
+
+@pytest.mark.parametrize(("person", "cause"), [("old_he", "boat"), ("zhou_dalang", "drunk")])
+def test_what_they_owned_up_to_and_what_the_town_was_told_choose_their_words(person, cause):
+    game = slice_game()
+    raise_flag(game, "truth_told")
+    me(game)["public"][roles.TOLD_CAUSE] = cause
+    assert pick(game, person, "greet", 1, at(5, 8, 0)) == "named"
+    me(game).setdefault("faces", {})[person] = {"owned": 1}
+    assert pick(game, person, "greet", 1, at(5, 8, 0)) == "owned_told"
+    assert pick(game, person, "epilogue") == "owned"  # to the manager only
+    me(game)["public"]["owned"] = person
+    assert pick(game, person, "epilogue") == "owned_public"
+    for other in {"boat", "flood", "drunk"} - {cause}:  # the town heard another cause
+        me(game)["public"][roles.TOLD_CAUSE] = other
+        assert pick(game, person, "greet", 1, at(5, 8, 0)) == "truth"
 
 
 # ------------------------------------------------------------------------------ the words
@@ -345,14 +377,16 @@ def test_the_state_keeps_no_words_of_the_greeting_and_the_words_do_not_change_wh
         assert bubble(idle(game), "li_laotai") == said
 
 
-def test_a_person_outside_the_ten_greets_with_nothing_and_a_declined_talk_has_the_fixed_line():
+def test_a_person_outside_the_ten_greets_and_says_a_last_word_of_their_own():
     game = slice_game()
     run_to(game, at(1, 12, 0))
     out = meet(game, "li_xiaomei")
-    assert state_of(game)["player"]["line"] == []
-    assert bubble(out, "li_xiaomei") is None
+    assert state_of(game)["player"]["line"][2:] == ["role", "greet", "new"]
+    assert bubble(out, "li_xiaomei") in lines_of("li_xiaomei", "greet", "new")
     out = act(game, "leave")
-    assert bubble(out, "li_xiaomei") is None and state_of(game)["player"]["line"] == []
+    line = state_of(game)["player"]["line"]
+    assert line[:1] == ["li_xiaomei"] and line[2:4] == ["role", "chat"]
+    assert bubble(out, "li_xiaomei") in lines_of("li_xiaomei", "chat", line[4])
 
 
 def test_a_person_who_has_to_go_says_the_fixed_line_and_no_last_word():
@@ -383,76 +417,158 @@ def test_a_voice_picks_a_variant_by_the_person_the_entry_and_the_tick_and_nothin
     assert plain == entry["lines"][0]
 
 
+def chosen_in(game: Game, person: str, kind: str, before: int | None, tick: int) -> set[str]:
+    """The entry chosen, and while it is one said once, the one chosen after it has been said."""
+    section, said, found = me(game), [], set()
+    while True:
+        section["once"] = {person: said}
+        entry = pick(game, person, kind, before, tick)
+        found.add(entry)
+        if not roles.entry_of(person, kind, entry).get("once"):
+            section["once"] = {}
+            return found
+        said.append(roles._once_key(kind, entry))
+
+
 def reachable(person: str, kind: str) -> set[str]:
-    """The entries of a list that some state of the game makes the first that holds: every
-    combination of what the conditions of the lists read (the flags of the festival, the
-    clarification, what the person knows, a promise to them, the goods, the head who stopped
-    accusing, the call of the clan, the sky and the festival night, and whether the manager has
-    talked with them)."""
+    """The entries of a list that some state of the game, with some of the entries said once already
+    said, makes the first that holds: every combination of what the conditions of the list read
+    (the flags of the festival, the clarification, what the person knows, a promise to them, the
+    goods, the head who stopped accusing, the call of the clan, the sky, the last day and the
+    festival night, what the person asks for, the roles of others, the evidence got from them,
+    whether the manager has talked with them, and whether the clan book has been put right)."""
     game = slice_game()
     state, section, found = state_of(game), me(game), set()
-    flags = ("truth_told", "reconcile_seen", "bridge_fixed")
-    beliefs = state["social"]["beliefs"][person]
-    for mask in range(1 << len(flags)):
-        state["goals"]["flags"].clear()
-        state["goals"]["flags"].update({f: 1 for n, f in enumerate(flags) if mask >> n & 1})
-        for clarified, knows, stopped, called, rain, festival in itertools.product(
-            (0, 1), repeat=6
-        ):
-            section["public"]["clarified"] = ["n1|n2"] if clarified else []
-            beliefs.pop(CLAIM, None)
-            if knows:
-                hold(game, person, CLAIM)
-            section["public"]["eased"] = {"stop": [person] if stopped else []}
-            section["meeting"] = (
-                {"tick": 0, "until": 10**7, "day": 1, "invited": []} if called else {}
-            )
-            state["weather"]["kind"] = "heavy_rain" if rain else "clear"
-            tick = at(5, 16, 0) if festival else at(2, 8, 0)
-            for pledged, delivered in itertools.product((None, "kept", "broken"), (0, 1)):
-                section["pledges"].clear()
-                if pledged:
-                    pledge(game, person, pledged)
-                state["commitments"]["list"].clear()
-                if delivered:
-                    deliver(game, "li_da", "bamboo")
-                    deliver(game, "zhou_zhanggui", "timber")
-                for before in (0, 1, 2) if kind == "greet" else (None,):
-                    day = clock.at(tick).day
-                    # never met, met earlier today, met on an earlier day
-                    asked = None if before is None else (0, day, day - 1)[before]
-                    found.add(pick(game, person, kind, asked, tick))
+    conds = [leaf for entry in roles.entries(person, kind) for leaf in leaves(entry["when"])]
+    reads = {leaf["kind"] for leaf in conds}
+    flags = sorted({leaf["flag"] for leaf in conds if leaf["kind"] == "flag"})
+    rivals = sorted({leaf["role"] for leaf in conds if leaf["kind"] == "role_taken"})
+    if "slighted" in reads and "t_honor_light" not in rivals:
+        rivals.append("t_honor_light")
+    # somebody of the other family: the lantern to them leaves the family of the person out
+    other = "li_laotai" if lore().family[person] == "fam_zhou" else "zhou_zhanggui"
+    ask = CAST["people"][lore().index[person]].get("ask") or {}
+    held = list(section["evidence"])
+    seen = [item["id"] for item in evidence.items_at(person)]
+
+    def either(name: str) -> tuple[bool, ...]:
+        return (False, True) if name in reads else (False,)
+
+    told = [(None, False)]  # (told, owned up)
+    if reads & {"told_cause", "owned", "owned_public"}:
+        told += itertools.product(vc.CAUSES, (False, True))
+    times = [at(2, 8, 0), *([at(5, 8, 0), at(5, 16, 0)] if "after" in reads else [])]
+    dims = [
+        told,
+        list(itertools.product((False, True), repeat=len(flags))),
+        list(itertools.product((False, True), repeat=len(rivals))),
+        either("cleared"), either("knows"), either("stopped"), either("called"),
+        either("weather"), either("testified"), either("wish_granted"), either("commitment"),
+        either("book_mended"),
+        (None, "kept", "broken") if "promised" in reads else (None,),
+        times,
+        (0, 1, 2) if kind == "greet" else (None,),
+    ]  # fmt: skip
+    for (
+        (cause, owned), raised, taken, clarified, knows, stopped, called, rain, saw, wish,
+        delivered, mended, pledged, tick, before,
+    ) in itertools.product(*dims):  # fmt: skip
+        public = section["public"]
+        public.pop(roles.TOLD_CAUSE, None)
+        public.pop("book", None)
+        if cause is not None:
+            public[roles.TOLD_CAUSE] = cause
+        if mended:
+            public["book"] = {"tick": 0, "venue": None, "there": [], "scene": False}
+        public["clarified"] = ["n1|n2"] if clarified else []
+        public["eased"] = {"stop": [person] if stopped else []}
+        section["faces"] = {person: {"owned": 1}} if owned else {}
+        state["goals"]["flags"] = {flag: 1 for flag, on in zip(flags, raised, strict=True) if on}
+        state["social"]["beliefs"][person].pop(CLAIM, None)
+        if knows:
+            hold(game, person, CLAIM)
+        section["meeting"] = {"tick": 0, "until": 10**7, "day": 1, "invited": []} if called else {}
+        state["weather"]["kind"] = "heavy_rain" if rain else "clear"
+        section["evidence"] = held + seen if saw else list(held)
+        section["pledges"].clear()
+        if wish:
+            give(game, person, ask["what"], "1" if ask["what"] == "slot" else ask["item"])
+        for role, on in zip(rivals, taken, strict=True):
+            if on and not (wish and ask.get("item") == role):
+                give(game, other, "role", role)
+        if pledged:
+            pledge(game, person, pledged)
+        state["commitments"]["list"].clear()
+        if delivered:
+            deliver(game, "li_da", "bamboo")
+            deliver(game, "zhou_zhanggui", "timber")
+        day = clock.at(tick).day
+        # never met, met earlier today, met on an earlier day
+        asked = None if before is None else (0, day, day - 1)[before]
+        found |= chosen_in(game, person, kind, asked, tick)
     return found
 
 
-@pytest.mark.parametrize("person", TEN)
+@pytest.mark.parametrize("person", TWENTY)
 def test_every_entry_of_every_list_is_the_one_chosen_in_some_state_and_none_hides_another(person):
     for kind in ("greet", "chat"):
         ids = {entry["id"] for entry in roles.entries(person, kind)}
         assert reachable(person, kind) == ids, (person, kind)
 
 
-@pytest.mark.parametrize("person", TEN)
-def test_every_epilogue_can_be_chosen_by_some_way_the_last_night_can_go(person):
-    ids = {entry["id"] for entry in roles.entries(person, "epilogue")}
-    found = set()
+@pytest.fixture(scope="module")
+def epilogues() -> dict[str, set[str]]:
+    """For each of the twenty, the entries of the epilogue that some way the last night can go
+    chooses, over every combination of what the conditions of the epilogues read, tried on all of
+    them in one state: the flags, the cause told, the clarification, the promises kept or broken,
+    the bamboo, who owned up before the town, who has the main lantern and who leads, whether the
+    younger Zhou son has a place in the programme and whether the child's account is held (no list
+    reads both of the last two, so they go together)."""
+    game = slice_game()
+    state, section = state_of(game), me(game)
+    found: dict[str, set[str]] = {person: set() for person in TWENTY}
     flags = ("bridge_fixed", "detour_done", "truth_told", "reconciled")
-    for mask in range(1 << len(flags)):
-        for cause, cleared, promise, bamboo in itertools.product(
-            (None, *vc.CAUSES), (False, True), (None, "kept", "broken"), (False, True)
-        ):
-            if cause is not None and not mask >> 2 & 1:
-                continue  # a cause is told only with the truth
-            chosen = outcome(
-                tuple(f for n, f in enumerate(flags) if mask >> n & 1),
-                cause=cause,
-                broken=(person,) if promise == "broken" else (),
-                kept=(person,) if promise == "kept" else (),
-                clarified=cleared,
-                bamboo=bamboo,
-            )
-            found.add(chosen[person])
-    assert found == ids, person
+    held = list(section["evidence"])
+    seen = [item["id"] for item in evidence.items_at("xiao_man")]
+    for mask, cause, cleared, promise, bamboo, stood, light, lead, last in itertools.product(
+        range(1 << len(flags)), (None, *vc.CAUSES), (False, True), (None, "kept", "broken"),
+        (False, True), (None, *roles.CULPRITS), (None, "zhou_huoji", "li_xiaomei"),
+        (None, "zhadeng_shifu"), (False, True),
+    ):  # fmt: skip
+        if cause is not None and not mask >> 2 & 1:
+            continue  # a cause is told only with the truth
+        public = section["public"]
+        public.pop(roles.TOLD_CAUSE, None)
+        public.pop("owned", None)
+        if cause is not None:
+            public[roles.TOLD_CAUSE] = cause
+        if stood is not None:
+            public["owned"] = stood
+        public["clarified"] = ["n1|n2"] if cleared else []
+        state["goals"]["flags"] = {flag: 1 for n, flag in enumerate(flags) if mask >> n & 1}
+        section["evidence"] = held + seen if last else list(held)
+        section["pledges"].clear()
+        if promise is not None:
+            for person in TWENTY:
+                pledge(game, person, promise)
+        if light is not None:
+            give(game, light, "role", "t_honor_light")
+        if lead is not None:
+            give(game, lead, "role", "lead_lanterns")
+        if last:
+            give(game, "zhou_erlang", "slot", "1")
+        state["commitments"]["list"].clear()
+        if bamboo:
+            deliver(game, "li_da", "bamboo")
+        for person, entry in roles.epilogue(world_of(game), state, clock.at(at(5, 21, 0))):
+            if not entry.startswith(roles.GIVEN):
+                found[person].add(entry)
+    return found
+
+
+@pytest.mark.parametrize("person", TWENTY)
+def test_every_epilogue_can_be_chosen_by_some_way_the_last_night_can_go(person, epilogues):
+    assert epilogues[person] == {entry["id"] for entry in roles.entries(person, "epilogue")}
 
 
 def test_a_line_or_an_epilogue_of_an_entry_that_the_content_lost_is_silence_and_not_a_crash():
@@ -472,9 +588,10 @@ def outcome(
     clarified: bool = False,
     kept: tuple[str, ...] = (),
     bamboo: bool = False,
+    owned: str | None = None,
 ) -> dict[str, str]:
-    """The entry chosen for each of the ten in a last night with these flags, the promises kept or
-    broken to some of them, and the bamboo of the Li house at the bridge or not."""
+    """The entry chosen for each of the twenty in a last night with these flags, the promises kept
+    or broken to some of them, and the bamboo of the Li house at the bridge or not."""
     game = slice_game()
     for flag in flags:
         raise_flag(game, flag)
@@ -482,6 +599,8 @@ def outcome(
         me(game)["public"][roles.TOLD_CAUSE] = cause
     if clarified:
         me(game)["public"]["clarified"] = ["n1|n2"]
+    if owned is not None:
+        me(game)["public"]["owned"] = owned
     for person in broken:
         pledge(game, person, "broken")
     for person in kept:
@@ -489,7 +608,7 @@ def outcome(
     if bamboo:
         deliver(game, "li_da", "bamboo")
     rows = roles.epilogue(world_of(game), state_of(game), clock.at(at(5, 21, 0)))
-    assert [person for person, _ in rows] == list(TEN)
+    assert [person for person, _ in rows] == list(TWENTY)  # nobody had anything to do
     return dict(rows)
 
 
@@ -498,7 +617,7 @@ FULL = ("bridge_fixed", "truth_told", "reconciled", "reconcile_seen")
 
 def test_a_perfect_night_has_the_whole_cast_cross_together():
     chosen = outcome(FULL, cause="boat")
-    assert chosen == {
+    assert {person: chosen[person] for person in TEN} == {
         "li_laotai": "full",
         "li_da": "full",
         "li_er": "full",
@@ -538,7 +657,7 @@ def test_the_lane_in_place_of_the_bridge():
 
 def test_no_way_across_and_nothing_done():
     chosen = outcome()
-    assert chosen == {
+    assert {person: chosen[person] for person in TEN} == {
         "li_laotai": "apart",
         "li_da": "apart",
         "li_er": "apart",
@@ -615,7 +734,7 @@ def test_the_boatman_and_dalang_say_who_it_was_only_when_it_was_told_in_public()
 def test_the_epilogue_has_its_words_in_both_languages_and_one_or_two_sentences():
     rows = outcome(FULL, cause="boat")
     wired = roles.epilogue_wire([[p, e] for p, e in rows.items()])
-    assert [w["npc"] for w in wired] == list(TEN)
+    assert [w["npc"] for w in wired] == list(TWENTY)
     for line in wired:
         assert sorted(line) == ["id", "npc", "text"] and sorted(line["text"]) == ["en", "zh"]
         assert 1 <= len(re.findall(r"[。！？]", line["text"]["zh"])) <= 2
@@ -623,7 +742,7 @@ def test_the_epilogue_has_its_words_in_both_languages_and_one_or_two_sentences()
 
 
 def test_the_lists_of_every_other_epilogue_say_no_he_or_she():
-    for person in TEN:
+    for person in TWENTY:
         for kind in roles.LISTS:
             for entry in roles.entries(person, kind):
                 pairs = entry["lines"] if kind != "epilogue" else [entry["text"]]
@@ -659,10 +778,10 @@ def endings():
     return {v: play_to_the_end(v) for v in (None, "v_flood", "v_drunk")}
 
 
-def test_the_ending_carries_an_epilogue_for_each_of_the_ten_in_both_languages(endings):
+def test_the_ending_carries_an_epilogue_for_each_of_the_twenty_in_both_languages(endings):
     for _, (game, event) in endings.items():
         assert event["ending"] == "ending_full"
-        assert [line["npc"] for line in event["epilogue"]] == list(TEN)
+        assert sorted(line["npc"] for line in event["epilogue"]) == sorted(TWENTY)
         for line in event["epilogue"]:
             assert line["text"]["zh"] and line["text"]["en"]
         assert json.loads(game.ending_json())["epilogue"] == event["epilogue"]
@@ -690,11 +809,17 @@ def test_the_boatman_and_dalang_are_told_of_in_the_words_of_the_truth_that_was_t
         variant: {line["npc"]: line["id"] for line in event["epilogue"]}
         for variant, (_, event) in endings.items()
     }
+    # the follower gives the boatman the main lantern, so the line of the boatman is that of the
+    # night, and what the list says is looked up in the state the game ended in
+    for variant, (game, _) in endings.items():
+        assert ids[variant]["old_he"] == "given:light"
+        ids[variant]["old_he"] = pick(game, "old_he", "epilogue")
     assert ids[None]["old_he"] == "owned" and ids[None]["zhou_dalang"] == "cleared"
     assert ids["v_flood"]["old_he"] == "flood" and ids["v_flood"]["zhou_dalang"] == "cleared"
     assert ids["v_drunk"]["old_he"] == "drunk" and ids["v_drunk"]["zhou_dalang"] == "owned"
-    for person in TEN:  # everyone else has the same part in the three stories
-        if person not in ("old_he", "zhou_dalang"):
+    for person in TWENTY:  # everyone else has the same part in the three stories
+        # but the child, who has something to tell only in the story of the boat
+        if person not in ("old_he", "zhou_dalang", "xiao_man"):
             assert ids[None][person] == ids["v_flood"][person] == ids["v_drunk"][person], person
 
 
@@ -720,6 +845,8 @@ def test_a_game_that_told_nothing_has_the_same_epilogue_in_every_story():
         "detour",
         "bridge",
         "idle",
+        "called_off",
+        "plain",
     }
     for line in said["v_boat"]:
         assert not STORY.search(line["text"]["zh"] + line["text"]["en"]), line
@@ -775,9 +902,9 @@ def hidden_changes():
 
 
 def the_choices(game: Game) -> dict:
-    """What every list of every one of the ten says in this state, at two hours."""
+    """What every list of every one of the twenty says in this state, at two hours."""
     out = {}
-    for person in TEN:
+    for person in TWENTY:
         for kind in ("greet", "chat"):
             for tick in (at(2, 8, 0), at(5, 16, 0)):
                 out[(person, kind, tick)] = pick(game, person, kind, 1, tick)

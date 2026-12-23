@@ -6,9 +6,9 @@
 
 | 字体 | 文件 | 大小 | 字数 |
 |---|---|---|---|
-| 霞鹜文楷 常规 | `lxgw-wenkai/LXGWWenKai-Regular.subset.woff2` | 约 310 KB | 约 1,460 |
-| 霞鹜文楷 中粗 | `lxgw-wenkai/LXGWWenKai-Medium.subset.woff2` | 约 315 KB | 约 1,460 |
-| 马善政 | `ma-shan-zheng/MaShanZheng-titles.subset.woff2` | 约 80 KB | 约 270 |
+| 霞鹜文楷 常规 | `lxgw-wenkai/LXGWWenKai-Regular.subset.woff2` | 约 330 KB | 约 1,570 |
+| 霞鹜文楷 中粗 | `lxgw-wenkai/LXGWWenKai-Medium.subset.woff2` | 约 335 KB | 约 1,570 |
+| 马善政 | `ma-shan-zheng/MaShanZheng-titles.subset.woff2` | 约 80 KB | 约 280 |
 
 精确大小、字数和缺字清单见 `subsets.json`。改过人物对白或界面文字后，先编译内容，再运行下方的字库检查。
 

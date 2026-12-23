@@ -5,6 +5,7 @@ play-deals.spec.ts
 play.spec.ts
 sound-render.spec.ts
 ui-calls.spec.ts
+ui-corner.spec.ts
 ui-help-statement.spec.ts
 ui-line-room.spec.ts
 ui-person-bio.spec.ts

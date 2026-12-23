@@ -4,6 +4,7 @@ eggs.spec.ts
 ending-diff.spec.ts
 ending-moments.spec.ts
 ending-tree.spec.ts
+festival-given.spec.ts
 festival.spec.ts
 guide-help.spec.ts
 guide-opening.spec.ts
@@ -14,6 +15,7 @@ integration.spec.ts
 keys.spec.ts
 lifecycle.spec.ts
 load.spec.ts
+old-saves.spec.ts
 people-fake.spec.ts
 play-deals.spec.ts
 play.spec.ts
@@ -27,6 +29,7 @@ transport.spec.ts
 ui-board.spec.ts
 ui-budget.spec.ts
 ui-calls.spec.ts
+ui-corner.spec.ts
 ui-fonts.spec.ts
 ui-help-map.spec.ts
 ui-help-menu.spec.ts
@@ -37,9 +40,11 @@ ui-help-teach.spec.ts
 ui-labels.spec.ts
 ui-language.spec.ts
 ui-line-room.spec.ts
+ui-map-clicks.spec.ts
 ui-marks.spec.ts
 ui-minimum.spec.ts
 ui-occlusion.spec.ts
+ui-page-now.spec.ts
 ui-panels.spec.ts
 ui-paper.spec.ts
 ui-paper-walk.spec.ts
@@ -54,8 +59,10 @@ ui-slice-top.spec.ts
 ui-sprites.spec.ts
 ui-statement.spec.ts
 ui-talk-acts.spec.ts
+ui-talk-sheet.spec.ts
 ui-talk.spec.ts
 ui-task-actions.spec.ts
 ui-theme.spec.ts
 ui-town-art.spec.ts
 ui-town.spec.ts
+ui-typed.spec.ts

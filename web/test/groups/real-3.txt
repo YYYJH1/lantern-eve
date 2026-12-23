@@ -4,3 +4,6 @@ guide-end.spec.ts
 help-real.spec.ts
 shows.spec.ts
 sound-real.spec.ts
+talk-gone-real.spec.ts
+tonight-real.spec.ts
+typed-real.spec.ts

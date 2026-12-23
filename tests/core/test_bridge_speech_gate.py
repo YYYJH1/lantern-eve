@@ -6,7 +6,7 @@ import json
 
 import pytest
 from bridge_helpers import state_of
-from speech_helpers import belief, errors, hold, new_game, reply, say, unnamed
+from speech_helpers import belief, errors, hold, new_game, reply, say, speaker, unnamed
 
 from lantern_core.cognition import contract
 from lantern_core.world.bridge import bonds, speech, voices
@@ -288,6 +288,114 @@ def test_several_acts_are_said_one_after_the_other(game):
     )
     assert got.line["zh"] == first["zh"] + second["zh"]
     assert got.line["en"] == first["en"] + " " + second["en"]
+
+
+# ------------------------------------------------------------------------------ what was offered
+
+REFUSED = {"zh": "对不住，这事我不能答应。", "en": "Sorry, I can't agree to that."}
+OWN = {"zh": "这事我可不能应你。", "en": "That's something I can't do."}  # another way to say it
+
+
+def offered(game, who, text, line=REFUSED, *facts):
+    """What the gate makes of ``text`` when the request had ``facts`` on its menu and ``line`` as
+    the answer of the rules."""
+    menu = {act["prop"]: act for act in facts}
+    return contract.gate(text, speaker(game, who), speech.script(), contract.Offer(menu, line))
+
+
+def test_an_act_picked_from_the_menu_is_judged_like_one_written_out(game):
+    hold(game, "gengfu", "pr_gengfu_round")
+    act = belief("pr_gengfu_round", "self_seen")
+    written = say(game, "gengfu", reply([act], mood="wary"))
+    picked = offered(game, "gengfu", reply(["pr_gengfu_round"], mood="wary"), None, act)
+    assert written.ok and picked.ok and picked.by == written.by == "core"
+    assert (picked.line, picked.claims) == (written.line, written.claims)
+    assert picked.fixes == (contract.PICKED,) and written.fixes == ()
+
+
+def test_a_menu_makes_no_act_legal(game):
+    guarded, unheld = (
+        belief("pr_he_under_bridge", "self_seen"),
+        belief("pr_liner_damaged", "self_seen"),
+    )
+    hold(game, "old_he", "pr_he_under_bridge")
+    got = offered(game, "old_he", reply(["pr_he_under_bridge"]), None, guarded)
+    assert errors(got) == [("private", "acts[0]", "guarded")]
+    got = offered(game, "gengfu", reply(["pr_liner_damaged"]), None, unheld)
+    assert errors(got) == [("path", "acts[0]", "no_belief")]
+
+
+def test_a_reply_that_says_the_answer_of_the_rules_over_again_adds_nothing(game):
+    got = offered(game, "zhou_zhanggui", reply([], mood="curt", address="manager", **REFUSED))
+    assert got.ok and got.by == "rules" and got.errors == ()
+    assert got.line is None and got.claims == () and got.props == () and got.feigned == ()
+    alone = say(game, "zhou_zhanggui", reply([], **REFUSED))  # with nothing given to compare with
+    assert set(errors(alone)) == {
+        ("connective", "line.en", "negation"),
+        ("connective", "line.zh", "negation"),
+    }
+
+
+def test_a_line_over_again_may_name_what_the_rules_named(game):
+    named = {
+        "zh": "成，第一批竹料我明早就送到桥边。",
+        "en": "All right, I'll bring the first load of bamboo to the bridge tomorrow morning.",
+    }
+    assert offered(game, "li_da", reply([], **named), named).by == "rules"
+    own = {"zh": "成，竹料我明早送到桥边去。", "en": "Fine, the bamboo goes to the bridge at dawn."}
+    got = offered(game, "li_da", reply([], **own), named)  # in words of its own it needs an act
+    assert {code for _, _, code in errors(got)} == {"name"}
+
+
+def test_the_acts_next_to_a_line_over_again_are_said_by_the_core_in_the_speakers_voice(game):
+    given = {"zh": "听说栏杆坏了。", "en": "I heard the rail is broken."}
+    got = offered(game, "gengfu", reply([unnamed("pr_rail_broken")], **given), given)
+    prop = LO.book.props["pr_rail_broken"]
+    assert got.ok and got.by == "core" and [c.prop for c in got.claims] == ["pr_rail_broken"]
+    assert got.line == voices.claim_words(prop, "assert", "unknown", "gengfu", 0, game.tick)
+    assert say(game, "gengfu", reply([unnamed("pr_rail_broken")], **given)).by == "model"
+
+
+def test_a_line_with_no_act_may_borrow_the_words_of_the_answer_it_was_given(game):
+    got = offered(game, "zhou_zhanggui", reply([], **OWN))
+    assert got.ok and got.by == "model" and got.line == OWN
+    other = {"zh": "这事我可没法应你。", "en": "That's something I won't do."}
+    assert errors(offered(game, "zhou_zhanggui", reply([], **other))) == [
+        ("connective", "line.en", "negation"),
+        ("connective", "line.zh", "negation"),
+    ]  # words of the same class that the answer does not have
+    agreed = {"zh": "行，这事我来办。", "en": "All right, I'll do it."}
+    assert not offered(game, "zhou_zhanggui", reply([], **OWN), agreed).ok
+
+
+def test_a_borrowed_word_cannot_turn_an_act_round(game):
+    broken = [unnamed("pr_rail_broken")]
+    denied = {"zh": "栏杆不是坏了。", "en": "The rail can't be broken."}
+    got = offered(game, "gengfu", reply(broken, **denied))
+    assert errors(got) == [
+        ("connective", "line.en", "negation"),
+        ("connective", "line.zh", "negation"),
+    ]
+
+
+def test_a_borrowed_word_brings_no_name_and_no_deed_with_it(game):
+    leak = {"zh": "这事我不能答应，李二弄坏了它。", "en": "I can't agree, Li Er damaged it."}
+    got = offered(game, "gengfu", reply([], **leak))
+    assert sorted(set(errors(got))) == [
+        ("entity", "line.en", "event"),
+        ("entity", "line.en", "name"),
+        ("entity", "line.zh", "event"),
+        ("entity", "line.zh", "name"),
+    ]
+
+
+def test_a_harmless_compound_of_the_answer_lends_nothing(game):
+    given = {"zh": "这主意不错。", "en": "No problem at all, Manager."}
+    got = offered(game, "zhou_zhanggui", reply([], zh="这主意不好。", en="No."), given)
+    assert errors(got) == [
+        ("connective", "line.en", "negation"),
+        ("connective", "line.zh", "negation"),
+    ]
 
 
 # ------------------------------------------------------------------------------ who writes it

@@ -35,21 +35,36 @@ interface LineProps {
   sprites: boolean;
   /** Opens the card of the hearts of the person, the one that the talk and the card of the person open too. */
   onHearts: () => void;
+  /** Goes to the person on the map. */
+  onVisit: () => void;
 }
 
-/** One person: the portrait, the name with who they are, the hearts, and what the player has learned of them, each only once learned. */
-function PersonLine({ row, person, scene, told, lang, sprites, onHearts }: LineProps) {
+/**
+ * One person: the portrait, the name with who they are, the hearts, and what the player has learned of them, each only once learned. A press
+ * anywhere on the line goes to them, apart from the hearts; the name is the button of it for the keyboard.
+ */
+function PersonLine({ row, person, scene, told, lang, sprites, onHearts, onVisit }: LineProps) {
   if (person === undefined) return null;
   const role = roleText(person, lang);
   const family = person.family === null ? undefined : scene?.families.get(person.family);
   const sayFamily = family !== undefined && !roleNamesFamily(`${person.role.zh} ${person.role.en}`, family);
   const name = pick(person.name, lang);
   return (
-    <li class="people-line" data-testid="people-line" data-person={row.id} data-family={person.family ?? ""}>
+    <li
+      class="people-line"
+      data-testid="people-line"
+      data-person={row.id}
+      data-family={person.family ?? ""}
+      onClick={(event) => {
+        if ((event.target as Element).closest("button") === null) onVisit();
+      }}
+    >
       <Portrait person={person} size={58} sprites={sprites} />
       <div class="people-main">
         <h3 class="people-name">
-          <strong data-testid="people-name">{name}</strong>
+          <button type="button" class="people-go" data-testid="people-go" onClick={onVisit}>
+            <strong data-testid="people-name">{name}</strong>
+          </button>
           {role === null ? null : (
             <span class="people-role" data-testid="people-role">
               {role}
@@ -140,7 +155,7 @@ export function PeopleBook({ rows, play, scene, entries, lang, sprites }: People
       ) : (
         <ul class="people-lines" data-testid="people-lines">
           {known.map((row) => (
-            <PersonLine key={row.id} row={row} person={cast.get(row.id)} scene={scene} told={told(row.id)} lang={lang} sprites={sprites} onHearts={() => play.openHearts(row.id)} />
+            <PersonLine key={row.id} row={row} person={cast.get(row.id)} scene={scene} told={told(row.id)} lang={lang} sprites={sprites} onHearts={() => play.openHearts(row.id)} onVisit={() => play.visit(row.id)} />
           ))}
         </ul>
       )}

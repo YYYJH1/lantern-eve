@@ -158,6 +158,12 @@
   overflow-wrap: anywhere;
 }
 
+/* The link that watches a recording of another version looks like the button of the others. */
+.gallery-entry a.btn {
+  flex: none;
+  text-decoration: none;
+}
+
 /* The page of a recording ----------------------------------------------------------------- */
 
 .replay-badge {

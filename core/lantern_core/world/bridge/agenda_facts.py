@@ -51,6 +51,11 @@ name                value
                     tasks of the promises each have their own number)
 ``grudge``          the grudge between the heads of the two families, as the board shows it
                     (the metric of the festival, from 0 to 100)
+``asker``           who asked last, in return for a request, for a role that nobody has, as the
+                    name starts an English sentence (``festival.asker``), and ``thing`` that role
+                    as ``night.roles`` of the script names it
+``open``            the roles that nobody has, by those names: 、 between them in Chinese, and
+                    "a, b and c" in English
 ==================  ================================================================================
 """
 
@@ -59,15 +64,18 @@ from __future__ import annotations
 import re
 from typing import TYPE_CHECKING, Any
 
+from lantern_core.cognition.lines import capitalise
 from lantern_core.world.bridge import (
     clock,
     commitments,
+    festival,
     goals,
     goals_call,
     goals_work,
     pledges,
     weather,
 )
+from lantern_core.world.bridge.lore import lore
 from lantern_core.world.bridge.numerals import zh_count
 
 if TYPE_CHECKING:
@@ -93,7 +101,12 @@ NAMES = (
     "work_mornings",
     *(f"pledge{n}_{part}" for n in range(1, pledges.CARDS + 1) for part in PLEDGE_PARTS),
     "grudge",
+    "asker",
+    "thing",
+    "open",
 )
+NIGHT_NAMES = ("asker", "thing", "open")  # the names that are words of the last night
+NOBODY = {"asker": {"zh": "有人", "en": "Somebody"}, "thing": {"zh": "一件差事", "en": "a role"}}
 SCORES = ("grudge",)  # numbers on a scale, which every language writes in digits
 # the mornings of work in English words, from one (more than these are said in digits)
 ENGLISH_COUNTS = ("one", "two", "three", "four", "five", "six")
@@ -268,6 +281,8 @@ class Facts:
         state = self.state
         if name in FAMILIES:
             return self._per_family()[FAMILIES[name]]
+        if name in NIGHT_NAMES:
+            return self._night(name)
         for item in ITEMS:
             if name.startswith(item + "_"):
                 return self._of_item(item, name[len(item) + 1 :])
@@ -303,11 +318,28 @@ class Facts:
             return state["goals"]["metrics"]["grudge"] if goals.keeps_the_goals(state) else 0
         raise KeyError(name)
 
+    def _night(self, name: str) -> Words:
+        """A part of the words of the card of the last day (``NIGHT_NAMES``)."""
+        section, roles = self.state["player"], festival.TABLE["roles"]
+        if name == "open":
+            free = [roles[role] for role in festival.free_roles(section)]
+            return {
+                "zh": "、".join(words["zh"] for words in free),
+                "en": english_list([words["en"] for words in free]),
+            }
+        found = festival.asker(section)
+        if found is None:
+            return dict(NOBODY[name])
+        person, role = found
+        if name == "thing":
+            return dict(roles[role])
+        said = lore().names[person]
+        return {"zh": said["zh"], "en": capitalise(said["en"])}
+
     def _pledge(self, number: int, part: str) -> Words:
         """A part of the words about the manager's ``number``-th promise: to whom, what and by
         when."""
         from lantern_core.world.bridge import prompts  # not at the top: prompts reads the state
-        from lantern_core.world.bridge.lore import lore
 
         row = pledges.card_of(self.state["player"], number)
         if row is None:
@@ -342,7 +374,6 @@ class Facts:
     def _helper(self) -> Words:
         """The name of the person the card names to ask to join (see ``agenda.helper``)."""
         from lantern_core.world.bridge import agenda  # not at the top: agenda reads this module
-        from lantern_core.world.bridge.lore import lore
 
         who = agenda.helper(self.world, self.state)
         if who is None:
@@ -357,6 +388,13 @@ class Facts:
         if len(none) == 1:
             return dict(FAMILY_WORDS[none[0]])
         return dict(EITHER)
+
+
+def english_list(parts: list[str]) -> str:
+    """``a``, ``a and b`` or ``a, b and c``."""
+    if len(parts) < 2:
+        return "".join(parts)
+    return ", ".join(parts[:-1]) + " and " + parts[-1]
 
 
 def fill(words: Words, facts: Facts) -> Words:

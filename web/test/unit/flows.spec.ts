@@ -1,11 +1,13 @@
 import { expect, test } from "@playwright/test";
 import { pick, translate } from "../../src/i18n/index.ts";
 import type { HostClient } from "../../src/page/client.ts";
-import { keepOffer, recapKey, requestOffer, speechOffers } from "../../src/page/flows.ts";
+import { asksFor, keepOffer, recapKey, requestOffer, speechOffers } from "../../src/page/flows.ts";
 import type { Offer } from "../../src/page/frame.ts";
 import { Play } from "../../src/page/play.ts";
+import type { TaskAction } from "../../src/page/slice.ts";
 import type { CoreEvent, Frame, HostToPage } from "../../src/shared/protocol.ts";
 import * as fake from "../support/slice.ts";
+import * as stmt from "../support/statement.ts";
 
 /** The part of the host client that the flows of the slice use, with a record of what it was asked to do. */
 class FakeClient {
@@ -26,6 +28,7 @@ class FakeClient {
     this.touched++;
   }
   pause(): void {}
+  resume(): void {}
   newActionId(): string {
     return `n${++this.ids}`;
   }
@@ -110,6 +113,24 @@ const setup = (m: Moment = { talk: { npc: "li_da" } }, scene: Record<string, unk
   step(client, m, [{ kind: "talk_start", tick: 0, npc: "li_da", leaves_at: { hour: 15, minute: 30 } }]);
   return { client, play };
 };
+
+test.describe("the full statement", () => {
+  const statedWith = (owned: unknown) => {
+    const hud = { verbs: ["speak"] };
+    const { client, play } = setup({ talk: null, hud, extras: { statement: stmt.readyKey() } });
+    play.flows.askToState();
+    play.flows.makeStatement();
+    const stated = { kind: "stated", tick: 1, venue: "p_teahouse", named: 8, accepted: 7, percent: 88, elder: 2, proof: true, told: true, wrong: [], owned, audience: [] };
+    step(client, { talk: null, hud, extras: { statement: stmt.readyKey({ can_state: false, last: stmt.LAST_TOLD }) } }, [ack(client.last.action_id, "applied"), stated as unknown as CoreEvent]);
+    return play.flows.state.stated;
+  };
+
+  test("keeps who owned up to it, and none where the event has nobody", () => {
+    expect(statedWith("old_he")?.owned).toBe("old_he");
+    expect(statedWith(null)?.owned).toBeNull();
+    expect(statedWith(undefined)?.owned).toBeNull();
+  });
+});
 
 test.describe("a request with a preview", () => {
   test("is looked up first, in the core, and sent only when the player confirms, with the version and the id of the preview", async () => {
@@ -608,21 +629,23 @@ test.describe("a lead", () => {
       step(client, { talk: { npc: "li_laotai" }, bubbles: [{ npc: "li_laotai", until: 99_999, text: line }] }, [...extra, ack(client.last.action_id, "applied")]);
       return play.state.talk?.lines.at(-1);
     };
+    // Each line also says which act it answers, whether a reply is still awaited for it and the minutes the act took.
+    const answers = { action: expect.any(String), verb: "ask", waits: false, came: { minutes: 10 } };
     // The answer points the way, and says whom by id.
-    expect(answer([asked({ pointer: "zhou_huoji" })])).toEqual({ who: "them", text, points: ["zhou_huoji"] });
+    expect(answer([asked({ pointer: "zhou_huoji" })])).toEqual({ who: "them", text, points: ["zhou_huoji"], ...answers });
     // The same words after an answer that has no pointer name nobody: a name in a line is only a name.
-    expect(answer([asked()])).toEqual({ who: "them", text });
-    expect(answer([asked({ answer: "claim", prop: "pr_liner_looking" })])).toEqual({ who: "them", text });
-    expect(answer([asked({ answer: "evasive" })])).toEqual({ who: "them", text });
-    expect(answer([])).toEqual({ who: "them", text });
+    expect(answer([asked()])).toEqual({ who: "them", text, ...answers });
+    expect(answer([asked({ answer: "claim", prop: "pr_liner_looking" })])).toEqual({ who: "them", text, ...answers });
+    expect(answer([asked({ answer: "evasive" })])).toEqual({ who: "them", text, ...answers });
+    expect(answer([])).toEqual({ who: "them", text, ...answers });
     // The question of somebody else is not this answer's.
-    expect(answer([asked({ pointer: "zhou_huoji" }, "li_da")])).toEqual({ who: "them", text });
+    expect(answer([asked({ pointer: "zhou_huoji" }, "li_da")])).toEqual({ who: "them", text, ...answers });
     // The id is what counts: a line that says another name still points to the one the core named.
     const other = { zh: "这事我不清楚，你去问问周家伙计吧。", en: "I know nothing of it. Ask the clerk." };
-    expect(answer([asked({ pointer: "zhou_huoji" })], other)).toEqual({ who: "them", text: other, points: ["zhou_huoji"] });
+    expect(answer([asked({ pointer: "zhou_huoji" })], other)).toEqual({ who: "them", text: other, points: ["zhou_huoji"], ...answers });
     // A pointer that is not an id points nowhere.
-    expect(answer([asked({ pointer: "" })])).toEqual({ who: "them", text });
-    expect(answer([asked({ pointer: 7 })])).toEqual({ who: "them", text });
+    expect(answer([asked({ pointer: "" })])).toEqual({ who: "them", text, ...answers });
+    expect(answer([asked({ pointer: 7 })])).toEqual({ who: "them", text, ...answers });
   });
 
   test("is not found in a bubble: the frame carries no list of the people a line sends the player to", () => {
@@ -630,7 +653,7 @@ test.describe("a lead", () => {
     const text = { zh: "去问问周家伙计。", en: "Ask Zhou's Clerk." };
     play.ask("li_er", { zh: "李二", en: "Li Er" });
     step(client, { talk: { npc: "li_laotai" }, bubbles: [{ npc: "li_laotai", until: 99_999, text, points: ["li_da"] }] }, [{ kind: "asked", tick: tickNo, npc: "li_laotai", answer: "ignorant", pointer: "zhou_huoji" }, ack(client.last.action_id, "applied")]);
-    expect(play.state.talk?.lines.at(-1)).toEqual({ who: "them", text, points: ["zhou_huoji"] });
+    expect(play.state.talk?.lines.at(-1)).toEqual({ who: "them", text, points: ["zhou_huoji"], action: client.last.action_id, verb: "ask", waits: false, came: { minutes: 10 } });
     expect(play.view?.bubbles[0]).toEqual({ npc: "li_laotai", until: 99_999, text });
   });
 
@@ -802,6 +825,20 @@ test.describe("the request a task names", () => {
     expect(requestOffer([], "material", null)).toBeNull();
     // An offer with no body is no request.
     expect(requestOffer([{ id: "x", name: { zh: "x", en: "x" }, body: null }], "material", null)).toBeNull();
+  });
+
+  test("is the one put forward when it names that one or none, and is another when it names something else", () => {
+    const act = (fields: Partial<TaskAction>): TaskAction => ({ verb: "entrust", npc: "li_laotai", place: null, item: null, ...fields });
+    const lend = requestOffer(offers("li_laotai"), "lend", null);
+    const round = requestOffer(offers("li_xiaomei"), "persuade", "zhou_erlang");
+    expect(asksFor(act({ item: "bamboo" }), lend)).toBe(true);
+    expect(asksFor(act({ request: "lend" }), lend)).toBe(true);
+    expect(asksFor(act({ request: "persuade", target: "zhou_erlang" }), round)).toBe(true);
+    expect(asksFor(act({ request: "join" }), lend)).toBe(false);
+    expect(asksFor(act({ request: "persuade", target: "zhou_dalang" }), round)).toBe(false);
+    expect(asksFor(act({ verb: "ask" }), lend)).toBe(false);
+    expect(asksFor(act({ request: "lend" }), null)).toBe(false);
+    expect(asksFor(null, lend)).toBe(false);
   });
 });
 

@@ -3,12 +3,14 @@ import { t } from "../../i18n/index.ts";
 import { OBJECTS, type ObjectId } from "../lantern-days.ts";
 
 /** The same room at both visits. None of the workshop drawing depends on the night's route. */
-export function Workshop({ testing, choosing, lit, selected, act, scene }: {
+export function Workshop({ testing, choosing, lit, selected, act, peek, scene }: {
   testing: boolean;
   choosing: boolean;
   lit: boolean;
   selected: ObjectId | null;
   act(a: ObjectId | "examine"): void;
+  /** Looks at the lit lantern again, where looking is not a move. */
+  peek?(): void;
   scene?: "early" | "closed" | "clear" | "pair";
 }) {
   return (
@@ -114,6 +116,7 @@ export function Workshop({ testing, choosing, lit, selected, act, scene }: {
         ) : null}
       </svg>
       {testing ? <button class="workshop-hit at-lamp" data-testid="lost-lamp" aria-label={t("lost.examine")} onClick={() => act("examine")} /> : null}
+      {peek ? <button class="workshop-hit at-lamp" data-testid="lost-lit-lamp" aria-label={t("lost.examine")} onClick={peek} /> : null}
       {choosing ? OBJECTS.map((id) => (
         <button key={id} class={`workshop-hit at-${id}`} data-testid={`lost-hit-${id}`} aria-pressed={selected === id} aria-label={t(`lost.item.${id}`)} onClick={() => act(id)}>
           {selected === id ? <Circle /> : null}

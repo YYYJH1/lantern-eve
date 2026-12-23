@@ -7,11 +7,12 @@ import type { Scene } from "../scene.ts";
 import { type Board, type SliceFrame, STATEMENT_PARTS } from "../slice.ts";
 import { elderText, familyName, helperTotal, materialsOf, nextWindow, truthLastText, truthNeeds, witnessText } from "./board-text.ts";
 import { chosenCount, PART_TOTAL } from "./statement-text.ts";
-import { Dash, placeName } from "./common.tsx";
+import { Dash, personName, placeName } from "./common.tsx";
 import { clockText, dayLabel, dueText, partLabel, zhNumeral } from "./format.ts";
 import { Brush, Rule, Stamp, Tally, Tick } from "./ink.tsx";
 import { STRIKES } from "./marks.ts";
 import { thingName } from "./names.ts";
+import { LinkedText } from "./pointers.tsx";
 import { FestivalCard, PledgesCard, ReputationPart } from "./side.tsx";
 import { count } from "./paper-text.ts";
 import { TurnBar, useMoreBelow } from "./more-below.tsx";
@@ -50,6 +51,7 @@ function BridgePart({ frame, scene, slice, lang, play, today }: { frame: ViewFra
   const mended = (hud.bridge?.percent ?? 0) >= 100;
   const enough = total !== null && need !== null && total >= need && board?.both !== false;
   const lack = mended ? null : crewShortfall(hud.bridge);
+  const willing = mended ? [] : (board?.willing ?? []);
   return (
     <section class="board-part" data-testid="board-bridge" data-state={mended ? "done" : "open"}>
       <div class="lrows">
@@ -122,6 +124,18 @@ function BridgePart({ frame, scene, slice, lang, play, today }: { frame: ViewFra
           {lack === null ? null : (
             <p class="board-short" data-testid="board-short" data-short={lack.short} data-families={lack.families.join(" ")} role="note">
               {shortfallWords(lang, scene, lack)}
+            </p>
+          )}
+          {willing.length === 0 ? null : (
+            <p class="board-short board-willing" data-testid="board-willing" data-people={willing.join(" ")} data-called={board?.called === true} role="note">
+              <LinkedText
+                text={t(board?.called === true ? "board.willing" : "board.willing.call", { names: willing.map((id) => personName(scene, lang, id)).join(lang === "zh" ? "、" : ", ") })}
+                points={willing}
+                scene={scene}
+                lang={lang}
+                onPoint={(id) => play.seek(id, id)}
+                hint={play.state.talk === null ? t("leads.go") : undefined}
+              />
             </p>
           )}
         </Row>
@@ -304,6 +318,11 @@ function PeacePart({ slice, lang }: { slice: SliceFrame; lang: Lang }) {
                 {t("ledger.grudge", { n: peace.grudge })}
               </span>
             </div>
+          )}
+          {peace.goal === null ? null : (
+            <p class="peace-goal" data-testid="peace-goal">
+              {t("board.peace.goal", { n: peace.goal })}
+            </p>
           )}
           <ul class="peace-acts" data-testid="peace-acts">
             {peace.acts.map((act) => (

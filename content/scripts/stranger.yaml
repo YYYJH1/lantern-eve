@@ -104,8 +104,8 @@ chains:
 
 evidence:
   - id: e_pedlar_mass
-    label: 货郎说，这样的样灯是邻镇集市上论斤卖的
-    label_en: "The peddler says the next town's market sells lanterns like this by weight"
+    label: 货郎说，这样的样灯在邻镇集市上成串挂着卖
+    label_en: "The peddler says the next town's market sells lanterns like this by the dozen"
     supports: [pr_not_made, pr_pedlar_in_town]
     acquire: {from: huolang, gatekeeper: null, min_trust: 20, daily: [840, 1140], minutes: 30, until: 6480}
   - id: e_ticket

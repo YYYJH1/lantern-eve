@@ -6,7 +6,7 @@ test.use({ map: true });
 
 const WORDS = {
   en: { day: "Day 1", clock: "08:30", weather: "Clear", left: "4 days to the festival", task: "Get the first load of bamboo from the Li family", pause: "Resume" },
-  zh: { day: "第一天", clock: "08:30", weather: "晴", left: "离灯会还有四天", task: "借到李家的第一批竹料", pause: "继续" },
+  zh: { day: "第一天", clock: "08:30", weather: "晴", left: "离灯会还有四天", task: "借到李家的第一批竹子", pause: "继续" },
 } as const;
 
 test.describe("the top bar", () => {

@@ -158,18 +158,26 @@ class OpenAITransport(Transport):
         with contextlib.suppress(RuntimeError):
             self._ensure_started()
 
-    def precheck(self, request: Mapping[str, Any]) -> ModelOutcome | None:
-        tier = request.get("tier")
+    def _no_model(self, tier: object) -> str | None:
+        """Why no request of a tier can ever be made, as a code of ``precheck``, or None."""
         spec = self.config.tiers.get(tier) if isinstance(tier, str) else None
-        code = None
         if spec is None:
-            code = "no_provider"
-        elif (
+            return "no_provider"
+        if (
             self.config.providers[spec.provider].api_key_env is not None
             and spec.provider not in self._keys
         ):
-            code = "no_key"
-        elif self.queue.max_calls and self._accepted >= self.queue.max_calls:
+            return "no_key"
+        return None
+
+    def has_model(self) -> bool:
+        """Whether the cheap tier, which reads a typed sentence, has a provider and its key if it
+        needs one. The limit of calls is not looked at."""
+        return self._no_model("cheap") is None
+
+    def precheck(self, request: Mapping[str, Any]) -> ModelOutcome | None:
+        code = self._no_model(request.get("tier"))
+        if code is None and self.queue.max_calls and self._accepted >= self.queue.max_calls:
             code = "call_cap"
         if code is None:
             return None

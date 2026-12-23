@@ -16,7 +16,7 @@ from typing import Any
 
 from lantern_core.cognition import paths
 from lantern_core.cognition.beliefs import Claim
-from lantern_core.world.bridge import notebook, notes
+from lantern_core.world.bridge import notebook, notes, retold
 
 HEARING = 4  # cells, as the king walks
 
@@ -57,7 +57,8 @@ def take_in(world_state: dict[str, Any], claim_id: str) -> tuple[Claim, dict[str
     belief = dataclasses.replace(
         base, confidence=notebook.heard_confidence(base.hop, base.modality)
     )
-    entry, new = notebook.add_heard(section, belief)
+    seen = retold.seen_by(world_state, claim.speaker, props[claim.prop])
+    entry, new = notebook.add_heard(section, belief, seen)
     if claim_id not in section["heard"]:
         section["heard"].append(claim_id)
     return claim, entry, new

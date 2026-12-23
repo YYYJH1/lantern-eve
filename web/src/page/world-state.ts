@@ -32,8 +32,9 @@ export function stoppedBy(s: Standing): Stopper | null {
  * The word for what the world is doing, for the bar at the top. A world that stands still is `paused` when the
  * player or a hidden tab paused it, and `held` when nobody did: the core stops the clock itself while the player
  * talks, and the player did not press anything. The page's own hold on top of that (the notebook is open in a talk)
- * does not change the word: time is still held. Outside a talk the page's hold is a pause. The pause button follows
- * the word: it offers a pause for `held`, and a resume only for `paused`.
+ * does not change the word: time is still held, and so it is on the sheet of a person who has had to go, which the
+ * page holds the world for until it is put away. Without a sheet of a talk the page's hold is a pause. The pause button
+ * follows the word: it offers a pause for `held`, and a resume only for `paused`.
  */
 export function worldWord(s: Pick<PageState, "phase" | "paused" | "stats">, talking: boolean): WorldWord {
   if (s.phase === "failed") return "failed";

@@ -1,3 +1,4 @@
+festival-given.spec.ts
 guide-tutorial.spec.ts
 lifecycle.spec.ts
 people-fake.spec.ts
@@ -9,3 +10,4 @@ ui-help-pairing.spec.ts
 ui-slice-task.spec.ts
 ui-sprites.spec.ts
 ui-town.spec.ts
+ui-typed.spec.ts

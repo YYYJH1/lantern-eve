@@ -146,7 +146,7 @@ export interface TopBarProps {
   menuOpen: boolean;
   onMenu: () => void;
   onPause: () => void;
-  /** The player is in a talk, in which the core may hold the world by itself. */
+  /** The sheet of a talk is up. The core holds the world by itself in a talk, and the page does once the person has had to go. */
   talking: boolean;
   /** A card of the help holds the world, and the button does not let it go. */
   held?: boolean;
@@ -176,7 +176,7 @@ export function TopBar({ s, lang, theme, sceneName, scene, frame, slice, play, v
       </p>
 
       <Placard frame={frame} scene={scene} lang={lang} />
-      <TaskCard slice={slice} scene={scene} lang={lang} play={play} verbs={verbs} ended={ended} today={frame?.time.day ?? null} yielded={yielded} bridge={readHud(frame?.hud ?? {}).bridge} />
+      <TaskCard slice={slice} scene={scene} lang={lang} play={play} verbs={verbs} ended={ended} today={frame?.time.day ?? null} yielded={yielded} bridge={readHud(frame?.hud ?? {}).bridge} tonight={frame?.player?.tonight ?? null} />
 
       {replay !== null ? (
         <div class="run run-replay">
